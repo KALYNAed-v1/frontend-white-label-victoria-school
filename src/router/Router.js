@@ -1,0 +1,105 @@
+// ** Router imports
+import { lazy } from 'react'
+
+// ** Router imports
+import { useRoutes, Navigate } from 'react-router-dom'
+
+// ** Layouts
+import BlankLayout from '@layouts/BlankLayout'
+
+// ** Hooks Imports
+import { useLayout } from '@hooks/useLayout'
+
+// ** Utils
+//import { getUserData } from '../utility/Utils'
+
+// ** GetRoutes
+import { getRoutes } from './routes'
+import { getStudentRoutes } from './routes/student'
+import { getTeacherRoutes } from './routes/teacher'
+import { getSchoolAdminRoutes } from './routes/schoolAdmin'
+import { getAdminRoutes } from './routes/admin'
+import { useSelector } from 'react-redux'
+
+// ** Components
+const Error = lazy(() => import('../views/pages/misc/Error'))
+const Login = lazy(() => import('../views/auth/Login'))
+const ForgotPassword = lazy(() => import('../views/auth/ForgotPassword'))
+const ForgotPasswordFinish = lazy(() => import('../views/auth/ForgotPasswordFinish'))
+const SignupSchool = lazy(() => import('../views/auth/SignupSchool'))
+const InviteFinish = lazy(() => import('../views/auth/InviteFinish'))
+const NotAuthorized = lazy(() => import('../views/pages/misc/NotAuthorized'))
+
+
+const Router = () => {
+  // ** Hooks
+  const { layout } = useLayout()
+  const user = useSelector(state => state.auth.user)
+
+  let allRoutes = []
+
+  if (user) {
+    if (user.role === 'student') {
+      allRoutes = getStudentRoutes(layout)
+    } else if (user.role === 'teacher') {
+      allRoutes = getTeacherRoutes(layout)
+    } else if (user.role === 'schoolAdmin') { 
+      allRoutes = getSchoolAdminRoutes(layout)
+    } else if (user.role === 'admin') {
+      allRoutes = getAdminRoutes(layout)
+    } else {
+      allRoutes = getRoutes(layout)
+    }
+  }
+  
+  const getHomeRoute = () => {
+    if (user) {
+      return '/dashboard' //getHomeRouteForLoggedInUser(user.role)
+    } else {
+      return '/auth/login'
+    }
+  }
+
+  const routes = useRoutes([
+    {
+      path: '/',
+      index: true,
+      element: <Navigate replace to={getHomeRoute()} />
+    },
+    {
+      path: '/auth/login',
+      element: <BlankLayout />,
+      children: [{ path: '/auth/login', element: <Login /> }]
+    },
+    {
+      path: '/auth/forgot-password',
+      element: <BlankLayout />,
+      children: [{ path: '/auth/forgot-password', element: <ForgotPassword /> }]
+    },
+    {
+      path: '/auth/forgot-password/:userId/:hash',
+      element: <BlankLayout />,
+      children: [{ path: '/auth/forgot-password/:userId/:hash', element: <ForgotPasswordFinish /> }]
+    },
+    {
+      path: '/auth/invite/:inviteId/:inviteCode',
+      element: <BlankLayout />,
+      children: [{ path: '/auth/invite/:inviteId/:inviteCode', element: <InviteFinish /> }]
+    },
+    {
+      path: '/auth/signup/school',
+      element: <BlankLayout />,
+      children: [{ path: '/auth/signup/school', element: <SignupSchool /> }]
+    },
+    {
+      path: '*',
+      element: <BlankLayout />,
+      children: [{ path: '*', element: <Error /> }]
+    },
+    ...allRoutes
+  ])
+
+  return routes
+}
+
+export default Router

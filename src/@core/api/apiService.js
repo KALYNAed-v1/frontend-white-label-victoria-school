@@ -1,0 +1,411 @@
+import axios from 'axios'
+
+export default class ApiService {
+  constructor () {
+    axios.defaults.baseURL = 'https://kalynaed-prod-s5483.ondigitalocean.app'
+    axios.defaults.headers['Content-Type'] = 'application/json'
+    // ** Request Interceptor
+    axios.interceptors.request.use(
+      config => {
+        // ** Get token from localStorage
+        const accessToken = this.getToken()
+
+        // ** If token is present add it to request's Authorization Header
+        if (accessToken) {
+          // ** eslint-disable-next-line no-param-reassign
+          config.headers.Authorization = accessToken.replaceAll('"', '')
+        }
+        return config
+      },
+      error => Promise.reject(error)
+    )
+
+    // ** Add request/response interceptor
+    axios.interceptors.response.use(
+      response => response,
+      error => {
+        // ** const { config, response: { status } } = error
+        //const { config, response } = error
+        
+        // ** if (status === 401) {
+        // if (response && response.status === 401) {
+        //   this.setToken(null)
+        // }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  getToken() {
+    return localStorage.getItem('accessToken')
+  }
+
+  setToken(token = null) {
+    localStorage.setItem('accessToken', token)
+  }
+
+  authSignin(email, password) {
+    return axios.post('/auth/signin', { email, password })
+  }
+
+  authForgot(email) {
+    return axios.post('/auth/forgot-password', { email })
+  }
+
+  authForgotCheck(userId, passwordHash) {
+    return axios.get(`/auth/forgot-password/${userId}/${passwordHash}`)
+  }
+
+  authForgotFinish(userId, passwordHash, newPassword, newPasswordConfirm) {
+    return axios.post(`/auth/forgot-password/${userId}/${passwordHash}`, {
+      newPassword, newPasswordConfirm
+    })
+  }
+
+  authInviteCheck(inviteId, inviteCode) {
+    return axios.get(`/auth/invite/${inviteId}/${inviteCode}`)
+  }
+
+  authInviteFinish(inviteId, inviteCode, lastName, firstName, password, passwordConfirm) {
+    return axios.post(`/auth/invite/${inviteId}/${inviteCode}`, {
+      lastName, firstName, password, passwordConfirm
+    })
+  }
+
+  authSignupSchool(email, name, key, phone) {
+    return axios.post('/auth/signup/school', { email, name, key, phone })
+  }
+
+  studentSettingsSetInfo(firstName, lastName, email, phone) {
+    return axios.put('/student/settings/info', { firstName, lastName, email, phone })
+  }
+
+  studentSettingsSetPassword(currentPassword, newPassword, newPasswordConfirm) {
+    return axios.put('/student/settings/password', { currentPassword, newPassword, newPasswordConfirm })
+  }
+
+  studentNotificationsGet(params) {
+    return axios.get('/student/notifications', { params })
+  }
+
+  teacherSettingsSetInfo(firstName, lastName, email, phone, zoomLink) {
+    return axios.put('/teacher/settings/info', { firstName, lastName, email, phone, zoomLink })
+  }
+
+  teacherSettingsSetPassword(currentPassword, newPassword, newPasswordConfirm) {
+    return axios.put('/teacher/settings/password', { currentPassword, newPassword, newPasswordConfirm })
+  }
+
+  schoolAdminSettingsSetInfo(firstName, lastName, email) {
+    return axios.put('/schoolAdmin/settings/info', { firstName, lastName, email })
+  }
+
+  schoolAdminSettingsSetPassword(currentPassword, newPassword, newPasswordConfirm) {
+    return axios.put('/schoolAdmin/settings/password', { currentPassword, newPassword, newPasswordConfirm })
+  }
+
+  schoolAdminGetAdmins(params) {
+    return axios.get('/schoolAdmin/admins', { params })
+  }
+
+  schoolAdminGetSchoolsPlans(params) {
+    return axios.get('/schoolAdmin/schoolsPlans', { params })
+  }
+
+  schoolAdminCreateSchoolsPlans(params) {
+    return axios.post('/schoolAdmin/schoolsPlans', params)
+  }
+
+  schoolAdminInviteAdmin(email) {
+    return axios.post('/schoolAdmin/admins/invite', { email })
+  }
+
+  schoolAdminCreateAdmin(params) {
+    return axios.post('/schoolAdmin/admins', params)
+  }
+
+  schoolAdminGetAdmin(id) {
+    return axios.get(`/schoolAdmin/admins/${id}`)
+  }
+
+  schoolAdminUpdateAdmin(id, params) {
+    return axios.put(`/schoolAdmin/admins/${id}`, params)
+  }
+
+  schoolAdminDeleteAdmin(id) {
+    return axios.delete(`/schoolAdmin/admins/${id}`)
+  }
+
+  schoolAdminGetTeachers(params) {
+    return axios.get('/schoolAdmin/teachers', { params })
+  }
+
+  schoolAdminInviteTeacher(email) {
+    return axios.post('/schoolAdmin/teachers/invite', { email })
+  }
+
+  schoolAdminCreateTeacher(params) {
+    return axios.post('/schoolAdmin/teachers', params)
+  }
+
+  schoolAdminGetTeacher(id) {
+    return axios.get(`/schoolAdmin/teachers/${id}`)
+  }
+
+  schoolAdminUpdateTeacher(id, params) {
+    return axios.put(`/schoolAdmin/teachers/${id}`, params)
+  }
+
+  schoolAdminDeleteTeacher(id) {
+    return axios.delete(`/schoolAdmin/teachers/${id}`)
+  }
+
+  schoolAdminGetStudents(params) {
+    return axios.get('/schoolAdmin/students', { params })
+  }
+
+  schoolAdminInviteStudent(email) {
+    return axios.post('/schoolAdmin/students/invite', { email })
+  }
+
+  schoolAdminCreateStudent(params) {
+    return axios.post('/schoolAdmin/students', params)
+  }
+
+  schoolAdminGetStudent(id) {
+    return axios.get(`/schoolAdmin/students/${id}`)
+  }
+
+  schoolAdminUpdateStudent(id, params) {
+    return axios.put(`/schoolAdmin/students/${id}`, params)
+  }
+
+  schoolAdminDeleteStudent(id) {
+    return axios.delete(`/schoolAdmin/students/${id}`)
+  }
+
+  schoolAdminGetCourses(params) {
+    return axios.get('/schoolAdmin/courses', { params })
+  }
+
+  schoolAdminGetCourse(id) {
+    return axios.get(`/schoolAdmin/courses/${id}`)
+  }
+
+  schoolAdminCreateCourse(params) {
+    return axios.post('/schoolAdmin/courses', params)
+  }
+
+  schoolAdminUpdateCourse(courseId, params) {
+    return axios.put(`/schoolAdmin/courses/${courseId}`, params)
+  }
+
+  schoolAdminDeleteCourse(id) {
+    return axios.delete(`/schoolAdmin/courses/${id}`)
+  }
+
+  schoolAdminCreateCourseSection(courseId, params) {
+    return axios.post(`/schoolAdmin/courses/${courseId}/sections`, params)
+  }
+
+  schoolAdminUpdateCourseSection(courseId, courseSectionId, params) {
+    return axios.put(`/schoolAdmin/courses/${courseId}/sections/${courseSectionId}`, params)
+  }
+
+  schoolAdminDeleteCourseSection(courseId, courseSectionId) {
+    return axios.delete(`/schoolAdmin/courses/${courseId}/sections/${courseSectionId}`)
+  }
+
+  schoolAdminCreateCourseLesson(courseId, params) {
+    return axios.post(`/schoolAdmin/courses/${courseId}/lessons`, params)
+  }
+
+  schoolAdminDeleteCourseLesson(courseId, courseLessonId) {
+    return axios.delete(`/schoolAdmin/courses/${courseId}/lessons/${courseLessonId}`)
+  }
+
+  schoolAdminGetCourseLesson(courseId, courseLessonId) {
+    return axios.get(`/schoolAdmin/courses/${courseId}/lessons/${courseLessonId}`)
+  }
+
+  schoolAdminCreateLessonSection(courseId, lessonId, params) {
+    return axios.post(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections`, params)
+  }
+
+  schoolAdminDeleteLessonSection(courseId, lessonId, sectionId) {
+    return axios.delete(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}`)
+  }
+
+  schoolAdminCreateLessonExercise(courseId, lessonId, sectionId, params) {
+    return axios.post(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}/exercises`, params)
+  }
+
+  schoolAdminDeleteLessonExercise(courseId, lessonId, sectionId, exerciseId) {
+    return axios.delete(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}/exercises/${exerciseId}`)
+  }
+
+  schoolAdminGetCourses(params) {
+    return axios.get('/schoolAdmin/courses', { params })
+  }
+
+  schoolAdminGetCourse(id) {
+    return axios.get(`/schoolAdmin/courses/${id}`)
+  }
+
+  schoolAdminCreateCourse(params) {
+    return axios.post('/schoolAdmin/courses', params)
+  }
+
+  schoolAdminUpdateCourse(courseId, params) {
+    return axios.put(`/schoolAdmin/courses/${courseId}`, params)
+  }
+
+  schoolAdminDeleteCourse(id) {
+    return axios.delete(`/schoolAdmin/courses/${id}`)
+  }
+
+  schoolAdminCreateCourseSection(courseId, params) {
+    return axios.post(`/schoolAdmin/courses/${courseId}/sections`, params)
+  }
+
+  schoolAdminUpdateCourseSection(courseId, courseSectionId, params) {
+    return axios.put(`/schoolAdmin/courses/${courseId}/sections/${courseSectionId}`, params)
+  }
+
+  schoolAdminDeleteCourseSection(courseId, courseSectionId) {
+    return axios.delete(`/schoolAdmin/courses/${courseId}/sections/${courseSectionId}`)
+  }
+
+  teacherCreateCourseLesson(courseId, params) {
+    return axios.post(`/teacher/courses/${courseId}/lessons`, params)
+  }
+
+  teacherDeleteCourseLesson(courseId, courseLessonId) {
+    return axios.delete(`/teacher/courses/${courseId}/lessons/${courseLessonId}`)
+  }
+
+  teacherGetCourseLesson(courseId, courseLessonId) {
+    return axios.get(`/teacher/courses/${courseId}/lessons/${courseLessonId}`)
+  }
+
+  teacherCreateLessonSection(courseId, lessonId, params) {
+    return axios.post(`/teacher/courses/${courseId}/lessons/${lessonId}/sections`, params)
+  }
+
+  teacherDeleteLessonSection(courseId, lessonId, sectionId) {
+    return axios.delete(`/teacher/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}`)
+  }
+
+  teacherCreateLessonExercise(courseId, lessonId, sectionId, params) {
+    return axios.post(`/teacher/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}/exercises`, params)
+  }
+
+  teacherDeleteLessonExercise(courseId, lessonId, sectionId, exerciseId) {
+    return axios.delete(`/teacher/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}/exercises/${exerciseId}`)
+  }
+
+  // ADMIN
+  adminGetAdmins(params) {
+    return axios.get('/admin/admins', { params })
+  }
+
+  adminInviteAdmin(email) {
+    return axios.post('/admin/admins/invite', { email })
+  }
+
+  adminCreateAdmin(params) {
+    return axios.post('/admin/admins', params)
+  }
+
+  adminGetAdmin(id) {
+    return axios.get(`/admin/admins/${id}`)
+  }
+
+  adminUpdateAdmin(id, params) {
+    return axios.put(`/admin/admins/${id}`, params)
+  }
+
+  adminDeleteAdmin(id) {
+    return axios.delete(`/admin/admins/${id}`)
+  }
+
+  adminGetTeachers(params) {
+    return axios.get('/admin/teachers', { params })
+  }
+
+  adminInviteTeacher(email) {
+    return axios.post('/admin/teachers/invite', { email })
+  }
+
+  adminCreateTeacher(params) {
+    return axios.post('/admin/teachers', params)
+  }
+
+  adminGetTeacher(id) {
+    return axios.get(`/admin/teachers/${id}`)
+  }
+
+  adminUpdateTeacher(id, params) {
+    return axios.put(`/admin/teachers/${id}`, params)
+  }
+
+  adminDeleteTeacher(id) {
+    return axios.delete(`/admin/teachers/${id}`)
+  }
+
+  adminGetStudents(params) {
+    return axios.get('/admin/students', { params })
+  }
+
+  adminInviteStudent(email) {
+    return axios.post('/admin/students/invite', { email })
+  }
+
+  adminCreateStudent(params) {
+    return axios.post('/admin/students', params)
+  }
+
+  adminGetStudent(id) {
+    return axios.get(`/admin/students/${id}`)
+  }
+
+  adminUpdateStudent(id, params) {
+    return axios.put(`/admin/students/${id}`, params)
+  }
+
+  adminDeleteStudent(id) {
+    return axios.delete(`/admin/students/${id}`)
+  }
+
+  adminGetSchools(params) {
+    return axios.get('/admin/schools', { params })
+  }
+
+  adminCreateSchool(params) {
+    return axios.post('/admin/schools', params)
+  }
+
+  adminGetSchool(id) {
+    return axios.get(`/admin/schools/${id}`)
+  }
+
+  adminUpdateSchool(id, params) {
+    return axios.put(`/admin/schools/${id}`, params)
+  }
+
+  adminDeleteSchool(id) {
+    return axios.delete(`/admin/schools/${id}`)
+  }
+
+  adminSettingsSetInfo(firstName, lastName, email) {
+    return axios.put('/admin/settings/info', { firstName, lastName, email })
+  }
+
+  adminSettingsSetPassword(currentPassword, newPassword, newPasswordConfirm) {
+    return axios.put('/admin/settings/password', { currentPassword, newPassword, newPasswordConfirm })
+  }
+
+  adminGetPayments(params) {
+    return axios.get('/admin/payments', { params })
+  }
+}

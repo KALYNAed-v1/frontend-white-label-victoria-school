@@ -1,0 +1,52 @@
+import { createSlice } from '@reduxjs/toolkit'
+
+// import api from '@src/api'
+
+const initialUser = () => {
+  const item = window.localStorage.getItem('userData')
+  //** Parse stored json or if none return initialValue
+  return item ? JSON.parse(item) : null
+}
+
+const initialSchool = () => {
+  const item = window.localStorage.getItem('schoolData')
+  //** Parse stored json or if none return initialValue
+  return item ? JSON.parse(item) : null
+}
+
+export const authSlice = createSlice({
+  name: 'auth',
+  initialState: {
+    user: initialUser(),
+    school: initialSchool()
+  },
+  reducers: {
+    handleLogin: (state, action) => {
+      if (action.payload.user) {
+        state.user = action.payload.user
+        localStorage.setItem('userData', JSON.stringify(action.payload.user))
+      }
+
+      if (action.payload.token) {
+        localStorage.setItem('accessToken', JSON.stringify(action.payload.token))
+      }
+
+      if (action.payload.school) {
+        state.school = action.payload.school
+        localStorage.setItem('schoolData', JSON.stringify(action.payload.school))
+      }
+    },
+    handleLogout: state => {
+      state.user = {}
+      state.school = {}
+
+      localStorage.removeItem('userData')
+      localStorage.removeItem('schoolData')
+      localStorage.removeItem('accessToken')
+    }
+  }
+})
+
+export const { handleLogin, handleLogout } = authSlice.actions
+
+export default authSlice.reducer

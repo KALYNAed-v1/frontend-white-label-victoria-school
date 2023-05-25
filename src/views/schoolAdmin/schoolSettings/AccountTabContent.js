@@ -1,0 +1,132 @@
+// ** React Imports
+import { Fragment, useState } from 'react'
+
+import { useForm, Controller } from 'react-hook-form'
+import 'cleave.js/dist/addons/cleave-phone.us'
+
+// ** Reactstrap Imports
+import { Row, Col, Form, Card, Input, Label, Button, CardBody, CardTitle, CardHeader, FormFeedback } from 'reactstrap'
+
+import toast from 'react-hot-toast'
+
+import useApi from '@src/api'
+//import { useDispatch } from 'react-redux'
+// import { handleLogin } from '@store/auth'
+import CropAvatarModal from './CropAvatarModal'
+
+const AccountTabs = ({ data }) => {
+  // const dispatch = useDispatch()
+
+  // ** Hooks
+  const defaultValues = {
+    name: data.name || ''
+  }
+  const {
+    control,
+    setError,
+    handleSubmit,
+    formState: { errors }
+  } = useForm({ defaultValues })
+
+  // ** States
+  const [avatar, setAvatar] = useState(require('@src/assets/images/avatars/avatar-blank.png').default)
+  const [isCropAvatarModalOpened, setCropAvatarModalOpened] = useState(false)
+
+  const onChange = e => {
+    const reader = new FileReader(),
+      files = e.target.files
+    reader.onload = function () {
+      setAvatar(reader.result)
+      setCropAvatarModalOpened(true)
+    }
+    reader.readAsDataURL(files[0])
+  }
+
+  const onSubmit = newData => {
+    if (Object.values(newData).every(field => field.length > 0)) {
+      useApi
+        .schoolAdminSettingsSetInfo(newData.name)
+        .then(() => {
+          // dispatch(handleLogin({
+          //   user: res.data.data.user
+          // }))
+          
+          toast.success('Дані успішно оновлено', {
+            duration: 5000
+          })
+        })
+        .catch(err => {
+          toast.error(err.response.data.message || err, {
+            duration: 5000
+          })
+        })
+    } else {
+      for (const key in newData) {
+        if (newData[key].length === 0) {
+          setError(key, {
+            type: 'manual'
+          })
+        }
+      }
+    }
+  }
+
+  const handleImgReset = () => {
+    setAvatar(require('@src/assets/images/avatars/avatar-blank.png').default)
+  }
+
+  return (
+    <Fragment>
+      <Card>
+        <CardHeader className='border-bottom'>
+          <CardTitle tag='h4'>Основні налаштування</CardTitle>
+        </CardHeader>
+        <CardBody className='py-2 my-25'>
+          <div className='d-flex'>
+            <div className='me-25'>
+              <img className='rounded me-50' src={avatar} alt='Generic placeholder image' height='100' width='100' />
+            </div>
+            <div className='d-flex align-items-end mt-75 ms-1'>
+              <div>
+                <Button tag={Label} className='mb-75 me-75' size='sm' color='primary'>
+                  Завантажити
+                  <Input type='file' onChange={onChange} hidden accept='image/*' />
+                </Button>
+                <Button className='mb-75' color='secondary' size='sm' outline onClick={handleImgReset}>
+                  Скинути
+                </Button>
+                <p className='mb-0'>Дозволені формати JPG, GIF або PNG. Максимальний розмір 800kB</p>
+              </div>
+            </div>
+          </div>
+          <Form className='mt-2 pt-50' onSubmit={handleSubmit(onSubmit)}>
+            <Row>
+              <Col sm='6' className='mb-1'>
+                <Label className='form-label' for='name'>
+                  Назва школи
+                </Label>
+                <Controller
+                  name='name'
+                  control={control}
+                  render={({ field }) => (
+                    <Input id='name' placeholder='John' invalid={errors.name && true} {...field} />
+                  )}
+                />
+                {errors && errors.name && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+              
+              <Col className='mt-2' sm='12'>
+                <Button type='submit' className='me-1' color='primary'>
+                  Зберегти зміни
+                </Button>
+              </Col>
+            </Row>
+          </Form>
+        </CardBody>
+      </Card>
+      <CropAvatarModal isOpened={isCropAvatarModalOpened} toggleModal={setCropAvatarModalOpened} image={avatar} />
+    </Fragment>
+  )
+}
+
+export default AccountTabs

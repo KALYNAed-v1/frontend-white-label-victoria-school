@@ -1,0 +1,75 @@
+// ** Reducers Imports
+import navbar from './navbar'
+import layout from './layout'
+import auth from './auth'
+import todo from '@src/views/apps/todo/store'
+import chat from '@src/views/apps/chat/store'
+import users from '@src/views/apps/user/store'
+import email from '@src/views/apps/email/store'
+import kanban from '@src/views/apps/kanban/store'
+import invoice from '@src/views/apps/invoice/store'
+import calendar from '@src/views/apps/calendar/store'
+import ecommerce from '@src/views/apps/ecommerce/store'
+import dataTables from '@src/views/tables/data-tables/store'
+import permissions from '@src/views/apps/roles-permissions/store'
+
+import schoolAdminAdmins from '@src/views/schoolAdmin/admins/store'
+import schoolAdminTeachers from '@src/views/schoolAdmin/teachers/store'
+import schoolAdminStudents from '@src/views/schoolAdmin/students/store'
+import schoolAdminCourses from '@src/views/schoolAdmin/courses/list/store'
+import schoolAdminCoursesDetail from '@src/views/schoolAdmin/courses/detail/store'
+import schoolAdminCoursesLessonDetail from '@src/views/schoolAdmin/courses/lessons/store'
+import schoolAdminSchoolsPlans from '@src/views/schoolAdmin/schoolSettings/schoolsPlans/store'
+
+import schoolCalendar from '@src/views/schoolAdmin/calendar/store'
+
+import adminAdmins from '@src/views/admin/admins/store'
+import adminTeachers from '@src/views/admin/teachers/store'
+import adminStudents from '@src/views/admin/students/store'
+import adminPayments from '@src/views/admin/payments/store'
+import adminSchools from '@src/views/admin/schools/store'
+
+import studentCalendar from '@src/views/student/calendar/store'
+import studentNotifications from '@src/views/student/notifications/store'
+
+import teacherCalendar from '@src/views/teacher/calendar/store'
+import teacherCourses from '@src/views/teacher/courses/list/store'
+import teacherCoursesDetail from '@src/views/teacher/courses/detail/store'
+import teacherCoursesLessonDetail from '@src/views/teacher/courses/lessons/store'
+
+const rootReducer = {
+  auth,
+  todo,
+  chat,
+  email,
+  users,
+  kanban,
+  navbar,
+  layout,
+  invoice,
+  calendar,
+  ecommerce,
+  dataTables,
+  permissions,
+  schoolAdminAdmins,
+  schoolAdminTeachers,
+  schoolAdminStudents,
+  adminAdmins,
+  adminTeachers,
+  adminStudents,
+  adminPayments,
+  adminSchools,
+  schoolAdminCourses,
+  schoolAdminCoursesDetail,
+  schoolAdminCoursesLessonDetail,
+  schoolAdminSchoolsPlans,
+  schoolCalendar,
+  studentCalendar,
+  studentNotifications,
+  teacherCalendar,
+  teacherCourses,
+  teacherCoursesDetail,
+  teacherCoursesLessonDetail
+}
+
+export default rootReducer
