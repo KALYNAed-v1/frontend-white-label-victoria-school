@@ -67,7 +67,9 @@ const exerciseTypeOptions = [
   { value: 'pdf', label: 'PDF файл' },
   { value: 'notify', label: 'Підказка' },
   { value: 'voice_recording', label: 'Запис аудіо' },
-  { value: 'external_link', label: 'Зовнішнє посилання' }
+  { value: 'external_link', label: 'Зовнішнє посилання' },
+  { value: 'wordwall_integration', label: 'Wordwall інтеграція' },
+  { value: 'quizlet_integration', label: 'Quizlet інтеграція' }
 ]
 
 const AddLessonExerciseModal = (props) => {
@@ -88,6 +90,8 @@ const AddLessonExerciseModal = (props) => {
   const [videoUrl, setVideoUrl] = useState(null)
   const [externalLinkUrl, setExternalLinkUrl] = useState(null)
   const [pdfUrl, setPdfUrl] = useState(null)
+  const [wordwallUrl, setWordwallUrl] = useState(null)
+  const [quizletLink, setQuizletLink] = useState(null)
 
   const [notifyText, setNotifyText] = useState(null)
   const [notifyColor, setNotifyColor] = useState('primary')
@@ -126,8 +130,10 @@ const AddLessonExerciseModal = (props) => {
     setAudioFileMime(null)
     setAudioScript(null)
     setVideoUrl(null)
+    setQuizletLink(null)
     setExternalLinkUrl(null)
     setPdfUrl(null)
+    setWordwallUrl(null)
     setNotifyText(null)
     setNotifyColor('primary')
     setArticleImageFile(null)
@@ -159,6 +165,9 @@ const AddLessonExerciseModal = (props) => {
 
     setImageFileName(files[0].name)
     setImageFileMime(files[0].type)
+
+    //imageFileInputRef.current.value = files;
+    
 
     reader.onload = function () {
       setImageFile(reader.result)
@@ -244,13 +253,13 @@ const AddLessonExerciseModal = (props) => {
 
       case 'video':
         dataForCreate.data = {
-          videoUrl
+          videoUrl: videoUrl.includes('https://drive.google.com/') ? videoUrl.replace('preview', 'view').replace('view', 'preview') : videoUrl
         }
       break
 
       case 'pdf':
         dataForCreate.data = {
-          pdfLink: pdfUrl.replace('/view', '/preview')
+          pdfLink: pdfUrl.replace('/preview', '/view').replace('/view', '/preview')
         }
       break
 
@@ -282,6 +291,18 @@ const AddLessonExerciseModal = (props) => {
       case 'external_link':
         dataForCreate.data = {
           externalLink: externalLinkUrl
+        }
+      break
+
+      case 'wordwall_integration': 
+        dataForCreate.data = {
+          wordwallUrl: wordwallUrl
+        }
+      break
+
+      case 'quizlet_integration':
+        dataForCreate.data = {
+          quizletLink: quizletLink.includes('/embed') ? quizletLink : `${quizletLink}/embed`.replace('//', '/')
         }
       break
 
@@ -397,13 +418,7 @@ const AddLessonExerciseModal = (props) => {
                 <Label className='form-label' for='imageFile'>
                   Картинка:
                 </Label>
-                <Controller
-                  name='imageFile'
-                  control={control}
-                  render={({ field }) => (
-                    <Input {...field} id='imageFile' type="file" accept='image/*' ref={imageFileInputRef} onChange={onChangeImageFileInput} invalid={errors.imageFile && true} />
-                  )}
-                />
+                <Input id='imageFile' type="file" accept='image/*' ref={imageFileInputRef} onChange={onChangeImageFileInput} invalid={errors.imageFile && true} />
                 {errors.imageFile && <FormFeedback>Поле заповнено невірно</FormFeedback>}
               </Col>
             )}
@@ -649,6 +664,42 @@ const AddLessonExerciseModal = (props) => {
                   )}
                 />
                 {errors.external_link && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'wordwall_integration' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='wordwall_integration'>
+                  Посилання на Wordwall:
+                </Label>
+                <Controller
+                  name='wordwall_integration'
+                  control={control}
+                  render={({ field }) => (
+                    <Input {...field} id='wordwall_integration' type="text" onChange={(e) => {
+                      setWordwallUrl(e.target.value)
+                    }} invalid={errors.wordwall_integration && true} />
+                  )}
+                />
+                {errors.wordwall_integration && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'quizlet_integration' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='quizlet_integration'>
+                  Посилання на Quizlet:
+                </Label>
+                <Controller
+                  name='quizlet_integration'
+                  control={control}
+                  render={({ field }) => (
+                    <Input {...field} id='quizlet_integration' type="text" onChange={(e) => {
+                      setQuizletLink(e.target.value)
+                    }} invalid={errors.quizlet_integration && true} />
+                  )}
+                />
+                {errors.quizlet_integration && <FormFeedback>Поле заповнено невірно</FormFeedback>}
               </Col>
             )}
 

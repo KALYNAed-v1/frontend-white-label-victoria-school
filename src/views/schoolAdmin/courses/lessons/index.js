@@ -192,7 +192,75 @@ const CourseLessonView = () => {
                             )} />
                           </span>
                           <Row>
-                            <ReactPlayer url={exercise.data.video.url} width={'100%'}/>
+                            {exercise.data.video.url.includes('https://drive.google.com/') ? (
+                              <iframe src={exercise.data.video.url} width={'100%'} height="480"></iframe>
+                            ) : (
+                              <ReactPlayer url={exercise.data.video.url} width={'100%'} />
+                            )}
+                            
+                            <div className='divider'>
+                              <div className='divider-text'>
+                              <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
+                                <Plus size={12} />
+                              </Button>
+                              </div>
+                            </div>
+                          </Row>
+                        </Fragment>
+                      )
+                    }
+
+                    if (exercise.type === 'wordwall_integration') {
+                      return (
+                        <Fragment>
+                          {exercise.name && exercise.name !== '' && (
+                            <span className='d-block text-start'>
+                              <h4>{exercise.name}</h4>
+                            </span>
+                          )}
+                         <span className='d-block text-end mb-1'>
+                            
+                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
+                              store.selectedLesson.lesson.courseId,
+                              store.selectedLesson.lesson.id,
+                              store.selectedSection,
+                              exercise.id
+                            )} />
+                          </span>
+                          <Row>
+                            <iframe src={exercise.data.wordwall_integration.url} width={'100%'} height="480" frameborder="0" allowfullscreen></iframe>
+                            
+                            <div className='divider'>
+                              <div className='divider-text'>
+                              <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
+                                <Plus size={12} />
+                              </Button>
+                              </div>
+                            </div>
+                          </Row>
+                        </Fragment>
+                      )
+                    }
+
+                    if (exercise.type === 'quizlet_integration') {
+                      return (
+                        <Fragment>
+                          {exercise.name && exercise.name !== '' && (
+                            <span className='d-block text-start'>
+                              <h4>{exercise.name}</h4>
+                            </span>
+                          )}
+                         <span className='d-block text-end mb-1'>
+                            
+                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
+                              store.selectedLesson.lesson.courseId,
+                              store.selectedLesson.lesson.id,
+                              store.selectedSection,
+                              exercise.id
+                            )} />
+                          </span>
+                          <Row>
+                            <iframe src={exercise.data.quizlet_integration.url} width={'100%'} height="500" frameborder="0" allowfullscreen></iframe>
                             
                             <div className='divider'>
                               <div className='divider-text'>
@@ -227,6 +295,7 @@ const CourseLessonView = () => {
                           <AudioPlayer
                             src={exercise.data.audio.url}
                             autoPlay={false}
+                            autoPlayAfterSrcChange={false}
                             //onPlay={e => console.log("onPlay")}
                             // other props here
                           />
@@ -476,7 +545,16 @@ const CourseLessonView = () => {
                     }
 
                     if (exercise.type === 'fill_in_gaps_from_box') {
-                      const parts = exercise.data.fill_in_gaps_from_box.text.split('$select')
+                      const parts = exercise.data.fill_in_gaps_from_box.text.split('$select').map((i) => {
+                        return i.split('\n').map(function(item, key) {
+                          return (
+                            <span key={key}>
+                              {item}
+                              <br/>
+                            </span>
+                          )
+                        })
+                      })
                       const selectOptions = exercise.data.fill_in_gaps_from_box.words
 
                       return (
@@ -542,8 +620,42 @@ const CourseLessonView = () => {
                     }
 
                     if (exercise.type === 'choose_correct_option') {
-                      const parts = exercise.data.choose_correct_option.text.split('$select')
                       const selectOptions = exercise.data.choose_correct_option.words
+
+                      console.log(exercise.data.choose_correct_option.text)
+
+                      const parts = exercise.data.choose_correct_option.text.split('$select').map((exItem, i, parts) => {
+                        return exItem.split('\n').map(function(item, key) {
+                          return (
+                            <Row>
+                              {item}
+                              {i !== parts.length - 1 && (
+                                  <div style={{ maxWidth: '150px'}}>
+                                    <Select
+                                      id='type'
+                                      isClearable={false}
+                                      className='react-select'
+                                      classNamePrefix='select'
+                                      options={selectOptions.map(option => ({
+                                        value: option.isCorrect,
+                                        label: option.word,
+                                        color: 'red'
+                                      }))}
+                                      placeholder={''}
+                                      theme={selectThemeColors}
+                                      //defaultValue={exerciseTypeOptions[0]}
+                                      onChange={() => {
+                                        
+                                      }}
+                                    />
+                                  </div>
+                                )}
+                            </Row>
+                            
+                          )
+                        })
+                      })
+                      
 
                       return (
                         <Fragment>
@@ -567,27 +679,7 @@ const CourseLessonView = () => {
                             parts.map((part, i) => (
                               <Fragment>
                                 {part}
-                                {i !== parts.length - 1 && (
-                                  <div style={{ maxWidth: '150px'}}>
-                                    <Select
-                                      id='type'
-                                      isClearable={false}
-                                      className='react-select'
-                                      classNamePrefix='select'
-                                      options={selectOptions.map(option => ({
-                                        value: option.isCorrect,
-                                        label: option.word,
-                                        color: 'red'
-                                      }))}
-                                      placeholder={''}
-                                      theme={selectThemeColors}
-                                      //defaultValue={exerciseTypeOptions[0]}
-                                      onChange={() => {
-                                        
-                                      }}
-                                    />
-                                  </div>
-                                )}
+                                
                               </Fragment>
                               
                             ))

@@ -52,10 +52,10 @@ const CourseView = () => {
 
           <TabContent activeTab={activeTab}>
             <TabPane tabId='1'>
-              <MainInfo data={selectedCourse} />
+              <LessonsTabs data={selectedCourse} />
             </TabPane>
             <TabPane tabId='2'>
-              <LessonsTabs data={selectedCourse} />
+              <MainInfo data={selectedCourse} />
             </TabPane>
           </TabContent>
         </Col>

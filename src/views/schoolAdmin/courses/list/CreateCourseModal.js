@@ -118,7 +118,7 @@ const CreateCourseModal = (props) => {
           </div>
           <div className='d-flex'>
             <div className='me-25'>
-              <img className='rounded me-50' src={avatar} alt='Generic placeholder image' height='100' width='100' />
+              <img className='rounded me-50' src={avatar} alt='Generic placeholder image' height='163' width='100' />
             </div>
             <div className='d-flex align-items-end mt-75 ms-1'>
               <div>
