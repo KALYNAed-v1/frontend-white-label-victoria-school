@@ -160,6 +160,9 @@ const AddLessonExerciseModal = (props) => {
       index: 0,
       text: ''
     })
+    resetForm({
+      name: ''
+    })
     // imageFileInputRef.current = null
     // gifFileInputRef.current = null
   }
@@ -169,7 +172,8 @@ const AddLessonExerciseModal = (props) => {
     control,
     //setError,
     handleSubmit,
-    formState: { errors }
+    formState: { errors },
+    reset: resetForm
   } = useForm({ defaultValues })
 
   const addWordOrderProposition = () => {
@@ -443,7 +447,7 @@ const AddLessonExerciseModal = (props) => {
                 name='name'
                 control={control}
                 render={({ field }) => (
-                  <Input {...field} id='name' placeholder='Введіть назву розділу' invalid={errors.name && true} />
+                  <Input {...field} id='name' placeholder='Напишіть інструкцію' invalid={errors.name && true} />
                 )}
               />
               {errors.name && <FormFeedback>Поле заповнено невірно</FormFeedback>}
