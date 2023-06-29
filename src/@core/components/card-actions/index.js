@@ -101,7 +101,7 @@ const CardActions = props => {
           'd-none': !visibility
         })}
       >
-        <CardHeader>
+        <CardHeader onClick={() => callAction('collapse')}>
           <CardTitle tag='h4'>{title}</CardTitle>
           <div className='action-icons'>{renderIcons()}</div>
         </CardHeader>
