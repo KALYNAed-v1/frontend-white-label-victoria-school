@@ -212,10 +212,6 @@ const UserInfoCard = ({ selectedUser }) => {
                   <span>{selectedUser.email}</span>
                 </li>
                 <li className='mb-75'>
-                  <span className='fw-bolder me-25'>Баланс:</span>
-                  <span>{ (selectedUser.balance / 100).toFixed(2) } UAH</span>
-                </li>
-                <li className='mb-75'>
                   <span className='fw-bolder me-25'>Статус:</span>
                   <Badge className='text-capitalize' color={statusColors[selectedUser.status]}>
                     {selectedUser.status}
@@ -299,7 +295,7 @@ const UserInfoCard = ({ selectedUser }) => {
                   defaultValue={statusOptions[statusOptions.findIndex(i => i.value === selectedUser.status)]}
                 />
               </Col>
-              <Col md={6} xs={12}>
+              <Col md={6} xs={12} style={{ visibility: 'hidden'}}>
                 <Label className='form-label' for='balance'>
                   Баланс
                 </Label>
@@ -309,7 +305,7 @@ const UserInfoCard = ({ selectedUser }) => {
                   id='balance'
                   name='balance'
                   render={({ field }) => (
-                    <Input {...field} id='balance' type='number' placeholder='0' invalid={errors.balance && true} />
+                    <Input {...field} id='balance' type='hidden' placeholder='0' invalid={errors.balance && true} />
                   )}
                 />
               </Col>

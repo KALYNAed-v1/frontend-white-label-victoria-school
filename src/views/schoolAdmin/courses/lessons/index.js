@@ -1,10 +1,12 @@
 // ** React Imports
-import { Fragment, useEffect, useState } from 'react'
+import React, { Fragment, useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
+import * as uuid from 'uuid'
+import toast from 'react-hot-toast'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import { Search, Inbox, Camera, ArrowLeft, X, Plus, Eye, Edit, Mic } from 'react-feather'
+import { Search, Inbox, Camera, ArrowLeft, X, Plus, Eye, Edit, Mic, ArrowUp, ArrowDown, Edit2 } from 'react-feather'
 
 import Swal from 'sweetalert2'
 import Select from 'react-select'
@@ -15,8 +17,10 @@ import AudioPlayer from 'react-h5-audio-player'
 import { selectThemeColors } from '@utils'
 
 // ** Reactstrap Imports
-import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label } from 'reactstrap'
+import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip } from 'reactstrap'
 import { deleteLessonExercise, deleteLessonSection, getCourseLesson, setActiveCourseLessonSection } from './store'
+
+import useApi from '@src/api'
 
 import '@styles/react/libs/flatpickr/flatpickr.scss'
 import 'react-h5-audio-player/lib/styles.css'
@@ -24,12 +28,16 @@ import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import AddLessonSectionModal from './AddLessonSectionModal'
 import AddLessonExerciseModal from './AddLessonExerciseModal'
+import EditLessonSectionModal from './EditLessonSectionModal'
 
 const MySwal = withReactContent(Swal)
 
 const CourseLessonView = () => {
   const [showCreateSectionModal, setShowCreateSectionModal] = useState(false)
   const [showCreateExerciseModal, setShowCreateExerciseModal] = useState(false)
+  const [showEditSectionModal, setShowEditSectionModal] = useState(false)
+  const [selectedPosition, setSelectedPosition] = useState(0)
+  const [editSelectedSection, setEditSelectedSection] = useState(null)
 
   // ** Store Vars
   const store = useSelector(state => state.schoolAdminCoursesLessonDetail)
@@ -46,6 +54,45 @@ const CourseLessonView = () => {
       lessonId: id
     }))
   }, [dispatch])
+
+
+  const handeUpExercise = (courseId, lessonId, sectionId, exerciseId) => {
+    useApi
+      .schoolAdminUpLessonExercise(courseId, lessonId, sectionId, exerciseId)
+      .then(() => {
+        dispatch(getCourseLesson({
+          courseId,
+          lessonId
+        }))
+      })
+      .catch(err => {
+        toast.error(err.response.data.message || err, {
+          duration: 5000
+        })
+      })
+  }
+
+  const handeDownExercise = (courseId, lessonId, sectionId, exerciseId) => {
+    useApi
+      .schoolAdminDownLessonExercise(courseId, lessonId, sectionId, exerciseId)
+      .then(() => {
+        dispatch(getCourseLesson({
+          courseId,
+          lessonId
+        }))
+      })
+      .catch(err => {
+        toast.error(err.response.data.message || err, {
+          duration: 5000
+        })
+      })
+  }
+
+
+  const handleEditLessonSectionClick = (section) => {
+    setEditSelectedSection(section)
+    setShowEditSectionModal(true)
+  }
 
   const handleDeleteLessonSectionClick = (courseId, lessonId, sectionId) => {
     return MySwal.fire({
@@ -87,6 +134,344 @@ const CourseLessonView = () => {
     })
   }
 
+  const renderFillInGapsInline = (content) => {
+    return (
+      <span style={{ display: 'inline-block', marginTop: 8 }}>
+        {content}
+      </span>
+    )
+  }
+
+  const renderFillInGapsSentence = (sentence) => {
+    if (sentence.text === '') {
+      return <br/>;
+    }
+
+    let counter = -1;
+    let parts = (sentence.text + '[end]').split('$input');
+
+    parts = parts.map((part) => part.trim()).map((part) => {
+      if (part.includes('[end]')) {
+        return (
+          <Fragment>
+            {part.replace('[end]', '')}
+          </Fragment>
+        );
+      }
+
+      const randKey = `fill-in-gaps-${uuid.v4()}`
+      counter++;
+
+      return (
+        <Fragment>
+          {part}
+          <Input
+            type='text'
+            size={'sm'}
+            style={{
+              width: 100,
+              display: 'inline-block',
+              marginLeft: 8,
+              marginRight: 8
+            }}
+            id={randKey}
+          />
+          <UncontrolledTooltip placement='top' target={randKey}>
+            {
+              sentence.words[counter].hint !== '' ? 
+                sentence.words[counter].hint :
+                sentence.words[counter].words[0]
+            }
+          </UncontrolledTooltip>
+
+        </Fragment>
+      );
+    })
+
+    return (parts)
+  }
+
+  const renderFillInGaps = (exercise, exerciseIndex) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+          </span>
+        )}
+        <span className='d-block text-end mb-1'>
+          
+          <X size={16} onClick={() => handleDeleteLessonExerciseClick(
+            store.selectedLesson.lesson.courseId,
+            store.selectedLesson.lesson.id,
+            store.selectedSection,
+            exercise.id
+          )} />
+        </span>
+        
+          <Row>
+            {exercise.data.fill_in_gaps.sentences.map(sentence => renderFillInGapsInline(renderFillInGapsSentence(sentence)))}
+          </Row>
+          
+          <div className='divider'>
+            <div className='divider-text'>
+            <Button
+              color='primary'
+              outline
+              onClick={() => {
+                setSelectedPosition(exerciseIndex)
+                setShowCreateExerciseModal(true) 
+              }}
+            >
+              <Plus size={12} />
+            </Button>
+            </div>
+          </div>
+        
+      </Fragment>
+    )
+  }
+
+  const renderFillInGapsFromBoxInline = (content) => {
+    return (
+      <span style={{ display: 'inline-block', marginTop: 8 }}>
+        {content}
+      </span>
+    )
+  }
+
+  const renderFillInGapsFromBoxSentences = (data) => {
+    console.log(data)
+    const sentences = data.text.split('\n')
+
+    console.log(sentences)
+
+    return sentences.map((sentence) => renderFillInGapsFromBoxInline(renderFillInGapsFromBoxSentence(data, sentence)))
+  }
+
+  const renderFillInGapsFromBoxSentence = (data, sentence) => {
+    if (sentence === '') {
+      return <br/>;
+    }
+
+    let parts = (sentence + '[end]').split('$select');
+
+    parts = parts.map((part) => part.trim()).map((part) => {
+      if (part.includes('[end]')) {
+        return (
+          <Fragment>
+            {part.replace('[end]', '')}
+          </Fragment>
+        );
+      }
+
+      const randKey = `fill-in-gaps-from-box-${uuid.v4()}`
+
+      return (
+        <Fragment>
+          {part}
+          <div style={{ width: 150, display: 'inline-block', marginLeft: 5,
+                marginRight: 5}}>                     
+            <Select
+              id={randKey}
+              isClearable={false}
+              menuPlacement='auto'
+              className='react-select'
+              classNamePrefix='select'
+              options={data.words.map(option => ({
+                value: option.position,
+                label: option.word,
+                color: 'red'
+              }))}
+              placeholder={''}
+              theme={selectThemeColors}
+              styles={{
+                display: 'inline-block',
+                marginLeft: 5,
+                marginRight: 5
+              }}
+              maxMenuHeight={190}
+              //defaultValue={exerciseTypeOptions[0]}
+              onChange={() => {
+                
+              }}
+            />
+          </div>
+          {/* <UncontrolledTooltip placement='top' target={randKey}>
+            {
+              sentence.words[counter].words && sentence.words[counter].words.find(w => w.isCurrect) ? 
+              sentence.words[counter].words.find(w => w.isCurrect).word : ''
+            }
+          </UncontrolledTooltip> */}
+
+        </Fragment>
+      );
+    })
+
+    return (parts)
+  }
+
+  const renderFillInGapsFromBox = (exercise, exerciseIndex) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+          </span>
+        )}
+        <span className='d-block text-end mb-1'>
+          
+          <X size={16} onClick={() => handleDeleteLessonExerciseClick(
+            store.selectedLesson.lesson.courseId,
+            store.selectedLesson.lesson.id,
+            store.selectedSection,
+            exercise.id
+          )} />
+        </span>
+        
+          <Row>
+            {renderFillInGapsFromBoxInline(renderFillInGapsFromBoxSentences(exercise.data.fill_in_gaps_from_box))}
+          </Row>
+          
+          <div className='divider'>
+            <div className='divider-text'>
+            <Button
+              color='primary'
+              outline
+              onClick={() => {
+                setSelectedPosition(exerciseIndex)
+                setShowCreateExerciseModal(true) 
+              }}
+            >
+              <Plus size={12} />
+            </Button>
+            </div>
+          </div>
+        
+      </Fragment>
+    )
+  }
+
+  const renderChooseCorrectOption = (exercise, exerciseIndex) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+          </span>
+        )}
+        <span className='d-block text-end mb-1'>
+          
+          <X size={16} onClick={() => handleDeleteLessonExerciseClick(
+            store.selectedLesson.lesson.courseId,
+            store.selectedLesson.lesson.id,
+            store.selectedSection,
+            exercise.id
+          )} />
+        </span>
+        
+          <Row>
+            {exercise.data.choose_correct_option.sentences.map(sentence => renderChooseCorrectOptionInline(renderChooseCorrectOptionSentence(sentence)))}
+          </Row>
+          
+          <div className='divider'>
+            <div className='divider-text'>
+              <Button
+                color='primary'
+                outline
+                onClick={() => {
+                  setSelectedPosition(exerciseIndex)
+                  setShowCreateExerciseModal(true) 
+                }}
+              >
+                <Plus size={12} />
+              </Button>
+            </div>
+          </div>
+        
+      </Fragment>
+    )
+  }
+
+  const renderChooseCorrectOptionInline = (content) => {
+    return (
+      <span style={{ display: 'inline-block', marginTop: 8 }}>
+        {content}
+      </span>
+    )
+  }
+
+  const renderChooseCorrectOptionSentence = (sentence) => {
+    if (sentence.text === '') {
+      return <br/>;
+    }
+
+    let counter = -1;
+    let parts = (sentence.text + '[end]').split('$select');
+
+    parts = parts.map((part) => part.trim()).map((part) => {
+      console.log(part, part === '')
+
+      if (part.includes('[end]')) {
+        return (
+          <Fragment>
+            {part.replace('[end]', '')}
+          </Fragment>
+        );
+      }
+
+      const randKey = `choose-correct-option-${uuid.v4()}`
+      counter++;
+
+      const options = sentence.words[counter].words;
+
+      console.log(options)
+
+      return (
+        <Fragment>
+          {part}
+          <div style={{ width: 150, display: 'inline-block', marginLeft: 5,
+                marginRight: 5}}>                     
+            <Select
+              id={randKey}
+              isClearable={false}
+              menuPlacement='auto'
+              className='react-select'
+              classNamePrefix='select'
+              options={options.map(option => ({
+                value: option.position,
+                label: option.word,
+                color: 'red'
+              }))}
+              placeholder={''}
+              theme={selectThemeColors}
+              styles={{
+                display: 'inline-block',
+                marginLeft: 5,
+                marginRight: 5
+              }}
+              maxMenuHeight={190}
+              //defaultValue={exerciseTypeOptions[0]}
+              onChange={() => {
+                
+              }}
+            />
+          </div>
+          <UncontrolledTooltip placement='top' target={randKey}>
+            {
+              sentence.words[counter].words && sentence.words[counter].words.find(w => w.isCurrect) ? 
+              sentence.words[counter].words.find(w => w.isCurrect).word : ''
+            }
+          </UncontrolledTooltip>
+
+        </Fragment>
+      );
+    })
+
+    return (parts)
+  }
+
+  let exerciseIndex = 0;
 
   return store.selectedLesson !== null && store.selectedLesson !== undefined ? (
     <Fragment>
@@ -105,18 +490,53 @@ const CourseLessonView = () => {
             <Fragment>
               <Card className='invoice-preview-card'>
                 <CardBody className='invoice-padding'>
-                  {store.selectedLesson.lesson.sections.find(section => section.id === store.selectedSection).exercises.map(exercise => {
+                  { store
+                    .selectedLesson
+                    .lesson
+                    .sections.find(section => section.id === store.selectedSection) && 
+                    
+                    store
+                    .selectedLesson
+                    .lesson
+                    .sections.find(section => section.id === store.selectedSection)
+                    .exercises
+                    .slice()
+                    .sort((a, b) => {
+                      return parseInt(a.position) - parseInt(b.position);
+                    })
+                    .map((exercise, exerciseNativeIndex, exerciseNativeArray) => {
+                    if (exercise.name && exercise.name !== '') {
+                      exerciseIndex++;
+                    }
+                    
                     if (exercise.type === 'image') {
                       return (
                         <Fragment>
                           <Row>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4>{exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
                             </span>
                           )}
                           <span className='d-block text-end mb-1'>
-                            
+                            {exerciseNativeIndex !== 0 && (
+                              <ArrowUp size={16} onClick={() => handeUpExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+
+                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                              <ArrowDown size={16} onClick={() => handeDownExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -132,7 +552,14 @@ const CourseLessonView = () => {
                             
                             <div className='divider'>
                               <div className='divider-text'>
-                              <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
+                              <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
                                 <Plus size={12} />
                               </Button>
                               </div>
@@ -148,10 +575,27 @@ const CourseLessonView = () => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4>{exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
                             </span>
                           )}
                           <span className='d-block text-end mb-1'>
+                            {exerciseNativeIndex !== 0 && (
+                              <ArrowUp size={16} onClick={() => handeUpExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+
+                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                              <ArrowDown size={16} onClick={() => handeDownExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -164,7 +608,14 @@ const CourseLessonView = () => {
 
                             <div className='divider'>
                               <div className='divider-text'>
-                              <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
+                              <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
                                 <Plus size={12} />
                               </Button>
                               </div>
@@ -179,11 +630,27 @@ const CourseLessonView = () => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4>{exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
                             </span>
                           )}
                          <span className='d-block text-end mb-1'>
-                            
+                            {exerciseNativeIndex !== 0 && (
+                              <ArrowUp size={16} onClick={() => handeUpExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+
+                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                              <ArrowDown size={16} onClick={() => handeDownExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -200,7 +667,14 @@ const CourseLessonView = () => {
                             
                             <div className='divider'>
                               <div className='divider-text'>
-                              <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
+                              <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
                                 <Plus size={12} />
                               </Button>
                               </div>
@@ -215,11 +689,27 @@ const CourseLessonView = () => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4>{exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
                             </span>
                           )}
                          <span className='d-block text-end mb-1'>
-                            
+                            {exerciseNativeIndex !== 0 && (
+                              <ArrowUp size={16} onClick={() => handeUpExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+
+                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                              <ArrowDown size={16} onClick={() => handeDownExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -232,7 +722,14 @@ const CourseLessonView = () => {
                             
                             <div className='divider'>
                               <div className='divider-text'>
-                              <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
+                              <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
                                 <Plus size={12} />
                               </Button>
                               </div>
@@ -247,11 +744,27 @@ const CourseLessonView = () => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4>{exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
                             </span>
                           )}
                          <span className='d-block text-end mb-1'>
-                            
+                            {exerciseNativeIndex !== 0 && (
+                              <ArrowUp size={16} onClick={() => handeUpExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+
+                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                              <ArrowDown size={16} onClick={() => handeDownExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -264,7 +777,14 @@ const CourseLessonView = () => {
                             
                             <div className='divider'>
                               <div className='divider-text'>
-                              <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
+                              <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
                                 <Plus size={12} />
                               </Button>
                               </div>
@@ -279,11 +799,27 @@ const CourseLessonView = () => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4>{exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
                             </span>
                           )}
                           <span className='d-block text-end mb-1'>
-                            
+                            {exerciseNativeIndex !== 0 && (
+                              <ArrowUp size={16} onClick={() => handeUpExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+
+                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                              <ArrowDown size={16} onClick={() => handeDownExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -307,9 +843,16 @@ const CourseLessonView = () => {
                           </div>
                           <div className='divider'>
                             <div className='divider-text'>
-                            <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
-                              <Plus size={12} />
-                            </Button>
+                            <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
+                                <Plus size={12} />
+                              </Button>
                             </div>
                           </div>
                         </Row>
@@ -323,11 +866,27 @@ const CourseLessonView = () => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4>{exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
                             </span>
                           )}
                           <span className='d-block text-end mb-1'>
-                            
+                            {exerciseNativeIndex !== 0 && (
+                              <ArrowUp size={16} onClick={() => handeUpExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+
+                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                              <ArrowDown size={16} onClick={() => handeDownExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -342,7 +901,14 @@ const CourseLessonView = () => {
 
                             <div className='divider'>
                               <div className='divider-text'>
-                              <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
+                              <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
                                 <Plus size={12} />
                               </Button>
                               </div>
@@ -358,11 +924,27 @@ const CourseLessonView = () => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4>{exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
                             </span>
                           )}
                           <span className='d-block text-end mb-1'>
-                            
+                            {exerciseNativeIndex !== 0 && (
+                              <ArrowUp size={16} onClick={() => handeUpExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+
+                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                              <ArrowDown size={16} onClick={() => handeDownExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -382,7 +964,14 @@ const CourseLessonView = () => {
 
                             <div className='divider'>
                               <div className='divider-text'>
-                              <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
+                              <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
                                 <Plus size={12} />
                               </Button>
                               </div>
@@ -398,11 +987,27 @@ const CourseLessonView = () => {
                           <Fragment>
                             {exercise.name && exercise.name !== '' && (
                               <span className='d-block text-start'>
-                                <h4>{exercise.name}</h4>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
-                              
+                              {exerciseNativeIndex !== 0 && (
+                                <ArrowUp size={16} onClick={() => handeUpExercise(
+                                  store.selectedLesson.lesson.courseId,
+                                  store.selectedLesson.lesson.id,
+                                  store.selectedSection,
+                                  exercise.id
+                                )} />
+                              )}
+
+                              {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                                <ArrowDown size={16} onClick={() => handeDownExercise(
+                                  store.selectedLesson.lesson.courseId,
+                                  store.selectedLesson.lesson.id,
+                                  store.selectedSection,
+                                  exercise.id
+                                )} />
+                              )}
                               <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                                 store.selectedLesson.lesson.courseId,
                                 store.selectedLesson.lesson.id,
@@ -422,9 +1027,16 @@ const CourseLessonView = () => {
                                 </Col>
                               <div className='divider'>
                                 <div className='divider-text'>
-                                <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
-                                  <Plus size={12} />
-                                </Button>
+                                <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
+                                <Plus size={12} />
+                              </Button>
                                 </div>
                               </div>
                             </Row>
@@ -438,11 +1050,27 @@ const CourseLessonView = () => {
                           <Fragment>
                             {exercise.name && exercise.name !== '' && (
                               <span className='d-block text-start'>
-                                <h4>{exercise.name}</h4>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
-                              
+                              {exerciseNativeIndex !== 0 && (
+                                <ArrowUp size={16} onClick={() => handeUpExercise(
+                                  store.selectedLesson.lesson.courseId,
+                                  store.selectedLesson.lesson.id,
+                                  store.selectedSection,
+                                  exercise.id
+                                )} />
+                              )}
+
+                              {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                                <ArrowDown size={16} onClick={() => handeDownExercise(
+                                  store.selectedLesson.lesson.courseId,
+                                  store.selectedLesson.lesson.id,
+                                  store.selectedSection,
+                                  exercise.id
+                                )} />
+                              )}
                               <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                                 store.selectedLesson.lesson.courseId,
                                 store.selectedLesson.lesson.id,
@@ -461,9 +1089,16 @@ const CourseLessonView = () => {
                                 </Col>
                               <div className='divider'>
                                 <div className='divider-text'>
-                                <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
-                                  <Plus size={12} />
-                                </Button>
+                                <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
+                                <Plus size={12} />
+                              </Button>
                                 </div>
                               </div>
                             </Row>
@@ -476,11 +1111,27 @@ const CourseLessonView = () => {
                           <Fragment>
                             {exercise.name && exercise.name !== '' && (
                               <span className='d-block text-start'>
-                                <h4>{exercise.name}</h4>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
-                              
+                              {exerciseNativeIndex !== 0 && (
+                                <ArrowUp size={16} onClick={() => handeUpExercise(
+                                  store.selectedLesson.lesson.courseId,
+                                  store.selectedLesson.lesson.id,
+                                  store.selectedSection,
+                                  exercise.id
+                                )} />
+                              )}
+
+                              {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                                <ArrowDown size={16} onClick={() => handeDownExercise(
+                                  store.selectedLesson.lesson.courseId,
+                                  store.selectedLesson.lesson.id,
+                                  store.selectedSection,
+                                  exercise.id
+                                )} />
+                              )}
                               <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                                 store.selectedLesson.lesson.courseId,
                                 store.selectedLesson.lesson.id,
@@ -501,9 +1152,16 @@ const CourseLessonView = () => {
                             </Col>
                               <div className='divider'>
                                 <div className='divider-text'>
-                                <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
-                                  <Plus size={12} />
-                                </Button>
+                                <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
+                                <Plus size={12} />
+                              </Button>
                                 </div>
                               </div>
                             </Row>
@@ -517,11 +1175,27 @@ const CourseLessonView = () => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4>{exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
                             </span>
                           )}
                           <span className='d-block text-end mb-1'>
-                            
+                            {exerciseNativeIndex !== 0 && (
+                              <ArrowUp size={16} onClick={() => handeUpExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+
+                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                              <ArrowDown size={16} onClick={() => handeDownExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -534,7 +1208,14 @@ const CourseLessonView = () => {
 
                             <div className='divider'>
                               <div className='divider-text'>
-                              <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
+                              <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
                                 <Plus size={12} />
                               </Button>
                               </div>
@@ -545,172 +1226,51 @@ const CourseLessonView = () => {
                     }
 
                     if (exercise.type === 'fill_in_gaps_from_box') {
-                      const parts = exercise.data.fill_in_gaps_from_box.text.split('$select').map((i) => {
-                        return i.split('\n').map(function(item, key) {
-                          return (
-                            <span key={key}>
-                              {item}
-                              <br/>
-                            </span>
-                          )
-                        })
-                      })
-                      const selectOptions = exercise.data.fill_in_gaps_from_box.words
+                      return renderFillInGapsFromBox(exercise, exerciseNativeIndex)
+                    }
 
-                      return (
-                        <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4>{exercise.name}</h4>
-                            </span>
-                          )}
-                          <span className='d-block text-end mb-1'>
-                            
-                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              store.selectedSection,
-                              exercise.id
-                            )} />
-                          </span>
-                          
-                            <Row>
-                          {
-                            parts.map((part, i) => (
-                              <Fragment>
-                                {part}
-                                {i !== parts.length - 1 && (
-                                  <div style={{ maxWidth: '150px'}}>
-                                    <Select
-                                      id='type'
-                                      isClearable={false}
-                                      className='react-select'
-                                      classNamePrefix='select'
-                                      options={selectOptions.map(option => ({
-                                        value: option.position,
-                                        label: option.word,
-                                        color: 'red'
-                                      }))}
-                                      placeholder={''}
-                                      theme={selectThemeColors}
-                                      //defaultValue={exerciseTypeOptions[0]}
-                                      onChange={() => {
-                                        
-                                      }}
-                                    />
-                                  </div>
-                                )}
-                              </Fragment>
-                              
-                            ))
-                          }
-                          </Row>
-                            
-
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
-                          
-                        </Fragment>
-                      )
+                    if (exercise.type === 'fill_in_gaps') {
+                     return renderFillInGaps(exercise, exerciseIndex)
                     }
 
                     if (exercise.type === 'choose_correct_option') {
-                      const selectOptions = exercise.data.choose_correct_option.words
-
-                      console.log(exercise.data.choose_correct_option.text)
-
-                      const parts = exercise.data.choose_correct_option.text.split('$select').map((exItem, i, parts) => {
-                        return exItem.split('\n').map(function(item, key) {
-                          return (
-                            <Row>
-                              {item}
-                              {i !== parts.length - 1 && (
-                                  <div style={{ maxWidth: '150px'}}>
-                                    <Select
-                                      id='type'
-                                      isClearable={false}
-                                      className='react-select'
-                                      classNamePrefix='select'
-                                      options={selectOptions.map(option => ({
-                                        value: option.isCorrect,
-                                        label: option.word,
-                                        color: 'red'
-                                      }))}
-                                      placeholder={''}
-                                      theme={selectThemeColors}
-                                      //defaultValue={exerciseTypeOptions[0]}
-                                      onChange={() => {
-                                        
-                                      }}
-                                    />
-                                  </div>
-                                )}
-                            </Row>
-                            
-                          )
-                        })
-                      })
+                      return renderChooseCorrectOption(exercise, exerciseIndex)
                       
-
-                      return (
-                        <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4>{exercise.name}</h4>
-                            </span>
-                          )}
-                          <span className='d-block text-end mb-1'>
-                            
-                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              store.selectedSection,
-                              exercise.id
-                            )} />
-                          </span>
-                          
-                            <Row>
-                          {
-                            parts.map((part, i) => (
-                              <Fragment>
-                                {part}
-                                
-                              </Fragment>
-                              
-                            ))
-                          }
-                          </Row>
-                            
-
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
-                          
-                        </Fragment>
-                      )
                     }
 
                     if (exercise.type === 'word_order') {
-                      const selectOptions = Object.values(exercise.data.word_order.words).sort(() => Math.random() - 0.5)
+                      const propositions = exercise.data.word_order.propositions.map((proposition) => {
+                        return {
+                          ...proposition,
+                          wordsRandom: Object.values(proposition.words).sort(() => Math.random() - 0.5)
+                        }
+                      })
 
                       return (
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4>{exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
                             </span>
                           )}
                           <span className='d-block text-end mb-1'>
-                            
+                            {exerciseNativeIndex !== 0 && (
+                              <ArrowUp size={16} onClick={() => handeUpExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+
+                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                              <ArrowDown size={16} onClick={() => handeDownExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -718,45 +1278,60 @@ const CourseLessonView = () => {
                               exercise.id
                             )} />
                           </span>
-                          
-                            <Row>
+
                           {
-                            selectOptions.map(() => (
-                              <Fragment>
-                                {' '}
-                                
-                                  <div style={{ maxWidth: '150px'}}>
-                                    <Select
-                                      id='type'
-                                      isClearable={false}
-                                      className='react-select'
-                                      classNamePrefix='select'
-                                      options={selectOptions.map(option => ({
-                                        value: option,
-                                        label: option
-                                        
-                                      }))}
-                                      placeholder={''}
-                                      theme={selectThemeColors}
-                                      //defaultValue={exerciseTypeOptions[0]}
-                                      onChange={() => {
-                                        
-                                      }}
-                                    />
-                                  </div>
-                                
-                              </Fragment>
-                              
-                            ))
+                            propositions.map((proposition) => {
+
+                              return (
+                                <Row style={{ marginTop: 50 }}>
+                                  
+                                    {
+                                      proposition.wordsRandom.map((wordsRandom) => {
+                                        return (
+                                          <div style={{ maxWidth: '150px', display: 'inline-block', marginTop: 5}}>
+                                            <Select
+                                              id='type'
+                                              menuPlacement='auto'
+                                              isClearable={false}
+                                              className='react-select'
+                                              classNamePrefix='select'
+                                              options={proposition.wordsRandom.map(option => ({
+                                                value: option,
+                                                label: option
+                                              }))}
+                                              placeholder={''}
+                                              theme={selectThemeColors}
+                                              //defaultValue={exerciseTypeOptions[0]}
+                                              onChange={() => {
+                                                
+                                              }}
+                                            />
+                                          </div>
+                                        )
+                                      })
+                                    }
+                                  
+                                </Row>
+                              );
+
+                            })
                           }
-                          </Row>
+                          
+                            
                             <Button outline color='primary' className='mt-1'>
                               Перевірити
                             </Button>
 
                             <div className='divider'>
                               <div className='divider-text'>
-                              <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
+                              <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
                                 <Plus size={12} />
                               </Button>
                               </div>
@@ -772,11 +1347,27 @@ const CourseLessonView = () => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4>{exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
                             </span>
                           )}
                           <span className='d-block text-end mb-1'>
-                            
+                            {exerciseNativeIndex !== 0 && (
+                              <ArrowUp size={16} onClick={() => handeUpExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+
+                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                              <ArrowDown size={16} onClick={() => handeDownExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -795,7 +1386,14 @@ const CourseLessonView = () => {
 
                             <div className='divider'>
                               <div className='divider-text'>
-                              <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
+                              <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
                                 <Plus size={12} />
                               </Button>
                               </div>
@@ -808,7 +1406,14 @@ const CourseLessonView = () => {
 
                   
                   {store.selectedLesson.lesson.sections.find(section => section.id === store.selectedSection).exercises.length === 0 && (
-                    <Button color='primary' outline onClick={() => setShowCreateExerciseModal(true) }>
+                    <Button 
+                      color='primary'
+                      outline
+                      onClick={() => {
+                        setSelectedPosition(0)
+                        setShowCreateExerciseModal(true)
+                      }}
+                    >
                       Додати вправу
                     </Button>
                   )}
@@ -829,11 +1434,18 @@ const CourseLessonView = () => {
                       <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
                         {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }
                       </span>
+
+                    <span>
+                      <Edit2 size={16} onClick={() => handleEditLessonSectionClick(
+                        section
+                      )} style={{ marginRight: 5 }}/>
                       <X size={16} onClick={() => handleDeleteLessonSectionClick(
                         store.selectedLesson.lesson.courseId,
                         store.selectedLesson.lesson.id,
                         section.id
                       )}/>
+                    </span>
+                      
                     </ListGroupItem>
                   ))}
 
@@ -856,10 +1468,24 @@ const CourseLessonView = () => {
       />
       <AddLessonExerciseModal
         show={showCreateExerciseModal}
-        closeCreateModal={() => setShowCreateExerciseModal(false)}
+        closeCreateModal={() => {
+          setShowCreateExerciseModal(false)
+          setSelectedPosition(0)
+        }}
         //createCourseSection={createCourseSection}
         lesson={store.selectedLesson.lesson}
         section={store.selectedSection}
+        selectedPosition={selectedPosition}
+      />
+
+      <EditLessonSectionModal
+        show={showEditSectionModal}
+        closeModal={() => {
+          setEditSelectedSection(null)
+          setShowEditSectionModal(false)
+        }}
+        lesson={store.selectedLesson.lesson}
+        editSelectedSection={editSelectedSection}
       />
 
     </Fragment>

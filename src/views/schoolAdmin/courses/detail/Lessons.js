@@ -84,7 +84,14 @@ const LessonsTabs = () => {
           </Button>
         </Col>
       </Row>
-      {store.selectedCourse.courseSections.map((item) => {
+      {store
+        .selectedCourse
+        .courseSections
+        .slice()
+        .sort((a, b) => {
+          return parseInt(a.id) - parseInt(b.id);
+        })
+        .map((item) => {
        return (<Row>
           <Col md='12' sm='12'>
             <CardAction title={item.name} actions='collapse'>
@@ -110,7 +117,7 @@ const LessonsTabs = () => {
                     </Button>
                   </Col>
                 </Row>
-                {item.courseLessons.map((lesson, index2) => {
+                {item.courseLessons.slice().sort((a, b) => { return parseInt(a.id) - parseInt(b.id); }).map((lesson, index2) => {
                   return (
                     <div key={index2} className='d-flex mt-2'>
                       <div className='flex-shrink-0'>

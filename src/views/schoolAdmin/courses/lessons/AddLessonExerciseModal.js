@@ -32,7 +32,7 @@ import '@styles/react/libs/react-select/_react-select.scss'
 import { selectThemeColors } from '@utils'
 import { useDispatch } from 'react-redux'
 import { createLessonExercise } from './store'
-import { HelpCircle, X } from 'react-feather'
+import { HelpCircle, Plus, X } from 'react-feather'
 
 const defaultValues = {
   name: '',
@@ -55,21 +55,22 @@ const voiceRecordingDurationOptions = [
 ]
 
 const exerciseTypeOptions = [
-  { value: 'image', label: 'Картинка' },
+  { value: 'image', label: 'Pictures' },
   { value: 'gif', label: 'GIF' },
-  { value: 'video', label: 'Відео' },
-  { value: 'audio', label: 'Аудіо файл' },
-  { value: 'article', label: 'Стаття' },
-  { value: 'fill_in_gaps_from_box', label: 'Вставити пропущені слова з колонки' },
-  { value: 'word_order', label: 'Виставіть правильний порядок слів'},
-  { value: 'choose_correct_option', label: 'Виберіть правильне слово'},
-  { value: 'test', label: 'Тест' },
-  { value: 'pdf', label: 'PDF файл' },
+  { value: 'video', label: 'Video' },
+  { value: 'audio', label: 'Audio' },
+  { value: 'article', label: 'Article, Text or Writing' },
+  { value: 'fill_in_gaps_from_box', label: 'Fill in gaps from the box' },
+  { value: 'fill_in_gaps', label: 'Fill in the gaps' },
+  { value: 'word_order', label: 'Word order'},
+  { value: 'choose_correct_option', label: 'Choose the correct option'},
+  { value: 'test', label: 'Test' },
+  { value: 'pdf', label: 'PDF from Google Dive' },
   { value: 'notify', label: 'Підказка' },
-  { value: 'voice_recording', label: 'Запис аудіо' },
-  { value: 'external_link', label: 'Зовнішнє посилання' },
-  { value: 'wordwall_integration', label: 'Wordwall інтеграція' },
-  { value: 'quizlet_integration', label: 'Quizlet інтеграція' }
+  { value: 'voice_recording', label: 'Voice recording' },
+  { value: 'external_link', label: 'External link' },
+  { value: 'wordwall_integration', label: 'Wordwall' },
+  { value: 'quizlet_integration', label: 'Quizlet' }
 ]
 
 const AddLessonExerciseModal = (props) => {
@@ -104,8 +105,15 @@ const AddLessonExerciseModal = (props) => {
   const [articleText, setArticleText] = useState('')
 
   const [wordOrderText, setWordOrderText] = useState('')
+  const [wordOrderPropositions, setWordOrderPropositions] = useState([
+    {
+      index: 0,
+      text: ''
+    }
+  ])
 
   const [fillInGapsFromBoxText, setFillInGapsFromBoxText] = useState('')
+  const [fillInGapsText, setFillInGapsText] = useState('')
   const [chooseCorrectOptionText, setChooseCorrectOptionText] = useState('')
 
   const [voiceRecordingText, setVoiceRecordingText] = useState('')
@@ -143,10 +151,15 @@ const AddLessonExerciseModal = (props) => {
     setArticleHeading('')
     setArticleText('')
     setWordOrderText('')
+    setFillInGapsText('')
     setFillInGapsFromBoxText('')
     setChooseCorrectOptionText('')
     setVoiceRecordingText('')
     setVoiceRecordingDuration('30')
+    setWordOrderPropositions({
+      index: 0,
+      text: ''
+    })
     // imageFileInputRef.current = null
     // gifFileInputRef.current = null
   }
@@ -158,6 +171,37 @@ const AddLessonExerciseModal = (props) => {
     handleSubmit,
     formState: { errors }
   } = useForm({ defaultValues })
+
+  const addWordOrderProposition = () => {
+    const maxIndex = wordOrderPropositions.reduce((value, current) => {
+      return parseInt(current.index) > parseInt(value) ? parseInt(current.index) : parseInt(value);
+    }, 0)
+
+    setWordOrderPropositions(
+      wordOrderPropositions.concat([
+        {
+          index: parseInt(maxIndex + 1),
+          text: ''
+        }
+      ])
+    )
+  }
+
+  const removeWordOrderProposition = (index) => {
+    setWordOrderPropositions(wordOrderPropositions.filter((wp) => {
+      return parseInt(wp.index) !== parseInt(index)
+    }))
+  }
+
+  const changeWordOrderProposition = (index, text) => {
+    setWordOrderPropositions(wordOrderPropositions.map((wp) => {
+      if (parseInt(wp.index) === parseInt(index)) {
+        wp.text = text
+      }
+
+      return wp;
+    }))
+  }
 
   const onChangeImageFileInput = (e) => {
     const reader = new FileReader(),
@@ -222,6 +266,7 @@ const AddLessonExerciseModal = (props) => {
     const dataForCreate = {
       type: selectedExerciseType,
       name: data.name || null,
+      position: props.selectedPosition,
       data: {}
     }
 
@@ -269,6 +314,12 @@ const AddLessonExerciseModal = (props) => {
         }
       break
 
+      case 'fill_in_gaps':
+        dataForCreate.data = {
+          text: fillInGapsText
+        }
+      break
+
       case 'choose_correct_option':
         dataForCreate.data = {
           text: chooseCorrectOptionText
@@ -277,7 +328,7 @@ const AddLessonExerciseModal = (props) => {
 
       case 'word_order':
         dataForCreate.data = {
-          text: wordOrderText
+          propositions: wordOrderPropositions
         }
       break
 
@@ -362,6 +413,8 @@ const AddLessonExerciseModal = (props) => {
 
     props.closeCreateModal()
   }
+
+  console.log(wordOrderPropositions)
 
   return (
     <Fragment>
@@ -555,6 +608,32 @@ const AddLessonExerciseModal = (props) => {
               </Col>
             )}
 
+            {selectedExerciseType === 'fill_in_gaps' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='fillInGaps'>
+                  Текст вправи: <HelpCircle id="fillInGapsTooltip" size={16} />
+                  <UncontrolledTooltip placement='top' target='fillInGapsTooltip'>
+                    Напишіть текст. Слова і фрази, які потрібно заповнити, укладіть в квадратні дужки.
+                    <br />
+                    <br />
+                    <b>Приклад:</b>
+                    <br />
+                    I like [walking] in the park in the morning
+                  </UncontrolledTooltip>
+                </Label>
+                <Controller
+                  name='fillInGaps'
+                  control={control}
+                  render={({ field }) => (
+                    <Input {...field} id='fillInGaps' type="textarea" onChange={(e) => {
+                      setFillInGapsText(e.target.value)
+                    }} invalid={errors.fillInGaps && true} />
+                  )}
+                />
+                {errors.fillInGaps && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
             {selectedExerciseType === 'choose_correct_option' && (
               <Col xs={12}>
                 <Label className='form-label'  for='chooseOption'>
@@ -584,17 +663,61 @@ const AddLessonExerciseModal = (props) => {
             {selectedExerciseType === 'word_order' && (
               <Col xs={12}>
                 <Label className='form-label'  for='wordOrder'>
-                  Текст вправи: <HelpCircle id="wordOrderTooltip" size={16} />
+                Пропозиції: <HelpCircle id="wordOrderTooltip" size={16} />
                   <UncontrolledTooltip placement='top' target='wordOrderTooltip'>
                     Напишіть пропозиції і розділіть слова слешем. Слова автоматично перемішуються після збереження.
                     <br />
                     <br />
-                    <b>Приклад:</b>
+                    <b>Пропозиції:</b>
                     <br />
                     We/moved/to/California/last/summer.
                   </UncontrolledTooltip>
                 </Label>
-                <Controller
+
+                {
+                  wordOrderPropositions.map((wp, wpIndex, wpArray) => {
+                    return (
+                      <Row className='justify-content-between align-items-center'>
+                        <Col md={10} className='mb-md-0 mb-1'>
+                          <Input
+                            type='text'
+                            id={`word-order-proposition-${wp.index}`}
+                            placeholder='We/moved/to/California/last/summer'
+                            onChange={(e) => {
+                              changeWordOrderProposition(wp.index, e.target.value)
+                            }}
+                            value={wp.text}
+                          />
+                        </Col>
+                        {
+                          wpArray.length > 1 && (
+                            <Col md={2}>
+                              <Button color='danger' className='text-nowrap' onClick={() => removeWordOrderProposition(wp.index)} outline>
+                                <X size={14} />
+                              </Button>
+                            </Col>
+                          )
+                        }
+
+                        <Col sm={12}>
+                          <hr />
+                        </Col>
+                      </Row>
+                    )
+                  })
+                }
+
+                <Row>
+                  <Col sm={12}>
+                    <Button className='btn-icon' color='primary' onClick={() => addWordOrderProposition()}>
+                      <Plus size={14} />
+                      <span className='align-middle ms-25'>Додати елемент</span>
+                    </Button>
+                  </Col>
+                </Row>
+
+
+                {/* <Controller
                   name='wordOrder'
                   control={control}
                   render={({ field }) => (
@@ -603,7 +726,7 @@ const AddLessonExerciseModal = (props) => {
                     }} invalid={errors.wordOrder && true} />
                   )}
                 />
-                {errors.wordOrder && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                {errors.wordOrder && <FormFeedback>Поле заповнено невірно</FormFeedback>} */}
               </Col>
             )}
 

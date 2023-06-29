@@ -220,6 +220,10 @@ export default class ApiService {
     return axios.post(`/schoolAdmin/courses/${courseId}/lessons`, params)
   }
 
+  schoolAdminEditCourseLesson(courseId, courseLessonId, params) {
+    return axios.put(`/schoolAdmin/courses/${courseId}/lessons/${courseLessonId}`, params)
+  }
+
   schoolAdminDeleteCourseLesson(courseId, courseLessonId) {
     return axios.delete(`/schoolAdmin/courses/${courseId}/lessons/${courseLessonId}`)
   }
@@ -232,6 +236,10 @@ export default class ApiService {
     return axios.post(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections`, params)
   }
 
+  schoolAdminUpdateLessonSection(courseId, lessonId, sectionId, params) {
+    return axios.put(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}`, params)
+  }
+
   schoolAdminDeleteLessonSection(courseId, lessonId, sectionId) {
     return axios.delete(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}`)
   }
@@ -242,6 +250,14 @@ export default class ApiService {
 
   schoolAdminDeleteLessonExercise(courseId, lessonId, sectionId, exerciseId) {
     return axios.delete(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}/exercises/${exerciseId}`)
+  }
+
+  schoolAdminUpLessonExercise(courseId, lessonId, sectionId, exerciseId) {
+    return axios.put(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}/exercises/${exerciseId}/up`)
+  }
+
+  schoolAdminDownLessonExercise(courseId, lessonId, sectionId, exerciseId) {
+    return axios.put(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}/exercises/${exerciseId}/down`)
   }
 
   schoolAdminGetCourses(params) {
