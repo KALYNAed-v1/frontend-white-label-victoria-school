@@ -112,6 +112,25 @@ const AddLessonExerciseModal = (props) => {
     }
   ])
 
+  const [testQuestions, setTestQuestions] = useState([
+    {
+      index: 0,
+      question: '',
+      answers: [
+        {
+          index: 0,
+          answer: '',
+          isCorrect: false
+        },
+        {
+          index: 1,
+          answer: '',
+          isCorrect: false
+        }
+      ]
+    }
+  ])
+
   const [fillInGapsFromBoxText, setFillInGapsFromBoxText] = useState('')
   const [fillInGapsText, setFillInGapsText] = useState('')
   const [chooseCorrectOptionText, setChooseCorrectOptionText] = useState('')
@@ -175,6 +194,79 @@ const AddLessonExerciseModal = (props) => {
     formState: { errors },
     reset: resetForm
   } = useForm({ defaultValues })
+
+  const addTestQuestion = () => {
+    const maxIndex = testQuestions.reduce((value, current) => {
+      return parseInt(current.index) > parseInt(value) ? parseInt(current.index) : parseInt(value);
+    }, 0)
+
+    setTestQuestions(
+      testQuestions.concat([
+        {
+          index: parseInt(maxIndex + 1),
+          text: '',
+          answers: [
+            {
+              index: 0,
+              answer: '',
+              isCorrect: false
+            },
+            {
+              index: 1,
+              answer: '',
+              isCorrect: false
+            }
+          ]
+        }
+      ])
+    )
+  }
+
+  const addTestQuestionAnswer = (questionIndex) => {
+    const question = testQuestions.find((testQuestion) => testQuestion.index === questionIndex)
+
+    const maxIndex = question.answers.reduce((value, current) => {
+      return parseInt(current.index) > parseInt(value) ? parseInt(current.index) : parseInt(value);
+    }, 0)
+
+    question.answers.push({
+      index: maxIndex + 1,
+      answer: '',
+      isCorrect: false
+    },)
+
+    setTestQuestions(
+      testQuestions.map((q) => {
+        if (q.index === questionIndex) {
+          q = question;
+        }
+
+        return q;
+      })
+    )
+  }
+
+  const removeTestQuestionAnswer = (questionIndex, answerIndex) => {
+    const question = testQuestions.find((testQuestion) => testQuestion.index === questionIndex)
+
+    question.answers = question.answers.filter((answer) => answer.index !== answerIndex)
+
+    setTestQuestions(
+      testQuestions.map((q) => {
+        if (q.index === questionIndex) {
+          q = question;
+        }
+
+        return q;
+      })
+    )
+  }
+
+  const removeTestQuestion = (index) => {
+    setTestQuestions(testQuestions.filter((wp) => {
+      return parseInt(wp.index) !== parseInt(index)
+    }))
+  }
 
   const addWordOrderProposition = () => {
     const maxIndex = wordOrderPropositions.reduce((value, current) => {
@@ -418,7 +510,7 @@ const AddLessonExerciseModal = (props) => {
     props.closeCreateModal()
   }
 
-  console.log(wordOrderPropositions)
+  console.log(testQuestions)
 
   return (
     <Fragment>
@@ -480,11 +572,112 @@ const AddLessonExerciseModal = (props) => {
               </Col>
             )}
 
-            {/* {selectedExerciseType === 'test' && (
+            {selectedExerciseType === 'test' && (
               <Col xs={12}>
-                
+                <Label className='form-label'  for='test'>
+                Питання та відповіді: <HelpCircle id="testTooltip" size={16} />
+                  <UncontrolledTooltip placement='top' target='testTooltip'>
+                    Напишіть питання і відповіді. Визначте правильні відповіді галочками.
+                  </UncontrolledTooltip>
+                </Label>
+
+                {
+                  testQuestions.map((tq, tqIndex, tqArray) => {
+                    return (
+                      <Row className='justify-content-between align-items-center'>
+                        <Col md={tqArray.length > 1 ? 10 : 12} className='mb-md-0 mt-1'>
+                          <Input
+                            type='text'
+                            id={`test-question-${tq.index}`}
+                            placeholder=''
+                            onChange={(e) => {
+                              //changeWordOrderProposition(wp.index, e.target.value)
+                            }}
+                            value={tq.question}
+                            className='mb-2'
+                          />
+                        </Col>
+
+                        {
+                          tqArray.length > 1 && (
+                            <Col md={2}>
+                              <Button color='danger' className='text-nowrap mb-1' onClick={() => removeTestQuestion(tq.index)} outline>
+                                <X size={14} />
+                              </Button>
+                            </Col>
+                          )
+                        }
+
+                        <Col md={10}>
+                          <Label className='form-label'  for='test'>Відповіді:</Label>
+                          {tq.answers.map((answer, answerIndex, answerArr) => {
+
+                            return (
+                              
+                                
+                                <Row className='justify-content-between align-items-center'>
+                                  <Col md={1}>
+                                  <div className='form-check form-check-inline mt-1'>
+                                    <Input type='checkbox' id='basic-cb-unchecked' />
+                                  </div>
+                                  </Col>
+                                  <Col md={answerArr.length > 2 ? 9 : 11} className='mb-md-0 mt-1'>
+                                    <Input
+                                      type='text'
+                                      id={`test-question-answer-${answer.index}`}
+                                      placeholder=''
+                                      onChange={(e) => {
+                                        //changeWordOrderProposition(wp.index, e.target.value)
+                                      }}
+                                      value={answer.answer}
+                                    />
+                                  </Col>
+                                  {
+                                    answerArr.length > 2 && (
+                                      <Col md={2}>
+                                        <Button color='danger' className='text-nowrap mt-1' onClick={() => removeTestQuestionAnswer(tq.index, answer.index)} outline>
+                                          <X size={14} />
+                                        </Button>
+                                      </Col>
+                                    )
+                                  }
+                                </Row>
+                              
+                            );
+
+
+                          })}
+                          <Row className='justify-content-between align-items-center mt-1' style={{
+                            margin: 'auto',
+                            width: '50%'
+                          }}>
+                            <Col sm={12}>
+                              <Button className='btn-icon' color='primary' onClick={() => addTestQuestionAnswer(tq.index)}>
+                                <Plus size={14} />
+                                <span className='align-middle ms-25'>Додати відповідь</span>
+                              </Button>
+                            </Col>
+                          </Row>
+                        </Col>
+                          
+                        <Col sm={12}>
+                          <hr />
+                        </Col>
+                      </Row>
+                    )
+                  })
+                }
+
+                <Row>
+                  <Col sm={12}>
+                    <Button className='btn-icon' color='primary' onClick={() => addTestQuestion()}>
+                      <Plus size={14} />
+                      <span className='align-middle ms-25'>Додати запитання</span>
+                    </Button>
+                  </Col>
+                </Row>
               </Col>
-            )} */}
+            )}
 
             {selectedExerciseType === 'gif' && (
               <Col xs={12}>
