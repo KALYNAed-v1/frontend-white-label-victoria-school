@@ -1016,7 +1016,7 @@ const CourseLessonView = () => {
                               )} />
                             </span>
                             <Row>
-                              <img src={ exercise.data.article.image.url } />
+                              { exercise.data.article.image && <img src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
                                   <h4>{ exercise.data.article.heading }</h4>
                                 </Col>
@@ -1140,7 +1140,7 @@ const CourseLessonView = () => {
                               )} />
                             </span>
                             <Row>
-                              <img src={ exercise.data.article.image.url } />
+                              { exercise.data.article.image && <img src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
                                   <h4>{ exercise.data.article.heading }</h4>
                               </Col>
