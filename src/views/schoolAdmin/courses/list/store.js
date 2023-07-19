@@ -24,6 +24,11 @@ export const deleteCourse = createAsyncThunk('schoolAdmin/courses/deleteCourse',
   return id
 })
 
+export const changePosition = createAsyncThunk('schoolAdmin/courses/changePosition', async (data, { dispatch, getState }) => {
+  await useApi.schoolAdminChangePositionCourse(data)
+  await dispatch(getData(getState().schoolAdminCourses.params))
+})
+
 export const appUsersSlice = createSlice({
   name: 'schoolAdminCourses',
   initialState: {

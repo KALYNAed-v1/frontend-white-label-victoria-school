@@ -2,7 +2,7 @@ import axios from 'axios'
 
 export default class ApiService {
   constructor () {
-    axios.defaults.baseURL = 'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
+    axios.defaults.baseURL = 'http://localhost:3001' //'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
     axios.defaults.headers['Content-Type'] = 'application/json'
     // ** Request Interceptor
     axios.interceptors.request.use(
@@ -202,6 +202,10 @@ export default class ApiService {
 
   schoolAdminDeleteCourse(id) {
     return axios.delete(`/schoolAdmin/courses/${id}`)
+  }
+
+  schoolAdminChangePositionCourse(params) {
+    return axios.put(`/schoolAdmin/courses/change-position`, params)
   }
 
   schoolAdminCreateCourseSection(courseId, params) {

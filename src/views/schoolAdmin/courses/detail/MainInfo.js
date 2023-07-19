@@ -1,5 +1,5 @@
 // ** React Imports
-import { Fragment, useState } from 'react'
+import { Fragment, createRef, useState } from 'react'
 
 import { useForm, Controller } from 'react-hook-form'
 import 'cleave.js/dist/addons/cleave-phone.us'
@@ -16,6 +16,7 @@ import { useDispatch } from 'react-redux'
 import Select from 'react-select'
 import '@styles/react/libs/react-select/_react-select.scss'
 import { updateCourse } from './store'
+import EditCourseCropModal from './EditCourseCropModal'
 
 const statusOptions = [{ value: 'en', label: 'English' }]
 
@@ -36,51 +37,39 @@ const MainInfoTabs = ({ data }) => {
 
   // ** States
   const [cover, setCover] = useState(data.cover.originalUrl)
+  const [coverName, setCoverName] = useState('no-image.png')
+  const [coverMime, setCoverMime] = useState('image/png')
+
+  const [isCropModalOpened, setCropModalOpened] = useState(false)
+  const fileInput = createRef()
 
   const onChange = e => {
     const reader = new FileReader(),
-      files = e.target.files
+      files = e.target.files;
+
+    setCoverName(files[0].name)
+    setCoverMime(files[0].type)
+
     reader.onload = function () {
       setCover(reader.result)
+      setCropModalOpened(true)
     }
     reader.readAsDataURL(files[0])
   }
 
   const onSubmit = newData => {
-    if (Object.values(newData).every(field => field.length > 0)) {
-      dispatch(updateCourse({
-        courseId: data.id,
-        params: {
-          name: newData.name,
-          description: newData.description
-        }
-      }))
-
-      // useApi
-      //   .schoolAdminSettingsSetInfo(newData.firstName, newData.lastName, newData.email)
-      //   .then(res => {
-      //     dispatch(handleLogin({
-      //       user: res.data.data.user
-      //     }))
-          
-      //     toast.success('Дані успішно оновлено', {
-      //       duration: 5000
-      //     })
-      //   })
-      //   .catch(err => {
-      //     toast.error(err.response.data.message || err, {
-      //       duration: 5000
-      //     })
-      //   })
-    } else {
-      for (const key in newData) {
-        if (newData[key].length === 0) {
-          setError(key, {
-            type: 'manual'
-          })
+    dispatch(updateCourse({
+      courseId: data.id,
+      params: {
+        name: newData.name,
+        description: newData.description,
+        cover: {
+          content: cover,
+          mime: coverMime,
+          name: coverName
         }
       }
-    }
+    }))
   }
 
   const handleImgReset = () => {
@@ -102,10 +91,7 @@ const MainInfoTabs = ({ data }) => {
               <div>
                 <Button tag={Label} className='mb-75 me-75' size='sm' color='primary'>
                   Завантажити
-                  <Input type='file' onChange={onChange} hidden accept='image/*' />
-                </Button>
-                <Button className='mb-75' color='secondary' size='sm' outline onClick={handleImgReset}>
-                  Скинути
+                  <Input type='file' name='image' id='image' onChange={onChange} ref={fileInput} hidden accept='image/*' />
                 </Button>
                 <p className='mb-0'>Дозволені формати JPG, GIF або PNG. Максимальний розмір 800kB</p>
               </div>
@@ -162,6 +148,16 @@ const MainInfoTabs = ({ data }) => {
           </Form>
         </CardBody>
       </Card>
+      <EditCourseCropModal
+        isOpened={isCropModalOpened}
+        toggleModal={() => setCropModalOpened(!isCropModalOpened)}
+        image={cover}
+        applyCrop={(content, mime, name) => {
+          setCover(content)
+          setCoverMime(mime)
+          setCoverName(name)
+        }}
+      />
     </Fragment>
   )
 }

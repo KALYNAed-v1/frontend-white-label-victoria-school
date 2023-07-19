@@ -30,6 +30,12 @@ import AddLessonSectionModal from './AddLessonSectionModal'
 import AddLessonExerciseModal from './AddLessonExerciseModal'
 import EditLessonSectionModal from './EditLessonSectionModal'
 
+export const escapedNewLineToLineBreakTag = (string) => {
+  return string.split('\n').map((item, index) => {
+    return (index === 0) ? item : [<br key={index} />, item]
+  })
+}
+
 const MySwal = withReactContent(Swal)
 
 const CourseLessonView = () => {
@@ -494,6 +500,12 @@ const CourseLessonView = () => {
                     .selectedLesson
                     .lesson
                     .sections.find(section => section.id === store.selectedSection) && 
+
+                    store
+                    .selectedLesson
+                    .lesson
+                    .sections.find(section => section.id === store.selectedSection)
+                    .exercises &&
                     
                     store
                     .selectedLesson
@@ -955,9 +967,7 @@ const CourseLessonView = () => {
                           <Row>
                             <Alert color={exercise.data.notify.color}>
                               <div className='alert-body'>
-                                {exercise.data.notify.text}
-                                {' '}
-                              <Eye size={15} />
+                                {escapedNewLineToLineBreakTag(exercise.data.notify.text)}
                               </div>
                               
                             </Alert>
@@ -1016,13 +1026,13 @@ const CourseLessonView = () => {
                               )} />
                             </span>
                             <Row>
-                              { exercise.data.article.image && <img src={ exercise.data.article.image.url } /> }
+                              { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
                                   <h4>{ exercise.data.article.heading }</h4>
                                 </Col>
                                 <Col xs={12}>
-                                  <span style={{ textAlign: 'left', alignContent: 'flex-start' }}>
-                                  { exercise.data.article.text }
+                                  <span style={{ textAlign: 'left', alignContent: 'flex-start', whiteSpace: "pre-wrap" }}>
+                                  { escapedNewLineToLineBreakTag(exercise.data.article.text) }
                                   </span>
                                 </Col>
                               <div className='divider'>
@@ -1083,8 +1093,8 @@ const CourseLessonView = () => {
                                   <h4>{ exercise.data.article.heading }</h4>
                                 </Col>
                                 <Col xs={12}>
-                                  <span>
-                                  { exercise.data.article.text }
+                                  <span style={{ textAlign: 'left', alignContent: 'flex-start', whiteSpace: "pre-wrap" }}>
+                                  { escapedNewLineToLineBreakTag(exercise.data.article.text) }
                                   </span>
                                 </Col>
                               <div className='divider'>
@@ -1140,7 +1150,7 @@ const CourseLessonView = () => {
                               )} />
                             </span>
                             <Row>
-                              { exercise.data.article.image && <img src={ exercise.data.article.image.url } /> }
+                              { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
                                   <h4>{ exercise.data.article.heading }</h4>
                               </Col>
@@ -1405,7 +1415,7 @@ const CourseLessonView = () => {
                   })}
 
                   
-                  {store.selectedLesson.lesson.sections.find(section => section.id === store.selectedSection).exercises.length === 0 && (
+                  {store.selectedLesson.lesson.sections.find(section => section.id === store.selectedSection) && store.selectedLesson.lesson.sections.find(section => section.id === store.selectedSection).exercises.length === 0 && (
                     <Button 
                       color='primary'
                       outline

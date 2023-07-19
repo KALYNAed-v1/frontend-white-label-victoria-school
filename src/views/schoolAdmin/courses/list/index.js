@@ -9,7 +9,7 @@ import Courses from './Courses'
 
 // ** Store & Actions
 import { useDispatch, useSelector } from 'react-redux'
-import { getData, deleteCourse } from './store'
+import { getData, deleteCourse, changePosition } from './store'
 
 import CreateCourseModal from './CreateCourseModal'
 
@@ -59,6 +59,10 @@ const CoursesList = () => {
     })
   }
 
+  const changePositionHandle = (positions) => {
+    dispatch(changePosition({ positions }))
+  }
+
   return (
     <div className='app-user-list'>
       <Courses
@@ -66,6 +70,7 @@ const CoursesList = () => {
         dispatch={dispatch}
         getData={getData}
         deleteCourse={handleDeleteClick}
+        changePosition={changePositionHandle}
         openCreateModal={() => setShowCreateModal(true)}
         closeCreateModal={() => setShowCreateModal(false)}
       />

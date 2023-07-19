@@ -97,7 +97,18 @@ const LessonsTabs = () => {
             <CardAction title={item.name} actions='collapse'>
               <CardBody className='pt-0'>
                 <Row className='mb-1'>
-                  <Col md='12' sm='12'>
+                  <Col md='1' sm='1'>
+                    <div className='me-25'>
+                      <img className='rounded me-50' src={item.cover.originalUrl} alt='Generic placeholder image' height='100' width='100' />
+                    </div>
+                  </Col>
+                  
+                  <Col
+                    style={{
+                      marginTop: 25,
+                      marginLeft: 50,
+                    }}
+                  >
                     <Button className='me-1' color='primary' onClick={() => {
                       setSelectedSection(item.id)
                       setShowCreateLessonModal(true)
@@ -117,6 +128,7 @@ const LessonsTabs = () => {
                     </Button>
                   </Col>
                 </Row>
+                <hr />
                 {item.courseLessons.slice().sort((a, b) => { return parseInt(a.id) - parseInt(b.id); }).map((lesson, index2) => {
                   return (
                     <div key={index2} className='d-flex mt-2'>
