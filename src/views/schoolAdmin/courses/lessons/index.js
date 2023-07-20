@@ -197,7 +197,7 @@ const CourseLessonView = () => {
     return (parts)
   }
 
-  const renderFillInGaps = (exercise, exerciseIndex) => {
+  const renderFillInGaps = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
         {exercise.name && exercise.name !== '' && (
@@ -206,7 +206,23 @@ const CourseLessonView = () => {
           </span>
         )}
         <span className='d-block text-end mb-1'>
-          
+          {exerciseNativeIndex !== 0 && (
+            <ArrowUp size={16} onClick={() => handeUpExercise(
+              store.selectedLesson.lesson.courseId,
+              store.selectedLesson.lesson.id,
+              store.selectedSection,
+              exercise.id
+            )} />
+          )}
+
+          {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
+            <ArrowDown size={16} onClick={() => handeDownExercise(
+              store.selectedLesson.lesson.courseId,
+              store.selectedLesson.lesson.id,
+              store.selectedSection,
+              exercise.id
+            )} />
+          )}
           <X size={16} onClick={() => handleDeleteLessonExerciseClick(
             store.selectedLesson.lesson.courseId,
             store.selectedLesson.lesson.id,
@@ -247,10 +263,7 @@ const CourseLessonView = () => {
   }
 
   const renderFillInGapsFromBoxSentences = (data) => {
-    console.log(data)
     const sentences = data.text.split('\n')
-
-    console.log(sentences)
 
     return sentences.map((sentence) => renderFillInGapsFromBoxInline(renderFillInGapsFromBoxSentence(data, sentence)))
   }
@@ -317,7 +330,7 @@ const CourseLessonView = () => {
     return (parts)
   }
 
-  const renderFillInGapsFromBox = (exercise, exerciseIndex) => {
+  const renderFillInGapsFromBox = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
         {exercise.name && exercise.name !== '' && (
@@ -326,7 +339,23 @@ const CourseLessonView = () => {
           </span>
         )}
         <span className='d-block text-end mb-1'>
-          
+          {exerciseNativeIndex !== 0 && (
+            <ArrowUp size={16} onClick={() => handeUpExercise(
+              store.selectedLesson.lesson.courseId,
+              store.selectedLesson.lesson.id,
+              store.selectedSection,
+              exercise.id
+            )} />
+          )}
+
+          {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
+            <ArrowDown size={16} onClick={() => handeDownExercise(
+              store.selectedLesson.lesson.courseId,
+              store.selectedLesson.lesson.id,
+              store.selectedSection,
+              exercise.id
+            )} />
+          )}
           <X size={16} onClick={() => handleDeleteLessonExerciseClick(
             store.selectedLesson.lesson.courseId,
             store.selectedLesson.lesson.id,
@@ -358,7 +387,7 @@ const CourseLessonView = () => {
     )
   }
 
-  const renderChooseCorrectOption = (exercise, exerciseIndex) => {
+  const renderChooseCorrectOption = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
         {exercise.name && exercise.name !== '' && (
@@ -367,7 +396,23 @@ const CourseLessonView = () => {
           </span>
         )}
         <span className='d-block text-end mb-1'>
-          
+          {exerciseNativeIndex !== 0 && (
+            <ArrowUp size={16} onClick={() => handeUpExercise(
+              store.selectedLesson.lesson.courseId,
+              store.selectedLesson.lesson.id,
+              store.selectedSection,
+              exercise.id
+            )} />
+          )}
+
+          {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
+            <ArrowDown size={16} onClick={() => handeDownExercise(
+              store.selectedLesson.lesson.courseId,
+              store.selectedLesson.lesson.id,
+              store.selectedSection,
+              exercise.id
+            )} />
+          )}
           <X size={16} onClick={() => handleDeleteLessonExerciseClick(
             store.selectedLesson.lesson.courseId,
             store.selectedLesson.lesson.id,
@@ -416,8 +461,6 @@ const CourseLessonView = () => {
     let parts = (sentence.text + '[end]').split('$select');
 
     parts = parts.map((part) => part.trim()).map((part) => {
-      console.log(part, part === '')
-
       if (part.includes('[end]')) {
         return (
           <Fragment>
@@ -430,8 +473,6 @@ const CourseLessonView = () => {
       counter++;
 
       const options = sentence.words[counter].words;
-
-      console.log(options)
 
       return (
         <Fragment>
@@ -850,7 +891,7 @@ const CourseLessonView = () => {
 
                           <div className='d-flex p-1 border'>
                             <span>
-                              {exercise.data.audio.script}
+                              {exercise.data.audio.script && escapedNewLineToLineBreakTag(exercise.data.audio.script)}
                             </span>
                           </div>
                           <div className='divider'>
@@ -1236,15 +1277,15 @@ const CourseLessonView = () => {
                     }
 
                     if (exercise.type === 'fill_in_gaps_from_box') {
-                      return renderFillInGapsFromBox(exercise, exerciseNativeIndex)
+                      return renderFillInGapsFromBox(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'fill_in_gaps') {
-                     return renderFillInGaps(exercise, exerciseIndex)
+                     return renderFillInGaps(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'choose_correct_option') {
-                      return renderChooseCorrectOption(exercise, exerciseIndex)
+                      return renderChooseCorrectOption(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                       
                     }
 
