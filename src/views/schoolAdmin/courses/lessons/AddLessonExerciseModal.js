@@ -63,6 +63,7 @@ const exerciseTypeOptions = [
   { value: 'fill_in_gaps_from_box', label: 'Fill in gaps from the box' },
   { value: 'fill_in_gaps', label: 'Fill in the gaps' },
   { value: 'word_order', label: 'Word order'},
+  { value: 'match_the_words', label: 'Match the words'},
   { value: 'choose_correct_option', label: 'Choose the correct option'},
   { value: 'test', label: 'Test' },
   { value: 'pdf', label: 'PDF from Google Dive' },
@@ -131,6 +132,23 @@ const AddLessonExerciseModal = (props) => {
     }
   ])
 
+  const [matchTheWords, setMatchTheWords] = useState([
+    {
+      index: 0,
+      words: {
+        left: '',
+        right: ''
+      }
+    }, 
+    {
+      index: 1,
+      words: {
+        left: '',
+        right: ''
+      }
+    }
+  ])
+
   const [fillInGapsFromBoxText, setFillInGapsFromBoxText] = useState('')
   const [fillInGapsText, setFillInGapsText] = useState('')
   const [chooseCorrectOptionText, setChooseCorrectOptionText] = useState('')
@@ -179,6 +197,22 @@ const AddLessonExerciseModal = (props) => {
       index: 0,
       text: ''
     })
+    setMatchTheWords([
+      {
+        index: 0,
+        words: {
+          left: '',
+          right: ''
+        }
+      }, 
+      {
+        index: 1,
+        words: {
+          left: '',
+          right: ''
+        }
+      }
+    ])
     resetForm({
       name: ''
     })
@@ -194,6 +228,40 @@ const AddLessonExerciseModal = (props) => {
     formState: { errors },
     reset: resetForm
   } = useForm({ defaultValues })
+
+  const addMatchTheWords = () => {
+    const maxIndex = matchTheWords.reduce((value, current) => {
+      return parseInt(current.index) > parseInt(value) ? parseInt(current.index) : parseInt(value);
+    }, 0)
+
+    setMatchTheWords(
+      matchTheWords.concat([
+        {
+          index: parseInt(maxIndex + 1),
+          words: {
+            left: '',
+            right: ''
+          }
+        }
+      ])
+    )
+  }
+
+  const removeMatchTheWords = (index) => {
+    setMatchTheWords(matchTheWords.filter((wp) => {
+      return parseInt(wp.index) !== parseInt(index)
+    }))
+  }
+
+  const changeMatchTheWords = (index, type, value) => {
+    setMatchTheWords(matchTheWords.map((mtw) => {
+      if (parseInt(mtw.index) === parseInt(index)) {
+        mtw.words[type] = value;
+      }
+
+      return mtw;
+    }))
+  }
 
   const addTestQuestion = () => {
     const maxIndex = testQuestions.reduce((value, current) => {
@@ -428,6 +496,10 @@ const AddLessonExerciseModal = (props) => {
         }
       break
 
+      case 'match_the_words':
+        dataForCreate.data = matchTheWords
+      break
+
       case 'notify':
         dataForCreate.data = {
           text: notifyText,
@@ -642,7 +714,6 @@ const AddLessonExerciseModal = (props) => {
                                     )
                                   }
                                 </Row>
-                              
                             );
 
 
@@ -673,6 +744,72 @@ const AddLessonExerciseModal = (props) => {
                     <Button className='btn-icon' color='primary' onClick={() => addTestQuestion()}>
                       <Plus size={14} />
                       <span className='align-middle ms-25'>Додати запитання</span>
+                    </Button>
+                  </Col>
+                </Row>
+              </Col>
+            )}
+
+            {selectedExerciseType === 'match_the_words' && (
+              <Col xs={12}>
+                <Label className='form-label' for='match-the-words'>
+                Слова для зіставлення: <HelpCircle id="match-the-words" size={16} />
+                  <UncontrolledTooltip placement='top' target='match-the-words'>
+                    Напишіть початок і кінець фрази (або пари слів) в одному рядку. Після збереження вони автоматично перемішуються.
+                  </UncontrolledTooltip>
+                </Label>
+
+                {
+                  matchTheWords.map((mtw, mtwIndex, mtwArray) => {
+                    return (
+                      <Row className='justify-content-between align-items-center'>
+                        <Col md={mtwArray.length > 2 ? 10 : 12} className='row mb-md-0 mt-2'>
+                            <Col md={mtwArray.length > 2 ? 5 : 6}>
+                              <Input
+                                type='text'
+                                id={`match-the-words-left-${mtw.index}`}
+                                placeholder=''
+                                onChange={(e) => {
+                                  changeMatchTheWords(mtw.index, 'left', e.target.value)
+                                }}
+                                value={mtw.words.left}
+                                
+                              />
+                              </Col>
+                              <Col md={mtwArray.length > 2 ? 5 : 6}>
+                                <Input
+                                  type='text'
+                                  id={`match-the-words-right-${mtw.index}`}
+                                  placeholder=''
+                                  onChange={(e) => {
+                                    changeMatchTheWords(mtw.index, 'right', e.target.value)
+                                  }}
+                                  value={mtw.words.right}
+                                  
+                                />
+                              </Col>
+                            
+
+                        {
+                          mtwArray.length > 2 && (
+                            <Col md={2}>
+                              <Button color='danger' className='text-nowrap mb-1' onClick={() => removeMatchTheWords(mtw.index)} outline>
+                                <X size={14} />
+                              </Button>
+                            </Col>
+                          )
+                        }
+                        </Col>
+                      </Row>
+                    )
+                  })
+                }
+
+                <Row className='mt-2'>
+                  <Col sm={12}>
+                    <Button className='btn-icon' color='primary' onClick={() => addMatchTheWords()}>
+                      <Plus size={14} />
+                      <span className='align-middle ms-25'>Додати співвідношення</span>
                     </Button>
                   </Col>
                 </Row>

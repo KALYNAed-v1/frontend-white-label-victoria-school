@@ -53,20 +53,35 @@ export const setActiveCourseLessonSection = createAsyncThunk('schoolAdmin/course
 export const adminSchoolCourseLessonSlice = createSlice({
   name: 'schoolAdminCoursesLessonDetail',
   initialState: {
+    isLoading: true,
     selectedLesson: null,
     selectedSection: null
   },
   reducers: {},
   extraReducers: builder => {
     builder
+      .addCase(getCourseLesson.pending, (state, action) => {
+        state.isLoading = true
+      })
       .addCase(getCourseLesson.fulfilled, (state, action) => {
+        state.isLoading = false
         state.selectedLesson = action.payload
         
         if (!state.selectedSection) {
           state.selectedSection = action.payload.lesson.sections.length > 0 ? action.payload.lesson.sections[0].id : null
+        } else {
+          const isSectionExist = action.payload.lesson.sections.length > 0 && action.payload.lesson.sections.find(s => s.id === state.selectedSection) !== undefined
+
+          if (!isSectionExist) {
+            state.selectedSection = action.payload.lesson.sections.length > 0 ? action.payload.lesson.sections[0].id : null
+          }
         }
       })
+      .addCase(setActiveCourseLessonSection.pending, (state, action) => {
+        state.isLoading = true
+      })
       .addCase(setActiveCourseLessonSection.fulfilled, (state, action) => {
+        state.isLoading = false
         state.selectedSection = action.payload
       })
   }

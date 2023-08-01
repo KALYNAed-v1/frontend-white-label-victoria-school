@@ -3,6 +3,7 @@ import React, { Fragment, useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import * as uuid from 'uuid'
 import toast from 'react-hot-toast'
+import LineTo, { SteppedLineTo } from 'react-lineto';
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
@@ -15,9 +16,10 @@ import ReactPlayer from 'react-player'
 import AudioPlayer from 'react-h5-audio-player'
 
 import { selectThemeColors } from '@utils'
+import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 // ** Reactstrap Imports
-import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip } from 'reactstrap'
+import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle } from 'reactstrap'
 import { deleteLessonExercise, deleteLessonSection, getCourseLesson, setActiveCourseLessonSection } from './store'
 
 import useApi from '@src/api'
@@ -60,6 +62,24 @@ const CourseLessonView = () => {
       lessonId: id
     }))
   }, [dispatch])
+
+  if (store.isLoading) {
+    return (
+      <div className='invoice-add-wrapper'>
+        <Row className='invoice-add'>
+          <Col xl={8} md={8} sm={12}>
+            <Fragment>
+              <Card className='invoice-preview-card'>
+                <CardBody className='invoice-padding'>
+                  <Spinner />
+                </CardBody>
+              </Card>
+            </Fragment>
+          </Col>
+        </Row>
+      </div>
+    )
+  }
 
 
   const handeUpExercise = (courseId, lessonId, sectionId, exerciseId) => {
@@ -197,6 +217,89 @@ const CourseLessonView = () => {
     return (parts)
   }
 
+  const renderMatchTheWords = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+          </span>
+        )}
+        <span className='d-block text-end mb-1'>
+          {exerciseNativeIndex !== 0 && (
+            <ArrowUp size={16} onClick={() => handeUpExercise(
+              store.selectedLesson.lesson.courseId,
+              store.selectedLesson.lesson.id,
+              store.selectedSection,
+              exercise.id
+            )} />
+          )}
+
+          {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
+            <ArrowDown size={16} onClick={() => handeDownExercise(
+              store.selectedLesson.lesson.courseId,
+              store.selectedLesson.lesson.id,
+              store.selectedSection,
+              exercise.id
+            )} />
+          )}
+          <X size={16} onClick={() => handleDeleteLessonExerciseClick(
+            store.selectedLesson.lesson.courseId,
+            store.selectedLesson.lesson.id,
+            store.selectedSection,
+            exercise.id
+          )} />
+        </span>
+        
+          <Row>
+            {exercise.data.match_the_words.map((word) => {
+              return (
+                <Fragment>
+                  <Col md={12} className='row' style={{alignItems: 'center'}}>
+                    <Col md='6' xl='6'>
+                      <Card className={`bg-transparent border-success shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-left`}>
+                        <CardBody>
+                          <CardTitle tag='h6'>{word.words.left}</CardTitle>
+                        </CardBody>
+                      </Card>
+                    </Col>
+                    <Col md='6' xl='6'>
+                      <Card className={`bg-transparent border-success shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-right`}>
+                        <CardBody>
+                          <CardTitle tag='h6'>{word.words.right}</CardTitle>
+                        </CardBody>
+                      </Card>
+                    </Col>
+                    <LineTo fromAnchor="right" delay="0"
+                    borderColor='#28c76f'
+                        toAnchor="left"
+                        block="true"
+                        orientation="h" from={`match-the-words-${exerciseNativeIndex}-${word.index}-left`} to={`match-the-words-${exerciseNativeIndex}-${word.index}-right`} />
+                  </Col>
+                </Fragment>
+              )
+            })}
+          </Row>
+          
+          <div className='divider'>
+            <div className='divider-text'>
+            <Button
+              color='primary'
+              outline
+              onClick={() => {
+                setSelectedPosition(exerciseNativeIndex + 1)
+                setShowCreateExerciseModal(true) 
+              }}
+            >
+              <Plus size={12} />
+            </Button>
+            </div>
+          </div>
+        
+      </Fragment>
+    )
+  }
+
   const renderFillInGaps = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
@@ -241,7 +344,7 @@ const CourseLessonView = () => {
               color='primary'
               outline
               onClick={() => {
-                setSelectedPosition(exerciseIndex)
+                setSelectedPosition(exerciseNativeIndex + 1)
                 setShowCreateExerciseModal(true) 
               }}
             >
@@ -374,7 +477,7 @@ const CourseLessonView = () => {
               color='primary'
               outline
               onClick={() => {
-                setSelectedPosition(exerciseIndex)
+                setSelectedPosition(exerciseNativeIndex + 1)
                 setShowCreateExerciseModal(true) 
               }}
             >
@@ -431,7 +534,7 @@ const CourseLessonView = () => {
                 color='primary'
                 outline
                 onClick={() => {
-                  setSelectedPosition(exerciseIndex)
+                  setSelectedPosition(exerciseNativeIndex + 1)
                   setShowCreateExerciseModal(true) 
                 }}
               >
@@ -1286,7 +1389,10 @@ const CourseLessonView = () => {
 
                     if (exercise.type === 'choose_correct_option') {
                       return renderChooseCorrectOption(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
-                      
+                    }
+
+                    if (exercise.type === 'match_the_words') {
+                      return renderMatchTheWords(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'word_order') {
