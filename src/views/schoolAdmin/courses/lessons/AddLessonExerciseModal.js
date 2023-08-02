@@ -45,6 +45,11 @@ const articleTypes = [
   { value: 'custom_text', label: 'Написання' }
 ]
 
+const trueFalseSelectOptions = [
+  { value: 1, label: 'Правильно' },
+  { value: 0, label: 'Неправильно' },
+]
+
 const voiceRecordingDurationOptions = [
   { value: '30', label: '00:30' },
   { value: '60', label: '01:00' },
@@ -65,13 +70,16 @@ const exerciseTypeOptions = [
   { value: 'word_order', label: 'Word order'},
   { value: 'match_the_words', label: 'Match the words'},
   { value: 'choose_correct_option', label: 'Choose the correct option'},
+  { value: 'true_false', label: 'True/False' },
   { value: 'test', label: 'Test' },
   { value: 'pdf', label: 'PDF from Google Dive' },
   { value: 'notify', label: 'Підказка' },
   { value: 'voice_recording', label: 'Voice recording' },
   { value: 'external_link', label: 'External link' },
   { value: 'wordwall_integration', label: 'Wordwall' },
-  { value: 'quizlet_integration', label: 'Quizlet' }
+  { value: 'quizlet_integration', label: 'Quizlet' },
+  { value: 'miro_integration', label: 'Miro' },
+  { value: 'learningapps_integration', label: 'LearningApps.org' }
 ]
 
 const AddLessonExerciseModal = (props) => {
@@ -94,6 +102,8 @@ const AddLessonExerciseModal = (props) => {
   const [pdfUrl, setPdfUrl] = useState(null)
   const [wordwallUrl, setWordwallUrl] = useState(null)
   const [quizletLink, setQuizletLink] = useState(null)
+  const [learningAppsLink, setLearningAppsLink] = useState(null)
+  const [miroLink, setMiroLink] = useState(null)
 
   const [notifyText, setNotifyText] = useState(null)
   const [notifyColor, setNotifyColor] = useState('primary')
@@ -149,6 +159,14 @@ const AddLessonExerciseModal = (props) => {
     }
   ])
 
+  const [trueFalse, setTrueFalse] = useState([
+    {
+      index: 0,
+      sentence: '',
+      state: 1
+    }
+  ])
+
   const [fillInGapsFromBoxText, setFillInGapsFromBoxText] = useState('')
   const [fillInGapsText, setFillInGapsText] = useState('')
   const [chooseCorrectOptionText, setChooseCorrectOptionText] = useState('')
@@ -176,6 +194,8 @@ const AddLessonExerciseModal = (props) => {
     setAudioScript(null)
     setVideoUrl(null)
     setQuizletLink(null)
+    setLearningAppsLink(null)
+    setMiroLink(null)
     setExternalLinkUrl(null)
     setPdfUrl(null)
     setWordwallUrl(null)
@@ -213,6 +233,13 @@ const AddLessonExerciseModal = (props) => {
         }
       }
     ])
+    setTrueFalse([
+      {
+        index: 0,
+        sentence: '',
+        state: 1
+      }
+    ])
     resetForm({
       name: ''
     })
@@ -228,6 +255,38 @@ const AddLessonExerciseModal = (props) => {
     formState: { errors },
     reset: resetForm
   } = useForm({ defaultValues })
+
+  const addTrueFalse = () => {
+    const maxIndex = trueFalse.reduce((value, current) => {
+      return parseInt(current.index) > parseInt(value) ? parseInt(current.index) : parseInt(value);
+    }, 0)
+
+    setTrueFalse(
+      trueFalse.concat([
+        {
+          index: parseInt(maxIndex + 1),
+          sentence: '',
+          state: 1
+        }
+      ])
+    )
+  }
+
+  const removeTrueFalse = (index) => {
+    setTrueFalse(trueFalse.filter((wp) => {
+      return parseInt(wp.index) !== parseInt(index)
+    }))
+  }
+
+  const changeTrueFalse = (index, type, value) => {
+    setTrueFalse(trueFalse.map((tf) => {
+      if (parseInt(tf.index) === parseInt(index)) {
+        tf[type] = value;
+      }
+
+      return tf;
+    }))
+  }
 
   const addMatchTheWords = () => {
     const maxIndex = matchTheWords.reduce((value, current) => {
@@ -500,6 +559,10 @@ const AddLessonExerciseModal = (props) => {
         dataForCreate.data = matchTheWords
       break
 
+      case 'true_false':
+        dataForCreate.data = trueFalse
+      break
+
       case 'notify':
         dataForCreate.data = {
           text: notifyText,
@@ -522,6 +585,18 @@ const AddLessonExerciseModal = (props) => {
       case 'quizlet_integration':
         dataForCreate.data = {
           quizletLink: quizletLink.includes('/embed') ? quizletLink : `${quizletLink}/embed`.replace('//', '/')
+        }
+      break
+
+      case 'learningapps_integration':
+        dataForCreate.data = {
+          learningappsLink: learningAppsLink
+        }
+      break
+
+      case 'miro_integration':
+        dataForCreate.data = {
+          miroLink: miroLink
         }
       break
 
@@ -581,8 +656,6 @@ const AddLessonExerciseModal = (props) => {
 
     props.closeCreateModal()
   }
-
-  console.log(testQuestions)
 
   return (
     <Fragment>
@@ -744,6 +817,74 @@ const AddLessonExerciseModal = (props) => {
                     <Button className='btn-icon' color='primary' onClick={() => addTestQuestion()}>
                       <Plus size={14} />
                       <span className='align-middle ms-25'>Додати запитання</span>
+                    </Button>
+                  </Col>
+                </Row>
+              </Col>
+            )}
+
+            {selectedExerciseType === 'true_false' && (
+              <Col xs={12}>
+                <Label className='form-label' for='true-false'>
+                  Твердження: <HelpCircle id="true-false" size={16} />
+                  <UncontrolledTooltip placement='top' target='true-false'>
+                    Додайте затвердження і відзначте правильний статус: правильно, неправильно.
+                  </UncontrolledTooltip>
+                </Label>
+
+                {
+                  trueFalse.map((tf, tfIndex, tfArray) => {
+                    return (
+                      <Row className='justify-content-between align-items-center'>
+                        <Col md={12} className='row mb-md-0 mt-2'>
+                          <Col md={4}>
+                            <Select
+                              id='type'
+                              isClearable={false}
+                              className='react-select'
+                              classNamePrefix='select'
+                              options={trueFalseSelectOptions}
+                              theme={selectThemeColors}
+                              defaultValue={trueFalseSelectOptions[0]}
+                              value={trueFalseSelectOptions.find((tfso) => parseInt(tfso.value) === parseInt(tf.state))}
+                              onChange={(data) => {
+                                changeTrueFalse(tf.index, 'state', data.value)
+                              }}
+                            />
+                          </Col>
+                          <Col md={tfArray.length > 1 ? 6 : 8}>
+                            <Input
+                              type='text'
+                              id={`true-false-${tf.index}`}
+                              placeholder=''
+                              onChange={(e) => {
+                                changeTrueFalse(tf.index, 'sentence', e.target.value)
+                              }}
+                              value={tf.sentence}
+                            />
+                          </Col>
+                            
+
+                          {
+                            tfArray.length > 1 && (
+                              <Col md={2}>
+                                <Button color='danger' className='text-nowrap mb-1' onClick={() => removeTrueFalse(tf.index)} outline>
+                                  <X size={14} />
+                                </Button>
+                              </Col>
+                            )
+                          }
+                        </Col>
+                      </Row>
+                    )
+                  })
+                }
+
+                <Row className='mt-2'>
+                  <Col sm={12}>
+                    <Button className='btn-icon' color='primary' onClick={() => addTrueFalse()}>
+                      <Plus size={14} />
+                      <span className='align-middle ms-25'>Додати твердження</span>
                     </Button>
                   </Col>
                 </Row>
@@ -1157,6 +1298,42 @@ const AddLessonExerciseModal = (props) => {
                   )}
                 />
                 {errors.quizlet_integration && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'miro_integration' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='miro_integration'>
+                  Посилання на Miro:
+                </Label>
+                <Controller
+                  name='miro_integration'
+                  control={control}
+                  render={({ field }) => (
+                    <Input {...field} id='miro_integration' type="text" onChange={(e) => {
+                      setMiroLink(e.target.value)
+                    }} invalid={errors.miro_integration && true} />
+                  )}
+                />
+                {errors.miro_integration && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'learningapps_integration' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='learningapps_integration'>
+                  Посилання на LearningApps.org:
+                </Label>
+                <Controller
+                  name='learningapps_integration'
+                  control={control}
+                  render={({ field }) => (
+                    <Input {...field} id='learningapps_integration' type="text" onChange={(e) => {
+                      setLearningAppsLink(e.target.value)
+                    }} invalid={errors.learningapps_integration && true} />
+                  )}
+                />
+                {errors.learningapps_integration && <FormFeedback>Поле заповнено невірно</FormFeedback>}
               </Col>
             )}
 

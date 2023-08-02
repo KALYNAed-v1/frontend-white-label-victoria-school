@@ -217,6 +217,88 @@ const CourseLessonView = () => {
     return (parts)
   }
 
+  const renderTrueFalse = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+          </span>
+        )}
+        <span className='d-block text-end mb-1'>
+          {exerciseNativeIndex !== 0 && (
+            <ArrowUp size={16} onClick={() => handeUpExercise(
+              store.selectedLesson.lesson.courseId,
+              store.selectedLesson.lesson.id,
+              store.selectedSection,
+              exercise.id
+            )} />
+          )}
+
+          {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
+            <ArrowDown size={16} onClick={() => handeDownExercise(
+              store.selectedLesson.lesson.courseId,
+              store.selectedLesson.lesson.id,
+              store.selectedSection,
+              exercise.id
+            )} />
+          )}
+          <X size={16} onClick={() => handleDeleteLessonExerciseClick(
+            store.selectedLesson.lesson.courseId,
+            store.selectedLesson.lesson.id,
+            store.selectedSection,
+            exercise.id
+          )} />
+        </span>
+        
+          <Row>
+            {exercise.data.true_false.map((prediction, i) => {
+              return (
+                <Fragment>
+                  <span className='d-block text-start'>
+                    <h5>{i+1}. {prediction.sentence}</h5>
+                  </span>
+
+                  <Row className='justify-content-around mt-1'>
+                    <Col md={4}>
+                      <Card className={`bg-transparent justify-content-center border-${parseInt(prediction.state) === 1 ? 'success' : 'secondary'} shadow-none`}>
+                        <CardBody>
+                          <CardTitle className="" tag='span'>Правильно</CardTitle>
+                        </CardBody>
+                      </Card>
+                    </Col>
+                    <Col md={4}>
+                      <Card className={`bg-transparent border-${parseInt(prediction.state) === 0 ? 'success' : 'secondary'} shadow-none`}>
+                        <CardBody>
+                          <CardTitle tag='span'>Неправильно</CardTitle>
+                        </CardBody>
+                      </Card>
+                    </Col>
+                  </Row>
+                </Fragment>
+              )
+            })}
+          </Row>
+          
+          <div className='divider'>
+            <div className='divider-text'>
+            <Button
+              color='primary'
+              outline
+              onClick={() => {
+                setSelectedPosition(exerciseNativeIndex + 1)
+                setShowCreateExerciseModal(true) 
+              }}
+            >
+              <Plus size={12} />
+            </Button>
+            </div>
+          </div>
+        
+      </Fragment>
+    )
+  }
+
   const renderMatchTheWords = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
@@ -950,6 +1032,116 @@ const CourseLessonView = () => {
                       )
                     }
 
+                    if (exercise.type === 'learningapps_integration') {
+                      return (
+                        <Fragment>
+                          {exercise.name && exercise.name !== '' && (
+                            <span className='d-block text-start'>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                            </span>
+                          )}
+                         <span className='d-block text-end mb-1'>
+                            {exerciseNativeIndex !== 0 && (
+                              <ArrowUp size={16} onClick={() => handeUpExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+
+                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                              <ArrowDown size={16} onClick={() => handeDownExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
+                              store.selectedLesson.lesson.courseId,
+                              store.selectedLesson.lesson.id,
+                              store.selectedSection,
+                              exercise.id
+                            )} />
+                          </span>
+                          <Row>
+                            <iframe src={exercise.data.learningapps_integration.url} style={{border:'0px', width:'100%', height:'500px'}} allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
+                            
+                            <div className='divider'>
+                              <div className='divider-text'>
+                              <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
+                                <Plus size={12} />
+                              </Button>
+                              </div>
+                            </div>
+                          </Row>
+                        </Fragment>
+                      )
+                    }
+
+                    if (exercise.type === 'miro_integration') {
+                      return (
+                        <Fragment>
+                          {exercise.name && exercise.name !== '' && (
+                            <span className='d-block text-start'>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                            </span>
+                          )}
+                         <span className='d-block text-end mb-1'>
+                            {exerciseNativeIndex !== 0 && (
+                              <ArrowUp size={16} onClick={() => handeUpExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+
+                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
+                              <ArrowDown size={16} onClick={() => handeDownExercise(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                store.selectedSection,
+                                exercise.id
+                              )} />
+                            )}
+                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
+                              store.selectedLesson.lesson.courseId,
+                              store.selectedLesson.lesson.id,
+                              store.selectedSection,
+                              exercise.id
+                            )} />
+                          </span>
+                          <Row>
+                            <iframe width="768" height="432" src={exercise.data.miro_integration.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
+                            
+                            <div className='divider'>
+                              <div className='divider-text'>
+                              <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  setShowCreateExerciseModal(true) 
+                                }}
+                              >
+                                <Plus size={12} />
+                              </Button>
+                              </div>
+                            </div>
+                          </Row>
+                        </Fragment>
+                      )
+                    }
+
                     if (exercise.type === 'audio') {
                       return (
                         <Fragment>
@@ -1393,6 +1585,10 @@ const CourseLessonView = () => {
 
                     if (exercise.type === 'match_the_words') {
                       return renderMatchTheWords(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'true_false') {
+                      return renderTrueFalse(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'word_order') {
