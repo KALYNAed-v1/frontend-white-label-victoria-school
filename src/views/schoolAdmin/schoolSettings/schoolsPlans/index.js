@@ -3,10 +3,10 @@ import Table from './Table'
 // ** Styles
 import '@styles/react/apps/app-users.scss'
 
-const ScoolsPlansList = () => {
+const ScoolsPlansList = ({ data }) => {
   return (
     <div className='app-user-list'>
-      <Table />
+      <Table settings={data} />
     </div>
   )
 }

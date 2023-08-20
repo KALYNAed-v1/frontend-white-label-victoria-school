@@ -2,7 +2,7 @@ import axios from 'axios'
 
 export default class ApiService {
   constructor () {
-    axios.defaults.baseURL = 'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
+    axios.defaults.baseURL = 'http://localhost:3001' //'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
     axios.defaults.headers['Content-Type'] = 'application/json'
     // ** Request Interceptor
     axios.interceptors.request.use(
@@ -115,6 +115,24 @@ export default class ApiService {
   schoolAdminCreateSchoolsPlans(params) {
     return axios.post('/schoolAdmin/schoolsPlans', params)
   }
+
+  schoolAdminDeleteSchoolsPlan(id) {
+    return axios.delete(`/schoolAdmin/schoolsPlans/${id}`)
+  }
+
+
+  schoolAdminLessonsStudentsList(params) {
+    return axios.get('/schoolAdmin/lessons/students', { params })
+  }
+
+  schoolAdminLessonsTeachersList(params) {
+    return axios.get('/schoolAdmin/lessons/teachers', { params })
+  }
+
+  schoolAdminLessonsGroupsList(params) {
+    return axios.get('/schoolAdmin/lessons/groups', { params })
+  }
+
 
   schoolAdminInviteAdmin(email) {
     return axios.post('/schoolAdmin/admins/invite', { email })
@@ -294,6 +312,30 @@ export default class ApiService {
 
   schoolAdminDeleteCourseSection(courseId, courseSectionId) {
     return axios.delete(`/schoolAdmin/courses/${courseId}/sections/${courseSectionId}`)
+  }
+
+  schoolAdminGetSchoolSettings() {
+    return axios.get(`/schoolAdmin/schoolSettings`)
+  }
+
+  schoolAdminUpdateSchoolSettings(data) {
+    return axios.put(`/schoolAdmin/schoolSettings/account`, data)
+  }
+
+  schoolAdminUploadSchoolLogo(data) {
+    return axios.post(`/schoolAdmin/schoolSettings/logo`, data)
+  }
+
+  schoolAdminAddLessonDuration(duration) {
+    return axios.post(`/schoolAdmin/schoolSettings/lessonsDuration/add`, { duration })
+  }
+
+  schoolAdminRemoveLessonDuration(duration) {
+    return axios.post(`/schoolAdmin/schoolSettings/lessonsDuration/remove`, { duration })
+  }
+
+  schoolAdminUpdateWorkingSchedule(schedule) {
+    return axios.put(`/schoolAdmin/schoolSettings/workingSchedule`, { schedule })
   }
 
   teacherCreateCourseLesson(courseId, params) {

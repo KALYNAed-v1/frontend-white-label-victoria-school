@@ -51,7 +51,7 @@ const CustomHeader = ({ toggleSidebar }) => {
   )
 }
 
-const UsersList = () => {
+const UsersList = ({ settings }) => {
   // ** Store Vars
   const dispatch = useDispatch()
   const store = useSelector(state => state.schoolAdminSchoolsPlans)
@@ -217,6 +217,7 @@ const UsersList = () => {
         show={showCreateModal}
         closeCreateModal={() => setShowCreateModal(false)}
         reloadTable={reloadTable}
+        settings={settings}
       />
     </Fragment>
   )

@@ -126,7 +126,7 @@ const AddLessonExerciseModal = (props) => {
   const [testQuestions, setTestQuestions] = useState([
     {
       index: 0,
-      question: '',
+      text: '',
       answers: [
         {
           index: 0,
@@ -213,6 +213,22 @@ const AddLessonExerciseModal = (props) => {
     setChooseCorrectOptionText('')
     setVoiceRecordingText('')
     setVoiceRecordingDuration('30')
+    setTestQuestions([{
+      index: 0,
+      text: '',
+      answers: [
+        {
+          index: 0,
+          answer: '',
+          isCorrect: false
+        },
+        {
+          index: 1,
+          answer: '',
+          isCorrect: false
+        }
+      ]
+    }])
     setWordOrderPropositions({
       index: 0,
       text: ''
@@ -393,6 +409,54 @@ const AddLessonExerciseModal = (props) => {
     setTestQuestions(testQuestions.filter((wp) => {
       return parseInt(wp.index) !== parseInt(index)
     }))
+  }
+
+  const changeTestQuestionText = (questionIndex, text) => {
+    setTestQuestions(
+      testQuestions.map((q) => {
+        if (q.index === questionIndex) {
+          q.text = text;
+        }
+
+        return q;
+      })
+    )
+  }
+
+  const changeTestQuestionAnswerText = (questionIndex, answerIndex, text) => {
+    setTestQuestions(
+      testQuestions.map((q) => {
+        if (q.index === questionIndex) {
+          q.answers = q.answers.map(qa => {
+            if (qa.index === answerIndex) {
+              qa.answer = text
+            }
+
+            return qa;
+          })
+        }
+
+        return q;
+      })
+    )
+  }
+
+  const changeTestQuestionAnswerCorrect = (questionIndex, answerIndex, isCorrect) => {
+    setTestQuestions(
+      testQuestions.map((q) => {
+        if (q.index === questionIndex) {
+          q.answers = q.answers.map(qa => {
+            if (qa.index === answerIndex) {
+              qa.isCorrect = isCorrect
+            }
+
+            return qa;
+          })
+        }
+
+        return q;
+      })
+    )
   }
 
   const addWordOrderProposition = () => {
@@ -607,6 +671,10 @@ const AddLessonExerciseModal = (props) => {
         }
       break
 
+      case 'test':
+        dataForCreate.data = testQuestions
+      break
+
       case 'article':
         switch (articleType) {
           case 'article':
@@ -732,13 +800,14 @@ const AddLessonExerciseModal = (props) => {
                       <Row className='justify-content-between align-items-center'>
                         <Col md={tqArray.length > 1 ? 10 : 12} className='mb-md-0 mt-1'>
                           <Input
+                            name={`test-question-${tq.index}`}
                             type='text'
                             id={`test-question-${tq.index}`}
                             placeholder=''
                             onChange={(e) => {
-                              //changeWordOrderProposition(wp.index, e.target.value)
+                              changeTestQuestionText(tq.index, e.target.value)
                             }}
-                            value={tq.question}
+                            value={tq.text}
                             className='mb-2'
                           />
                         </Col>
@@ -763,7 +832,13 @@ const AddLessonExerciseModal = (props) => {
                                 <Row className='justify-content-between align-items-center'>
                                   <Col md={1}>
                                   <div className='form-check form-check-inline mt-1'>
-                                    <Input type='checkbox' id='basic-cb-unchecked' />
+                                    <Input
+                                      type='checkbox'
+                                      id={`test-question-answer-is-correct-${answer.index}`}
+                                      onChange={(e) => {
+                                        changeTestQuestionAnswerCorrect(tq.index, answer.index, e.target.checked)
+                                      }}
+                                    />
                                   </div>
                                   </Col>
                                   <Col md={answerArr.length > 2 ? 9 : 11} className='mb-md-0 mt-1'>
@@ -772,7 +847,7 @@ const AddLessonExerciseModal = (props) => {
                                       id={`test-question-answer-${answer.index}`}
                                       placeholder=''
                                       onChange={(e) => {
-                                        //changeWordOrderProposition(wp.index, e.target.value)
+                                        changeTestQuestionAnswerText(tq.index, answer.index, e.target.value)
                                       }}
                                       value={answer.answer}
                                     />
@@ -788,8 +863,6 @@ const AddLessonExerciseModal = (props) => {
                                   }
                                 </Row>
                             );
-
-
                           })}
                           <Row className='justify-content-between align-items-center mt-1' style={{
                             margin: 'auto',

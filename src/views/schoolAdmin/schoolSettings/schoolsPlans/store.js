@@ -33,6 +33,12 @@ export const deleteUser = createAsyncThunk('appUsers/deleteUser', async (id, { d
   return id
 })
 
+export const deleteSchoolPlan = createAsyncThunk('schoolAdmin/schoolsPlans/deletePlan', async (id, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminDeleteSchoolsPlan(id)
+  await dispatch(getData(getState().schoolAdminSchoolsPlans.params))
+  return response.data.data
+})
+
 export const schoolsPlansSlice = createSlice({
   name: 'schoolAdminSchoolsPlans',
   initialState: {

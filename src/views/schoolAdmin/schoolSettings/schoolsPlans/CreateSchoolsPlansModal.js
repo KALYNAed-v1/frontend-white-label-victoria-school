@@ -45,6 +45,7 @@ const defaultValues = {
 
 const CreateSchoolsPlansModal = (props) => {
   const show = props.show || false
+  const settings = props.settings || null
 
   const [isCreateDurationModalOpened, setCreateDurationModalOpen] = useState(false)
   const [isCreateLessonsPackModalOpened, setCreateLessonsPackModalOpen] = useState(false)
@@ -262,6 +263,7 @@ const CreateSchoolsPlansModal = (props) => {
           setCreateDurationModalOpen(false)
         }}
         addDuration={addDuration}
+        settings={settings}
       />
 
       <CreateLessonsPackModal

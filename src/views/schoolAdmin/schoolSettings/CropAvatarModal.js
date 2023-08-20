@@ -1,8 +1,10 @@
 import { useState, useRef, useEffect } from 'react'
 import ReactCrop, { centerCrop, makeAspectCrop } from 'react-image-crop'
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from 'reactstrap'
+import { useDispatch } from 'react-redux'
 
 import 'react-image-crop/src/ReactCrop.scss'
+import { uploadLogo } from './store'
 
 function centerAspectCrop(
   mediaWidth,
@@ -25,10 +27,11 @@ function centerAspectCrop(
 }
 
 const CropAvatarModal = (props) => {
+  const dispatch = useDispatch()
   const [crop, setCrop] = useState()
   const imgRef = useRef(null)
   const [completedCrop, setCompletedCrop] = useState()
-  const [aspect] = useState(9 / 12)
+  const [aspect] = useState(4 / 4)
 
   useEffect(() => {
     setCrop(undefined)
@@ -97,6 +100,14 @@ const CropAvatarModal = (props) => {
     return canvas.toDataURL('image/jpeg')
   }
 
+  const onSubmit = (content, mime) => {
+    dispatch(uploadLogo({
+      mime, content
+    }))
+
+    props.toggleModal()
+  }
+
 
   return (
     <Modal
@@ -104,7 +115,7 @@ const CropAvatarModal = (props) => {
       toggle={() => props.toggleModal()}
       className='modal-dialog-centered modal-lg'
     >
-      <ModalHeader toggle={() => props.toggleModal(completedCrop)}>
+      <ModalHeader toggle={() => props.toggleModal()}>
         
       </ModalHeader>
       <ModalBody
@@ -133,10 +144,10 @@ const CropAvatarModal = (props) => {
       </ModalBody>
       <ModalFooter>
         <Button color='primary' onClick={() => {
-          console.log(getCroppedImage(completedCrop))
-
+          const cropped = getCroppedImage(completedCrop)
+          const mime = cropped.split(';')[0].replace('data:', '')
           
-          
+          onSubmit(cropped, mime)
         }} outline>
           Підтвердити
         </Button>

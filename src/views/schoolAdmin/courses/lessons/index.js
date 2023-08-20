@@ -217,6 +217,126 @@ const CourseLessonView = () => {
     return (parts)
   }
 
+  const renderTest = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+          </span>
+        )}
+        <span className='d-block text-end mb-1'>
+          {exerciseNativeIndex !== 0 && (
+            <ArrowUp size={16} onClick={() => handeUpExercise(
+              store.selectedLesson.lesson.courseId,
+              store.selectedLesson.lesson.id,
+              store.selectedSection,
+              exercise.id
+            )} />
+          )}
+
+          {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
+            <ArrowDown size={16} onClick={() => handeDownExercise(
+              store.selectedLesson.lesson.courseId,
+              store.selectedLesson.lesson.id,
+              store.selectedSection,
+              exercise.id
+            )} />
+          )}
+          <X size={16} onClick={() => handleDeleteLessonExerciseClick(
+            store.selectedLesson.lesson.courseId,
+            store.selectedLesson.lesson.id,
+            store.selectedSection,
+            exercise.id
+          )} />
+        </span>
+        
+        {
+          exercise.data.test.map(question => {
+            return (
+              <Fragment>
+                <span className='d-block text-start mt-2'>
+                    <h5>{question.index+1}. {question.text}</h5>
+                </span>
+                {
+                  question.answers.map((qa) => {
+                    let elem = null
+
+                    if (question.answers.filter(qaf => qaf.isCorrect).length > 1) {
+                      if (qa.isCorrect) {
+                        elem = (
+                          <div className='form-check form-check-inline form-check-success'>
+                            <Input type='checkbox' defaultChecked />
+                            <Label className='form-check-label'>
+                              {qa.answer}
+                            </Label>
+                          </div>
+                        )
+                      } else {
+                        elem = (
+                          <div className='form-check form-check-inline'>
+                            <Input type='checkbox' />
+                            <Label className='form-check-label'>
+                              {qa.answer}
+                            </Label>
+                          </div>
+                        )
+                      }
+
+                    } else {
+                      if (qa.isCorrect) {
+                        elem = (
+                          <div className='form-check form-check-success'>
+                            <Input type='radio' defaultChecked />
+                            <Label className='form-check-label'>
+                              {qa.answer}
+                            </Label>
+                          </div>
+                        )
+                      } else {
+                        elem = (
+                          <div className='form-check'>
+                            <Input type='radio' />
+                            <Label className='form-check-label'>
+                              {qa.answer}
+                            </Label>
+                          </div>
+                        )
+                      }
+                    }
+                    return (
+                      <Row className='mt-1 d-block text-start'>
+                        { elem }
+                      </Row>
+                    )
+                  })
+                }
+              </Fragment>
+            )
+
+          })
+        }
+          
+          <div className='divider'>
+            <div className='divider-text'>
+            <Button
+              color='primary'
+              outline
+              onClick={() => {
+                setSelectedPosition(exerciseNativeIndex + 1)
+                setShowCreateExerciseModal(true) 
+              }}
+            >
+              <Plus size={12} />
+            </Button>
+            </div>
+          </div>
+        
+      </Fragment>
+    )
+  }
+
+
   const renderTrueFalse = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
@@ -1589,6 +1709,10 @@ const CourseLessonView = () => {
 
                     if (exercise.type === 'true_false') {
                       return renderTrueFalse(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'test') {
+                      return renderTest(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'word_order') {

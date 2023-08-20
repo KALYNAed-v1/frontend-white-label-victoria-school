@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, useEffect } from 'react'
 
 import {
   Row,
@@ -16,18 +16,26 @@ import { useForm, Controller } from 'react-hook-form'
 
 const CreateLessonDurationModal = (props) => {
   const show = props.show || false
+  const settings = props.settings || null
 
   const {
     control,
     //setError,
     handleSubmit,
     formState: { errors },
-    reset
+    reset,
   } = useForm({})
 
+  useEffect(() => {
+    reset({
+      duration: settings.settings ? settings.settings.account.lessonsDuration[0] : ''
+    })
+  }, [props.settings])
+
   const addDuration = (data) => {
-    props.addDuration(parseInt(data.duration.replace(' хвилин')))
-    reset({})
+    console.log(data.duration)
+    props.addDuration(parseInt(data.duration))
+    reset({duration: settings.settings ? settings.settings.account.lessonsDuration[0] : ''})
     props.closeModal()
   }
 
@@ -50,9 +58,9 @@ const CreateLessonDurationModal = (props) => {
                 control={control}
                 render={({ field }) => (
                   <Input {...field} type='select' name='duration' id='duration' placeholder='Трив. уроку' invalid={errors.duration && true}>
-                    <option>45 хвилин</option>
-                    <option>60 хвилин</option>
-                    <option>90 хвилин</option>
+                    {settings.settings.account.lessonsDuration.map((ld, i) => (
+                      <option value={ld}>{ld} хвилин</option>
+                    ))}
                   </Input>
                 )}
               />

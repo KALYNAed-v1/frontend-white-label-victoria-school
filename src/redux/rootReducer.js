@@ -20,6 +20,10 @@ import schoolAdminCourses from '@src/views/schoolAdmin/courses/list/store'
 import schoolAdminCoursesDetail from '@src/views/schoolAdmin/courses/detail/store'
 import schoolAdminCoursesLessonDetail from '@src/views/schoolAdmin/courses/lessons/store'
 import schoolAdminSchoolsPlans from '@src/views/schoolAdmin/schoolSettings/schoolsPlans/store'
+import schoolAdminSchoolSettings from '@src/views/schoolAdmin/schoolSettings/store'
+import schoolAdminLessonsStudents from '@src/views/schoolAdmin/lessons/students/store'
+import schoolAdminLessonsTeachers from '@src/views/schoolAdmin/lessons/teachers/store'
+import schoolAdminLessonsGroups from '@src/views/schoolAdmin/lessons/groups/store'
 
 import schoolCalendar from '@src/views/schoolAdmin/calendar/store'
 
@@ -69,7 +73,11 @@ const rootReducer = {
   teacherCalendar,
   teacherCourses,
   teacherCoursesDetail,
-  teacherCoursesLessonDetail
+  teacherCoursesLessonDetail,
+  schoolAdminSchoolSettings,
+  schoolAdminLessonsStudents,
+  schoolAdminLessonsTeachers,
+  schoolAdminLessonsGroups
 }
 
 export default rootReducer

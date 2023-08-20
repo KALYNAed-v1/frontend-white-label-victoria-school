@@ -48,7 +48,7 @@ const CreateCourseModal = (props) => {
   const [avatar, setAvatar] = useState(NO_IMAGE)
   const [avatarName, setAvatarName] = useState('no-image.png')
   const [avatarMime, setAvatarMime] = useState('image/png')
-  const [isSections, setIsSections] = useState(false)
+  const [isSections] = useState(true)
   const [isCropModalOpened, setCropModalOpened] = useState(false)
   const fileInput = createRef()
 
@@ -94,18 +94,6 @@ const CreateCourseModal = (props) => {
           duration: 5000
         })
       })
-
-    // if (Object.values(data).every(field => field.length > 0)) {
-    //   return null
-    // } else {
-    //   for (const key in data) {
-    //     if (data[key].length === 0) {
-    //       setError(key, {
-    //         type: 'manual'
-    //       })
-    //     }
-    //   }
-    // }
   }
 
   return (
@@ -177,26 +165,6 @@ const CreateCourseModal = (props) => {
                 )}
               />
               
-            </Col>
-            <Col xs={12}>
-              <div className='d-flex align-items-center'>
-                <div className='form-switch'>
-                  <Input type='switch' id='billing-switch' checked={isSections} name='billing-switch' onChange={() => {
-                    setIsSections(!isSections)
-                  }}/>
-                  <Label className='form-check-label' htmlFor='billing-switch'>
-                    <span className='switch-icon-left'>
-                      <Check size={14} />
-                    </span>
-                    <span className='switch-icon-right'>
-                      <X size={14} />
-                    </span>
-                  </Label>
-                </div>
-                <Label className='form-check-label fw-bolder' htmlFor='billing-switch'>
-                  Розділи
-                </Label>
-              </div>
             </Col>
             <Col xs={12} className='text-center mt-2 pt-50'>
               <Button type='submit' className='me-1' color='primary'>
