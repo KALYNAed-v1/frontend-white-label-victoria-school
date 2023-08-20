@@ -82,6 +82,7 @@ const Table = ({ store }) => {
   const pagination = () => {
     const count = Number(Math.ceil(store.total / store.params.itemsPerPage))
 
+    
     return (
       <ReactPaginate
         previousLabel={''}
