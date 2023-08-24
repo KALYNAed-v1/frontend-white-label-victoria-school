@@ -2,7 +2,7 @@ import axios from 'axios'
 
 export default class ApiService {
   constructor () {
-    axios.defaults.baseURL = 'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
+    axios.defaults.baseURL = 'http://localhost:3001' //'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
     axios.defaults.headers['Content-Type'] = 'application/json'
     // ** Request Interceptor
     axios.interceptors.request.use(
@@ -129,10 +129,49 @@ export default class ApiService {
     return axios.get('/schoolAdmin/lessons/teachers', { params })
   }
 
+  schoolAdminLessonsTeachersGet(id) {
+    return axios.get(`/schoolAdmin/lessons/teachers/${id}`)
+  }
+
+  schoolAdminLessonsTeachersClassesList(id, params) {
+    return axios.get(`/schoolAdmin/lessons/teachers/${id}/classes`, { params })
+  }
+
   schoolAdminLessonsGroupsList(params) {
     return axios.get('/schoolAdmin/lessons/groups', { params })
   }
 
+  schoolAdminLessonsGroupsCreate(params) {
+    return axios.post('/schoolAdmin/lessons/groups', params)
+  }
+
+  schoolAdminLessonsGroupsGet(id) {
+    return axios.get(`/schoolAdmin/lessons/groups/${id}`)
+  }
+
+  schoolAdminLessonsGroupsStudentsList(id, params) {
+    return axios.get(`/schoolAdmin/lessons/groups/${id}/students`, { params })
+  }
+
+  schoolAdminLessonsGroupsStudentsToAttach(id, params) {
+    return axios.get(`/schoolAdmin/lessons/groups/${id}/studentsToAttach`, { params })
+  }
+
+  schoolAdminLessonsGroupsStudentsAttach(id, userId) {
+    return axios.post(`/schoolAdmin/lessons/groups/${id}/students/${userId}`)
+  }
+
+  schoolAdminLessonsGroupsStudentsDetach(id, userId) {
+    return axios.delete(`/schoolAdmin/lessons/groups/${id}/students/${userId}`)
+  }
+
+  schoolAdminLessonsGroupsTeachersToAttach(params) {
+    return axios.get(`/schoolAdmin/lessons/groups/teachers`, { params })
+  }
+
+  schoolAdminLessonsGroupsPlansToAttach(params) {
+    return axios.get(`/schoolAdmin/lessons/groups/plans`, { params })
+  }
 
   schoolAdminInviteAdmin(email) {
     return axios.post('/schoolAdmin/admins/invite', { email })

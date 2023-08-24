@@ -2,6 +2,16 @@ import { Link } from 'react-router-dom'
 import Avatar from '@components/avatar'
 
 const renderGroup = row => {
+  if (row.logo) {
+    return (
+      <Avatar
+        className='me-1'
+        color={'light-primary'}
+        img={row.logo.originalUrl}
+      />
+    )
+  }
+
   return (
     <Avatar
       initials

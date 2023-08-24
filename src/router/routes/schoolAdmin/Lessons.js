@@ -2,7 +2,9 @@ import { lazy } from 'react'
 
 const LessonsStudents = lazy(() => import('../../../views/schoolAdmin/lessons/students'))
 const LessonsTeachers = lazy(() => import('../../../views/schoolAdmin/lessons/teachers'))
+const LessonsTeachersDetail = lazy(() => import('../../../views/schoolAdmin/lessons/teachers/detail'))
 const LessonsGroups = lazy(() => import('../../../views/schoolAdmin/lessons/groups'))
+const LessonsGroupsDetail = lazy(() => import('../../../views/schoolAdmin/lessons/groups/detail'))
 
 const LessonsRoutes = [
   {
@@ -14,8 +16,16 @@ const LessonsRoutes = [
     element: <LessonsTeachers />
   },
   {
+    path: '/lessons/teachers/:id',
+    element: <LessonsTeachersDetail />
+  },
+  {
     path: '/lessons/groups',
     element: <LessonsGroups />
+  },
+  {
+    path: '/lessons/groups/:id',
+    element: <LessonsGroupsDetail />
   }
 ]
 

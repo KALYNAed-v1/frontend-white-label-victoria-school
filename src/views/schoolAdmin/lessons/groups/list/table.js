@@ -8,7 +8,7 @@ import { changeParams, getLessonsGroups } from '../store'
 import { Button, Col, Input, Row } from 'reactstrap'
 import ReactPaginate from 'react-paginate'
 
-const Table = ({ store }) => {
+const Table = ({ store, openCreateModal }) => {
   const dispatch = useDispatch()
 
   const progressComponent = () => {
@@ -69,7 +69,7 @@ const Table = ({ store }) => {
             </div>
             <div className='d-flex align-items-center table-header-actions'>
 
-            <Button className='add-new-user' color='primary' onClick={() => {}}>
+            <Button className='add-new-user' color='primary' onClick={openCreateModal}>
               Створити групу
             </Button>
           </div>
