@@ -1,15 +1,73 @@
 import DataTable from 'react-data-table-component'
-import { ChevronDown } from 'react-feather'
+import { ChevronDown, Trash } from 'react-feather'
 
-import { columns } from './columns'
+import Avatar from '@components/avatar'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import { useDispatch } from 'react-redux'
-import { changeParams, getLessonsGroupsDetailStudents } from './store'
+import { changeParams, getLessonsGroupsDetailStudents, lessonsGroupsDetailDetachStudents } from './store'
 import { Button, Col, Input, Row } from 'reactstrap'
 import ReactPaginate from 'react-paginate'
 
 const Table = ({ groupId, store, openModal }) => {
   const dispatch = useDispatch()
+
+
+  const renderGroup = row => {
+    if (row.logo) {
+      return (
+        <Avatar
+          className='me-1'
+          color={'light-primary'}
+          img={row.logo.originalUrl}
+        />
+      )
+    }
+
+    return (
+      <Avatar
+        initials
+        className='me-1'
+        color={row.avatarColor || 'light-primary'}
+        content={`${row.firstName} ${row.lastName}`}
+      />
+    )
+  }
+
+  const columns = [
+    {
+      name: 'Група',
+      sortable: false,
+      minWidth: '300px',
+      sortField: null,
+      selector: row => row.id,
+      cell: row => (
+        <div className='d-flex justify-content-left align-items-center'>
+          {renderGroup(row)}
+          <div className='d-flex flex-column'>
+            <span className='fw-bolder'>{row.firstName} {row.lastName}</span>
+            <small className='text-truncate text-muted mb-0'>ID: {row.id} {row.email}</small>
+          </div>
+        </div>
+      )
+    },
+    {
+      name: 'Дії',
+      allowOverflow: true,
+      maxWidth: '300px',
+      cell: (row) => {
+        return (
+          <div className='d-flex' onClick={() => {
+            dispatch(lessonsGroupsDetailDetachStudents({
+              id: groupId,
+              userId: row.id
+            }))
+          }}>
+            <Trash size={15} />
+          </div>
+        )
+      }
+    }
+  ]
 
   const progressComponent = () => {
     return (

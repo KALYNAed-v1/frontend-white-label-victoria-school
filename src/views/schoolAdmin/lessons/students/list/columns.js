@@ -24,7 +24,7 @@ export const columns = [
         {renderClient(row)}
         <div className='d-flex flex-column'>
           <Link
-            to={`/lessons/studens/${row.id}`}
+            to={`/lessons/students/${row.id}`}
             className='user_name text-truncate text-body'
           >
             <span className='fw-bolder'>{row.firstName} {row.lastName}</span>

@@ -8,6 +8,11 @@ export const getLessonsGroup = createAsyncThunk('schoolAdmin/lessons/groups/get'
   return response.data
 })
 
+export const deleteLessonsGroup = createAsyncThunk('schoolAdmin/lessons/groups/delete', async (payload, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminLessonsGroupsDelete(payload)
+  return response.data
+})
+
 export const schoolAdminLessonsGroupsDetailSlice = createSlice({
   name: 'schoolAdminLessonsGroupsDetail',
   initialState: {
@@ -23,7 +28,19 @@ export const schoolAdminLessonsGroupsDetailSlice = createSlice({
       state.group = action.payload.data.group
       state.isLoading = false
     })
-    
+    builder.addCase(deleteLessonsGroup.pending, (state) => {
+      state.isLoading = true
+    })
+    builder.addCase(deleteLessonsGroup.fulfilled, (state, action) => {
+      if (action.payload.success) {
+        state.group = null
+      }
+      state.isLoading = false
+
+      setTimeout(() => {
+        window.location.href = '/lessons/groups'
+      }, 50)
+    })
   }
 })
 

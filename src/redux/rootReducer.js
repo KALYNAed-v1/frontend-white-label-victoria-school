@@ -30,6 +30,9 @@ import schoolAdminLessonsGroupsDetailStudents from '@src/views/schoolAdmin/lesso
 import schoolAdminLessonsTeacherDetail from '@src/views/schoolAdmin/lessons/teachers/detail/store'
 import schoolAdminLessonsTeacherDetailClasses from '@src/views/schoolAdmin/lessons/teachers/detail/classes/store'
 
+import schoolAdminLessonsStudentsDetail from '@src/views/schoolAdmin/lessons/students/detail/store'
+import schoolAdminLessonsStudentsDetailClasses from '@src/views/schoolAdmin/lessons/students/detail/classes/store'
+
 import schoolCalendar from '@src/views/schoolAdmin/calendar/store'
 
 import adminAdmins from '@src/views/admin/admins/store'
@@ -86,7 +89,9 @@ const rootReducer = {
   schoolAdminLessonsGroupsDetail,
   schoolAdminLessonsGroupsDetailStudents,
   schoolAdminLessonsTeacherDetail,
-  schoolAdminLessonsTeacherDetailClasses
+  schoolAdminLessonsTeacherDetailClasses,
+  schoolAdminLessonsStudentsDetail,
+  schoolAdminLessonsStudentsDetailClasses
 }
 
 export default rootReducer

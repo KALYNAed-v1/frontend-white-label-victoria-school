@@ -4,17 +4,19 @@ import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import { Alert, Col, Nav, NavItem, NavLink, Row, TabContent, TabPane } from "reactstrap"
 import GroupInfoCard from "./GroupInfoCard"
 import { Link, useParams } from "react-router-dom"
-import { useEffect, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { getLessonsGroup } from "./store"
 import { Calendar, Users } from "react-feather"
 import GroupsStudents from "./students"
 import CalendarComponent from "./schedule"
+import EditGroupModal from "./EditGroupModal"
 
 const LessonsGroupsDetail = () => {
   const dispatch = useDispatch()
   const store = useSelector((state) => state.schoolAdminLessonsGroupsDetail)
   const { id } = useParams()
   const [activeTab, setActiveTab] = useState('1')
+  const [isEditModalOpened, setEditModalOpened] = useState(false)
 
   // ** Get suer on mount
   useEffect(() => {
@@ -38,39 +40,48 @@ const LessonsGroupsDetail = () => {
     )
   }
 
+  console.log(store.group)
+
   if (!store.isLoading && store.group) {
     return (
-      <div className='app-user-view'>
-      <Row>
-        <Col xl='3' lg='4' xs={{ order: 1 }} md={{ order: 0, size: 4 }}>
-          <GroupInfoCard group={store.group} />
-        </Col>
-        <Col xl='9' lg='8' xs={{ order: 0 }} md={{ order: 1, size: 8 }}>
-          <Nav pills className='mb-2'>
-            <NavItem>
-              <NavLink active={activeTab === '1'} onClick={() => setActiveTab('1')}>
-                <Calendar size={18} className='me-50' />
-                <span className='fw-bold'>Графік заннять</span>
-              </NavLink>
-            </NavItem>
-            <NavItem>
-              <NavLink active={activeTab === '2'} onClick={() => setActiveTab('2')}>
-                <Users size={18} className='me-50' />
-                <span className='fw-bold'>Студенти</span>
-              </NavLink>
-            </NavItem>
-          </Nav>
-          <TabContent activeTab={activeTab}>
-            <TabPane tabId='1'>
-              <CalendarComponent group={store.group} />
-            </TabPane>
-            <TabPane tabId='2'>
-              <GroupsStudents groupId={store.group.id} />
-            </TabPane>
-          </TabContent>
-        </Col>
-      </Row>
-    </div>
+      <Fragment>
+        <div className='app-user-view'>
+          <Row>
+            <Col xl='3' lg='4' xs={{ order: 1 }} md={{ order: 0, size: 4 }}>
+              <GroupInfoCard group={store.group} openEditModal={() => setEditModalOpened(true)} />
+            </Col>
+            <Col xl='9' lg='8' xs={{ order: 0 }} md={{ order: 1, size: 8 }}>
+              <Nav pills className='mb-2'>
+                <NavItem>
+                  <NavLink active={activeTab === '1'} onClick={() => setActiveTab('1')}>
+                    <Calendar size={18} className='me-50' />
+                    <span className='fw-bold'>Графік заннять</span>
+                  </NavLink>
+                </NavItem>
+                <NavItem>
+                  <NavLink active={activeTab === '2'} onClick={() => setActiveTab('2')}>
+                    <Users size={18} className='me-50' />
+                    <span className='fw-bold'>Студенти</span>
+                  </NavLink>
+                </NavItem>
+              </Nav>
+              <TabContent activeTab={activeTab}>
+                <TabPane tabId='1'>
+                  <CalendarComponent group={store.group} />
+                </TabPane>
+                <TabPane tabId='2'>
+                  <GroupsStudents groupId={store.group.id} />
+                </TabPane>
+              </TabContent>
+            </Col>
+          </Row>
+        </div>
+        <EditGroupModal
+          show={isEditModalOpened}
+          closeModal={() => setEditModalOpened(false)}
+          store={store}
+        />
+      </Fragment>
     )
   }
 }

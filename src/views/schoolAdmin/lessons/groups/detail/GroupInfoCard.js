@@ -1,9 +1,13 @@
 import Avatar from '@components/avatar'
 import { Fragment } from 'react'
+import { useDispatch } from 'react-redux'
 import { Link } from 'react-router-dom'
 import { Badge, Button, Card, CardBody } from 'reactstrap'
+import { deleteLessonsGroup } from './store'
 
-const GroupInfoCard = ({ group }) => {
+const GroupInfoCard = ({ group, openEditModal }) => {
+
+  const dispatch = useDispatch()
 
   const renderGroupImg = () => {
     if (group !== null && group.logo) {
@@ -48,11 +52,6 @@ const GroupInfoCard = ({ group }) => {
               <div className='d-flex flex-column align-items-center text-center'>
                 <div className='user-info'>
                   <h4>{group !== null ? `${group.name}` : 'N/A'}</h4>
-                  {group !== null ? (
-                    <Badge color={'light-info'} className='text-capitalize'>
-                      {'Some text'}
-                    </Badge>
-                  ) : null}
                 </div>
               </div>
             </div>
@@ -68,38 +67,27 @@ const GroupInfoCard = ({ group }) => {
                   <span className='fw-bolder me-25'>Назва групи:</span>
                   <span>{group.name}</span>
                 </li>
-                
+                {
+                  group.class && group.class.teacher && (
+                    <li className='mb-75'>
+                      <span className='fw-bolder me-25'>Вчитель:</span>
+                      <Link to={`/users/teachers/${group.class.teacher.id}`}>
+                        <span>{group.class.teacher.firstName} {group.class.teacher.lastName}</span>
+                      </Link>
+                    </li>
+                  )
+                }
               </ul>
             ) : null}
           </div>
           <div className='d-flex justify-content-center pt-2'>
-            <Button color='primary' onClick={() => {}}>
+            <Button color='primary' onClick={openEditModal}>
               Редагувати
             </Button>
-            <Button className='ms-1' color='danger' outline onClick={() => {}}>
+            <Button className='ms-1' color='danger' outline onClick={() => {
+              dispatch(deleteLessonsGroup(group.id))
+            }}>
               Видалити
-            </Button>
-          </div>
-
-          <hr />
-
-          <h4 className='fw-bolder pb-50 mb-1'>Про вчителя</h4>
-          <div className='info-container'>
-            {group !== null && group.class && group.class.teacher ? (
-              <ul className='list-unstyled'>
-                <li className='mb-75'>
-                  <span className='fw-bolder me-25'>Вчитель:</span>
-                  <Link to={`/users/teachers/${group.class.teacher.id}`}>
-                    <span>{group.class.teacher.firstName} {group.class.teacher.lastName}</span>
-                  </Link>
-                </li>
-                
-              </ul>
-            ) : null}
-          </div>
-          <div className='d-flex justify-content-center pt-2'>
-            <Button color='primary' onClick={() => {}}>
-              Змінити
             </Button>
           </div>
         </CardBody>

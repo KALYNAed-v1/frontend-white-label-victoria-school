@@ -125,6 +125,22 @@ export default class ApiService {
     return axios.get('/schoolAdmin/lessons/students', { params })
   }
 
+  schoolAdminLessonsStudentsGet(id) {
+    return axios.get(`/schoolAdmin/lessons/students/${id}`)
+  }
+
+  schoolAdminLessonsStudentsClassesList(id, params) {
+    return axios.get(`/schoolAdmin/lessons/students/${id}/classes`, { params })
+  }
+
+  schoolAdminLessonsStudentsClassesCreate(id, params) {
+    return axios.post(`/schoolAdmin/lessons/students/${id}/classes`, params)
+  }
+
+  schoolAdminLessonsStudentsClassesDelete(userId, id) {
+    return axios.delete(`/lessons/students/${userId}/classes/${id}`)
+  }
+
   schoolAdminLessonsTeachersList(params) {
     return axios.get('/schoolAdmin/lessons/teachers', { params })
   }
@@ -147,6 +163,14 @@ export default class ApiService {
 
   schoolAdminLessonsGroupsGet(id) {
     return axios.get(`/schoolAdmin/lessons/groups/${id}`)
+  }
+
+  schoolAdminLessonsGroupsUpdate(id, params) {
+    return axios.put(`/schoolAdmin/lessons/groups/${id}`, params)
+  }
+
+  schoolAdminLessonsGroupsDelete(id) {
+    return axios.delete(`/schoolAdmin/lessons/groups/${id}`)
   }
 
   schoolAdminLessonsGroupsStudentsList(id, params) {
