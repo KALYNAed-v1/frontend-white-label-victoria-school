@@ -6,9 +6,6 @@ import StudentInfoCard from "./StudentInfoCard"
 import { Link, useParams } from "react-router-dom"
 import { Fragment, useEffect, useState } from "react"
 import { getLessonsStudent } from "./store"
-import { Calendar } from "react-feather"
-
-import CalendarComponent from "./schedule"
 import StudentsClasses from './classes'
 
 const LessonsStudentsDetail = () => {
