@@ -90,7 +90,7 @@ const EditGroupModal = (props) => {
           if (props.store.group.class.schoolPlanDurationId) {
             setValue(
               'duration', 
-              props.store.group.class.schoolPlan.durations.find(d => d.id === props.store.group.class.schoolPlanDurationId).id
+              props.store.group.class.schoolPlanDurationId
             )
           }
         }
