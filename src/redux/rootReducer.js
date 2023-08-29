@@ -43,11 +43,21 @@ import adminSchools from '@src/views/admin/schools/store'
 
 import studentCalendar from '@src/views/student/calendar/store'
 import studentNotifications from '@src/views/student/notifications/store'
+import studentPlans from '@src/views/student/plans/store'
+import studentClasses from '@src/views/student/classes/list/store'
+import studentSchedule from '@src/views/student/schedule/store'
+import studentClass from '@src/views/student/classes/detail/store'
 
 import teacherCalendar from '@src/views/teacher/calendar/store'
 import teacherCourses from '@src/views/teacher/courses/list/store'
 import teacherCoursesDetail from '@src/views/teacher/courses/detail/store'
 import teacherCoursesLessonDetail from '@src/views/teacher/courses/lessons/store'
+import teacherClasses from '@src/views/teacher/classes/list/store'
+import teacherSchedule from '@src/views/teacher/schedule/store'
+import teacherScheduleDetailModal from '@src/views/teacher/schedule/detailModal/store'
+import teacherScheduleCreateLessonModal from '@src/views/teacher/schedule/createLessonModal/store'
+import teacherClass from '@src/views/teacher/classes/detail/store'
+import teacherClassCourses from '@src/views/teacher/classes/detail/coursesModal/store'
 
 const rootReducer = {
   auth,
@@ -91,7 +101,17 @@ const rootReducer = {
   schoolAdminLessonsTeacherDetail,
   schoolAdminLessonsTeacherDetailClasses,
   schoolAdminLessonsStudentsDetail,
-  schoolAdminLessonsStudentsDetailClasses
+  schoolAdminLessonsStudentsDetailClasses,
+  studentPlans,
+  studentClasses,
+  studentSchedule,
+  teacherClasses,
+  teacherSchedule,
+  teacherScheduleDetailModal,
+  teacherScheduleCreateLessonModal,
+  teacherClass,
+  studentClass,
+  teacherClassCourses
 }
 
 export default rootReducer

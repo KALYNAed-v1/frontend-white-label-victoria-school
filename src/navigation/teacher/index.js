@@ -1,5 +1,6 @@
 import analytics from './analytics'
-import calendar from './calendar'
 import courses from './courses'
+import classes from './classes'
+import schedule from './schedule'
 
-export default [...analytics, ...calendar, ...courses]
+export default [...schedule, ...classes]

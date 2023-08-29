@@ -7,6 +7,8 @@ import CalendarRoutes from './Calendar'
 import ClassesRoutes from './Classes'
 import NotificationsRoutes from './Notifications'
 import SettingsRoutes from './Settings'
+import PlansRoutes from './Plans'
+import ScheduleRoutes from './Schedule'
 
 // ** Layouts
 import BlankLayout from '@layouts/BlankLayout'
@@ -30,7 +32,7 @@ const getLayout = {
 const TemplateTitle = '%s'
 
 // ** Default Route
-const DefaultRoute = '/calendar'
+const DefaultRoute = '/classes'
 
 // ** Merge Routes
 const Routes = [
@@ -38,7 +40,9 @@ const Routes = [
   ...CalendarRoutes,
   ...ClassesRoutes,
   ...NotificationsRoutes,
-  ...SettingsRoutes
+  ...SettingsRoutes,
+  ...PlansRoutes,
+  ...ScheduleRoutes
 ]
 
 const getRouteMeta = route => {

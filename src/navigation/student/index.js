@@ -10,8 +10,10 @@
 
 // ** Merge & Export
 //export default [...dashboards, ...apps, ...pages, ...uiElements, ...forms, ...tables, ...charts, ...others]
-import calendar from './calendar'
+
 import classes from './classes'
 import notifications from './notifications'
+import plans from './plans'
+import schedule from './schedule'
 
-export default [...calendar, ...classes, ...notifications]
+export default [...schedule, ...classes, ...plans,  ...notifications]

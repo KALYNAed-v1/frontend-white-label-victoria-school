@@ -2,7 +2,7 @@ import axios from 'axios'
 
 export default class ApiService {
   constructor () {
-    axios.defaults.baseURL = 'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
+    axios.defaults.baseURL = 'https://my.kalynaed.com/api' // 'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
     axios.defaults.headers['Content-Type'] = 'application/json'
     // ** Request Interceptor
     axios.interceptors.request.use(
@@ -88,12 +88,72 @@ export default class ApiService {
     return axios.get('/student/notifications', { params })
   }
 
+  studentPlansList(params) {
+    return axios.get('/student/plans', { params })
+  }
+
+  studentPlansPay(params) {
+    return axios.post('/student/plans/pay', params)
+  }
+
+  studentClassesList(params) {
+    return axios.get('/student/classes', { params })
+  }
+
+  studentScheduleGet(params) {
+    return axios.get('/student/schedule', { params })
+  }
+
   teacherSettingsSetInfo(firstName, lastName, email, phone, zoomLink) {
     return axios.put('/teacher/settings/info', { firstName, lastName, email, phone, zoomLink })
   }
 
   teacherSettingsSetPassword(currentPassword, newPassword, newPasswordConfirm) {
     return axios.put('/teacher/settings/password', { currentPassword, newPassword, newPasswordConfirm })
+  }
+
+  teacherClassesList(params) {
+    return axios.get('/teacher/classes', { params })
+  }
+
+  teacherClassesGet(id) {
+    return axios.get(`/teacher/classes/${id}`)
+  }
+
+  teacherClassCoursesList(params) {
+    return axios.get('/teacher/classes/courses', { params })
+  }
+
+  teacherClassAttachCourse(classId, lessonId) {
+    return axios.put(`/teacher/classes/${classId}/attachLesson/${lessonId}`)
+  }
+
+  studentClassesGet(id) {
+    return axios.get(`/student/classes/${id}`)
+  }
+
+  teacherScheduleGet(params) {
+    return axios.get('/teacher/schedule', { params })
+  }
+
+  teacherScheduleGetDetail(params) {
+    return axios.get('/teacher/schedule/detail', { params })
+  }
+
+  teacherScheduleUpdateLesson(params) {
+    return axios.put('/teacher/schedule/lesson', params)
+  }
+
+  teacherScheduleDeleteLesson(id) {
+    return axios.delete(`/teacher/schedule/lesson/${id}`)
+  }
+
+  teacherScheduleCreateLesson(params) {
+    return axios.post('/teacher/schedule/lesson', params)
+  }
+
+  teacherScheduleGetStudentsAndGroupsForLesson(params) {
+    return axios.get('/teacher/schedule/lesson/students-groups', { params })
   }
 
   schoolAdminSettingsSetInfo(firstName, lastName, email) {

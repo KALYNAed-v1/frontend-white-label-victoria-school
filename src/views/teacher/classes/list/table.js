@@ -1,0 +1,174 @@
+import DataTable from 'react-data-table-component'
+import { ChevronDown } from 'react-feather'
+
+import Spinner from '@src/@core/components/spinner/Loading-spinner'
+import { useDispatch } from 'react-redux'
+import { Badge, Button, Row } from 'reactstrap'
+import Avatar from '@components/avatar'
+import moment from 'moment'
+import { useNavigate } from 'react-router-dom'
+
+const Table = ({ store }) => {
+  const dispatch = useDispatch()
+  const navitate = useNavigate()
+
+  const progressComponent = () => {
+    return (
+      <div className='mb-5'>
+        <Spinner />
+      </div>
+    )
+  }
+
+  const renderLogo = row => {
+    if (row.type === 'personal') {
+      if (row.student.avatar) {
+        return (
+          <Avatar
+            className='me-1'
+            color={'light-primary'}
+            img={row.student.avatar.originalUrl}
+          />
+        )
+      } else {
+        return (
+          <Avatar
+            initials
+            className='me-1'
+            color={row.avatarColor || 'light-primary'}
+            content={`${row.student.firstName} ${row.student.lastName}`}
+          />
+        )
+      }
+    } else {
+      if (row.group.logo) {
+        return (
+          <Avatar
+            className='me-1'
+            color={'light-primary'}
+            img={row.group.logo.originalUrl}
+          />
+        )
+      } else {
+        return (
+          <Avatar
+            initials
+            className='me-1'
+            color={row.avatarColor || 'light-primary'}
+            content={`${row.group.name}`}
+          />
+        )
+      }
+    }
+  }
+
+  const columns = [
+    {
+      name: 'Клас',
+      sortable: false,
+      minWidth: '300px',
+      sortField: null,
+      selector: row => row.id,
+      cell: row => (
+        <div className='d-flex justify-content-left align-items-center'>
+          {renderLogo(row)}
+          <div className='d-flex flex-column'>
+            <span className='fw-bolder'>{row.name}</span>
+            <Badge>
+              { row.type === 'personal' ? 'Індивідуальне заняття' : 'Групове заняття'}
+            </Badge>
+            
+          </div>
+        </div>
+      )
+    },
+    {
+      name: 'Учасники',
+      sortable: false,
+      minWidth: '300px',
+      sortField: null,
+      selector: row => row.id,
+      cell: row => (
+        <div className='d-flex justify-content-left align-items-center'>
+          <div className='d-flex flex-column'>
+            {row.type === 'personal' ? 
+              (<span className='fw-bolder'>{row.student.firstName} {row.student.firstName}</span>):
+              (<span className='fw-bolder'>{row.group.name}</span>)
+            }
+          </div>
+        </div>
+      )
+    },
+    {
+      name: 'Наступний урок',
+      sortable: false,
+      minWidth: '300px',
+      sortField: null,
+      selector: row => row.id,
+      cell: row => (
+        <div className='d-flex justify-content-left align-items-center'>
+          <div className='d-flex flex-column'>
+            {
+              row.nextLesson ? 
+              (<span className='fw-bolder'>{moment(row.nextLesson.startAt).format('DD.MM.YYYY HH:mm')}</span>) :
+              (' - ')
+            }
+          </div>
+        </div>
+      )
+    },
+    {
+      name: '',
+      sortable: false,
+      minWidth: '300px',
+      sortField: null,
+      selector: row => row.id,
+      cell: row => (
+        <div className='d-flex justify-content-left align-items-center'>
+          <div className='d-flex flex-column'>
+          <Button onClick={() => {
+            navitate(`/classes/${row.id}`)
+          }} className='me-1' color='primary'>
+            Увійти в клас
+          </Button>
+          </div>
+        </div>
+      )
+    },
+  ]
+
+  const header = () => {
+    return (
+      <div className='invoice-list-table-header w-100 me-1 ms-50 mt-2 mb-75'>
+        <Row>
+          
+        </Row>
+      </div>
+    )
+  }
+
+  return (
+    <div className='react-dataTable'>
+      <DataTable
+        noHeader
+        subHeader
+        sortServer
+        pagination
+        responsive
+        paginationServer
+        columns={columns}
+        sortIcon={<ChevronDown />}
+        className='react-dataTable'
+        paginationComponent={() => null}
+        data={store.data}
+        progressPending={store.isLoading}
+        progressComponent={progressComponent()}
+        subHeaderComponent={
+          header()
+        }
+      />
+    </div>
+  )
+}
+
+export default Table

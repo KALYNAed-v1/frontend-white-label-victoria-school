@@ -1,9 +1,9 @@
 import { lazy } from 'react'
 
-const StudentClasses = lazy(() => import('../../../views/student/classes'))
-const StudentClassesDetail = lazy(() => import('../../../views/student/classes/view'))
+const StudentClasses = lazy(() => import('../../../views/student/classes/list'))
+const StudentClassesDetail = lazy(() => import('../../../views/student/classes/detail'))
 
-const AdminsRoutes = [
+const ClassesRoutes = [
   {
     path: '/classes',
     element: <StudentClasses />
@@ -14,4 +14,4 @@ const AdminsRoutes = [
   }
 ]
 
-export default AdminsRoutes
+export default ClassesRoutes

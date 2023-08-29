@@ -4,9 +4,10 @@ import { Fragment } from 'react'
 // ** Routes Imports
 import DashboardRoutes from './Dashboard'
 import SettingsRoutes from './Settings'
-import CalendarRoutes from './Calendar'
+import ScheduleRoutes from './Schedule'
 import CoursesRoutes from './Courses'
 import AnalyticsRoutes from './Analytics'
+import ClassesRoutes from './Classes'
 
 // ** Layouts
 import BlankLayout from '@layouts/BlankLayout'
@@ -30,15 +31,16 @@ const getLayout = {
 const TemplateTitle = '%s'
 
 // ** Default Route
-const DefaultRoute = '/dashboard'
+const DefaultRoute = '/classes'
 
 // ** Merge Routes
 const Routes = [
-  ...CalendarRoutes,
+  ...ScheduleRoutes,
   ...DashboardRoutes,
   ...CoursesRoutes,
   ...SettingsRoutes,
-  ...AnalyticsRoutes
+  ...AnalyticsRoutes,
+  ...ClassesRoutes
 ]
 
 const getRouteMeta = route => {
