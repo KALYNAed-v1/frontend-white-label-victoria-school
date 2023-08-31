@@ -33,6 +33,10 @@ import AddLessonExerciseModal from './AddLessonExerciseModal'
 import EditLessonSectionModal from './EditLessonSectionModal'
 
 export const escapedNewLineToLineBreakTag = (string) => {
+  if (!string) {
+    return ''
+  }
+
   return string.split('\n').map((item, index) => {
     return (index === 0) ? item : [<br key={index} />, item]
   })

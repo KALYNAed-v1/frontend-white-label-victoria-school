@@ -522,6 +522,10 @@ const PersonalLessonView = ({ store }) => {
                 <CardBody className='invoice-padding'>
                   { store
                     .class
+                    .courseLesson &&
+
+                    store
+                    .class
                     .courseLesson
                     .sections.find(section => section.id === store.selectedSection) && 
 
@@ -1043,7 +1047,7 @@ const PersonalLessonView = ({ store }) => {
               <CardBody>
                 
                 <ListGroup block className='mb-75'>
-                  {store.class.courseLesson.sections.map((section) => (
+                  {store.class.courseLesson && store.class.courseLesson.sections.map((section) => (
                     <ListGroupItem className='d-flex justify-content-between align-items-center'>
                       <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
                         {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }
