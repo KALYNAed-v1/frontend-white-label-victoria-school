@@ -29,7 +29,7 @@ const AddCourseLessonCropModal = (props) => {
   const [crop, setCrop] = useState()
   const imgRef = useRef(null)
   const [completedCrop, setCompletedCrop] = useState()
-  const [aspect] = useState(269 / 400)
+  const [aspect] = useState(4 / 4)
 
   useEffect(() => {
     setCrop(undefined)
