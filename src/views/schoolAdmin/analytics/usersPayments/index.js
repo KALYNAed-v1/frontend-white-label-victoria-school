@@ -1,0 +1,122 @@
+import { useDispatch, useSelector } from "react-redux"
+
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+
+// ** Reactstrap Imports
+import { Card, CardHeader, CardTitle, CardBody, UncontrolledDropdown, DropdownToggle, DropdownMenu, DropdownItem } from 'reactstrap'
+
+import Spinner from '@src/@core/components/spinner/Loading-spinner'
+import { useEffect } from "react"
+import { changeParams, getAnalyticsUsersPayments } from "./store"
+
+import '@styles/react/libs/charts/recharts.scss'
+
+const periodOptions = [
+  { key: 'this-week', label: 'Поточний тиждень' },
+  { key: 'previous-week', label: 'Попередній тиждень' },
+  { key: 'this-month', label: 'Поточний місяць' },
+  { key: 'previous-month', label: 'Попередній місяць' },
+  { key: '6-months', label: '6 місяців' },
+  { key: '1-year', label: 'Рік' }
+]
+
+const AnalyticsUsersPayments = () => {
+  const dispatch = useDispatch()
+  const store = useSelector(store => store.schoolAdminAnalyticsUsersPayments)
+
+  useEffect(() => {
+    dispatch(getAnalyticsUsersPayments())
+  }, [store.params])
+
+  const renderLoader = () => (<Spinner />)
+
+  const CustomTooltip = data => {
+    if (data.active && data.payload) {
+      return (
+        <div className='recharts-custom-tooltip'>
+          <p className='fw-bold mb-0'>{data.label}</p>
+          <hr />
+          <div className='active'>
+            {data.payload.map(i => {
+              console.log(i)
+              return (
+                <div className='d-flex align-items-center' key={i.dataKey}>
+                  <span
+                    className='bullet bullet-sm bullet-bordered me-50'
+                    style={{
+                      backgroundColor: i.fill
+                    }}
+                  ></span>
+                  <span className='text-capitalize me-75'>
+                    {i.name} : {i.payload[i.dataKey]}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )
+    }
+  
+    return null
+  }
+
+  const renderAnalytics = () => {
+    const data = store.data.map((item) => {
+      return {
+        date: item.date.date,
+        all: parseFloat(item.fondy) + parseFloat(item.manual),
+        fondy: parseFloat(item.fondy),
+        manual: parseFloat(item.manual)
+      }
+    })
+
+    return (
+      <div className='recharts-wrapper'>
+          <ResponsiveContainer>
+            <AreaChart height={400} data={data}>
+              <CartesianGrid />
+              <XAxis dataKey='date' />
+              <YAxis />
+              <Tooltip content={CustomTooltip} />
+              <Area name="Загалом" dataKey='all' stackId='all' stroke='0' fill='rgba(115, 103, 240, .5)' />
+              <Area name="Fondy" dataKey='fondy' stackId='fondy' stroke='0' fill='rgb(115, 103, 240)' />
+              <Area name="Інший спосіб" dataKey='manual' stackId='manual' stroke='0' fill='rgba(115, 103, 240, .2)' />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+    )
+  }
+
+
+  return (
+    <Card>
+      <CardHeader className='flex-sm-row flex-column justify-content-sm-between justify-content-center align-items-sm-center align-items-start'>
+        <CardTitle tag='h4'>Статистика платежів</CardTitle>
+        <div className='d-flex align-items-center'>
+          <UncontrolledDropdown className='chart-dropdown'>
+            <DropdownToggle color='' className='bg-transparent btn-sm border-0 p-50'>
+              { periodOptions.find(po => po.key === store.params.period).label }
+            </DropdownToggle>
+            <DropdownMenu end>
+              {periodOptions.map(item => (
+                <DropdownItem className='w-100' key={item.key} onClick={() => {
+                  dispatch(changeParams({ period: item.key }))
+                }}>
+                  {item.label}
+                </DropdownItem>
+              ))}
+            </DropdownMenu>
+          </UncontrolledDropdown>
+        </div>
+      </CardHeader>
+
+      <CardBody>
+        {store.isLoading && !store.data && renderLoader()}
+        {!store.isLoading && store.data && renderAnalytics()}
+      </CardBody>
+    </Card>
+  )
+}
+
+export default AnalyticsUsersPayments

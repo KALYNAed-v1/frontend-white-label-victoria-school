@@ -32,6 +32,11 @@ import schoolAdminLessonsTeacherDetailClasses from '@src/views/schoolAdmin/lesso
 
 import schoolAdminLessonsStudentsDetail from '@src/views/schoolAdmin/lessons/students/detail/store'
 import schoolAdminLessonsStudentsDetailClasses from '@src/views/schoolAdmin/lessons/students/detail/classes/store'
+import schoolAdminAnalyticsLessons from '@src/views/schoolAdmin/analytics/lessons/store'
+import schoolAdminAnalyticsRevenue from '@src/views/schoolAdmin/analytics/revenue/store'
+import schoolAdminAnalyticsAverageCheck from '@src/views/schoolAdmin/analytics/averageCheck/store'
+import schoolAdminAnalyticsUsersActivity from '@src/views/schoolAdmin/analytics/usersActivity/store'
+import schoolAdminAnalyticsUsersPayments from '@src/views/schoolAdmin/analytics/usersPayments/store'
 
 import schoolCalendar from '@src/views/schoolAdmin/calendar/store'
 
@@ -102,6 +107,11 @@ const rootReducer = {
   schoolAdminLessonsTeacherDetailClasses,
   schoolAdminLessonsStudentsDetail,
   schoolAdminLessonsStudentsDetailClasses,
+  schoolAdminAnalyticsLessons,
+  schoolAdminAnalyticsRevenue,
+  schoolAdminAnalyticsAverageCheck,
+  schoolAdminAnalyticsUsersActivity,
+  schoolAdminAnalyticsUsersPayments,
   studentPlans,
   studentClasses,
   studentSchedule,
@@ -111,7 +121,8 @@ const rootReducer = {
   teacherScheduleCreateLessonModal,
   teacherClass,
   studentClass,
-  teacherClassCourses
+  teacherClassCourses,
+  
 }
 
 export default rootReducer
