@@ -37,6 +37,8 @@ import schoolAdminAnalyticsRevenue from '@src/views/schoolAdmin/analytics/revenu
 import schoolAdminAnalyticsAverageCheck from '@src/views/schoolAdmin/analytics/averageCheck/store'
 import schoolAdminAnalyticsUsersActivity from '@src/views/schoolAdmin/analytics/usersActivity/store'
 import schoolAdminAnalyticsUsersPayments from '@src/views/schoolAdmin/analytics/usersPayments/store'
+import schoolAdminAnalyticsUsersExpired from '@src/views/schoolAdmin/analytics/usersExpired/store'
+import schoolAdminAnalyticsTeachersGradation from '@src/views/schoolAdmin/analytics/teachersGradation/store'
 
 import schoolCalendar from '@src/views/schoolAdmin/calendar/store'
 
@@ -112,6 +114,8 @@ const rootReducer = {
   schoolAdminAnalyticsAverageCheck,
   schoolAdminAnalyticsUsersActivity,
   schoolAdminAnalyticsUsersPayments,
+  schoolAdminAnalyticsUsersExpired,
+  schoolAdminAnalyticsTeachersGradation,
   studentPlans,
   studentClasses,
   studentSchedule,
