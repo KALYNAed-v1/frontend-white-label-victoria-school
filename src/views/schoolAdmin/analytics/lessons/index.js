@@ -80,10 +80,10 @@ const AnalyticsLessons = () => {
               <XAxis dataKey='date' />
               <YAxis />
               <Tooltip content={CustomTooltip} />
-              <Area name="Загалом" dataKey='all' stackId='all' stroke='0' fill='rgba(115, 103, 240, .5)' />
-              <Area name="Проведені" dataKey='success' stackId='success' stroke='0' fill='rgb(115, 103, 240)' />
-              <Area name="Відмінені" dataKey='canceled' stackId='canceled' stroke='0' fill='rgba(115, 103, 240, .2)' />
-              <Area name="Заплановані" dataKey='planned' stackId='planned' stroke='0' fill='rgba(115, 103, 240, .2)' />
+              <Area name="Загалом" dataKey='all' stackId='all' stroke='0' fill='rgba(30, 144, 255)' />
+              <Area name="Проведені" dataKey='success' stackId='success' stroke='0' fill='rgb(0, 255, 0)' />
+              <Area name="Відмінені" dataKey='canceled' stackId='canceled' stroke='0' fill='rgba(255, 0, 0)' />
+              <Area name="Заплановані" dataKey='planned' stackId='planned' stroke='0' fill='rgba(255, 255, 0)' />
             </AreaChart>
           </ResponsiveContainer>
         </div>
