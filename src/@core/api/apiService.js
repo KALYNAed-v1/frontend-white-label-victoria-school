@@ -2,7 +2,7 @@ import axios from 'axios'
 
 export default class ApiService {
   constructor () {
-    axios.defaults.baseURL = 'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
+    axios.defaults.baseURL = 'https://my.kalynaed.com/api' // 'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
     axios.defaults.headers['Content-Type'] = 'application/json'
     // ** Request Interceptor
     axios.interceptors.request.use(
@@ -403,6 +403,14 @@ export default class ApiService {
 
   schoolAdminDownLessonExercise(courseId, lessonId, sectionId, exerciseId) {
     return axios.put(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}/exercises/${exerciseId}/down`)
+  }
+
+  schoolAdminUpLessonSection(courseId, lessonId, sectionId) {
+    return axios.put(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}/up`)
+  }
+
+  schoolAdminDownLessonSection(courseId, lessonId, sectionId) {
+    return axios.put(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}/down`)
   }
 
   schoolAdminGetCourses(params) {

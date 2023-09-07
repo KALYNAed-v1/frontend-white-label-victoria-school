@@ -118,6 +118,38 @@ const CourseLessonView = () => {
       })
   }
 
+  const handeUpSection = (courseId, lessonId, sectionId) => {
+    useApi
+      .schoolAdminUpLessonSection(courseId, lessonId, sectionId)
+      .then(() => {
+        dispatch(getCourseLesson({
+          courseId,
+          lessonId
+        }))
+      })
+      .catch(err => {
+        toast.error(err.response.data.message || err, {
+          duration: 5000
+        })
+      })
+  }
+
+  const handeDownSection = (courseId, lessonId, sectionId) => {
+    useApi
+      .schoolAdminDownLessonSection(courseId, lessonId, sectionId)
+      .then(() => {
+        dispatch(getCourseLesson({
+          courseId,
+          lessonId
+        }))
+      })
+      .catch(err => {
+        toast.error(err.response.data.message || err, {
+          duration: 5000
+        })
+      })
+  }
+
 
   const handleEditLessonSectionClick = (section) => {
     setEditSelectedSection(section)
@@ -1910,13 +1942,34 @@ const CourseLessonView = () => {
               <CardBody>
                 
                 <ListGroup block className='mb-75'>
-                  {store.selectedLesson.lesson.sections.map((section) => (
+                  
+                  {store.selectedLesson.lesson.sections.map((section, i) => (
                     <ListGroupItem className='d-flex justify-content-between align-items-center'>
                       <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
                         {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }
                       </span>
 
                     <span>
+                      {
+                        store.selectedLesson.lesson.sections.length > 1 && parseInt(section.position) !== 0 && (
+                          <ArrowUp size={16} onClick={() => handeUpSection(
+                            store.selectedLesson.lesson.courseId,
+                            store.selectedLesson.lesson.id,
+                            section.id
+                          )} style={{ marginRight: 5 }}/>
+                        )
+                      }
+
+                      {
+                        store.selectedLesson.lesson.sections.length > 1 && parseInt(section.position) !== store.selectedLesson.lesson.sections.length - 1 && (
+                          <ArrowDown size={16} onClick={() => handeDownSection(
+                            store.selectedLesson.lesson.courseId,
+                            store.selectedLesson.lesson.id,
+                            section.id
+                          )} style={{ marginRight: 5 }}/>
+                        )
+                      }
+                    
                       <Edit2 size={16} onClick={() => handleEditLessonSectionClick(
                         section
                       )} style={{ marginRight: 5 }}/>

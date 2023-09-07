@@ -66,6 +66,7 @@ export const adminSchoolCourseLessonSlice = createSlice({
       .addCase(getCourseLesson.fulfilled, (state, action) => {
         state.isLoading = false
         state.selectedLesson = action.payload
+        state.selectedLesson.lesson.sections = state.selectedLesson.lesson.sections.sort((a, b) => parseInt(a.position) - parseInt(b.position))
         
         if (!state.selectedSection) {
           state.selectedSection = action.payload.lesson.sections.length > 0 ? action.payload.lesson.sections[0].id : null
