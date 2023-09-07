@@ -9,3 +9,24 @@ NOTE:
 ------
 PLACE HERE YOUR OWN SCSS CODES AND IF NEEDED, OVERRIDE THE STYLES FROM THE OTHER STYLESHEETS.
 WE WILL RELEASE FUTURE UPDATES SO IN ORDER TO NOT OVERWRITE YOUR STYLES IT'S BETTER LIKE THIS.  */
+.card-img-overlay-shadow {
+	background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0) 26%, #fff 87%);
+}
+
+// .card-img-overlay-shadow:hover {
+// 	opacity: 75%;
+//   transition: opacity 0.2s ease-in-out;
+// 	position: absolute;
+//   top: 0;
+//   left: 0;
+//   width: 100%;
+//   height: 100%;
+//   background-color: #0d0d33;
+//   z-index: 2;
+//   opacity: 0%;
+//   transition: opacity 0.2s ease-in-out;
+//   display: flex;
+//   justify-content: center;
+//   align-items: center;
+// }
+

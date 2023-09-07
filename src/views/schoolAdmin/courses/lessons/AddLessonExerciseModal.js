@@ -13,13 +13,18 @@ import {
   ModalBody,
   ModalHeader,
   FormFeedback,
-  UncontrolledTooltip
+  UncontrolledTooltip,
+  CardImg,
+  CardImgOverlay,
+  CardTitle,
+  CardText,
+  CardFooter
 } from 'reactstrap'
 
 // ** Third Party Components
 // import toast from 'react-hot-toast'
 import { useForm, Controller } from 'react-hook-form'
-import Select from 'react-select'
+import Select, { components } from 'react-select'
 //import { useNavigate } from 'react-router-dom'
 
 // ** Utils
@@ -33,6 +38,28 @@ import { selectThemeColors } from '@utils'
 import { useDispatch } from 'react-redux'
 import { createLessonExercise } from './store'
 import { HelpCircle, Plus, X } from 'react-feather'
+
+import imageExerciseImg from '@src/assets/images/courses/exercises/image.png'
+import gifExerciseImg from '@src/assets/images/courses/exercises/gif.png'
+import videoExerciseImg from '@src/assets/images/courses/exercises/video.png'
+import audioExerciseImg from '@src/assets/images/courses/exercises/audio.png'
+
+import articleExerciseImg from '@src/assets/images/courses/exercises/article.png'
+import fillInGapsFromBoxExerciseImg from '@src/assets/images/courses/exercises/fill-in-gaps-from-the-box.png'
+import fillInGapsExerciseImg from '@src/assets/images/courses/exercises/fill-in-the-gaps.png'
+import wordOrderExerciseImg from '@src/assets/images/courses/exercises/word-order.png'
+import matchTheWordsExerciseImg from '@src/assets/images/courses/exercises/match-the-words.png'
+import chooseCorrectOptionExerciseImg from '@src/assets/images/courses/exercises/choose-the-correct-option.png'
+import trueFalseExerciseImg from '@src/assets/images/courses/exercises/true-false.png'
+import testExerciseImg from '@src/assets/images/courses/exercises/test.png'
+import pdfExerciseImg from '@src/assets/images/courses/exercises/pdf.png'
+import notifyExerciseImg from '@src/assets/images/courses/exercises/notify.png'
+import voiceRecordingExerciseImg from '@src/assets/images/courses/exercises/voice-recording.png'
+import externalLinkExerciseImg from '@src/assets/images/courses/exercises/external-link.png'
+import wordwallExerciseImg from '@src/assets/images/courses/exercises/wordwall.png'
+import quizletExerciseImg from '@src/assets/images/courses/exercises/quizlet.png'
+import miroExerciseImg from '@src/assets/images/courses/exercises/miro.png'
+import learningappsExerciseImg from '@src/assets/images/courses/exercises/learningapps.png'
 
 const defaultValues = {
   name: '',
@@ -85,7 +112,7 @@ const exerciseTypeOptions = [
 const AddLessonExerciseModal = (props) => {
   const show = props.show || false
   const dispatch = useDispatch()
-  const [selectedExerciseType, setSelectedExerciseType] = useState('image')
+  const [selectedExerciseType, setSelectedExerciseType] = useState(null)
   const [imageFile, setImageFile] = useState(null)
   const [imageFileName, setImageFileName] = useState(null)
   const [imageFileMime, setImageFileMime] = useState(null)
@@ -181,7 +208,7 @@ const AddLessonExerciseModal = (props) => {
   const articleImageFileInputRef = createRef()
 
   function reset() {
-    setSelectedExerciseType('image')
+    setSelectedExerciseType(null)
     setImageFile(null)
     setImageFileName(null)
     setImageFileMime(null)
@@ -725,6 +752,337 @@ const AddLessonExerciseModal = (props) => {
     props.closeCreateModal()
   }
 
+  if (!selectedExerciseType) {
+    return (
+      <Fragment>
+        <Modal isOpen={show} toggle={() => {
+              reset()
+              props.closeCreateModal()
+            }} className='modal-dialog-centered modal-lg'>
+          <ModalHeader
+            className='bg-transparent'
+            toggle={() => {
+              reset()
+              props.closeCreateModal()
+            }}
+          ></ModalHeader>
+          <ModalBody className='px-sm-5 mx-50 pb-5'>
+            <div className='text-center mb-2'>
+              <h1 className='mb-1'>Створення нової вправи</h1>
+            </div>
+
+            <Row>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('image')
+                  }}
+                >
+                  <CardImg bottom src={imageExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Картинка
+                    </CardTitle>
+                  </CardImgOverlay>
+                  
+                  
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('gif')
+                  }}
+                >
+                  <CardImg bottom src={gifExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      GIF
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('video')
+                  }}
+                >
+                  <CardImg bottom src={videoExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Відео
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('audio')
+                  }}
+                >
+                  <CardImg bottom src={audioExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Аудіо файл
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('article')
+                  }}
+                >
+                  <CardImg bottom src={articleExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Стаття, текст або написання
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('fill_in_gaps_from_box')
+                  }}
+                >
+                  <CardImg bottom src={fillInGapsFromBoxExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Fill in the gaps from the box
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('fill_in_gaps')
+                  }}
+                >
+                  <CardImg bottom src={fillInGapsExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Fill in the gaps
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('word_order')
+                  }}
+                >
+                  <CardImg bottom src={wordOrderExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Порядок слів
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('match_the_words')
+                  }}
+                >
+                  <CardImg bottom src={matchTheWordsExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Match the words
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('choose_correct_option')
+                  }}
+                >
+                  <CardImg bottom src={chooseCorrectOptionExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Choose the correct option
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('true_false')
+                  }}
+                >
+                  <CardImg bottom src={trueFalseExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      True or False
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('test')
+                  }}
+                >
+                  <CardImg bottom src={testExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Тест
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('pdf')
+                  }}
+                >
+                  <CardImg bottom src={pdfExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      PDF з Google Drive
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('notify')
+                  }}
+                >
+                  <CardImg bottom src={notifyExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Підказка для вчителя
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('voice_recording')
+                  }}
+                >
+                  <CardImg bottom src={voiceRecordingExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Запис аудіо
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('external_link')
+                  }}
+                >
+                  <CardImg bottom src={externalLinkExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Зовнішнє посилання
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('wordwall_integration')
+                  }}
+                >
+                  <CardImg bottom src={wordwallExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Wordwall.net
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('quizlet_integration')
+                  }}
+                >
+                  <CardImg bottom src={quizletExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Quizlet.com
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('learningapps_integration')
+                  }}
+                >
+                  <CardImg bottom src={learningappsExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      LearningApps.org
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('miro_integration')
+                  }}
+                >
+                  <CardImg bottom src={miroExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Miro.com
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+            </Row>
+          </ModalBody>
+        </Modal>
+      </Fragment>
+    )
+  }
+
+  
+
   return (
     <Fragment>
       <Modal isOpen={show} toggle={() => {
@@ -761,18 +1119,23 @@ const AddLessonExerciseModal = (props) => {
               <Label className='form-label' for='type'>
                 Тип вправи:
               </Label>
-              <Select
-                id='type'
-                isClearable={false}
-                className='react-select'
-                classNamePrefix='select'
-                options={exerciseTypeOptions}
-                theme={selectThemeColors}
-                defaultValue={exerciseTypeOptions[0]}
-                onChange={(data) => {
-                  setSelectedExerciseType(data.value)
-                }}
-              />
+              <div onClick={() => setSelectedExerciseType(null)}>
+                <Select
+                  id='type'
+                  isClearable={false}
+                  className='react-select'
+                  classNamePrefix='select'
+                  options={exerciseTypeOptions}
+                  theme={selectThemeColors}
+                  defaultValue={exerciseTypeOptions[0]}
+                  value={exerciseTypeOptions.find(o => o.value === selectedExerciseType)}
+                  onChange={(data) => {
+                    setSelectedExerciseType(data.value)
+                  }}
+                  isDisabled={true}
+                />
+              </div>
+              
             </Col>
 
             {selectedExerciseType === 'image' && (
