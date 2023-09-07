@@ -1,13 +1,14 @@
 // ** React Imports
-import { useEffect } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import moment from 'moment'
+import { Fragment, useEffect, useState } from 'react'
+import { useParams, Link, NavLink } from 'react-router-dom'
 
 // ** Store & Actions
 import { getUser } from './store'
 import { useSelector, useDispatch } from 'react-redux'
 
 // ** Reactstrap Imports
-import { Row, Col, Alert } from 'reactstrap'
+import { Row, Col, Alert, Card, CardBody, Nav, NavItem, Badge, Progress, Button, TabContent, TabPane } from 'reactstrap'
 
 // ** User View Components
 // import UserTabs from './Tabs'
@@ -30,13 +31,56 @@ const UserView = () => {
     dispatch(getUser(parseInt(id)))
   }, [dispatch])
 
-  // const [active, setActive] = useState('1')
+  const [active, setActive] = useState('plans')
 
-  // const toggleTab = tab => {
-  //   if (active !== tab) {
-  //     setActive(tab)
-  //   }
-  // }
+  const toggleTab = tab => {
+    if (active !== tab) {
+      setActive(tab)
+    }
+  }
+
+  const renderPlan = (plan) => {
+    return (
+      <Fragment>
+        <Card>
+          <CardBody className='my-2 py-25'>
+            <Row>
+              <Col md='6'>
+                <div className='mb-2 pb-50'>
+                  <h5>
+                    {plan.plan.name || ''}
+                  </h5>
+                  <span>{plan.plan.description || ''}</span>
+                </div>
+                <div className='mb-2 pb-50'>
+                  <h5>Активний до {moment(plan.expiredAt).format('DD.MM.YYYY')}</h5>
+                  <span></span>
+                </div>
+                <div className='mb-2 mb-md-1'>
+                  <h5>
+                  {plan.pack.amount} {'UAH '}
+                  </h5>
+                  <span>В пакет входить {plan.pack.count} уроків</span>
+                </div>
+              </Col>
+              <Col md='6'>
+                <div className='plan-statistics pt-1'>
+                  <div className='d-flex justify-content-between'>
+                    <h5 className='fw-bolder'>Залишилось уроків</h5>
+                    <h5 className='fw-bolder'>{plan.count || ''} із {plan.pack.count}</h5>
+                  </div>
+                  <Progress className='mb-50' value={plan.count / plan.pack.count * 100} />
+                </div>
+              </Col>
+              <Col xs={12}>
+                
+              </Col>
+            </Row>
+          </CardBody>
+        </Card>
+      </Fragment>
+    )
+  }
 
   return store.selectedUser !== null && store.selectedUser !== undefined ? (
     <div className='app-user-view'>
@@ -45,7 +89,16 @@ const UserView = () => {
           <UserInfoCard selectedUser={store.selectedUser} />
         </Col>
         <Col xl='8' lg='7' xs={{ order: 0 }} md={{ order: 1, size: 7 }}>
-          {/* <UserTabs active={active} toggleTab={toggleTab} /> */}
+          <Nav pills className='mb-2'>
+            <NavItem>
+              <NavLink>Активні тарифи</NavLink>
+            </NavItem>
+          </Nav>
+          <TabContent activeTab={active}>
+            <TabPane tabId='plans'>
+              {store.selectedUser.plans.map(plan => renderPlan(plan))}
+            </TabPane>
+          </TabContent>
         </Col>
       </Row>
     </div>
