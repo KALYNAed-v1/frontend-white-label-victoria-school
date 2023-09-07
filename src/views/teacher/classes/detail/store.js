@@ -41,6 +41,18 @@ export const teacherClassSlice = createSlice({
     })
     builder.addCase(getClass.fulfilled, (state, action) => {
       state.class = action.payload.data.class
+      state.class.courseLesson.sections = state.class.courseLesson.sections.sort((a, b) => parseInt(a.position) - parseInt(b.position))
+
+      if (!state.selectedSection) {
+        state.selectedSection = state.class.courseLesson.sections.length > 0 ? state.class.courseLesson.sections[0].id : null
+      } else {
+        const isSectionExist = state.class.courseLesson.sections.length > 0 && state.class.courseLesson.sections.find(s => s.id === state.selectedSection) !== undefined
+
+        if (!isSectionExist) {
+          state.selectedSection = state.class.courseLesson.sections.length > 0 ? state.class.courseLesson.sections[0].id : null
+        }
+      }
+
       state.isLoading = false
     })
   }
