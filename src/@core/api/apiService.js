@@ -128,6 +128,10 @@ export default class ApiService {
     return axios.put(`/teacher/classes/${classId}/attachLesson/${lessonId}`)
   }
 
+  teacherAnalytics(params) {
+    return axios.get('/teacher/analytics', { params })
+  }
+
   studentClassesGet(id) {
     return axios.get(`/student/classes/${id}`)
   }

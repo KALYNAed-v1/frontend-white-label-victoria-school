@@ -1,8 +1,14 @@
-import Spinner from '@src/@core/components/spinner/Loading-spinner'
+import { Fragment } from 'react'
+
+import AnalyticsLessons from './lessons'
+import AnalyticsUsersActivity from './usersActivity'
 
 const Analytics = () => {
   return (
-    <Spinner />
+    <Fragment>
+      <AnalyticsUsersActivity />
+      <AnalyticsLessons />
+    </Fragment>
   )
 }
 

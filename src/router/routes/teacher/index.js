@@ -31,7 +31,7 @@ const getLayout = {
 const TemplateTitle = '%s'
 
 // ** Default Route
-const DefaultRoute = '/classes'
+const DefaultRoute = '/schedule'
 
 // ** Merge Routes
 const Routes = [

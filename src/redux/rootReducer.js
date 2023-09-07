@@ -65,6 +65,8 @@ import teacherScheduleDetailModal from '@src/views/teacher/schedule/detailModal/
 import teacherScheduleCreateLessonModal from '@src/views/teacher/schedule/createLessonModal/store'
 import teacherClass from '@src/views/teacher/classes/detail/store'
 import teacherClassCourses from '@src/views/teacher/classes/detail/coursesModal/store'
+import teacherAnalyticsLessons from '@src/views/teacher/analytics/lessons/store'
+import teacherAnalyticsUsersActivity from '@src/views/teacher/analytics/usersActivity/store'
 
 const rootReducer = {
   auth,
@@ -126,7 +128,8 @@ const rootReducer = {
   teacherClass,
   studentClass,
   teacherClassCourses,
-  
+  teacherAnalyticsLessons,
+  teacherAnalyticsUsersActivity,
 }
 
 export default rootReducer
