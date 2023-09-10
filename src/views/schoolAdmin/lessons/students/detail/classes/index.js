@@ -1,19 +1,23 @@
 import { useDispatch, useSelector } from "react-redux"
 import { deleteLessonsStudentsDetailClasses, getLessonsStudentsDetailClasses } from "./store"
 import { Fragment, useEffect, useState } from "react"
-import { TabContent, TabPane, Nav, NavItem, NavLink, Card, CardBody, CardTitle, Button, UncontrolledButtonDropdown, DropdownToggle, DropdownMenu, DropdownItem } from 'reactstrap'
+import { TabContent, TabPane, Nav, NavItem, NavLink, Card, CardBody, CardTitle, Button, UncontrolledButtonDropdown, DropdownToggle, DropdownMenu, DropdownItem, Row, Col, Progress } from 'reactstrap'
 import { PlusCircle } from "react-feather"
+import moment from 'moment'
 
 import Avatar from '@components/avatar'
 import Calendar from "./schedule"
 import CreateClassModal from "./CreateClassModal"
+import ChangeTeacherModal from "./ChangeTeacherModal"
 
 
 const StudentsClasses = ({ studentId }) => {
   const dispatch = useDispatch()
   const store = useSelector((state) => state.schoolAdminLessonsStudentsDetailClasses)
+  const userStore = useSelector((state) => state.schoolAdminLessonsStudentsDetail)
   const [showModal, setShowModal] = useState(false)
   const [isCreateModalOpened, setIsCreateModalOpened] = useState(false)
+  const [selectedClassToChangeTeacher, setSelectedClassTochangeTeacher] = useState(null)
 
   useEffect(() => {
     dispatch(getLessonsStudentsDetailClasses(studentId))
@@ -25,6 +29,50 @@ const StudentsClasses = ({ studentId }) => {
     if (active !== tab) {
       setActive(tab)
     }
+  }
+
+  const renderPlan = (plan) => {
+    return (
+      <Fragment>
+        <Card>
+          <CardBody className='my-2 py-25'>
+            <Row>
+              <Col md='6'>
+                <div className='mb-2 pb-50'>
+                  <h5>
+                    {plan.plan.name || ''}
+                  </h5>
+                  <span>{plan.plan.description || ''}</span>
+                </div>
+                <div className='mb-2 pb-50'>
+                  <h5>Активний до {moment(plan.expiredAt).format('DD.MM.YYYY')}</h5>
+                  <span>Всі невикористані уроки не переносяться</span>
+                </div>
+                <div className='mb-2 mb-md-1'>
+                  <h5>
+                  {plan.pack.amount} {'UAH '}
+                    
+                  </h5>
+                  <span>В пакет входить {plan.pack.count} уроків</span>
+                </div>
+              </Col>
+              <Col md='6'>
+                <div className='plan-statistics pt-1'>
+                  <div className='d-flex justify-content-between'>
+                    <h5 className='fw-bolder'>Залишилось уроків</h5>
+                    <h5 className='fw-bolder'>{plan.count || ''} із {plan.pack.count}</h5>
+                  </div>
+                  <Progress className='mb-50' value={plan.count / plan.pack.count * 100} />
+                </div>
+              </Col>
+              <Col xs={12}>
+                
+              </Col>
+            </Row>
+          </CardBody>
+        </Card>
+      </Fragment>
+    )
   }
 
   const renderTeacherAvatar = (teacher) => {
@@ -89,6 +137,14 @@ const StudentsClasses = ({ studentId }) => {
                           <DropdownItem
                             tag='a'
                             onClick={() => {
+                              setSelectedClassTochangeTeacher(schoolClass.id)
+                            }}
+                          >
+                            Змінити вчителя
+                          </DropdownItem>
+                          <DropdownItem
+                            tag='a'
+                            onClick={() => {
                               dispatch(deleteLessonsStudentsDetailClasses({
                                 id: schoolClass.id,
                                 userId: studentId
@@ -144,12 +200,18 @@ const StudentsClasses = ({ studentId }) => {
           return (
             <TabPane tabId={i}>
                 {renderTeacher(item)}
-                <Calendar />
+                {
+                  userStore.student.plans.filter(
+                    plan => plan.schoolPlanId === item.schoolPlanId && plan.schoolPlanDurationId === item.schoolPlanDurationId
+                  ).map(plan => renderPlan(plan))
+                }
+                <Calendar userId={userStore.student.id} classId={item.id} />
             </TabPane>
           )
         })}
       </TabContent>
       <CreateClassModal studentId={studentId} show={isCreateModalOpened} closeCreateModal={() => setIsCreateModalOpened(false)} />
+      <ChangeTeacherModal store={store} studentId={studentId} selectedClass={selectedClassToChangeTeacher} show={selectedClassToChangeTeacher !== null} closeModal={() => setSelectedClassTochangeTeacher(null)} />
     </Fragment>
     
   )

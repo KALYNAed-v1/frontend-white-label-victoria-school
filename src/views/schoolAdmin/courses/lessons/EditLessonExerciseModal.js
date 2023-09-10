@@ -1,0 +1,2154 @@
+// ** React Imports
+import { Fragment, useState, createRef, useEffect } from 'react'
+
+// ** Reactstrap Imports
+import {
+  Card,
+  Row,
+  Col,
+  Modal,
+  Input,
+  Label,
+  Button,
+  ModalBody,
+  ModalHeader,
+  FormFeedback,
+  UncontrolledTooltip,
+  CardImg,
+  CardImgOverlay,
+  CardTitle,
+  CardText,
+  CardFooter
+} from 'reactstrap'
+
+// ** Third Party Components
+// import toast from 'react-hot-toast'
+import { useForm, Controller } from 'react-hook-form'
+import Select, { components } from 'react-select'
+//import { useNavigate } from 'react-router-dom'
+
+// ** Utils
+
+// import useApi from '@src/api'
+
+// ** Styles
+import '@styles/react/libs/react-select/_react-select.scss'
+
+import { selectThemeColors } from '@utils'
+import { useDispatch } from 'react-redux'
+import { createLessonExercise, editLessonExercise } from './store'
+import { HelpCircle, Plus, X } from 'react-feather'
+
+import imageExerciseImg from '@src/assets/images/courses/exercises/image.png'
+import gifExerciseImg from '@src/assets/images/courses/exercises/gif.png'
+import videoExerciseImg from '@src/assets/images/courses/exercises/video.png'
+import audioExerciseImg from '@src/assets/images/courses/exercises/audio.png'
+
+import articleExerciseImg from '@src/assets/images/courses/exercises/article.png'
+import fillInGapsFromBoxExerciseImg from '@src/assets/images/courses/exercises/fill-in-gaps-from-the-box.png'
+import fillInGapsExerciseImg from '@src/assets/images/courses/exercises/fill-in-the-gaps.png'
+import wordOrderExerciseImg from '@src/assets/images/courses/exercises/word-order.png'
+import matchTheWordsExerciseImg from '@src/assets/images/courses/exercises/match-the-words.png'
+import chooseCorrectOptionExerciseImg from '@src/assets/images/courses/exercises/choose-the-correct-option.png'
+import trueFalseExerciseImg from '@src/assets/images/courses/exercises/true-false.png'
+import testExerciseImg from '@src/assets/images/courses/exercises/test.png'
+import pdfExerciseImg from '@src/assets/images/courses/exercises/pdf.png'
+import notifyExerciseImg from '@src/assets/images/courses/exercises/notify.png'
+import voiceRecordingExerciseImg from '@src/assets/images/courses/exercises/voice-recording.png'
+import externalLinkExerciseImg from '@src/assets/images/courses/exercises/external-link.png'
+import wordwallExerciseImg from '@src/assets/images/courses/exercises/wordwall.png'
+import quizletExerciseImg from '@src/assets/images/courses/exercises/quizlet.png'
+import miroExerciseImg from '@src/assets/images/courses/exercises/miro.png'
+import learningappsExerciseImg from '@src/assets/images/courses/exercises/learningapps.png'
+
+const defaultValues = {
+  name: '',
+  imageFile: ''
+}
+
+const articleTypes = [
+  { value: 'article', label: 'Стаття' },
+  { value: 'plain_text', label: 'Текст' },
+  { value: 'custom_text', label: 'Написання' }
+]
+
+const trueFalseSelectOptions = [
+  { value: 1, label: 'Правильно' },
+  { value: 0, label: 'Неправильно' },
+]
+
+const voiceRecordingDurationOptions = [
+  { value: '30', label: '00:30' },
+  { value: '60', label: '01:00' },
+  { value: '90', label: '01:30' },
+  { value: '120', label: '02:00' },
+  { value: '150', label: '02:30' },
+  { value: '180', label: '03:00' }
+]
+
+const exerciseTypeOptions = [
+  { value: 'image', label: 'Pictures' },
+  { value: 'gif', label: 'GIF' },
+  { value: 'video', label: 'Video' },
+  { value: 'audio', label: 'Audio' },
+  { value: 'article', label: 'Article, Text or Writing' },
+  { value: 'fill_in_gaps_from_box', label: 'Fill in gaps from the box' },
+  { value: 'fill_in_gaps', label: 'Fill in the gaps' },
+  { value: 'word_order', label: 'Word order'},
+  { value: 'match_the_words', label: 'Match the words'},
+  { value: 'choose_correct_option', label: 'Choose the correct option'},
+  { value: 'true_false', label: 'True/False' },
+  { value: 'test', label: 'Test' },
+  { value: 'pdf', label: 'PDF from Google Dive' },
+  { value: 'notify', label: 'Підказка' },
+  { value: 'voice_recording', label: 'Voice recording' },
+  { value: 'external_link', label: 'External link' },
+  { value: 'wordwall_integration', label: 'Wordwall' },
+  { value: 'quizlet_integration', label: 'Quizlet' },
+  { value: 'miro_integration', label: 'Miro' },
+  { value: 'learningapps_integration', label: 'LearningApps.org' }
+]
+
+const EditLessonExerciseModal = (props) => {
+  const { store } = props
+
+  const show = store.editableExercise !== null || false
+  const dispatch = useDispatch()
+  const [selectedExerciseType, setSelectedExerciseType] = useState(store.editableExercise ? store.editableExercise.type : null)
+  
+  const [imageFile, setImageFile] = useState(null)
+  const [imageFileName, setImageFileName] = useState(null)
+  const [imageFileMime, setImageFileMime] = useState(null)
+  const [imagePreview, setImagePreview] = useState(null)
+
+  const [gifFile, setGifFile] = useState(null)
+  const [gifFileName, setGifFileName] = useState(null)
+  const [gifFileMime, setGifFileMime] = useState(null)
+  const [gifPreview, setGifPreview] = useState(null)
+
+  const [audioFile, setAudioFile] = useState(null)
+  const [audioFileName, setAudioFileName] = useState(null)
+  const [audioFileMime, setAudioFileMime] = useState(null)
+  const [audioScript, setAudioScript] = useState(null)
+
+  const [videoUrl, setVideoUrl] = useState(null)
+  const [externalLinkUrl, setExternalLinkUrl] = useState(null)
+  const [pdfUrl, setPdfUrl] = useState(null)
+  const [wordwallUrl, setWordwallUrl] = useState(null)
+  const [quizletLink, setQuizletLink] = useState(null)
+  const [learningAppsLink, setLearningAppsLink] = useState(null)
+  const [miroLink, setMiroLink] = useState(null)
+
+  const [notifyText, setNotifyText] = useState(null)
+  const [notifyColor, setNotifyColor] = useState('primary')
+
+  const [articleImageFile, setArticleImageFile] = useState(null)
+  const [articleImageFileName, setArticleFileName] = useState(null)
+  const [articleImageFileMime, setArticleFileMime] = useState(null)
+  const [articleImagePreview, setArticleImagePreview] = useState(null)
+  const [articleType, setArticleType] = useState('article')
+  const [articleHeading, setArticleHeading] = useState('')
+  const [articleText, setArticleText] = useState('')
+
+  const [wordOrderText, setWordOrderText] = useState('')
+  const [wordOrderPropositions, setWordOrderPropositions] = useState([
+    {
+      index: 0,
+      text: ''
+    }
+  ])
+
+  const [testQuestions, setTestQuestions] = useState([
+    {
+      index: 0,
+      text: '',
+      answers: [
+        {
+          index: 0,
+          answer: '',
+          isCorrect: false
+        },
+        {
+          index: 1,
+          answer: '',
+          isCorrect: false
+        }
+      ]
+    }
+  ])
+
+  const [matchTheWords, setMatchTheWords] = useState([
+    {
+      index: 0,
+      words: {
+        left: '',
+        right: ''
+      }
+    }, 
+    {
+      index: 1,
+      words: {
+        left: '',
+        right: ''
+      }
+    }
+  ])
+
+  const [trueFalse, setTrueFalse] = useState([
+    {
+      index: 0,
+      sentence: '',
+      state: 1
+    }
+  ])
+
+  const [fillInGapsFromBoxText, setFillInGapsFromBoxText] = useState('')
+  const [fillInGapsText, setFillInGapsText] = useState('')
+  const [chooseCorrectOptionText, setChooseCorrectOptionText] = useState('')
+
+  const [voiceRecordingText, setVoiceRecordingText] = useState('')
+  const [voiceRecordingDuration, setVoiceRecordingDuration] = useState('30')
+
+
+  const imageFileInputRef = createRef()
+  const gifFileInputRef = createRef()
+  const audioFileInputRef = createRef()
+  const articleImageFileInputRef = createRef()
+
+  function reset() {
+    setSelectedExerciseType(null)
+    setImageFile(null)
+    setImageFileName(null)
+    setImageFileMime(null)
+    setGifFile(null)
+    setGifFileName(null)
+    setGifFileMime(null)
+    setAudioFile(null)
+    setAudioFileName(null)
+    setAudioFileMime(null)
+    setAudioScript(null)
+    setVideoUrl(null)
+    setQuizletLink(null)
+    setLearningAppsLink(null)
+    setMiroLink(null)
+    setExternalLinkUrl(null)
+    setPdfUrl(null)
+    setWordwallUrl(null)
+    setNotifyText(null)
+    setNotifyColor('primary')
+    setArticleImageFile(null)
+    setArticleFileName(null)
+    setArticleFileMime(null)
+    setArticleType('article')
+    setArticleHeading('')
+    setArticleText('')
+    setWordOrderText('')
+    setFillInGapsText('')
+    setFillInGapsFromBoxText('')
+    setChooseCorrectOptionText('')
+    setVoiceRecordingText('')
+    setVoiceRecordingDuration('30')
+    setTestQuestions([{
+      index: 0,
+      text: '',
+      answers: [
+        {
+          index: 0,
+          answer: '',
+          isCorrect: false
+        },
+        {
+          index: 1,
+          answer: '',
+          isCorrect: false
+        }
+      ]
+    }])
+    setWordOrderPropositions({
+      index: 0,
+      text: ''
+    })
+    setMatchTheWords([
+      {
+        index: 0,
+        words: {
+          left: '',
+          right: ''
+        }
+      }, 
+      {
+        index: 1,
+        words: {
+          left: '',
+          right: ''
+        }
+      }
+    ])
+    setTrueFalse([
+      {
+        index: 0,
+        sentence: '',
+        state: 1
+      }
+    ])
+    resetForm({
+      name: ''
+    })
+    // imageFileInputRef.current = null
+    // gifFileInputRef.current = null
+  }
+
+  // ** Hooks
+  const {
+    control,
+    //setError,
+    handleSubmit,
+    formState: { errors },
+    reset: resetForm,
+    setValue
+  } = useForm({ defaultValues })
+
+  useEffect(() => {
+    if (store.editableExercise) {
+      setValue('name', store.editableExercise.name)
+      setSelectedExerciseType(store.editableExercise.type)
+
+      switch(store.editableExercise.type) {
+        case 'image':
+          setImagePreview(store.editableExercise.data.image.url)
+        break;
+
+        case 'gif':
+          setGifPreview(store.editableExercise.data.gif.url)
+        break;
+
+        case 'video':
+          setVideoUrl(store.editableExercise.data.video.url)
+        break;
+
+        case 'audio':
+          setAudioScript(store.editableExercise.data.audio.script)
+        break;
+
+        case 'article':
+          setArticleHeading(store.editableExercise.data.article.heading)
+          setArticleType(store.editableExercise.data.article.type)
+
+          switch(store.editableExercise.data.article.type) {
+            case 'article':
+              if (store.editableExercise.data.article.image) {
+                setArticleImagePreview(store.editableExercise.data.article.image.url)
+              }
+
+              setArticleText(store.editableExercise.data.article.text)
+            break;
+
+            case 'plain_text':
+              setArticleText(store.editableExercise.data.article.text)
+            break;
+
+            case 'custom_text':
+              if (store.editableExercise.data.article.image) {
+                setArticleImagePreview(store.editableExercise.data.article.image.url)
+              }
+            break;
+          }
+        break;
+
+        case 'fill_in_gaps_from_box':
+          setFillInGapsFromBoxText(store.editableExercise.data.fill_in_gaps_from_box.originalText)
+        break;
+
+        case 'fill_in_gaps':
+          setFillInGapsText(store.editableExercise.data.fill_in_gaps.originalText)
+        break;
+
+        case 'word_order':
+          setWordOrderPropositions(store.editableExercise.data.word_order.propositions.map((wo, woi) => ({
+            index: woi,
+            text: wo.words.join('/')
+          })))
+        break;
+
+        case 'match_the_words':
+          setMatchTheWords(store.editableExercise.data.match_the_words)
+        break;
+
+        case 'choose_correct_option':
+          setChooseCorrectOptionText(store.editableExercise.data.choose_correct_option.originalText)
+        break;
+
+        case 'true_false':
+          setTrueFalse(store.editableExercise.data.true_false)
+        break;
+
+        case 'test':
+          setTestQuestions(store.editableExercise.data.test)
+        break;
+
+        case 'pdf':
+          setPdfUrl(store.editableExercise.data.pdf.url)
+        break;
+
+        case 'notify':
+          setNotifyColor(store.editableExercise.data.notify.color)
+          setNotifyText(store.editableExercise.data.notify.text)
+        break;
+
+        case 'voice_recording':
+
+        break;
+
+        case 'external_link':
+          setExternalLinkUrl(store.editableExercise.data.external_link.url)
+        break;
+
+        case 'wordwall_integration':
+          setWordwallUrl(store.editableExercise.data.wordwall_integration.url)
+        break;
+
+        case 'quizlet_integration':
+          setQuizletLink(store.editableExercise.data.quizlet_integration.url)
+        break;
+
+        case 'miro_integration':
+          setMiroLink(store.editableExercise.data.miro_integration.url)
+        break;
+
+        case 'learningapps_integration':
+          setLearningAppsLink(store.editableExercise.data.learningapps_integration.url)
+        break;
+      }
+    }
+  }, [store.editableExercise])
+
+  const addTrueFalse = () => {
+    const maxIndex = trueFalse.reduce((value, current) => {
+      return parseInt(current.index) > parseInt(value) ? parseInt(current.index) : parseInt(value);
+    }, 0)
+
+    setTrueFalse(
+      trueFalse.concat([
+        {
+          index: parseInt(maxIndex + 1),
+          sentence: '',
+          state: 1
+        }
+      ])
+    )
+  }
+
+  const removeTrueFalse = (index) => {
+    setTrueFalse(trueFalse.filter((wp) => {
+      return parseInt(wp.index) !== parseInt(index)
+    }))
+  }
+
+  const changeTrueFalse = (index, type, value) => {
+    setTrueFalse(trueFalse.map((tf) => {
+      if (parseInt(tf.index) === parseInt(index)) {
+        tf[type] = value;
+      }
+
+      return tf;
+    }))
+  }
+
+  const addMatchTheWords = () => {
+    const maxIndex = matchTheWords.reduce((value, current) => {
+      return parseInt(current.index) > parseInt(value) ? parseInt(current.index) : parseInt(value);
+    }, 0)
+
+    setMatchTheWords(
+      matchTheWords.concat([
+        {
+          index: parseInt(maxIndex + 1),
+          words: {
+            left: '',
+            right: ''
+          }
+        }
+      ])
+    )
+  }
+
+  const removeMatchTheWords = (index) => {
+    setMatchTheWords(matchTheWords.filter((wp) => {
+      return parseInt(wp.index) !== parseInt(index)
+    }))
+  }
+
+  const changeMatchTheWords = (index, type, value) => {
+    setMatchTheWords(matchTheWords.map((mtw) => {
+      if (parseInt(mtw.index) === parseInt(index)) {
+        mtw.words[type] = value;
+      }
+
+      return mtw;
+    }))
+  }
+
+  const addTestQuestion = () => {
+    const maxIndex = testQuestions.reduce((value, current) => {
+      return parseInt(current.index) > parseInt(value) ? parseInt(current.index) : parseInt(value);
+    }, 0)
+
+    setTestQuestions(
+      testQuestions.concat([
+        {
+          index: parseInt(maxIndex + 1),
+          text: '',
+          answers: [
+            {
+              index: 0,
+              answer: '',
+              isCorrect: false
+            },
+            {
+              index: 1,
+              answer: '',
+              isCorrect: false
+            }
+          ]
+        }
+      ])
+    )
+  }
+
+  const addTestQuestionAnswer = (questionIndex) => {
+    const question = testQuestions.find((testQuestion) => testQuestion.index === questionIndex)
+
+    const maxIndex = question.answers.reduce((value, current) => {
+      return parseInt(current.index) > parseInt(value) ? parseInt(current.index) : parseInt(value);
+    }, 0)
+
+    question.answers.push({
+      index: maxIndex + 1,
+      answer: '',
+      isCorrect: false
+    },)
+
+    setTestQuestions(
+      testQuestions.map((q) => {
+        if (q.index === questionIndex) {
+          q = question;
+        }
+
+        return q;
+      })
+    )
+  }
+
+  const removeTestQuestionAnswer = (questionIndex, answerIndex) => {
+    const question = testQuestions.find((testQuestion) => testQuestion.index === questionIndex)
+
+    question.answers = question.answers.filter((answer) => answer.index !== answerIndex)
+
+    setTestQuestions(
+      testQuestions.map((q) => {
+        if (q.index === questionIndex) {
+          q = question;
+        }
+
+        return q;
+      })
+    )
+  }
+
+  const removeTestQuestion = (index) => {
+    setTestQuestions(testQuestions.filter((wp) => {
+      return parseInt(wp.index) !== parseInt(index)
+    }))
+  }
+
+  const changeTestQuestionText = (questionIndex, text) => {
+    setTestQuestions(
+      testQuestions.map((q) => {
+        if (q.index === questionIndex) {
+          q.text = text;
+        }
+
+        return q;
+      })
+    )
+  }
+
+  const changeTestQuestionAnswerText = (questionIndex, answerIndex, text) => {
+    setTestQuestions(
+      testQuestions.map((q) => {
+        if (q.index === questionIndex) {
+          q.answers = q.answers.map(qa => {
+            if (qa.index === answerIndex) {
+              qa.answer = text
+            }
+
+            return qa;
+          })
+        }
+
+        return q;
+      })
+    )
+  }
+
+  const changeTestQuestionAnswerCorrect = (questionIndex, answerIndex, isCorrect) => {
+    setTestQuestions(
+      testQuestions.map((q) => {
+        if (q.index === questionIndex) {
+          q.answers = q.answers.map(qa => {
+            if (qa.index === answerIndex) {
+              qa.isCorrect = isCorrect
+            }
+
+            return qa;
+          })
+        }
+
+        return q;
+      })
+    )
+  }
+
+  const addWordOrderProposition = () => {
+    const maxIndex = wordOrderPropositions.reduce((value, current) => {
+      return parseInt(current.index) > parseInt(value) ? parseInt(current.index) : parseInt(value);
+    }, 0)
+
+    setWordOrderPropositions(
+      wordOrderPropositions.concat([
+        {
+          index: parseInt(maxIndex + 1),
+          text: ''
+        }
+      ])
+    )
+  }
+
+  const removeWordOrderProposition = (index) => {
+    setWordOrderPropositions(wordOrderPropositions.filter((wp) => {
+      return parseInt(wp.index) !== parseInt(index)
+    }))
+  }
+
+  const changeWordOrderProposition = (index, text) => {
+    setWordOrderPropositions(wordOrderPropositions.map((wp) => {
+      if (parseInt(wp.index) === parseInt(index)) {
+        wp.text = text
+      }
+
+      return wp;
+    }))
+  }
+
+  const onChangeImageFileInput = (e) => {
+    const reader = new FileReader(),
+      files = e.target.files
+
+    setImageFileName(files[0].name)
+    setImageFileMime(files[0].type)
+
+    //imageFileInputRef.current.value = files;
+    
+
+    reader.onload = function () {
+      setImageFile(reader.result)
+    }
+
+    reader.readAsDataURL(files[0])
+  }
+
+  const onChangeArticleImageFileInput = (e) => {
+    const reader = new FileReader(),
+      files = e.target.files
+
+    setArticleFileName(files[0].name)
+    setArticleFileMime(files[0].type)
+
+    reader.onload = function () {
+      setArticleImageFile(reader.result)
+    }
+
+    reader.readAsDataURL(files[0])
+  }
+
+  const onChangeAudioFileInput = (e) => {
+    const reader = new FileReader(),
+      files = e.target.files
+
+    setAudioFileName(files[0].name)
+    setAudioFileMime(files[0].type)
+
+    reader.onload = function () {
+      setAudioFile(reader.result)
+    }
+
+    reader.readAsDataURL(files[0])
+  }
+
+  const onChangeGifFileInput = (e) => {
+    const reader = new FileReader(),
+      files = e.target.files
+
+    setGifFileName(files[0].name)
+    setGifFileMime(files[0].type)
+
+    reader.onload = function () {
+      setGifFile(reader.result)
+    }
+
+    reader.readAsDataURL(files[0])
+  }
+
+  const onSubmit = (data) => {
+    const dataForCreate = {
+      type: selectedExerciseType,
+      name: data.name || null,
+      position: props.selectedPosition,
+      data: {}
+    }
+
+    switch (selectedExerciseType) {
+      case 'image':
+        dataForCreate.data = {
+          mime: imageFileMime,
+          content: imageFile,
+          name: imageFileName
+        }
+      break
+
+      case 'gif':
+        dataForCreate.data = {
+          mime: gifFileMime,
+          content: gifFile,
+          name: gifFileName
+        }
+      break
+
+      case 'audio':
+        dataForCreate.data = {
+          mime: audioFileMime,
+          content: audioFile,
+          name: audioFileName,
+          script: audioScript
+        }
+      break
+
+      case 'video':
+        dataForCreate.data = {
+          videoUrl: videoUrl.includes('https://drive.google.com/') ? videoUrl.replace('preview', 'view').replace('view', 'preview') : videoUrl
+        }
+      break
+
+      case 'pdf':
+        dataForCreate.data = {
+          pdfLink: pdfUrl.replace('/preview', '/view').replace('/view', '/preview')
+        }
+      break
+
+      case 'fill_in_gaps_from_box':
+        dataForCreate.data = {
+          text: fillInGapsFromBoxText
+        }
+      break
+
+      case 'fill_in_gaps':
+        dataForCreate.data = {
+          text: fillInGapsText
+        }
+      break
+
+      case 'choose_correct_option':
+        dataForCreate.data = {
+          text: chooseCorrectOptionText
+        }
+      break
+
+      case 'word_order':
+        dataForCreate.data = {
+          propositions: wordOrderPropositions
+        }
+      break
+
+      case 'match_the_words':
+        dataForCreate.data = matchTheWords
+      break
+
+      case 'true_false':
+        dataForCreate.data = trueFalse
+      break
+
+      case 'notify':
+        dataForCreate.data = {
+          text: notifyText,
+          color: notifyColor
+        }
+      break
+
+      case 'external_link':
+        dataForCreate.data = {
+          externalLink: externalLinkUrl
+        }
+      break
+
+      case 'wordwall_integration': 
+        dataForCreate.data = {
+          wordwallUrl: wordwallUrl
+        }
+      break
+
+      case 'quizlet_integration':
+        dataForCreate.data = {
+          quizletLink: quizletLink.includes('/embed') ? quizletLink : `${quizletLink}/embed`.replace('//', '/')
+        }
+      break
+
+      case 'learningapps_integration':
+        dataForCreate.data = {
+          learningappsLink: learningAppsLink
+        }
+      break
+
+      case 'miro_integration':
+        dataForCreate.data = {
+          miroLink: miroLink
+        }
+      break
+
+      case 'voice_recording':
+        dataForCreate.data = {
+          text: voiceRecordingText,
+          duration: voiceRecordingDuration
+        }
+      break
+
+      case 'test':
+        dataForCreate.data = testQuestions
+      break
+
+      case 'article':
+        switch (articleType) {
+          case 'article':
+            dataForCreate.data = {
+              image: {
+                content: articleImageFile,
+                mime: articleImageFileMime,
+                name: articleImageFileName
+              },
+              heading: articleHeading,
+              type: articleType,
+              text: articleText
+            }
+          break
+
+          case 'plain_text':
+            dataForCreate.data = {
+              heading: articleHeading,
+              type: articleType,
+              text: articleText
+            }
+          break
+
+          case 'custom_text':
+            dataForCreate.data = {
+              image: {
+                content: articleImageFile,
+                mime: articleImageFileMime,
+                name: articleImageFileName
+              },
+              heading: articleHeading,
+              type: articleType
+            }
+          break
+        }
+      break
+    }
+
+    dispatch(editLessonExercise({
+      courseId: props.lesson.courseId,
+      lessonId: props.lesson.id,
+      sectionId: props.section,
+      exerciseId: store.editableExercise.id,
+      params: dataForCreate
+    }))
+
+    reset()
+
+    props.closeCreateModal()
+  }
+
+
+  if (!selectedExerciseType) {
+    return (
+      <Fragment>
+        <Modal isOpen={show} toggle={() => {
+              reset()
+              props.closeCreateModal()
+            }} className='modal-dialog-centered modal-lg'>
+          <ModalHeader
+            className='bg-transparent'
+            toggle={() => {
+              reset()
+              props.closeCreateModal()
+            }}
+          ></ModalHeader>
+          <ModalBody className='px-sm-5 mx-50 pb-5'>
+            <div className='text-center mb-2'>
+              <h1 className='mb-1'>Створення нової вправи</h1>
+            </div>
+
+            <Row>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('image')
+                  }}
+                >
+                  <CardImg bottom src={imageExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Картинка
+                    </CardTitle>
+                  </CardImgOverlay>
+                  
+                  
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('gif')
+                  }}
+                >
+                  <CardImg bottom src={gifExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      GIF
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('video')
+                  }}
+                >
+                  <CardImg bottom src={videoExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Відео
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('audio')
+                  }}
+                >
+                  <CardImg bottom src={audioExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Аудіо файл
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('article')
+                  }}
+                >
+                  <CardImg bottom src={articleExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Стаття, текст або написання
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('fill_in_gaps_from_box')
+                  }}
+                >
+                  <CardImg bottom src={fillInGapsFromBoxExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Fill in the gaps from the box
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('fill_in_gaps')
+                  }}
+                >
+                  <CardImg bottom src={fillInGapsExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Fill in the gaps
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('word_order')
+                  }}
+                >
+                  <CardImg bottom src={wordOrderExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Порядок слів
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('match_the_words')
+                  }}
+                >
+                  <CardImg bottom src={matchTheWordsExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Match the words
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('choose_correct_option')
+                  }}
+                >
+                  <CardImg bottom src={chooseCorrectOptionExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Choose the correct option
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('true_false')
+                  }}
+                >
+                  <CardImg bottom src={trueFalseExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      True or False
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('test')
+                  }}
+                >
+                  <CardImg bottom src={testExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Тест
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('pdf')
+                  }}
+                >
+                  <CardImg bottom src={pdfExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      PDF з Google Drive
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('notify')
+                  }}
+                >
+                  <CardImg bottom src={notifyExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Підказка для вчителя
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('voice_recording')
+                  }}
+                >
+                  <CardImg bottom src={voiceRecordingExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Запис аудіо
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('external_link')
+                  }}
+                >
+                  <CardImg bottom src={externalLinkExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Зовнішнє посилання
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('wordwall_integration')
+                  }}
+                >
+                  <CardImg bottom src={wordwallExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Wordwall.net
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('quizlet_integration')
+                  }}
+                >
+                  <CardImg bottom src={quizletExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Quizlet.com
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('learningapps_integration')
+                  }}
+                >
+                  <CardImg bottom src={learningappsExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      LearningApps.org
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('miro_integration')
+                  }}
+                >
+                  <CardImg bottom src={miroExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Miro.com
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+            </Row>
+          </ModalBody>
+        </Modal>
+      </Fragment>
+    )
+  }
+
+  return (
+    <Fragment>
+      <Modal isOpen={show} toggle={() => {
+            reset()
+            props.closeCreateModal()
+          }} className='modal-dialog-centered modal-lg'>
+        <ModalHeader
+          className='bg-transparent'
+          toggle={() => {
+            reset()
+            props.closeCreateModal()
+          }}
+        ></ModalHeader>
+        <ModalBody className='px-sm-5 mx-50 pb-5'>
+          <div className='text-center mb-2'>
+            <h1 className='mb-1'>Редагування вправи</h1>
+          </div>
+          
+          <Row tag='form' className='gy-1 pt-75' onSubmit={handleSubmit(onSubmit)}>
+            <Col xs={12}>
+              <Label className='form-label' for='username'>
+                Інструкції
+              </Label>
+              <Controller
+                name='name'
+                control={control}
+                render={({ field }) => (
+                  <Input {...field} id='name' placeholder='Напишіть інструкцію' invalid={errors.name && true} />
+                )}
+              />
+              {errors.name && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+            </Col>
+            <Col xs={12}>
+              <Label className='form-label' for='type'>
+                Тип вправи:
+              </Label>
+              <div onClick={() => setSelectedExerciseType(null)}>
+                <Select
+                  id='type'
+                  isClearable={false}
+                  className='react-select'
+                  classNamePrefix='select'
+                  options={exerciseTypeOptions}
+                  theme={selectThemeColors}
+                  defaultValue={exerciseTypeOptions[0]}
+                  value={exerciseTypeOptions.find(o => o.value === selectedExerciseType)}
+                  onChange={(data) => {
+                    setSelectedExerciseType(data.value)
+                  }}
+                  isDisabled={true}
+                />
+              </div>
+              
+            </Col>
+
+            {selectedExerciseType === 'image' && (
+              <Col xs={12}>
+                <Row>
+                  {
+                    imagePreview ? (<img src={imagePreview} style={{ maxWidth: 500 }} />) : null
+                  }
+                </Row>
+                
+                <Label className='form-label' for='imageFile'>
+                  Картинка:
+                </Label>
+                <Input id='imageFile' type="file" accept='image/*' ref={imageFileInputRef} onChange={onChangeImageFileInput} invalid={errors.imageFile && true} />
+                {errors.imageFile && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'test' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='test'>
+                Питання та відповіді: <HelpCircle id="testTooltip" size={16} />
+                  <UncontrolledTooltip placement='top' target='testTooltip'>
+                    Напишіть питання і відповіді. Визначте правильні відповіді галочками.
+                  </UncontrolledTooltip>
+                </Label>
+
+                {
+                  testQuestions.map((tq, tqIndex, tqArray) => {
+                    return (
+                      <Row className='justify-content-between align-items-center'>
+                        <Col md={tqArray.length > 1 ? 10 : 12} className='mb-md-0 mt-1'>
+                          <Input
+                            name={`test-question-${tq.index}`}
+                            type='text'
+                            id={`test-question-${tq.index}`}
+                            placeholder=''
+                            onChange={(e) => {
+                              changeTestQuestionText(tq.index, e.target.value)
+                            }}
+                            value={tq.text}
+                            className='mb-2'
+                          />
+                        </Col>
+
+                        {
+                          tqArray.length > 1 && (
+                            <Col md={2}>
+                              <Button color='danger' className='text-nowrap mb-1' onClick={() => removeTestQuestion(tq.index)} outline>
+                                <X size={14} />
+                              </Button>
+                            </Col>
+                          )
+                        }
+
+                        <Col md={10}>
+                          <Label className='form-label'  for='test'>Відповіді:</Label>
+                          {tq.answers.map((answer, answerIndex, answerArr) => {
+
+                            return (
+                              
+                                
+                                <Row className='justify-content-between align-items-center'>
+                                  <Col md={1}>
+                                  <div className='form-check form-check-inline mt-1'>
+                                    <Input
+                                      type='checkbox'
+                                      id={`test-question-answer-is-correct-${answer.index}`}
+                                      onChange={(e) => {
+                                        changeTestQuestionAnswerCorrect(tq.index, answer.index, e.target.checked)
+                                      }}
+                                    />
+                                  </div>
+                                  </Col>
+                                  <Col md={answerArr.length > 2 ? 9 : 11} className='mb-md-0 mt-1'>
+                                    <Input
+                                      type='text'
+                                      id={`test-question-answer-${answer.index}`}
+                                      placeholder=''
+                                      onChange={(e) => {
+                                        changeTestQuestionAnswerText(tq.index, answer.index, e.target.value)
+                                      }}
+                                      value={answer.answer}
+                                    />
+                                  </Col>
+                                  {
+                                    answerArr.length > 2 && (
+                                      <Col md={2}>
+                                        <Button color='danger' className='text-nowrap mt-1' onClick={() => removeTestQuestionAnswer(tq.index, answer.index)} outline>
+                                          <X size={14} />
+                                        </Button>
+                                      </Col>
+                                    )
+                                  }
+                                </Row>
+                            );
+                          })}
+                          <Row className='justify-content-between align-items-center mt-1' style={{
+                            margin: 'auto',
+                            width: '50%'
+                          }}>
+                            <Col sm={12}>
+                              <Button className='btn-icon' color='primary' onClick={() => addTestQuestionAnswer(tq.index)}>
+                                <Plus size={14} />
+                                <span className='align-middle ms-25'>Додати відповідь</span>
+                              </Button>
+                            </Col>
+                          </Row>
+                        </Col>
+                          
+                        <Col sm={12}>
+                          <hr />
+                        </Col>
+                      </Row>
+                    )
+                  })
+                }
+
+                <Row>
+                  <Col sm={12}>
+                    <Button className='btn-icon' color='primary' onClick={() => addTestQuestion()}>
+                      <Plus size={14} />
+                      <span className='align-middle ms-25'>Додати запитання</span>
+                    </Button>
+                  </Col>
+                </Row>
+              </Col>
+            )}
+
+            {selectedExerciseType === 'true_false' && (
+              <Col xs={12}>
+                <Label className='form-label' for='true-false'>
+                  Твердження: <HelpCircle id="true-false" size={16} />
+                  <UncontrolledTooltip placement='top' target='true-false'>
+                    Додайте затвердження і відзначте правильний статус: правильно, неправильно.
+                  </UncontrolledTooltip>
+                </Label>
+
+                {
+                  trueFalse.map((tf, tfIndex, tfArray) => {
+                    return (
+                      <Row className='justify-content-between align-items-center'>
+                        <Col md={12} className='row mb-md-0 mt-2'>
+                          <Col md={4}>
+                            <Select
+                              id='type'
+                              isClearable={false}
+                              className='react-select'
+                              classNamePrefix='select'
+                              options={trueFalseSelectOptions}
+                              theme={selectThemeColors}
+                              defaultValue={trueFalseSelectOptions[0]}
+                              value={trueFalseSelectOptions.find((tfso) => parseInt(tfso.value) === parseInt(tf.state))}
+                              onChange={(data) => {
+                                changeTrueFalse(tf.index, 'state', data.value)
+                              }}
+                            />
+                          </Col>
+                          <Col md={tfArray.length > 1 ? 6 : 8}>
+                            <Input
+                              type='text'
+                              id={`true-false-${tf.index}`}
+                              placeholder=''
+                              onChange={(e) => {
+                                changeTrueFalse(tf.index, 'sentence', e.target.value)
+                              }}
+                              value={tf.sentence}
+                            />
+                          </Col>
+                            
+
+                          {
+                            tfArray.length > 1 && (
+                              <Col md={2}>
+                                <Button color='danger' className='text-nowrap mb-1' onClick={() => removeTrueFalse(tf.index)} outline>
+                                  <X size={14} />
+                                </Button>
+                              </Col>
+                            )
+                          }
+                        </Col>
+                      </Row>
+                    )
+                  })
+                }
+
+                <Row className='mt-2'>
+                  <Col sm={12}>
+                    <Button className='btn-icon' color='primary' onClick={() => addTrueFalse()}>
+                      <Plus size={14} />
+                      <span className='align-middle ms-25'>Додати твердження</span>
+                    </Button>
+                  </Col>
+                </Row>
+              </Col>
+            )}
+
+            {selectedExerciseType === 'match_the_words' && (
+              <Col xs={12}>
+                <Label className='form-label' for='match-the-words'>
+                Слова для зіставлення: <HelpCircle id="match-the-words" size={16} />
+                  <UncontrolledTooltip placement='top' target='match-the-words'>
+                    Напишіть початок і кінець фрази (або пари слів) в одному рядку. Після збереження вони автоматично перемішуються.
+                  </UncontrolledTooltip>
+                </Label>
+
+                {
+                  matchTheWords.map((mtw, mtwIndex, mtwArray) => {
+                    return (
+                      <Row className='justify-content-between align-items-center'>
+                        <Col md={mtwArray.length > 2 ? 10 : 12} className='row mb-md-0 mt-2'>
+                            <Col md={mtwArray.length > 2 ? 5 : 6}>
+                              <Input
+                                type='text'
+                                id={`match-the-words-left-${mtw.index}`}
+                                placeholder=''
+                                onChange={(e) => {
+                                  changeMatchTheWords(mtw.index, 'left', e.target.value)
+                                }}
+                                value={mtw.words.left}
+                                
+                              />
+                              </Col>
+                              <Col md={mtwArray.length > 2 ? 5 : 6}>
+                                <Input
+                                  type='text'
+                                  id={`match-the-words-right-${mtw.index}`}
+                                  placeholder=''
+                                  onChange={(e) => {
+                                    changeMatchTheWords(mtw.index, 'right', e.target.value)
+                                  }}
+                                  value={mtw.words.right}
+                                  
+                                />
+                              </Col>
+                            
+
+                        {
+                          mtwArray.length > 2 && (
+                            <Col md={2}>
+                              <Button color='danger' className='text-nowrap mb-1' onClick={() => removeMatchTheWords(mtw.index)} outline>
+                                <X size={14} />
+                              </Button>
+                            </Col>
+                          )
+                        }
+                        </Col>
+                      </Row>
+                    )
+                  })
+                }
+
+                <Row className='mt-2'>
+                  <Col sm={12}>
+                    <Button className='btn-icon' color='primary' onClick={() => addMatchTheWords()}>
+                      <Plus size={14} />
+                      <span className='align-middle ms-25'>Додати співвідношення</span>
+                    </Button>
+                  </Col>
+                </Row>
+              </Col>
+            )}
+
+            {selectedExerciseType === 'gif' && (
+              <Col xs={12}>
+                <Row>
+                  {
+                    gifPreview ? (<img src={gifPreview} style={{ maxWidth: 500 }} />) : null
+                  }
+                </Row>
+                <Label className='form-label' for='gifFile'>
+                  GIF:
+                </Label>
+                <Controller
+                  name='gifFile'
+                  control={control}
+                  render={({ field }) => (
+                    <Input {...field} id='gifFile' type="file" accept='image/*' ref={gifFileInputRef} onChange={onChangeGifFileInput} invalid={errors.gifFile && true} />
+                  )}
+                />
+                {errors.gifFile && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'notify' && (
+              <Fragment>
+                <Col xs={12}>
+                  <Label className='form-label' for='gifFile'>
+                    Колір:
+                  </Label>
+                  <div className='demo-inline-spacing'>
+                    <div className='form-check form-check-primary'>
+                      <Input
+                        type='radio'
+                        id='radio-primary'
+                        defaultChecked={notifyColor === 'primary'}
+                        onClick={() => { setNotifyColor('primary') }}
+                        checked={notifyColor === 'primary'}
+                      />
+                    </div>
+                    <div className='form-check form-check-secondary'>
+                      <Input
+                        type='radio'
+                        id='radio-secondary'
+                        defaultChecked={notifyColor === 'secondary'}
+                        onClick={() => { setNotifyColor('secondary') }}
+                        checked={notifyColor === 'secondary'}
+                      />
+                      
+                    </div>
+                    <div className='form-check form-check-success'>
+                      <Input
+                        type='radio' 
+                        id='radio-success'
+                        defaultChecked={notifyColor === 'success'}
+                        onClick={() => { setNotifyColor('success') }}
+                        checked={notifyColor === 'success'}
+                      />
+                      
+                    </div>
+                    <div className='form-check form-check-danger'>
+                      <Input
+                        type='radio' 
+                        id='radio-danger' 
+                        defaultChecked={notifyColor === 'danger'}
+                        onClick={() => { setNotifyColor('danger') }}
+                        checked={notifyColor === 'danger'}
+                      />
+                      
+                    </div>
+                    <div className='form-check form-check-warning'>
+                      <Input
+                        type='radio'
+                        id='radio-warning'
+                        defaultChecked={notifyColor === 'warning'}
+                        onClick={() => { setNotifyColor('warning') }}
+                        checked={notifyColor === 'warning'}
+                      />
+                      
+                    </div>
+                    <div className='form-check form-check-info'>
+                      <Input 
+                        type='radio'
+                        id='radio-info' 
+                        defaultChecked={notifyColor === 'info'}
+                        onClick={() => { setNotifyColor('info') }}
+                        checked={notifyColor === 'info'}
+                      />
+                    </div>
+                  </div>
+                </Col>
+                <Col xs={12}>
+                  <Label className='form-label' for='notify'>
+                    Текст:
+                  </Label>
+                  <Controller
+                    name='notify'
+                    control={control}
+                    defaultValue={notifyText}
+                    render={({ field }) => (
+                      <Input {...field} onChange={(e) => setNotifyText(e.target.value)} type='textarea' id='notify' rows='5' placeholder='Введіть текст підказки' invalid={errors.notify && true} />
+                    )}
+                  />
+                  {errors.gifFile && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                </Col>
+              </Fragment>
+              
+            )}
+
+            {selectedExerciseType === 'fill_in_gaps_from_box' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='fillInGapsFromBox'>
+                  Текст вправи: <HelpCircle id="fillInGapsFromBoxTooltip" size={16} />
+                  <UncontrolledTooltip placement='top' target='fillInGapsFromBoxTooltip'>
+                    Напишіть текст. Слова і фрази, які потрібно заповнити, укладіть в квадратні дужки.
+                    <br />
+                    <br />
+                    <b>Приклад:</b>
+                    <br />
+                    I like [walking] in the park in the morning
+                  </UncontrolledTooltip>
+                </Label>
+                <Controller
+                  name='fillInGapsFromBox'
+                  control={control}
+                  defaultValue={fillInGapsFromBoxText}
+                  render={({ field }) => (
+                    <Input {...field} id='fillInGapsFromBox' type="textarea" onChange={(e) => {
+                      setFillInGapsFromBoxText(e.target.value)
+                    }} invalid={errors.fillInGapsFromBox && true} />
+                  )}
+                />
+                {errors.fillInGapsFromBox && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'fill_in_gaps' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='fillInGaps'>
+                  Текст вправи: <HelpCircle id="fillInGapsTooltip" size={16} />
+                  <UncontrolledTooltip placement='top' target='fillInGapsTooltip'>
+                    Напишіть текст. Слова і фрази, які потрібно заповнити, укладіть в квадратні дужки.
+                    <br />
+                    <br />
+                    <b>Приклад:</b>
+                    <br />
+                    I like [walking] in the park in the morning
+                  </UncontrolledTooltip>
+                </Label>
+                <Controller
+                  name='fillInGaps'
+                  control={control}
+                  defaultValue={fillInGapsText}
+                  render={({ field }) => (
+                    <Input {...field} id='fillInGaps' type="textarea" onChange={(e) => {
+                      setFillInGapsText(e.target.value)
+                    }} invalid={errors.fillInGaps && true} />
+                  )}
+                />
+                {errors.fillInGaps && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'choose_correct_option' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='chooseOption'>
+                  Текст вправи: <HelpCircle id="chooseOptionTooltip" size={16} />
+                  <UncontrolledTooltip placement='top' target='chooseOptionTooltip'>
+                    Запишіть варіанти відповіді в квадратних дужках і відзначте правильний варіант зірочкою *.
+                    <br />
+                    <br />
+                    <b>Приклад:</b>
+                    <br />
+                    They [is/are/was/were*] on holiday yesterday.
+                  </UncontrolledTooltip>
+                </Label>
+                <Controller
+                  name='chooseOption'
+                  control={control}
+                  defaultValue={chooseCorrectOptionText}
+                  render={({ field }) => (
+                    <Input {...field} id='chooseOption' type="textarea" onChange={(e) => {
+                      setChooseCorrectOptionText(e.target.value)
+                    }} invalid={errors.chooseOption && true} />
+                  )}
+                />
+                {errors.chooseOption && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'word_order' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='wordOrder'>
+                Пропозиції: <HelpCircle id="wordOrderTooltip" size={16} />
+                  <UncontrolledTooltip placement='top' target='wordOrderTooltip'>
+                    Напишіть пропозиції і розділіть слова слешем. Слова автоматично перемішуються після збереження.
+                    <br />
+                    <br />
+                    <b>Пропозиції:</b>
+                    <br />
+                    We/moved/to/California/last/summer.
+                  </UncontrolledTooltip>
+                </Label>
+
+                {
+                  wordOrderPropositions.map((wp, wpIndex, wpArray) => {
+                    return (
+                      <Row className='justify-content-between align-items-center'>
+                        <Col md={10} className='mb-md-0 mb-1'>
+                          <Input
+                            type='text'
+                            id={`word-order-proposition-${wp.index}`}
+                            placeholder='We/moved/to/California/last/summer'
+                            onChange={(e) => {
+                              changeWordOrderProposition(wp.index, e.target.value)
+                            }}
+                            value={wp.text}
+                          />
+                        </Col>
+                        {
+                          wpArray.length > 1 && (
+                            <Col md={2}>
+                              <Button color='danger' className='text-nowrap' onClick={() => removeWordOrderProposition(wp.index)} outline>
+                                <X size={14} />
+                              </Button>
+                            </Col>
+                          )
+                        }
+
+                        <Col sm={12}>
+                          <hr />
+                        </Col>
+                      </Row>
+                    )
+                  })
+                }
+
+                <Row>
+                  <Col sm={12}>
+                    <Button className='btn-icon' color='primary' onClick={() => addWordOrderProposition()}>
+                      <Plus size={14} />
+                      <span className='align-middle ms-25'>Додати елемент</span>
+                    </Button>
+                  </Col>
+                </Row>
+
+
+                {/* <Controller
+                  name='wordOrder'
+                  control={control}
+                  render={({ field }) => (
+                    <Input {...field} id='wordOrder' type="textarea" onChange={(e) => {
+                      setWordOrderText(e.target.value)
+                    }} invalid={errors.wordOrder && true} />
+                  )}
+                />
+                {errors.wordOrder && <FormFeedback>Поле заповнено невірно</FormFeedback>} */}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'video' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='video'>
+                  Посилання на відео: <HelpCircle id="videoTooltip" size={16} />
+                  <UncontrolledTooltip placement='top' target='videoTooltip'>
+                    Вставте посилання на відео з Youtube, Google Drive або Vimeo
+                  </UncontrolledTooltip>
+                </Label>
+                <Controller
+                  name='video'
+                  control={control}
+                  defaultValue={videoUrl}
+                  render={({ field }) => (
+                    <Input {...field} id='video' type="text" onChange={(e) => {
+                      setVideoUrl(e.target.value)
+                    }} invalid={errors.video && true} />
+                  )}
+                />
+                {errors.video && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'pdf' && (
+              <Col xs={12}>
+                <Label className='form-label' for='pdf'>
+                  Посилання на PDF: <HelpCircle id="pdfTooltip" size={16} />
+                  <UncontrolledTooltip placement='top' target='pdfTooltip'>
+                    Вставте посилання на PDF з Google Drive
+                  </UncontrolledTooltip>
+                </Label>
+                <Controller
+                  name='pdf'
+                  control={control}
+                  defaultValue={pdfUrl}
+                  render={({ field }) => (
+                    <Input {...field} id='pdf' type="text" onChange={(e) => {
+                      setPdfUrl(e.target.value)
+                    }} invalid={errors.pdf && true} />
+                  )}
+                />
+                {errors.pdf && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'external_link' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='external_link'>
+                  Посилання на зовнішній ресурс:
+                </Label>
+                <Controller
+                  name='external_link'
+                  control={control}
+                  defaultValue={externalLinkUrl}
+                  render={({ field }) => (
+                    <Input {...field} id='external_link' type="text" onChange={(e) => {
+                      setExternalLinkUrl(e.target.value)
+                    }} invalid={errors.external_link && true} />
+                  )}
+                />
+                {errors.external_link && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'wordwall_integration' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='wordwall_integration'>
+                  Посилання на Wordwall:
+                </Label>
+                <Controller
+                  name='wordwall_integration'
+                  control={control}
+                  defaultValue={wordwallUrl}
+                  render={({ field }) => (
+                    <Input {...field} id='wordwall_integration' type="text" onChange={(e) => {
+                      setWordwallUrl(e.target.value)
+                    }} invalid={errors.wordwall_integration && true} />
+                  )}
+                />
+                {errors.wordwall_integration && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'quizlet_integration' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='quizlet_integration'>
+                  Посилання на Quizlet:
+                </Label>
+                <Controller
+                  name='quizlet_integration'
+                  control={control}
+                  defaultValue={quizletLink}
+                  render={({ field }) => (
+                    <Input {...field} id='quizlet_integration' type="text" onChange={(e) => {
+                      setQuizletLink(e.target.value)
+                    }} invalid={errors.quizlet_integration && true} />
+                  )}
+                />
+                {errors.quizlet_integration && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'miro_integration' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='miro_integration'>
+                  Посилання на Miro:
+                </Label>
+                <Controller
+                  name='miro_integration'
+                  defaultValue={miroLink}
+                  control={control}
+                  render={({ field }) => (
+                    <Input {...field} id='miro_integration' type="text" onChange={(e) => {
+                      setMiroLink(e.target.value)
+                    }} invalid={errors.miro_integration && true} />
+                  )}
+                />
+                {errors.miro_integration && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'learningapps_integration' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='learningapps_integration'>
+                  Посилання на LearningApps.org:
+                </Label>
+                <Controller
+                  name='learningapps_integration'
+                  control={control}
+                  defaultValue={learningAppsLink}
+                  render={({ field }) => (
+                    <Input {...field} id='learningapps_integration' type="text" onChange={(e) => {
+                      setLearningAppsLink(e.target.value)
+                    }} invalid={errors.learningapps_integration && true} />
+                  )}
+                />
+                {errors.learningapps_integration && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'article' && (
+              <Fragment>
+                <Col xs={12}>
+                  <Label className='form-label' for='type'>
+                    Тип вправи:
+                  </Label>
+                  <Select
+                    id='type'
+                    isClearable={false}
+                    className='react-select'
+                    classNamePrefix='select'
+                    options={articleTypes}
+                    theme={selectThemeColors}
+                    defaultValue={articleTypes.find(at => at.value === articleType)}
+                    onChange={(data) => {
+                      setArticleType(data.value)
+                    }}
+                  />
+                </Col>
+                <Col xs={12}>
+                  {articleType === 'article' && (
+                    <Fragment>
+                      <Col xs={12}>
+                      <Row>
+                          {articleImagePreview && (<img src={articleImagePreview} style={{ maxWidth: 500 }} />)}
+                        </Row>
+                        <Label className='form-label' for='articleImageFile'>
+                          Картинка:
+                        </Label>
+                        <Controller
+                          name='articleImageFile'
+                          control={control}
+                          render={({ field }) => (
+                            <Input {...field} id='articleImageFile' type="file" accept='image/*' ref={articleImageFileInputRef} onChange={onChangeArticleImageFileInput} invalid={errors.articleImageFile && true} />
+                          )}
+                        />
+                        {errors.articleImageFile && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                      </Col>
+                      <Col xs={12}>
+                      <Label className='form-label'  for='articleHeading'>
+                        Заголовок статті:
+                      </Label>
+                      <Controller
+                        name='article_heading'
+                        control={control}
+                        defaultValue={articleHeading}
+                        render={({ field }) => (
+                          <Input {...field} id='article_heading' type="text" onChange={(e) => {
+                            setArticleHeading(e.target.value)
+                          }} invalid={errors.article_heading && true} />
+                        )}
+                      />
+                      {errors.article_heading && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                      </Col>
+                      <Col xs={12}>
+                        <Label className='form-label' for='articleText'>
+                          Текст статті:
+                        </Label>
+                        <Controller
+                          name='articleText'
+                          control={control}
+                          defaultValue={articleText}
+                          render={({ field }) => (
+                            <Input {...field} onChange={(e) => setArticleText(e.target.value)} type='textarea' id='articleText' rows='5' placeholder='Введіть текст статті' invalid={errors.article_text && true} />
+                          )}
+                        />
+                        {errors.article_text && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                      </Col>
+                    </Fragment>
+                  )}
+
+                  {articleType === 'plain_text' && (
+                    <Fragment>
+                      <Col xs={12}>
+                      <Label className='form-label'  for='articleHeading'>
+                        Заголовок статті:
+                      </Label>
+                      <Controller
+                        name='article_heading'
+                        control={control}
+                        defaultValue={articleHeading}
+                        render={({ field }) => (
+                          <Input {...field} id='article_heading' type="text" onChange={(e) => {
+                            setArticleHeading(e.target.value)
+                          }} invalid={errors.article_heading && true} />
+                        )}
+                      />
+                      {errors.article_heading && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                      </Col>
+                      <Col xs={12}>
+                        <Label className='form-label' for='articleText'>
+                          Текст статті:
+                        </Label>
+                        <Controller
+                          name='articleText'
+                          defaultValue={articleText}
+                          control={control}
+                          render={({ field }) => (
+                            <Input {...field} onChange={(e) => setArticleText(e.target.value)} type='textarea' id='articleText' rows='5' placeholder='Введіть текст статті' invalid={errors.article_text && true} />
+                          )}
+                        />
+                        {errors.article_text && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                      </Col>
+                    </Fragment>
+                  )}
+
+                  {articleType === 'custom_text' && (
+                    <Fragment>
+                      <Col xs={12}>
+                        <Row>
+                          {articleImagePreview && (<img src={articleImagePreview} style={{ maxWidth: 500 }} />)}
+                        </Row>
+                        
+                        <Label className='form-label' for='articleImageFile'>
+                          Картинка:
+                        </Label>
+                        <Controller
+                          name='articleImageFile'
+                          control={control}
+                          render={({ field }) => (
+                            <Input {...field} id='articleImageFile' type="file" accept='image/*' ref={articleImageFileInputRef} onChange={onChangeArticleImageFileInput} invalid={errors.articleImageFile && true} />
+                          )}
+                        />
+                        {errors.articleImageFile && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                      </Col>
+                      <Col xs={12}>
+                      <Label className='form-label'  for='articleHeading'>
+                        Заголовок статті:
+                      </Label>
+                      <Controller
+                        name='article_heading'
+                        control={control}
+                        defaultValue={articleHeading}
+                        render={({ field }) => (
+                          <Input {...field} id='article_heading' type="text" onChange={(e) => {
+                            setArticleHeading(e.target.value)
+                          }} invalid={errors.article_heading && true} />
+                        )}
+                      />
+                      {errors.article_heading && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                      </Col>
+                    </Fragment>
+                  )}
+                  
+                </Col>
+              </Fragment>
+            )}
+
+            {selectedExerciseType === 'audio' && (
+              <Fragment>
+                <Col xs={12}>
+                  <Label className='form-label' for='audioFile'>
+                    Файл:
+                  </Label>
+                  <Controller
+                    name='audioFile'
+                    control={control}
+                    render={({ field }) => (
+                      <Input {...field} id='audioFile' type="file" ref={audioFileInputRef} onChange={onChangeAudioFileInput} invalid={errors.audioFile && true} />
+                    )}
+                  />
+                  {errors.audioFile && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                </Col>
+                <Col xs={12}>
+                  <Label className='form-label' for='audioScript'>
+                    Скрипт:
+                  </Label>
+                  <Controller
+                    name='audioScript'
+                    control={control}
+                    defaultValue={audioScript}
+                    render={({ field }) => (
+                      <Input {...field} onChange={(e) => setAudioScript(e.target.value)} type='textarea' id='audioScript' rows='5' placeholder='Введіть скрипт' invalid={errors.audioScript && true} />
+                    )}
+                  />
+                  
+                </Col>
+              </Fragment>
+            )}
+
+            {selectedExerciseType === 'voice_recording' && (
+              <Fragment>
+                <Col xs={12}>
+                  <Label className='form-label' for='voiceRecording'>
+                    Опис:
+                  </Label>
+                  <Controller
+                    name='voiceRecording'
+                    control={control}
+                    render={({ field }) => (
+                      <Input {...field} id='voiceRecording' type="textarea" onChange={(e) => setVoiceRecordingText(e.target.value)} invalid={errors.voiceRecording && true} />
+                    )}
+                  />
+                  {errors.voiceRecording && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                </Col>
+                <Col xs={12}>
+                <Label className='form-label' for='type'>
+                    Тривалість:
+                  </Label>
+                  <Select
+                    id='type'
+                    isClearable={false}
+                    className='react-select'
+                    classNamePrefix='select'
+                    options={voiceRecordingDurationOptions}
+                    theme={selectThemeColors}
+                    defaultValue={voiceRecordingDurationOptions[0]}
+                    onChange={(data) => {
+                      setVoiceRecordingDuration(data.value)
+                    }}
+                  />
+                </Col>
+              </Fragment>
+            )}
+
+            <Col xs={12} className='text-center mt-2 pt-50'>
+              <Button type='submit' className='me-1' color='primary'>
+                Зберегти
+              </Button>
+              <Button type='reset' color='secondary' outline onClick={() => {
+                reset()
+                props.closeCreateModal()
+              }}>
+                Відмінити
+              </Button>
+            </Col>
+          </Row>
+        </ModalBody>
+      </Modal>
+    </Fragment>
+  )
+}
+
+export default EditLessonExerciseModal

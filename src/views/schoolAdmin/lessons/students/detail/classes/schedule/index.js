@@ -1,41 +1,45 @@
-// ** React Imports
-import { Fragment, useState, useEffect } from 'react'
+import moment from 'moment'
+import React, { Fragment, useEffect, useState } from 'react'
+import { Nav, NavItem, NavLink, Card, CardBody, CardHeader, CardTitle, Row, Col, Badge, Alert, Progress, Button } from 'reactstrap'
 
-// ** Third Party Components
-import classnames from 'classnames'
-import { Row, Col } from 'reactstrap'
+import '@styles/react/apps/app-users.scss'
+import { useNavigate } from 'react-router-dom'
 
-// ** Calendar App Component Imports
+import { useDispatch, useSelector } from 'react-redux'
+import { getSchoolAdminLessonsStudentsDetailClassesSchedule, getStudentSchedule } from './store'
+import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import Calendar from './Calendar'
+
+import '@styles/react/apps/app-calendar.scss'
 
 // ** Custom Hooks
 import { useRTL } from '@hooks/useRTL'
+import classnames from 'classnames'
 
-// ** Store & Actions
-import { useSelector, useDispatch } from 'react-redux'
-
-// ** Styles
-import '@styles/react/apps/app-calendar.scss'
-
-// ** CalendarColors
 const calendarsColor = {
   Business: 'primary',
-  Holiday: 'success',
-  Personal: 'danger',
-  Family: 'warning',
+  1: 'success',
+  0: 'danger',
+  2: 'warning',
   ETC: 'info'
 }
 
-const CalendarComponent = () => {
-  // ** Variables
+const Schedule = ({ userId, classId }) => {
+  const navigate = useNavigate()
   const dispatch = useDispatch()
-  const store = useSelector(state => state.schoolCalendar)
+  const store = useSelector((state) => state.schoolAdminLessonsStudentsDetailClassesSchedule)
 
-  // ** states
   const [calendarApi, setCalendarApi] = useState(null)
   const [addSidebarOpen, setAddSidebarOpen] = useState(false)
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(false)
 
+  useEffect(() => {
+    dispatch(getSchoolAdminLessonsStudentsDetailClassesSchedule({
+      userId, classId
+    }))
+  }, [userId, classId])
+
+  
   // ** Hooks
   const [isRtl] = useRTL()
 
@@ -67,55 +71,44 @@ const CalendarComponent = () => {
     }
   }
 
-  // ** Fetch Events On Mount
-  useEffect(() => {
-    // dispatch(fetchEvents(store.selectedCalendars))
-  }, [])
+  const progressComponent = () => {
+    return (
+      <div className='mb-5'>
+        <Spinner />
+      </div>
+    )
+  }
+
+  if (store.isLoading) {
+    return progressComponent()
+  }
 
   return (
+    
     <Fragment>
-      <div className='app-calendar overflow-hidden border'>
-        <Row className='g-0'>
-          {/* <Col
-            id='app-calendar-sidebar'
-            className={classnames('col app-calendar-sidebar flex-grow-0 overflow-hidden d-flex flex-column', {
-              show: leftSidebarOpen
-            })}
-          >
-            <SidebarLeft
-              store={store}
-              dispatch={dispatch}
-              updateFilter={updateFilter}
-              toggleSidebar={toggleSidebar}
-              updateAllFilters={updateAllFilters}
-              handleAddEventSidebar={handleAddEventSidebar}
-            />
-          </Col> */}
-          <Col className='position-relative'>
-            <Calendar
-              isRtl={isRtl}
-              store={store}
-              dispatch={dispatch}
-              blankEvent={blankEvent}
-              calendarApi={calendarApi}
-              selectEvent={() => {}}
-              updateEvent={() => {}}
-              toggleSidebar={toggleSidebar}
-              calendarsColor={calendarsColor}
-              setCalendarApi={setCalendarApi}
-              handleAddEventSidebar={handleAddEventSidebar}
-            />
-          </Col>
-          <div
-            className={classnames('body-content-overlay', {
-              show: leftSidebarOpen === true
-            })}
-            onClick={() => toggleSidebar(false)}
-          ></div>
-        </Row>
-      </div>
-    </Fragment>
+    <div className='app-calendar overflow-hidden border'>
+      <Row className='g-0'>
+        <Col className='position-relative'>
+          <Calendar
+            classId={classId}
+            isRtl={isRtl}
+            store={store}
+            dispatch={dispatch}
+            blankEvent={blankEvent}
+            calendarApi={calendarApi}
+            selectEvent={() => {}}
+            updateEvent={() => {}}
+            calendarsColor={calendarsColor}
+            setCalendarApi={setCalendarApi}
+            handleAddEventSidebar={() => {}}
+          />
+        </Col>
+        
+      </Row>
+    </div>
+  </Fragment>
+   
   )
 }
 
-export default CalendarComponent
+export default Schedule

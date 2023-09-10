@@ -9,7 +9,7 @@ import TeachersRoutes from './Teachers'
 import StudentsRoutes from './Students'
 import CoursesRoutes from './Courses'
 import SchoolSettingsRoutes from './SchoolSettings'
-import CalendarRoutes from './Calendar'
+import ScheduleRoutes from './Schedule'
 import AnalyticsRoutes from './Analytics'
 import LessonsRoutes from './Lessons'
 
@@ -35,7 +35,7 @@ const getLayout = {
 const TemplateTitle = '%s'
 
 // ** Default Route
-const DefaultRoute = '/calendar'
+const DefaultRoute = '/schedule'
 
 // ** Merge Routes
 const Routes = [
@@ -47,7 +47,7 @@ const Routes = [
   ...StudentsRoutes,
   ...CoursesRoutes,
   ...SchoolSettingsRoutes,
-  ...CalendarRoutes,
+  ...ScheduleRoutes,
   ...LessonsRoutes
 ]
 

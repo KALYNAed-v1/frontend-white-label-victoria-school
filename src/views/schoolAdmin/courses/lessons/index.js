@@ -20,7 +20,7 @@ import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 // ** Reactstrap Imports
 import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle } from 'reactstrap'
-import { deleteLessonExercise, deleteLessonSection, getCourseLesson, setActiveCourseLessonSection } from './store'
+import { deleteLessonExercise, deleteLessonSection, editExercise, getCourseLesson, setActiveCourseLessonSection } from './store'
 
 import useApi from '@src/api'
 
@@ -31,6 +31,7 @@ import '@styles/react/libs/react-select/_react-select.scss'
 import AddLessonSectionModal from './AddLessonSectionModal'
 import AddLessonExerciseModal from './AddLessonExerciseModal'
 import EditLessonSectionModal from './EditLessonSectionModal'
+import EditLessonExerciseModal from './EditLessonExerciseModal';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   if (!string) {
@@ -279,6 +280,7 @@ const CourseLessonView = () => {
               exercise.id
             )} />
           )}
+          <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
           <X size={16} onClick={() => handleDeleteLessonExerciseClick(
             store.selectedLesson.lesson.courseId,
             store.selectedLesson.lesson.id,
@@ -399,6 +401,7 @@ const CourseLessonView = () => {
               exercise.id
             )} />
           )}
+          <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
           <X size={16} onClick={() => handleDeleteLessonExerciseClick(
             store.selectedLesson.lesson.courseId,
             store.selectedLesson.lesson.id,
@@ -481,6 +484,7 @@ const CourseLessonView = () => {
               exercise.id
             )} />
           )}
+          <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
           <X size={16} onClick={() => handleDeleteLessonExerciseClick(
             store.selectedLesson.lesson.courseId,
             store.selectedLesson.lesson.id,
@@ -564,6 +568,7 @@ const CourseLessonView = () => {
               exercise.id
             )} />
           )}
+          <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
           <X size={16} onClick={() => handleDeleteLessonExerciseClick(
             store.selectedLesson.lesson.courseId,
             store.selectedLesson.lesson.id,
@@ -697,6 +702,7 @@ const CourseLessonView = () => {
               exercise.id
             )} />
           )}
+          <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
           <X size={16} onClick={() => handleDeleteLessonExerciseClick(
             store.selectedLesson.lesson.courseId,
             store.selectedLesson.lesson.id,
@@ -754,6 +760,7 @@ const CourseLessonView = () => {
               exercise.id
             )} />
           )}
+          <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
           <X size={16} onClick={() => handleDeleteLessonExerciseClick(
             store.selectedLesson.lesson.courseId,
             store.selectedLesson.lesson.id,
@@ -930,7 +937,7 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
-
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -990,6 +997,7 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -1045,6 +1053,7 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -1104,6 +1113,7 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -1159,6 +1169,7 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -1214,6 +1225,7 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -1269,6 +1281,7 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -1324,6 +1337,7 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -1391,6 +1405,7 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -1449,6 +1464,8 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
+
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -1510,6 +1527,7 @@ const CourseLessonView = () => {
                                   exercise.id
                                 )} />
                               )}
+                              <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                               <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                                 store.selectedLesson.lesson.courseId,
                                 store.selectedLesson.lesson.id,
@@ -1573,6 +1591,7 @@ const CourseLessonView = () => {
                                   exercise.id
                                 )} />
                               )}
+                              <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                               <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                                 store.selectedLesson.lesson.courseId,
                                 store.selectedLesson.lesson.id,
@@ -1634,6 +1653,8 @@ const CourseLessonView = () => {
                                   exercise.id
                                 )} />
                               )}
+                              <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
+
                               <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                                 store.selectedLesson.lesson.courseId,
                                 store.selectedLesson.lesson.id,
@@ -1698,6 +1719,8 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
+
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -1784,6 +1807,8 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
+
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -1881,6 +1906,9 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
+
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
                               store.selectedLesson.lesson.id,
@@ -2010,6 +2038,18 @@ const CourseLessonView = () => {
         lesson={store.selectedLesson.lesson}
         section={store.selectedSection}
         selectedPosition={selectedPosition}
+      />
+      <EditLessonExerciseModal
+        closeCreateModal={() => {
+          setShowCreateExerciseModal(false)
+          setSelectedPosition(0)
+          dispatch(editExercise(null))
+        }}
+        //createCourseSection={createCourseSection}
+        lesson={store.selectedLesson.lesson}
+        section={store.selectedSection}
+        selectedPosition={selectedPosition}
+        store={store}
       />
 
       <EditLessonSectionModal

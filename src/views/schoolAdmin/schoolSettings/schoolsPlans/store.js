@@ -33,8 +33,8 @@ export const deleteUser = createAsyncThunk('appUsers/deleteUser', async (id, { d
   return id
 })
 
-export const deleteSchoolPlan = createAsyncThunk('schoolAdmin/schoolsPlans/deletePlan', async (id, { dispatch, getState }) => {
-  const response = await useApi.schoolAdminDeleteSchoolsPlan(id)
+export const archiveSchoolPlan = createAsyncThunk('schoolAdmin/schoolsPlans/archivePlan', async (id, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminArchiveSchoolsPlan(id)
   await dispatch(getData(getState().schoolAdminSchoolsPlans.params))
   return response.data.data
 })
@@ -44,9 +44,14 @@ export const schoolsPlansSlice = createSlice({
   initialState: {
     data: [],
     total: 0,
-    params: {}
+    params: {},
+    editablePlan: null
   },
-  reducers: {},
+  reducers: {
+    editPlan(state, action) {
+      state.editablePlan = action.payload
+    },
+  },
   extraReducers: builder => {
     builder
       .addCase(getData.fulfilled, (state, action) => {
@@ -56,5 +61,7 @@ export const schoolsPlansSlice = createSlice({
       })
   }
 })
+
+export const { editPlan } = schoolsPlansSlice.actions
 
 export default schoolsPlansSlice.reducer

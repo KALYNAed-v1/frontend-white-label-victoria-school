@@ -13,6 +13,24 @@ WE WILL RELEASE FUTURE UPDATES SO IN ORDER TO NOT OVERWRITE YOUR STYLES IT'S BET
 	background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0) 26%, #fff 87%);
 }
 
+.exercise-answer-dot {
+  border-radius: 50%;
+  height: 4px;
+  width: 4px;
+  background: "grey";
+  margin: 5px auto;
+}
+
+.exercise-answer-dot-selected {
+  height: 8px;
+  width: 8px;
+  background: #97cdfe;
+}
+
+.exercise-answer-dot-wrapper {
+  width: min-content;
+}
+
 // .card-img-overlay-shadow:hover {
 // 	opacity: 75%;
 //   transition: opacity 0.2s ease-in-out;

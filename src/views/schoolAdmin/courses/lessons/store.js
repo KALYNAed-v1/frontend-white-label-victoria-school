@@ -30,6 +30,17 @@ export const createLessonExercise = createAsyncThunk('schoolAdmin/courses/lesson
   return response.data.data
 })
 
+export const editLessonExercise = createAsyncThunk('schoolAdmin/courses/lessons/editExercise', async (payload, { dispatch }) => {
+  const response = await useApi.schoolAdminEditLessonExercise(payload.courseId, payload.lessonId, payload.sectionId, payload.exerciseId, payload.params)
+
+  await dispatch(getCourseLesson({
+    courseId: payload.courseId,
+    lessonId: payload.lessonId
+  }))
+
+  return response.data.data
+})
+
 export const deleteLessonExercise = createAsyncThunk('schoolAdmin/courses/lessons/deleteExercise', async (payload, { dispatch }) => {
   const response = await useApi.schoolAdminDeleteLessonExercise(
     payload.courseId,
@@ -55,9 +66,14 @@ export const adminSchoolCourseLessonSlice = createSlice({
   initialState: {
     isLoading: true,
     selectedLesson: null,
-    selectedSection: null
+    selectedSection: null,
+    editableExercise: null
   },
-  reducers: {},
+  reducers: {
+    editExercise(state, action) {
+      state.editableExercise = action.payload
+    },
+  },
   extraReducers: builder => {
     builder
       .addCase(getCourseLesson.pending, (state, action) => {
@@ -87,5 +103,7 @@ export const adminSchoolCourseLessonSlice = createSlice({
       })
   }
 })
+
+export const { editExercise } = adminSchoolCourseLessonSlice.actions
 
 export default adminSchoolCourseLessonSlice.reducer

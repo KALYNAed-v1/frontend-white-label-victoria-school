@@ -2,16 +2,16 @@
 import { Fragment, useState, useEffect } from 'react'
 
 // ** Table Columns
-import { columns } from './columns'
 
 // ** Store & Actions
-import { getData } from './store'
+import { archiveSchoolPlan, editPlan, getData } from './store'
 import { useDispatch, useSelector } from 'react-redux'
 
 // ** Third Party Components
 import ReactPaginate from 'react-paginate'
 import DataTable from 'react-data-table-component'
-import { ChevronDown } from 'react-feather'
+import { Archive, ChevronDown, Edit } from 'react-feather'
+import Swal from 'sweetalert2'
 
 // ** Utils
 
@@ -20,13 +20,18 @@ import {
   Row,
   Col,
   Card,
-  Button
+  Button,
+  Badge
 } from 'reactstrap'
 
 // ** Styles
 import '@styles/react/libs/react-select/_react-select.scss'
 import '@styles/react/libs/tables/react-dataTable-component.scss'
 import CreateSchoolsPlansModal from './CreateSchoolsPlansModal'
+import withReactContent from 'sweetalert2-react-content'
+import EditSchoolsPlansModal from './EditSchoolsPlansModal'
+
+const MySwal = withReactContent(Swal)
 
 // ** Table Header
 const CustomHeader = ({ toggleSidebar }) => {
@@ -83,6 +88,71 @@ const UsersList = ({ settings }) => {
       })
     )
   }, [dispatch, store.data.length, sort, sortColumn, currentPage])
+
+  const handleArchiveClick = (planId) => {
+    return MySwal.fire({
+      title: 'Ви впевнені, що хочете архівувати?',
+      text: "Дану операцію не можна буде відмінити!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Так, архівувати тариф!',
+      cancelButtonText: 'Відміна',
+      customClass: {
+        confirmButton: 'btn btn-primary',
+        cancelButton: 'btn btn-outline-danger ms-1'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        dispatch(archiveSchoolPlan(planId))
+      }
+    })
+  }
+
+  const columns = [
+    {
+      name: 'Назва',
+      sortable: false,
+      minWidth: '300px',
+      sortField: null,
+      selector: row => row.id,
+      cell: row => (
+        <div className='d-flex justify-content-left align-items-center'>
+          {row.name}
+        </div>
+      )
+    },
+    {
+      name: 'Статус',
+      sortable: false,
+      minWidth: '300px',
+      sortField: null,
+      selector: row => row.id,
+      cell: row => (
+        <Badge className='text-capitalize' color={row.isActive ? 'light-success' : 'light-secondary'} pill>
+          {row.isActive ? 'Активний' : 'Не активний'}
+        </Badge>
+      )
+    },
+    {
+      name: 'Дії',
+      allowOverflow: true,
+      maxWidth: '300px',
+      cell: (row) => {
+        if (row.isActive) {
+          return (
+            <div className='d-flex'>
+              <Edit size={15} className='me-1' onClick={() => dispatch(editPlan(row))}/>
+              <Archive size={15} onClick={() => handleArchiveClick(row.id)} />
+            </div>
+          )
+        } else {
+          return null
+        }
+        
+      }
+    }
+  ]
 
   // ** Function in get data on page change
   const handlePagination = page => {
@@ -216,6 +286,12 @@ const UsersList = ({ settings }) => {
       <CreateSchoolsPlansModal
         show={showCreateModal}
         closeCreateModal={() => setShowCreateModal(false)}
+        reloadTable={reloadTable}
+        settings={settings}
+      />
+      <EditSchoolsPlansModal
+        editablePlan={store.editablePlan}
+        closeEditModal={() => dispatch(editPlan(null))}
         reloadTable={reloadTable}
         settings={settings}
       />

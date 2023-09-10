@@ -1,8 +1,8 @@
 import admins from './admins'
 import courses from './courses'
 import settings from './settings'
-import calendar from './calendar'
+import schedule from './schedule'
 import analytics from './analytics'
 import lessons from './lessons'
 
-export default [...analytics, ...calendar, ...lessons, ...admins, ...courses, ...settings]
+export default [...analytics, ...schedule, ...lessons, ...admins, ...courses, ...settings]

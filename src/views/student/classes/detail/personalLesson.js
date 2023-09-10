@@ -338,6 +338,7 @@ const PersonalLessonView = ({ store }) => {
 
       return (
         <Fragment>
+          <section className='d-flex align-items-end ml-1 me-1'>
           {part}
           <div style={{ width: 150, display: 'inline-block', marginLeft: 5,
                 marginRight: 5}}>                     
@@ -366,13 +367,18 @@ const PersonalLessonView = ({ store }) => {
               }}
             />
           </div>
+          <section className="exercise-answer-dot-wrapper">
+            <div className="exercise-answer-dot exercise-answer-dot-selected"></div>
+            <div className="exercise-answer-dot"></div>
+            <div className="exercise-answer-dot"></div>
+          </section>
           {/* <UncontrolledTooltip placement='top' target={randKey}>
             {
               sentence.words[counter].words && sentence.words[counter].words.find(w => w.isCurrect) ? 
               sentence.words[counter].words.find(w => w.isCurrect).word : ''
             }
           </UncontrolledTooltip> */}
-
+  </section>
         </Fragment>
       );
     })

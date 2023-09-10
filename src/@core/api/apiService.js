@@ -2,7 +2,7 @@ import axios from 'axios'
 
 export default class ApiService {
   constructor () {
-    axios.defaults.baseURL = 'https://my.kalynaed.com/api' // 'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
+    axios.defaults.baseURL = 'http://localhost:3001' // 'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
     axios.defaults.headers['Content-Type'] = 'application/json'
     // ** Request Interceptor
     axios.interceptors.request.use(
@@ -180,10 +180,13 @@ export default class ApiService {
     return axios.post('/schoolAdmin/schoolsPlans', params)
   }
 
-  schoolAdminDeleteSchoolsPlan(id) {
-    return axios.delete(`/schoolAdmin/schoolsPlans/${id}`)
+  schoolAdminEditSchoolsPlans(id, params) {
+    return axios.put(`/schoolAdmin/schoolsPlans/${id}`, params)
   }
 
+  schoolAdminArchiveSchoolsPlan(id) {
+    return axios.put(`/schoolAdmin/schoolsPlans/${id}/archive`)
+  }
 
   schoolAdminLessonsStudentsList(params) {
     return axios.get('/schoolAdmin/lessons/students', { params })
@@ -202,7 +205,15 @@ export default class ApiService {
   }
 
   schoolAdminLessonsStudentsClassesDelete(userId, id) {
-    return axios.delete(`/lessons/students/${userId}/classes/${id}`)
+    return axios.delete(`/schoolAdmin/lessons/students/${userId}/classes/${id}`)
+  }
+
+  schoolAdminLessonsStudentsDetailClassesScheduleGet(userId, id, params) {
+    return axios.get(`/schoolAdmin/lessons/students/${userId}/classes/${id}/schedule`, { params })
+  }
+
+  schoolAdminLessonsStudentsClassesChangeTeacher(userId, id, data) {
+    return axios.post(`/schoolAdmin/lessons/students/${userId}/classes/${id}/changeTeacher`, data)
   }
 
   schoolAdminLessonsTeachersList(params) {
@@ -397,6 +408,10 @@ export default class ApiService {
     return axios.post(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}/exercises`, params)
   }
 
+  schoolAdminEditLessonExercise(courseId, lessonId, sectionId, exerciseId, params) {
+    return axios.post(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}/exercises/${exerciseId}`, params)
+  }
+
   schoolAdminDeleteLessonExercise(courseId, lessonId, sectionId, exerciseId) {
     return axios.delete(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}/sections/${sectionId}/exercises/${exerciseId}`)
   }
@@ -475,6 +490,14 @@ export default class ApiService {
 
   schoolAdminAnalytics(params) {
     return axios.get(`/schoolAdmin/analytics`, { params })
+  }
+
+  schoolAdminSchedule(params) {
+    return axios.get(`/schoolAdmin/schedule`, { params })
+  }
+
+  schoolAdminScheduleDetail(params) {
+    return axios.get(`/schoolAdmin/schedule/detail`, { params })
   }
 
   teacherCreateCourseLesson(courseId, params) {
