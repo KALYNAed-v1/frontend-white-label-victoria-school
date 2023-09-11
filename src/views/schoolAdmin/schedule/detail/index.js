@@ -73,7 +73,6 @@ const ScheduleDetail = ({
                           <Avatar initials content={`${lesson.class.group.name}`} className='me-1' />
                         )
                       }
-                      <Avatar img={lesson.class.group.logo.originalUrl} className='me-1' />
                       <div>
                         <h6 className='mb-0'>{lesson.class.group.name}</h6>
                         <span className='text-muted'>Група</span>

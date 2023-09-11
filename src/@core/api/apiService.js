@@ -500,6 +500,18 @@ export default class ApiService {
     return axios.get(`/schoolAdmin/schedule/detail`, { params })
   }
 
+  schoolAdminScheduleTeachers(params) {
+    return axios.get(`/schoolAdmin/schedule/teachers`, { params })
+  }
+
+  schoolAdminScheduleClasses(params) {
+    return axios.get(`/schoolAdmin/schedule/classes`, { params })
+  }
+
+  schoolAdminScheduleCreateLesson(params) {
+    return axios.post(`/schoolAdmin/schedule/lessons`, params)
+  }
+
   teacherCreateCourseLesson(courseId, params) {
     return axios.post(`/teacher/courses/${courseId}/lessons`, params)
   }

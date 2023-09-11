@@ -17,6 +17,8 @@ import { useRTL } from '@hooks/useRTL'
 import classnames from 'classnames'
 import { closeModal, getSchoolAdminScheduleDetail } from './detail/store'
 import ScheduleDetail from './detail'
+import CreateLessonModal from './createLessonModal'
+import { openModal } from './createLessonModal/store'
 
 const calendarsColor = {
   1: 'warning',
@@ -78,10 +80,15 @@ const Schedule = () => {
   }
 
   const onDateClicked = (date) => {
+    console.log(date.start, date.end)
     dispatch(getSchoolAdminScheduleDetail({
-      startDate: date._instance.range.start,
-      endDate: date._instance.range.end
+      startDate: date.start,
+      endDate: date.end
     }))
+  }
+
+  const onAddLessonClick = () => {
+    dispatch(openModal())
   }
 
   const progressComponent = () => {
@@ -114,12 +121,16 @@ const Schedule = () => {
             handleAddEventSidebar={() => {}}
             onDatesChanged={onDatesChanged}
             onDateClicked={onDateClicked}
+            onAddLessonClick={onAddLessonClick}
           />
         </Col>
         
       </Row>
     </div>
     <ScheduleDetail closeModal={() => dispatch(closeModal()) }/>
+    <CreateLessonModal
+
+    />
   </Fragment>
    
   )

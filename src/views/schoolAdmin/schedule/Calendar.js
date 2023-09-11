@@ -30,7 +30,8 @@ const Calendar = props => {
     setCalendarApi,
     blankEvent,
     onDatesChanged,
-    onDateClicked
+    onDateClicked,
+    onAddLessonClick
   } = props
 
   // ** UseEffect checks for CalendarAPI Update
@@ -58,8 +59,9 @@ const Calendar = props => {
     plugins: [interactionPlugin, dayGridPlugin, timeGridPlugin, listPlugin],
     initialView: 'timeGridWeek',
     headerToolbar: {
-      start: 'sidebarToggle, prev,next, title',
-      end: ''
+      //start: 'sidebarToggle, prev,next, title',
+      end: 'addLesson',
+     
       //end: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
     },
     eventContent: function( info ) {
@@ -95,7 +97,7 @@ const Calendar = props => {
       Determines if day names and week names are clickable
       ? Docs: https://fullcalendar.io/docs/navLinks
     */
-    navLinks: false,
+    navLinks: true,
 
     eventClassNames({ event: calendarEvent }) {
       // eslint-disable-next-line no-underscore-dangle
@@ -125,6 +127,12 @@ const Calendar = props => {
         text: <Menu className='d-xl-none d-block' />,
         click() {
           // toggleSidebar(true)
+        }
+      },
+      addLesson: {
+        text: 'Додати урок',
+        click() {
+          onAddLessonClick()
         }
       }
     },
