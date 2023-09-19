@@ -4,6 +4,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import * as uuid from 'uuid'
 import toast from 'react-hot-toast'
 import LineTo, { SteppedLineTo } from 'react-lineto';
+import parse from 'html-react-parser'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
@@ -380,7 +381,7 @@ const CourseLessonView = () => {
       <Fragment>
         {exercise.name && exercise.name !== '' && (
           <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
           </span>
         )}
         <span className='d-block text-end mb-1'>
@@ -547,7 +548,7 @@ const CourseLessonView = () => {
       <Fragment>
         {exercise.name && exercise.name !== '' && (
           <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
           </span>
         )}
         <span className='d-block text-end mb-1'>
@@ -681,7 +682,7 @@ const CourseLessonView = () => {
       <Fragment>
         {exercise.name && exercise.name !== '' && (
           <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
           </span>
         )}
         <span className='d-block text-end mb-1'>
@@ -739,7 +740,7 @@ const CourseLessonView = () => {
       <Fragment>
         {exercise.name && exercise.name !== '' && (
           <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
           </span>
         )}
         <span className='d-block text-end mb-1'>
@@ -916,7 +917,7 @@ const CourseLessonView = () => {
                           <Row>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                           <span className='d-block text-end mb-1'>
@@ -1316,7 +1317,7 @@ const CourseLessonView = () => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                           <span className='d-block text-end mb-1'>
@@ -1356,7 +1357,7 @@ const CourseLessonView = () => {
 
                           <div className='d-flex p-1 border'>
                             <span>
-                              {exercise.data.audio.script && escapedNewLineToLineBreakTag(exercise.data.audio.script)}
+                              {exercise.data.audio.script && parse(exercise.data.audio.script)}
                             </span>
                           </div>
                           <div className='divider'>
@@ -1443,7 +1444,7 @@ const CourseLessonView = () => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                           <span className='d-block text-end mb-1'>
@@ -1476,7 +1477,7 @@ const CourseLessonView = () => {
                           <Row>
                             <Alert color={exercise.data.notify.color}>
                               <div className='alert-body'>
-                                {escapedNewLineToLineBreakTag(exercise.data.notify.text)}
+                                {parse(exercise.data.notify.text)}
                               </div>
                               
                             </Alert>
@@ -1506,7 +1507,7 @@ const CourseLessonView = () => {
                           <Fragment>
                             {exercise.name && exercise.name !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -1538,12 +1539,13 @@ const CourseLessonView = () => {
                             <Row>
                               { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
-                                  <h4>{ exercise.data.article.heading }</h4>
+                                  <h4>{ parse(exercise.data.article.heading) }</h4>
                                 </Col>
                                 <Col xs={12}>
-                                  <span style={{ textAlign: 'left', alignContent: 'flex-start', whiteSpace: "pre-wrap" }}>
+                                  {parse(exercise.data.article.text)}
+                                  {/* <span style={{ textAlign: 'left', alignContent: 'flex-start', whiteSpace: "pre-wrap" }}>
                                   { escapedNewLineToLineBreakTag(exercise.data.article.text) }
-                                  </span>
+                                  </span> */}
                                 </Col>
                               <div className='divider'>
                                 <div className='divider-text'>
@@ -1570,7 +1572,7 @@ const CourseLessonView = () => {
                           <Fragment>
                             {exercise.name && exercise.name !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -1601,12 +1603,13 @@ const CourseLessonView = () => {
                             </span>
                             <Row>
                               <Col xs={12}>
-                                  <h4>{ exercise.data.article.heading }</h4>
+                                  <h4>{ parse(exercise.data.article.heading) }</h4>
                                 </Col>
                                 <Col xs={12}>
-                                  <span style={{ textAlign: 'left', alignContent: 'flex-start', whiteSpace: "pre-wrap" }}>
+                                  {parse(exercise.data.article.text)}
+                                  {/* <span style={{ textAlign: 'left', alignContent: 'flex-start', whiteSpace: "pre-wrap" }}>
                                   { escapedNewLineToLineBreakTag(exercise.data.article.text) }
-                                  </span>
+                                  </span> */}
                                 </Col>
                               <div className='divider'>
                                 <div className='divider-text'>
@@ -1632,7 +1635,7 @@ const CourseLessonView = () => {
                           <Fragment>
                             {exercise.name && exercise.name !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -1665,7 +1668,7 @@ const CourseLessonView = () => {
                             <Row>
                               { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
-                                  <h4>{ exercise.data.article.heading }</h4>
+                                  <h4>{ parse(exercise.data.article.heading) }</h4>
                               </Col>
                               <Col xs={12}>
                               <Label className='form-label' for='articleText'>

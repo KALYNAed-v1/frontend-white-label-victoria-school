@@ -4,10 +4,13 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import * as uuid from 'uuid'
 import toast from 'react-hot-toast'
 import LineTo, { SteppedLineTo } from 'react-lineto';
+import axios from 'axios';
+
+import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import {  Mic, } from 'react-feather'
+import {  Mic, Play, } from 'react-feather'
 
 
 import Select from 'react-select'
@@ -17,8 +20,10 @@ import AudioPlayer from 'react-h5-audio-player'
 
 import { selectThemeColors } from '@utils'
 
+import { usePopper, createPopper } from 'react-popper';
+
 // ** Reactstrap Imports
-import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle } from 'reactstrap'
+import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, Modal, ModalHeader, ModalBody, ModalFooter, Popover, PopoverHeader, PopoverBody } from 'reactstrap'
 import { setActiveCourseLessonSection } from './store'
 
 import useApi from '@src/api'
@@ -35,14 +40,103 @@ export const escapedNewLineToLineBreakTag = (string) => {
 }
 
 const GroupLessonView = ({ store }) => {
-  console.log(store)
   // ** Store Vars
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
   // ** Hooks
-  
+  const [isTranslateModalOpened, setTranslateModalOpened] = useState(false);
+  const [isTranslationLoading, setTranslationLoading] = useState(false)
+  const [selectionTranslate, setSelectionTranslate] = useState(null)
+  const [translationText, setTranslationText] = useState(null)
+  const [translationErrorText, setTranslationErrorText] = useState(null)
+  const [rangeRect, setRangeRect] = useState(null)
+  const [popperElement, setPopperElement] = useState(null);
 
+  function generateGetBoundingClientRect() {
+    return () => ({
+        width: rangeRect.width || 0,
+        height: rangeRect.height || 0,
+        top: rangeRect.top || 0,
+        right: rangeRect.right || 0,
+        bottom: rangeRect.bottom || 0,
+        left: rangeRect.left || 0,
+    });
+  }
+
+  const popper = usePopper(rangeRect, popperElement);
+
+  // useEffect(() => {
+  //   if (popper && popper.update) {
+  //     popper.update().then(() => {
+
+  //     })
+  //   }
+    
+  // }, [rangeRect])
+
+  const translate = (e) => {
+    const selection = window.getSelection()
+
+    if (selection && selection.focusNode && selection.focusNode.parentElement.closest(".translation-area")) {
+      if (selection.toString().trim().length > 0 && !translationText) {
+        selection.getRangeAt(0).expand('word')
+        setRangeRect(selection.getRangeAt(0))
+        setSelectionTranslate(selection)
+        setTranslateModalOpened(true)
+        
+        setTranslationErrorText(null)
+
+        if (selection.toString().length > 100) {
+          setTranslationErrorText('Довжина строки не повинна перевищувати 100 символів')
+        } else {
+          setTranslationLoading(true)
+          axios
+            .post(
+              'https://translation.googleapis.com/language/translate/v2',
+              {},
+              {
+                params: {
+                  q: selection.toString(),
+                  target: 'uk',
+                  key: 'AIzaSyD8FVrdAjrvPP2ZXYnqzy8jQWRaOWI0oEI'
+                }
+              }
+            )
+            .then((response) => {
+              setTranslationErrorText(null)
+              setTranslationText(response.data.data.translations[0].translatedText)
+              setTranslationLoading(false)
+            })
+            .catch((err) => {
+              setTranslationErrorText(err)
+              console.log('rest api error', err);
+            })
+        }
+      } else {
+        setRangeRect(null)
+        setSelectionTranslate(null)
+        setTranslateModalOpened(false)
+        setTranslationErrorText(null)
+        setTranslationText(null)
+      }
+    }
+  }
+
+  useEffect(() => {
+    // Translation listener
+    // document.addEventListener('selectionchange', translationSelection)
+    // document.addEventListener('ontouchend', translate)
+    document.addEventListener('mouseup', translate)
+
+    return () => {
+      // document.removeEventListener('selectionchange', translationSelection)
+      // document.removeEventListener('ontouchend', translate)
+      document.removeEventListener('mouseup', translate)
+    }
+  }, []);
+
+  //console.log('Range', popper)
 
   const renderFillInGapsInline = (content) => {
     return (
@@ -86,13 +180,6 @@ const GroupLessonView = ({ store }) => {
             }}
             id={randKey}
           />
-          <UncontrolledTooltip placement='top' target={randKey}>
-            {
-              sentence.words[counter].hint !== '' ? 
-                sentence.words[counter].hint :
-                sentence.words[counter].words[0]
-            }
-          </UncontrolledTooltip>
 
         </Fragment>
       );
@@ -345,6 +432,7 @@ const GroupLessonView = ({ store }) => {
 
       return (
         <Fragment>
+          <section className='d-flex align-items-end ml-1 me-1'>
           {part}
           <div style={{ width: 150, display: 'inline-block', marginLeft: 5,
                 marginRight: 5}}>                     
@@ -373,13 +461,18 @@ const GroupLessonView = ({ store }) => {
               }}
             />
           </div>
+          <section className="exercise-answer-dot-wrapper">
+            <div className="exercise-answer-dot exercise-answer-dot-selected"></div>
+            <div className="exercise-answer-dot"></div>
+            <div className="exercise-answer-dot"></div>
+          </section>
           {/* <UncontrolledTooltip placement='top' target={randKey}>
             {
               sentence.words[counter].words && sentence.words[counter].words.find(w => w.isCurrect) ? 
               sentence.words[counter].words.find(w => w.isCurrect).word : ''
             }
           </UncontrolledTooltip> */}
-
+  </section>
         </Fragment>
       );
     })
@@ -495,12 +588,6 @@ const GroupLessonView = ({ store }) => {
               }}
             />
           </div>
-          <UncontrolledTooltip placement='top' target={randKey}>
-            {
-              sentence.words[counter].words && sentence.words[counter].words.find(w => w.isCurrect) ? 
-              sentence.words[counter].words.find(w => w.isCurrect).word : ''
-            }
-          </UncontrolledTooltip>
 
         </Fragment>
       );
@@ -508,6 +595,13 @@ const GroupLessonView = ({ store }) => {
 
     return (parts)
   }
+
+  let initAudio = (phrase) => {
+    console.log(phrase)
+    const utterThis = new SpeechSynthesisUtterance(phrase);
+    utterThis.voice = window.speechSynthesis.getVoices()[0];
+    window.speechSynthesis.speak(utterThis);
+  };
 
   let exerciseIndex = 0;
 
@@ -517,8 +611,53 @@ const GroupLessonView = ({ store }) => {
         <Row className='invoice-add'>
           <Col xl={8} md={8} sm={12}>
             <Fragment>
-              <Card className='invoice-preview-card'>
-                <CardBody className='invoice-padding'>
+              <Card className='invoice-preview-card' >
+              {
+                    isTranslateModalOpened && (
+                      <div id="translate-popover-el" ref={setPopperElement} style={{...popper.styles.popper, zIndex: 1000}} {...popper.attributes.popper}>
+                        <Card style={{border: '1px'}}>
+                          { isTranslationLoading ? (
+                            <CardBody>
+                              <Spinner />
+                            </CardBody>
+                          ) : (
+                            <Fragment>
+                              { translationErrorText ? (
+                                <CardBody >
+                                  {translationErrorText}
+                                </CardBody>
+                              ) : (
+                                <CardBody>
+                                  <div class="d-flex">
+                                    <div class="avatar rounded me-1 bg-light-primary" onClick={(e) => {
+                                      e.preventDefault()
+                                          initAudio(selectionTranslate.toString())
+                                        }}>
+                                      <span class="avatar-content">
+                                        
+                                          <Play size={14} />
+                                        
+                                        
+                                      </span>
+                                    </div>
+                                    <div>
+                                      <h6 class="mb-0">{selectionTranslate.toString()}</h6>
+                                      <small>{translationText}</small>
+                                    </div>
+                                  </div>
+                                
+                                </CardBody>
+                              )}
+                            </Fragment>
+                          ) }
+                          
+                        </Card>
+                      </div>
+                    )
+                  }
+                <CardBody className='invoice-padding translation-area'>
+                  
+                                
                   { store
                     .class
                     .courseLesson
@@ -999,7 +1138,6 @@ const GroupLessonView = ({ store }) => {
                     }
 
                     if (exercise.type === 'voice_recording') {
-
                       return (
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
@@ -1007,8 +1145,6 @@ const GroupLessonView = ({ store }) => {
                               <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
                             </span>
                           )}
-                          
-                          
                             <Row>
                               {exercise.data.voice_recording.text}
                             </Row>
@@ -1027,11 +1163,6 @@ const GroupLessonView = ({ store }) => {
                       )
                     }
                   })}
-
-                  
-                  
-
-                  
                 </CardBody>
               </Card>
             </Fragment>
@@ -1051,27 +1182,6 @@ const GroupLessonView = ({ store }) => {
                     </ListGroupItem>
                   ))}
 
-                </ListGroup>
-              </CardBody>
-            </Card>
-            
-          </Fragment>
-          <Fragment>
-            <Card className='invoice-action-wrapper'>
-              <CardBody>
-                
-                <ListGroup block className='mb-75'>
-                  
-                    <ListGroupItem className='d-flex justify-content-between align-items-center'>
-                      
-                        <Button>Змінити курс</Button>
-                      
-                    </ListGroupItem>
-                    <ListGroupItem className='d-flex justify-content-between align-items-center'>
-                      
-                      <Button>Завершити урок</Button>
-                      
-                    </ListGroupItem>
                 </ListGroup>
               </CardBody>
             </Card>

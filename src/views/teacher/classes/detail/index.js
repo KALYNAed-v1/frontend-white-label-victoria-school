@@ -1,12 +1,13 @@
 import { useDispatch, useSelector } from "react-redux"
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
-import { Alert, Col, Nav, NavItem, NavLink, Row, TabContent, TabPane } from "reactstrap"
+import { Alert } from "reactstrap"
 import { Link, useParams } from "react-router-dom"
-import { Fragment, useEffect, useState } from "react"
+import { Fragment, useEffect } from "react"
 import { getClass } from "./store"
 import PersonalLessonView from "./personalLesson"
 import CoursesModal from "./coursesModal"
+import GroupLessonView from "./groupLesson"
 
 
 const ClassDetail = () => {
@@ -36,13 +37,21 @@ const ClassDetail = () => {
   }
 
   if (!store.isLoading && store.class) {
-    return (
-      <Fragment>
-        <PersonalLessonView  store={store} />
-        <CoursesModal />
-      </Fragment>
-      
-    )
+    if (store.class.type === 'personal') {
+      return (
+        <Fragment>
+          <PersonalLessonView  store={store} />
+          <CoursesModal />
+        </Fragment>
+      )
+    } else {
+      return (
+        <Fragment>
+          <GroupLessonView  store={store} />
+          <CoursesModal />
+        </Fragment>
+      )
+    }
   }
 }
 

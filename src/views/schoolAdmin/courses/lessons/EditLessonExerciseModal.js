@@ -33,11 +33,15 @@ import Select, { components } from 'react-select'
 
 // ** Styles
 import '@styles/react/libs/react-select/_react-select.scss'
+import '@styles/react/libs/editor/editor.scss'
 
 import { selectThemeColors } from '@utils'
 import { useDispatch } from 'react-redux'
 import { createLessonExercise, editLessonExercise } from './store'
 import { HelpCircle, Plus, X } from 'react-feather'
+import { Editor } from 'react-draft-wysiwyg'
+import { ContentState, EditorState, convertToRaw } from 'draft-js'
+import htmlToDraft from 'html-to-draftjs';
 
 import imageExerciseImg from '@src/assets/images/courses/exercises/image.png'
 import gifExerciseImg from '@src/assets/images/courses/exercises/gif.png'
@@ -114,6 +118,7 @@ const EditLessonExerciseModal = (props) => {
 
   const show = store.editableExercise !== null || false
   const dispatch = useDispatch()
+  const [nameEditorState, setNameEditorState] = useState(EditorState.createEmpty())
   const [selectedExerciseType, setSelectedExerciseType] = useState(store.editableExercise ? store.editableExercise.type : null)
   
   const [imageFile, setImageFile] = useState(null)
@@ -130,6 +135,7 @@ const EditLessonExerciseModal = (props) => {
   const [audioFileName, setAudioFileName] = useState(null)
   const [audioFileMime, setAudioFileMime] = useState(null)
   const [audioScript, setAudioScript] = useState(null)
+  const [audioScriptEditorState, setAudioScriptEditorState] = useState(EditorState.createEmpty())
 
   const [videoUrl, setVideoUrl] = useState(null)
   const [externalLinkUrl, setExternalLinkUrl] = useState(null)
@@ -141,6 +147,7 @@ const EditLessonExerciseModal = (props) => {
 
   const [notifyText, setNotifyText] = useState(null)
   const [notifyColor, setNotifyColor] = useState('primary')
+  const [notifyTextEditorState, setNotifyTextEditorState] = useState(EditorState.createEmpty())
 
   const [articleImageFile, setArticleImageFile] = useState(null)
   const [articleImageFileName, setArticleFileName] = useState(null)
@@ -148,7 +155,9 @@ const EditLessonExerciseModal = (props) => {
   const [articleImagePreview, setArticleImagePreview] = useState(null)
   const [articleType, setArticleType] = useState('article')
   const [articleHeading, setArticleHeading] = useState('')
+  const [articleHeadingEditorState, setArticleHeadingEditorState] = useState(EditorState.createEmpty())
   const [articleText, setArticleText] = useState('')
+  const [articleTextEditorState, setArticleTextEditorState] = useState(EditorState.createEmpty())
 
   const [wordOrderText, setWordOrderText] = useState('')
   const [wordOrderPropositions, setWordOrderPropositions] = useState([
@@ -312,6 +321,14 @@ const EditLessonExerciseModal = (props) => {
     if (store.editableExercise) {
       setValue('name', store.editableExercise.name)
       setSelectedExerciseType(store.editableExercise.type)
+
+      if (store.editableExercise.name) {
+        const nameBlocksFromHtml = htmlToDraft(store.editableExercise.name);
+        const { contentBlocks, entityMap } = nameBlocksFromHtml;
+        const contentState = ContentState.createFromBlockArray(contentBlocks, entityMap);
+        const editorState = EditorState.createWithContent(contentState);
+        setNameEditorState(editorState)
+      }
 
       switch(store.editableExercise.type) {
         case 'image':
@@ -893,7 +910,7 @@ const EditLessonExerciseModal = (props) => {
           ></ModalHeader>
           <ModalBody className='px-sm-5 mx-50 pb-5'>
             <div className='text-center mb-2'>
-              <h1 className='mb-1'>Створення нової вправи</h1>
+              <h1 className='mb-1'>Редагування нової вправи</h1>
             </div>
 
             <Row>
@@ -1229,14 +1246,16 @@ const EditLessonExerciseModal = (props) => {
               <Label className='form-label' for='username'>
                 Інструкції
               </Label>
-              <Controller
-                name='name'
-                control={control}
-                render={({ field }) => (
-                  <Input {...field} id='name' placeholder='Напишіть інструкцію' invalid={errors.name && true} />
-                )}
+              <Editor
+                editorState={nameEditorState}
+                onEditorStateChange={data => setNameEditorState(data)}
+                toolbar={{
+                  options: ['inline', 'history'],
+                  inline: {
+                    options: ['bold', 'italic', 'underline', 'strikethrough'],
+                  }
+                }}
               />
-              {errors.name && <FormFeedback>Поле заповнено невірно</FormFeedback>}
             </Col>
             <Col xs={12}>
               <Label className='form-label' for='type'>

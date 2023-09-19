@@ -104,12 +104,36 @@ export default class ApiService {
     return axios.get('/student/schedule', { params })
   }
 
+  studentVocabularyList(params) {
+    return axios.get('/student/vocabulary', { params })
+  }
+
+  studentVocabularyCreate(params) {
+    return axios.post('/student/vocabulary', params)
+  }
+
+  studentVocabularyDelete(id) {
+    return axios.delete(`/student/vocabulary/${id}`)
+  }
+
   teacherSettingsSetInfo(firstName, lastName, email, phone, zoomLink) {
     return axios.put('/teacher/settings/info', { firstName, lastName, email, phone, zoomLink })
   }
 
   teacherSettingsSetPassword(currentPassword, newPassword, newPasswordConfirm) {
     return axios.put('/teacher/settings/password', { currentPassword, newPassword, newPasswordConfirm })
+  }
+
+  teacherVocabularyList(params) {
+    return axios.get('/teacher/vocabulary', { params })
+  }
+
+  teacherVocabularyCreate(params) {
+    return axios.post('/teacher/vocabulary', params)
+  }
+
+  teacherVocabularyDelete(id) {
+    return axios.delete(`/teacher/vocabulary/${id}`)
   }
 
   teacherClassesList(params) {
@@ -134,6 +158,14 @@ export default class ApiService {
 
   studentClassesGet(id) {
     return axios.get(`/student/classes/${id}`)
+  }
+
+  teacherClassesEndPersonalLesson(classId) {
+    return axios.get(`/teacher/classes/${classId}/endPersonalLesson`)
+  }
+
+  teacherClassesEndGroupLesson(classId, students) {
+    return axios.post(`/teacher/classes/${classId}/endGroupLesson`, { students })
   }
 
   teacherScheduleGet(params) {

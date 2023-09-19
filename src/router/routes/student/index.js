@@ -9,6 +9,7 @@ import NotificationsRoutes from './Notifications'
 import SettingsRoutes from './Settings'
 import PlansRoutes from './Plans'
 import ScheduleRoutes from './Schedule'
+import VocabularyRoutes from './Vocabulary'
 
 // ** Layouts
 import BlankLayout from '@layouts/BlankLayout'
@@ -42,7 +43,8 @@ const Routes = [
   ...NotificationsRoutes,
   ...SettingsRoutes,
   ...PlansRoutes,
-  ...ScheduleRoutes
+  ...ScheduleRoutes,
+  ...VocabularyRoutes
 ]
 
 const getRouteMeta = route => {

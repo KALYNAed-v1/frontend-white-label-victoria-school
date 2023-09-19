@@ -15,5 +15,6 @@ import classes from './classes'
 import notifications from './notifications'
 import plans from './plans'
 import schedule from './schedule'
+import vocabulary from './vocabulary'
 
-export default [...schedule, ...classes, ...plans,  ...notifications]
+export default [...schedule, ...classes, ...vocabulary, ...plans,  ...notifications]

@@ -1,6 +1,7 @@
 // ** React Imports
 import { Fragment, useState, createRef } from 'react'
 
+
 // ** Reactstrap Imports
 import {
   Card,
@@ -33,11 +34,15 @@ import Select, { components } from 'react-select'
 
 // ** Styles
 import '@styles/react/libs/react-select/_react-select.scss'
+import '@styles/react/libs/editor/editor.scss'
 
 import { selectThemeColors } from '@utils'
 import { useDispatch } from 'react-redux'
 import { createLessonExercise } from './store'
 import { HelpCircle, Plus, X } from 'react-feather'
+import { Editor } from 'react-draft-wysiwyg'
+import { EditorState, convertToRaw } from 'draft-js'
+import draftToHtml from 'draftjs-to-html';
 
 import imageExerciseImg from '@src/assets/images/courses/exercises/image.png'
 import gifExerciseImg from '@src/assets/images/courses/exercises/gif.png'
@@ -112,6 +117,8 @@ const exerciseTypeOptions = [
 const AddLessonExerciseModal = (props) => {
   const show = props.show || false
   const dispatch = useDispatch()
+  const [nameEditorState, setNameEditorState] = useState(EditorState.createEmpty())
+
   const [selectedExerciseType, setSelectedExerciseType] = useState(null)
   const [imageFile, setImageFile] = useState(null)
   const [imageFileName, setImageFileName] = useState(null)
@@ -123,6 +130,7 @@ const AddLessonExerciseModal = (props) => {
   const [audioFileName, setAudioFileName] = useState(null)
   const [audioFileMime, setAudioFileMime] = useState(null)
   const [audioScript, setAudioScript] = useState(null)
+  const [audioScriptEditorState, setAudioScriptEditorState] = useState(EditorState.createEmpty())
 
   const [videoUrl, setVideoUrl] = useState(null)
   const [externalLinkUrl, setExternalLinkUrl] = useState(null)
@@ -134,13 +142,16 @@ const AddLessonExerciseModal = (props) => {
 
   const [notifyText, setNotifyText] = useState(null)
   const [notifyColor, setNotifyColor] = useState('primary')
+  const [notifyTextEditorState, setNotifyTextEditorState] = useState(EditorState.createEmpty())
 
   const [articleImageFile, setArticleImageFile] = useState(null)
   const [articleImageFileName, setArticleFileName] = useState(null)
   const [articleImageFileMime, setArticleFileMime] = useState(null)
   const [articleType, setArticleType] = useState('article')
   const [articleHeading, setArticleHeading] = useState('')
+  const [articleHeadingEditorState, setArticleHeadingEditorState] = useState(EditorState.createEmpty())
   const [articleText, setArticleText] = useState('')
+  const [articleTextEditorState, setArticleTextEditorState] = useState(EditorState.createEmpty())
 
   const [wordOrderText, setWordOrderText] = useState('')
   const [wordOrderPropositions, setWordOrderPropositions] = useState([
@@ -601,13 +612,16 @@ const AddLessonExerciseModal = (props) => {
         }
       break
 
-      case 'audio':
+      case 'audio': {
+        let audioScriptHtml = draftToHtml(convertToRaw(audioScriptEditorState.getCurrentContent()))
+
         dataForCreate.data = {
           mime: audioFileMime,
           content: audioFile,
           name: audioFileName,
-          script: audioScript
+          script: audioScriptHtml
         }
+      }
       break
 
       case 'video':
@@ -654,11 +668,14 @@ const AddLessonExerciseModal = (props) => {
         dataForCreate.data = trueFalse
       break
 
-      case 'notify':
+      case 'notify': {
+        let notifyTextHtml = draftToHtml(convertToRaw(notifyTextEditorState.getCurrentContent()))
+
         dataForCreate.data = {
-          text: notifyText,
+          text: notifyTextHtml,
           color: notifyColor
         }
+      }
       break
 
       case 'external_link':
@@ -703,42 +720,55 @@ const AddLessonExerciseModal = (props) => {
       break
 
       case 'article':
+        let articleHeadingHtml = draftToHtml(convertToRaw(articleHeadingEditorState.getCurrentContent()))
+        articleHeadingHtml = articleHeadingHtml && articleHeadingHtml !== '' ? articleHeadingHtml.replace(/<p.*?>/ig, '').replace(/<\/p.*?>/ig, '') : ''
+        
         switch (articleType) {
-          case 'article':
+          case 'article': {
+            let articleTextHtml = draftToHtml(convertToRaw(articleTextEditorState.getCurrentContent()))
+
             dataForCreate.data = {
               image: {
                 content: articleImageFile,
                 mime: articleImageFileMime,
                 name: articleImageFileName
               },
-              heading: articleHeading,
+              heading: articleHeadingHtml,
               type: articleType,
-              text: articleText
+              text: articleTextHtml
             }
+          }
           break
 
-          case 'plain_text':
+          case 'plain_text': {
+            let articleTextHtml = draftToHtml(convertToRaw(articleTextEditorState.getCurrentContent()))
+
             dataForCreate.data = {
-              heading: articleHeading,
+              heading: articleHeadingHtml,
               type: articleType,
-              text: articleText
+              text: articleTextHtml
             }
+          }
           break
 
-          case 'custom_text':
+          case 'custom_text': {
             dataForCreate.data = {
               image: {
                 content: articleImageFile,
                 mime: articleImageFileMime,
                 name: articleImageFileName
               },
-              heading: articleHeading,
+              heading: articleHeadingHtml,
               type: articleType
             }
+          }
           break
         }
       break
     }
+
+    const nameHtml = draftToHtml(convertToRaw(nameEditorState.getCurrentContent()))
+    dataForCreate.name = nameHtml && nameHtml !== '' ? nameHtml.replace(/<p.*?>/ig, '').replace(/<\/p.*?>/ig, '') : null
 
     dispatch(createLessonExercise({
       courseId: props.lesson.courseId,
@@ -1104,16 +1134,29 @@ const AddLessonExerciseModal = (props) => {
           <Row tag='form' className='gy-1 pt-75' onSubmit={handleSubmit(onSubmit)}>
             <Col xs={12}>
               <Label className='form-label' for='username'>
-                Інструкції
+                Інструкції:
               </Label>
-              <Controller
+
+              <Editor
+                editorState={nameEditorState}
+                onEditorStateChange={data => setNameEditorState(data)}
+                toolbar={{
+                  options: ['inline', 'history'],
+                  inline: {
+                    options: ['bold', 'italic', 'underline', 'strikethrough'],
+                  }
+                }}
+              />
+
+
+              {/* <Controller
                 name='name'
                 control={control}
                 render={({ field }) => (
                   <Input {...field} id='name' placeholder='Напишіть інструкцію' invalid={errors.name && true} />
                 )}
               />
-              {errors.name && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              {errors.name && <FormFeedback>Поле заповнено невірно</FormFeedback>} */}
             </Col>
             <Col xs={12}>
               <Label className='form-label' for='type'>
@@ -1480,14 +1523,24 @@ const AddLessonExerciseModal = (props) => {
                   <Label className='form-label' for='notify'>
                     Текст:
                   </Label>
-                  <Controller
+                  <Editor
+                    editorState={notifyTextEditorState}
+                    onEditorStateChange={data => setNotifyTextEditorState(data)}
+                    toolbar={{
+                      options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                      inline: {
+                        options: ['bold', 'italic', 'underline', 'strikethrough'],
+                      }
+                    }}
+                  />
+                  {/* <Controller
                     name='notify'
                     control={control}
                     render={({ field }) => (
                       <Input {...field} onChange={(e) => setNotifyText(e.target.value)} type='textarea' id='notify' rows='5' placeholder='Введіть текст підказки' invalid={errors.notify && true} />
                     )}
                   />
-                  {errors.gifFile && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                  {errors.gifFile && <FormFeedback>Поле заповнено невірно</FormFeedback>} */}
                 </Col>
               </Fragment>
               
@@ -1812,7 +1865,17 @@ const AddLessonExerciseModal = (props) => {
                       <Label className='form-label'  for='articleHeading'>
                         Заголовок статті:
                       </Label>
-                      <Controller
+                      <Editor
+                        editorState={articleHeadingEditorState}
+                        onEditorStateChange={data => setArticleHeadingEditorState(data)}
+                        toolbar={{
+                          options: ['inline', 'history'],
+                          inline: {
+                            options: ['bold', 'italic', 'underline', 'strikethrough'],
+                          }
+                        }}
+                      />
+                      {/* <Controller
                         name='article_heading'
                         control={control}
                         render={({ field }) => (
@@ -1821,20 +1884,30 @@ const AddLessonExerciseModal = (props) => {
                           }} invalid={errors.article_heading && true} />
                         )}
                       />
-                      {errors.article_heading && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                      {errors.article_heading && <FormFeedback>Поле заповнено невірно</FormFeedback>} */}
                       </Col>
                       <Col xs={12}>
                         <Label className='form-label' for='articleText'>
                           Текст статті:
                         </Label>
-                        <Controller
+                        <Editor
+                          editorState={articleTextEditorState}
+                          onEditorStateChange={data => setArticleTextEditorState(data)}
+                          toolbar={{
+                            options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                            inline: {
+                              options: ['bold', 'italic', 'underline', 'strikethrough'],
+                            }
+                          }}
+                        />
+                        {/* <Controller
                           name='articleText'
                           control={control}
                           render={({ field }) => (
                             <Input {...field} onChange={(e) => setArticleText(e.target.value)} type='textarea' id='articleText' rows='5' placeholder='Введіть текст статті' invalid={errors.article_text && true} />
                           )}
                         />
-                        {errors.article_text && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                        {errors.article_text && <FormFeedback>Поле заповнено невірно</FormFeedback>} */}
                       </Col>
                     </Fragment>
                   )}
@@ -1845,29 +1918,31 @@ const AddLessonExerciseModal = (props) => {
                       <Label className='form-label'  for='articleHeading'>
                         Заголовок статті:
                       </Label>
-                      <Controller
-                        name='article_heading'
-                        control={control}
-                        render={({ field }) => (
-                          <Input {...field} id='article_heading' type="text" onChange={(e) => {
-                            setArticleHeading(e.target.value)
-                          }} invalid={errors.article_heading && true} />
-                        )}
+                      <Editor
+                        editorState={articleHeadingEditorState}
+                        onEditorStateChange={data => setArticleHeadingEditorState(data)}
+                        toolbar={{
+                          options: ['inline', 'history'],
+                          inline: {
+                            options: ['bold', 'italic', 'underline', 'strikethrough'],
+                          }
+                        }}
                       />
-                      {errors.article_heading && <FormFeedback>Поле заповнено невірно</FormFeedback>}
                       </Col>
                       <Col xs={12}>
                         <Label className='form-label' for='articleText'>
                           Текст статті:
                         </Label>
-                        <Controller
-                          name='articleText'
-                          control={control}
-                          render={({ field }) => (
-                            <Input {...field} onChange={(e) => setArticleText(e.target.value)} type='textarea' id='articleText' rows='5' placeholder='Введіть текст статті' invalid={errors.article_text && true} />
-                          )}
+                        <Editor
+                          editorState={articleTextEditorState}
+                          onEditorStateChange={data => setArticleTextEditorState(data)}
+                          toolbar={{
+                            options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                            inline: {
+                              options: ['bold', 'italic', 'underline', 'strikethrough'],
+                            }
+                          }}
                         />
-                        {errors.article_text && <FormFeedback>Поле заповнено невірно</FormFeedback>}
                       </Col>
                     </Fragment>
                   )}
@@ -1928,13 +2003,23 @@ const AddLessonExerciseModal = (props) => {
                   <Label className='form-label' for='audioScript'>
                     Скрипт:
                   </Label>
-                  <Controller
+                  <Editor
+                    editorState={audioScriptEditorState}
+                    onEditorStateChange={data => setAudioScriptEditorState(data)}
+                    toolbar={{
+                      options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                      inline: {
+                        options: ['bold', 'italic', 'underline', 'strikethrough'],
+                      }
+                    }}
+                  />
+                  {/* <Controller
                     name='audioScript'
                     control={control}
                     render={({ field }) => (
                       <Input {...field} onChange={(e) => setAudioScript(e.target.value)} type='textarea' id='audioScript' rows='5' placeholder='Введіть скрипт' invalid={errors.audioScript && true} />
                     )}
-                  />
+                  /> */}
                   
                 </Col>
               </Fragment>

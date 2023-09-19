@@ -58,6 +58,7 @@ import studentPlans from '@src/views/student/plans/store'
 import studentClasses from '@src/views/student/classes/list/store'
 import studentSchedule from '@src/views/student/schedule/store'
 import studentClass from '@src/views/student/classes/detail/store'
+import studentVocabulary from '@src/views/student/vocabulary/store'
 
 import teacherCalendar from '@src/views/teacher/calendar/store'
 import teacherCourses from '@src/views/teacher/courses/list/store'
@@ -71,6 +72,7 @@ import teacherClass from '@src/views/teacher/classes/detail/store'
 import teacherClassCourses from '@src/views/teacher/classes/detail/coursesModal/store'
 import teacherAnalyticsLessons from '@src/views/teacher/analytics/lessons/store'
 import teacherAnalyticsUsersActivity from '@src/views/teacher/analytics/usersActivity/store'
+import teacherVocabulary from '@src/views/teacher/vocabulary/store'
 
 const rootReducer = {
   auth,
@@ -129,6 +131,7 @@ const rootReducer = {
   studentPlans,
   studentClasses,
   studentSchedule,
+  studentVocabulary,
   teacherClasses,
   teacherSchedule,
   teacherScheduleDetailModal,
@@ -138,6 +141,7 @@ const rootReducer = {
   teacherClassCourses,
   teacherAnalyticsLessons,
   teacherAnalyticsUsersActivity,
+  teacherVocabulary,
 }
 
 export default rootReducer

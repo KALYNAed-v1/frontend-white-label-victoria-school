@@ -8,6 +8,7 @@ import ScheduleRoutes from './Schedule'
 import CoursesRoutes from './Courses'
 import AnalyticsRoutes from './Analytics'
 import ClassesRoutes from './Classes'
+import VocabularyRoutes from './Vocabulary'
 
 // ** Layouts
 import BlankLayout from '@layouts/BlankLayout'
@@ -40,7 +41,8 @@ const Routes = [
   ...CoursesRoutes,
   ...SettingsRoutes,
   ...AnalyticsRoutes,
-  ...ClassesRoutes
+  ...ClassesRoutes,
+  ...VocabularyRoutes,
 ]
 
 const getRouteMeta = route => {

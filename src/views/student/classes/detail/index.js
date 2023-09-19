@@ -6,6 +6,7 @@ import { Link, useParams } from "react-router-dom"
 import { Fragment, useEffect, useState } from "react"
 import { getClass } from "./store"
 import PersonalLessonView from "./personalLesson"
+import GroupLessonView from "./groupLesson"
 
 
 const ClassDetail = () => {
@@ -35,9 +36,16 @@ const ClassDetail = () => {
   }
 
   if (!store.isLoading && store.class) {
-    return (
-      <PersonalLessonView  store={store} />
-    )
+    if (store.class.type === 'personal') {
+      return (
+        <PersonalLessonView store={store} />
+      )
+    } else {
+      return (
+        <GroupLessonView store={store} />
+      )
+    }
+    
   }
 }
 

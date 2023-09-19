@@ -1,16 +1,17 @@
 // ** React Imports
-import React, { Fragment, useEffect, useRef, useState } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import React, { Fragment } from 'react'
+import { useNavigate } from 'react-router-dom'
 import * as uuid from 'uuid'
-import toast from 'react-hot-toast'
 import LineTo, { SteppedLineTo } from 'react-lineto';
+import parse from 'html-react-parser'
 
 // ** Store & Actions
-import { useSelector, useDispatch } from 'react-redux'
+import { useDispatch } from 'react-redux'
 import {  Mic, } from 'react-feather'
 
 
-import Select from 'react-select'
+import Select, { components } from 'react-select'
+import Avatar from '@components/avatar'
 
 import ReactPlayer from 'react-player'
 import AudioPlayer from 'react-h5-audio-player'
@@ -19,7 +20,7 @@ import { selectThemeColors } from '@utils'
 
 // ** Reactstrap Imports
 import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle } from 'reactstrap'
-import { setActiveCourseLessonSection } from './store'
+import { endPersonalLesson, setActiveCourseLessonSection, setEndGroupLessonModalOpened, setSelectedGroupUser } from './store'
 
 import useApi from '@src/api'
 
@@ -27,6 +28,8 @@ import '@styles/react/libs/flatpickr/flatpickr.scss'
 import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
+import { closeModal, openModal, getClassCourses } from './coursesModal/store';
+import EndGroupLessonModal from './endGroupLessonModal';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -35,15 +38,12 @@ export const escapedNewLineToLineBreakTag = (string) => {
 }
 
 const GroupLessonView = ({ store }) => {
-  console.log(store)
   // ** Store Vars
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
   // ** Hooks
   
-
-
   const renderFillInGapsInline = (content) => {
     return (
       <span style={{ display: 'inline-block', marginTop: 8 }}>
@@ -106,7 +106,7 @@ const GroupLessonView = ({ store }) => {
       <Fragment>
         {exercise.name && exercise.name !== '' && (
           <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
           </span>
         )}
         
@@ -116,7 +116,7 @@ const GroupLessonView = ({ store }) => {
             return (
               <Fragment>
                 <span className='d-block text-start mt-2'>
-                    <h5>{question.index+1}. {question.text}</h5>
+                    <h5>{question.index+1}. {parse(question.text)}</h5>
                 </span>
                 {
                   question.answers.map((qa) => {
@@ -128,7 +128,7 @@ const GroupLessonView = ({ store }) => {
                           <div className='form-check form-check-inline form-check-success'>
                             <Input type='checkbox' />
                             <Label className='form-check-label'>
-                              {qa.answer}
+                              {parse(qa.answer)}
                             </Label>
                           </div>
                         )
@@ -137,7 +137,7 @@ const GroupLessonView = ({ store }) => {
                           <div className='form-check form-check-inline'>
                             <Input type='checkbox' />
                             <Label className='form-check-label'>
-                              {qa.answer}
+                              {parse(qa.answer)}
                             </Label>
                           </div>
                         )
@@ -149,7 +149,7 @@ const GroupLessonView = ({ store }) => {
                           <div className='form-check form-check-success'>
                             <Input type='radio' />
                             <Label className='form-check-label'>
-                              {qa.answer}
+                              {parse(qa.answer)}
                             </Label>
                           </div>
                         )
@@ -158,7 +158,7 @@ const GroupLessonView = ({ store }) => {
                           <div className='form-check'>
                             <Input type='radio' />
                             <Label className='form-check-label'>
-                              {qa.answer}
+                              {parse(qa.answer)}
                             </Label>
                           </div>
                         )
@@ -193,7 +193,7 @@ const GroupLessonView = ({ store }) => {
       <Fragment>
         {exercise.name && exercise.name !== '' && (
           <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
           </span>
         )}
         
@@ -203,7 +203,7 @@ const GroupLessonView = ({ store }) => {
               return (
                 <Fragment>
                   <span className='d-block text-start'>
-                    <h5>{i+1}. {prediction.sentence}</h5>
+                    <h5>{i+1}. {parse(prediction.sentence)}</h5>
                   </span>
 
                   <Row className='justify-content-around mt-1'>
@@ -242,7 +242,7 @@ const GroupLessonView = ({ store }) => {
       <Fragment>
         {exercise.name && exercise.name !== '' && (
           <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
           </span>
         )}
         
@@ -292,7 +292,7 @@ const GroupLessonView = ({ store }) => {
       <Fragment>
         {exercise.name && exercise.name !== '' && (
           <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
           </span>
         )}
         
@@ -392,7 +392,7 @@ const GroupLessonView = ({ store }) => {
       <Fragment>
         {exercise.name && exercise.name !== '' && (
           <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
           </span>
         )}
         
@@ -416,7 +416,7 @@ const GroupLessonView = ({ store }) => {
       <Fragment>
         {exercise.name && exercise.name !== '' && (
           <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
           </span>
         )}
         
@@ -509,10 +509,25 @@ const GroupLessonView = ({ store }) => {
     return (parts)
   }
 
+  const GroupUserComponent = ({ data, ...props }) => {
+    return (
+      <components.Option {...props}>
+        <div className='d-flex flex-wrap align-items-center'>
+          { data.avatar ? 
+            (<Avatar className='my-0 me-1' size='sm' img={data.avatar.originalUrl} />) :
+            (<Avatar className='my-0 me-1' size='sm' initials content={`${data.firstName} ${data.lastName}`} />)
+          }
+          <div>{`${data.firstName} ${data.lastName}`}</div>
+        </div>
+      </components.Option>
+    )
+  }
+
   let exerciseIndex = 0;
 
   return (
     <Fragment>
+      <EndGroupLessonModal store={store} />
       <div className='invoice-add-wrapper'>
         <Row className='invoice-add'>
           <Col xl={8} md={8} sm={12}>
@@ -520,6 +535,10 @@ const GroupLessonView = ({ store }) => {
               <Card className='invoice-preview-card'>
                 <CardBody className='invoice-padding'>
                   { store
+                    .class
+                    .courseLesson &&
+
+                    store
                     .class
                     .courseLesson
                     .sections.find(section => section.id === store.selectedSection) && 
@@ -543,6 +562,45 @@ const GroupLessonView = ({ store }) => {
                     if (exercise.name && exercise.name !== '') {
                       exerciseIndex++;
                     }
+
+                    const selectGroupUserRender = () => {
+                      let selectedGroupUser = store.class.group.groupUsers.find(gu => parseInt(gu.userId) === parseInt(store.selectedGroupUser))
+                      
+                      if (selectedGroupUser) {
+                        selectedGroupUser = {
+                          ...selectedGroupUser.user,
+                          label: `${selectedGroupUser.user.firstName} ${selectedGroupUser.user.lastName}`,
+                          value: `${selectedGroupUser.user.id}`
+                        }
+                      }
+                      
+                      return (
+                        <Row>
+                          <Col xs={12}>
+                            <Label className='form-label' for='username'>
+                              Оберіть студента
+                            </Label>
+                            <Select
+                              className='react-select'
+                              classNamePrefix='select'
+                              value={selectedGroupUser}
+                              onChange={(v) => { dispatch(setSelectedGroupUser(v.id)) }}
+                              theme={selectThemeColors}
+                              options={
+                                store.class.group.groupUsers.map((groupUser) => ({
+                                  ...groupUser.user,
+                                  label: `${groupUser.user.firstName} ${groupUser.user.lastName}`,
+                                  value: `${groupUser.user.id}`
+                                }))
+                              }
+                              components={{
+                                Option: GroupUserComponent
+                              }}
+                            />
+                          </Col>
+                        </Row>
+                      )
+                    }
                     
                     if (exercise.type === 'image') {
                       return (
@@ -550,7 +608,7 @@ const GroupLessonView = ({ store }) => {
                           <Row>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                           </Row>
@@ -575,7 +633,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                           
@@ -597,7 +655,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                          
@@ -623,7 +681,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                          
@@ -645,12 +703,12 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                          
                           <Row>
-                            <iframe src={exercise.data.quizlet_integration.url} width={'100%'} height="500" frameborder="0" allowfullscreen></iframe>
+                            <iframe src={exercise.data.quizlet_integration.url} width={'100%'} height="500" scrolling="no" frameborder="0" allowfullscreen></iframe>
                             
                             <div className='divider'>
                               <div className='divider-text'>
@@ -667,7 +725,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                          
@@ -689,7 +747,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                          
@@ -711,7 +769,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                           
@@ -726,7 +784,7 @@ const GroupLessonView = ({ store }) => {
 
                           <div className='d-flex p-1 border'>
                             <span>
-                              {exercise.data.audio.script && escapedNewLineToLineBreakTag(exercise.data.audio.script)}
+                              {exercise.data.audio.script && parse(exercise.data.audio.script)}
                             </span>
                           </div>
                           <div className='divider'>
@@ -745,7 +803,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                           
@@ -770,14 +828,14 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                           
                           <Row>
                             <Alert color={exercise.data.notify.color}>
                               <div className='alert-body'>
-                                {escapedNewLineToLineBreakTag(exercise.data.notify.text)}
+                                {parse(exercise.data.notify.text)}
                               </div>
                               
                             </Alert>
@@ -798,19 +856,19 @@ const GroupLessonView = ({ store }) => {
                           <Fragment>
                             {exercise.name && exercise.name !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                               </span>
                             )}
                             
                             <Row>
                               { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
-                                  <h4>{ exercise.data.article.heading }</h4>
+                                  <h4>{ parse(exercise.data.article.heading) }</h4>
                                 </Col>
                                 <Col xs={12}>
-                                  <span style={{ textAlign: 'left', alignContent: 'flex-start', whiteSpace: "pre-wrap" }}>
-                                  { escapedNewLineToLineBreakTag(exercise.data.article.text) }
-                                  </span>
+                                  
+                                  { parse(exercise.data.article.text) }
+                                  
                                 </Col>
                               <div className='divider'>
                                 <div className='divider-text'>
@@ -828,7 +886,7 @@ const GroupLessonView = ({ store }) => {
                           <Fragment>
                             {exercise.name && exercise.name !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                               </span>
                             )}
                             
@@ -837,9 +895,9 @@ const GroupLessonView = ({ store }) => {
                                   <h4>{ exercise.data.article.heading }</h4>
                                 </Col>
                                 <Col xs={12}>
-                                  <span style={{ textAlign: 'left', alignContent: 'flex-start', whiteSpace: "pre-wrap" }}>
-                                  { escapedNewLineToLineBreakTag(exercise.data.article.text) }
-                                  </span>
+                                  
+                                  { parse(exercise.data.article.text) }
+                                  
                                 </Col>
                               <div className='divider'>
                                 <div className='divider-text'>
@@ -854,16 +912,17 @@ const GroupLessonView = ({ store }) => {
                       if (exercise.data.article.type === 'custom_text') {
                         return (
                           <Fragment>
+                            {selectGroupUserRender()}
                             {exercise.name && exercise.name !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                               </span>
                             )}
                             
                             <Row>
                               { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
-                                  <h4>{ exercise.data.article.heading }</h4>
+                                  <h4>{ parse(exercise.data.article.heading) }</h4>
                               </Col>
                               <Col xs={12}>
                               <Label className='form-label' for='articleText'>
@@ -887,7 +946,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                           
@@ -938,9 +997,10 @@ const GroupLessonView = ({ store }) => {
 
                       return (
                         <Fragment>
+                          {selectGroupUserRender()}
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                           
@@ -1004,7 +1064,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {exercise.name && exercise.name !== '' && (
                             <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                             </span>
                           )}
                           
@@ -1027,11 +1087,6 @@ const GroupLessonView = ({ store }) => {
                       )
                     }
                   })}
-
-                  
-                  
-
-                  
                 </CardBody>
               </Card>
             </Fragment>
@@ -1042,7 +1097,7 @@ const GroupLessonView = ({ store }) => {
               <CardBody>
                 
                 <ListGroup block className='mb-75'>
-                  {store.class.courseLesson.sections.map((section) => (
+                  {store.class.courseLesson && store.class.courseLesson.sections.map((section) => (
                     <ListGroupItem className='d-flex justify-content-between align-items-center'>
                       <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
                         {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }
@@ -1064,12 +1119,15 @@ const GroupLessonView = ({ store }) => {
                   
                     <ListGroupItem className='d-flex justify-content-between align-items-center'>
                       
-                        <Button>Змінити курс</Button>
+                        <Button onClick={() => {
+                          dispatch(openModal())
+                          dispatch(getClassCourses())
+                        }}>Змінити курс</Button>
                       
                     </ListGroupItem>
                     <ListGroupItem className='d-flex justify-content-between align-items-center'>
                       
-                      <Button>Завершити урок</Button>
+                      <Button onClick={() => dispatch(setEndGroupLessonModalOpened(true))}>Завершити урок</Button>
                       
                     </ListGroupItem>
                 </ListGroup>

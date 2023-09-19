@@ -18,11 +18,28 @@ export const attachCourseLesson = createAsyncThunk('teacher/classes/attachLesson
   return response.data
 })
 
+export const endPersonalLesson = createAsyncThunk('teacher/classes/endPersonalLesson', async (payload, { dispatch, getState }) => {
+  const response = await useApi.teacherClassesEndPersonalLesson(payload)
+
+  await dispatch(getClass(getState().teacherClass.class.id))
+  return response.data
+})
+
+export const endGroupLesson = createAsyncThunk('teacher/classes/endGroupLesson', async (payload, { dispatch, getState }) => {
+  const response = await useApi.teacherClassesEndGroupLesson(payload.classId, payload.students)
+
+  await dispatch(getClass(getState().teacherClass.class.id))
+  return response.data
+})
+
+
 export const teacherClassSlice = createSlice({
   name: 'teacherClass',
   initialState: {
+    selectedGroupUser: null,
     selectedSection: null,
     isLoading: false,
+    isEndGroupLessonModalOpened: false,
     class: null,
     total: 0,
     params: {},
@@ -33,6 +50,12 @@ export const teacherClassSlice = createSlice({
     },
     setActiveCourseLessonSection(state, action) {
       state.selectedSection = action.payload
+    },
+    setSelectedGroupUser(state, action) {
+      state.selectedGroupUser = action.payload
+    },
+    setEndGroupLessonModalOpened(state, action) {
+      state.isEndGroupLessonModalOpened = action.payload
     }
   },
   extraReducers: (builder) => {
@@ -53,11 +76,34 @@ export const teacherClassSlice = createSlice({
         }
       }
 
+      if (action.payload.data.class.type === 'group') {
+        if (action.payload.data.class.group && action.payload.data.class.group.groupUsers && action.payload.data.class.group.groupUsers.length > 0) {
+          state.selectedGroupUser = action.payload.data.class.group.groupUsers[0].userId
+        }
+      }
+
       state.isLoading = false
+    })
+
+    // End personal lesson
+    builder.addCase(endPersonalLesson.rejected, (state) => {
+      alert('Урок ще не почався або в користувача вичерпано допустимий ліміт уроків')
+    })
+    builder.addCase(endPersonalLesson.fulfilled, (state) => {
+      alert('Урок успішно проведено!')
+    })
+
+    // End group lesson
+    builder.addCase(endGroupLesson.rejected, (state) => {
+      alert('Урок ще не почався або в одного із користувача вичерпано допустимий ліміт уроків')
+    })
+    builder.addCase(endGroupLesson.fulfilled, (state) => {
+      state.isEndGroupLessonModalOpened = false
+      alert('Урок успішно проведено!')
     })
   }
 })
 
-export const { changeParams, setActiveCourseLessonSection } = teacherClassSlice.actions
+export const { changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened } = teacherClassSlice.actions
 
 export default teacherClassSlice.reducer
