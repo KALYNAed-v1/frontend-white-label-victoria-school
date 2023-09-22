@@ -8,12 +8,18 @@ export const getClass = createAsyncThunk('student/classes/get', async (payload, 
   return response.data
 })
 
+export const addAnswerApi = createAsyncThunk('student/classes/addAnswer', async (payload, { dispatch, getState }) => {
+  const response = await useApi.studentClassAddAnswer(payload.classId, payload.exerciseId, payload.isMultipleAnswers, payload.answer)
+  return response.data
+})
+
 export const studentClassSlice = createSlice({
   name: 'studentClass',
   initialState: {
     selectedSection: null,
     isLoading: false,
     class: null,
+    myAnswers: {},
     total: 0,
     params: {},
   },
@@ -23,6 +29,17 @@ export const studentClassSlice = createSlice({
     },
     setActiveCourseLessonSection(state, action) {
       state.selectedSection = action.payload
+    },
+    addAnswer(state, action) {
+      if (!action.payload.isMultipleAnswers) {
+        state.myAnswers[action.payload.exerciseId] = action.payload.answer
+      } else {
+        if (state.myAnswers[action.payload.exerciseId]) {
+          state.myAnswers[action.payload.exerciseId].push(action.payload.answer)
+        } else {
+          state.myAnswers[action.payload.exerciseId] = [action.payload.answer]
+        }
+      }
     }
   },
   extraReducers: (builder) => {
@@ -31,24 +48,29 @@ export const studentClassSlice = createSlice({
     })
     builder.addCase(getClass.fulfilled, (state, action) => {
       state.class = action.payload.data.class
-      
-      state.class.courseLesson.sections = state.class.courseLesson.sections.sort((a, b) => parseInt(a.position) - parseInt(b.position))
+      state.myAnswers = action.payload.data.answers
 
-      if (!state.selectedSection) {
-        state.selectedSection = state.class.courseLesson.sections.length > 0 ? state.class.courseLesson.sections[0].id : null
-      } else {
-        const isSectionExist = state.class.courseLesson.sections.length > 0 && state.class.courseLesson.sections.find(s => s.id === state.selectedSection) !== undefined
+      if (state.class.courseLesson) {
+        state.class.courseLesson.sections = state.class.courseLesson.sections.sort((a, b) => parseInt(a.position) - parseInt(b.position))
 
-        if (!isSectionExist) {
+        if (!state.selectedSection) {
           state.selectedSection = state.class.courseLesson.sections.length > 0 ? state.class.courseLesson.sections[0].id : null
+        } else {
+          const isSectionExist = state.class.courseLesson.sections.length > 0 && state.class.courseLesson.sections.find(s => s.id === state.selectedSection) !== undefined
+
+          if (!isSectionExist) {
+            state.selectedSection = state.class.courseLesson.sections.length > 0 ? state.class.courseLesson.sections[0].id : null
+          }
         }
       }
+      
+      
 
       state.isLoading = false
     })
   }
 })
 
-export const { changeParams, setActiveCourseLessonSection } = studentClassSlice.actions
+export const { changeParams, setActiveCourseLessonSection, addAnswer } = studentClassSlice.actions
 
 export default studentClassSlice.reducer

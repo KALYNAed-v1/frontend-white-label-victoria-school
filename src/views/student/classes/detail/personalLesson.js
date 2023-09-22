@@ -5,12 +5,13 @@ import * as uuid from 'uuid'
 import toast from 'react-hot-toast'
 import LineTo, { SteppedLineTo } from 'react-lineto';
 import axios from 'axios';
+import WS from '../../../../@core/ws'
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import {  Mic, Play, } from 'react-feather'
+import {  Mic, MoreVertical, Play, } from 'react-feather'
 
 
 import Select from 'react-select'
@@ -23,8 +24,8 @@ import { selectThemeColors } from '@utils'
 import { usePopper, createPopper } from 'react-popper';
 
 // ** Reactstrap Imports
-import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, Modal, ModalHeader, ModalBody, ModalFooter, Popover, PopoverHeader, PopoverBody } from 'reactstrap'
-import { setActiveCourseLessonSection } from './store'
+import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, Modal, ModalHeader, ModalBody, ModalFooter, Popover, PopoverHeader, PopoverBody, UncontrolledPopover } from 'reactstrap'
+import { addAnswer, addAnswerApi, setActiveCourseLessonSection } from './store'
 
 import useApi from '@src/api'
 
@@ -52,28 +53,10 @@ const PersonalLessonView = ({ store }) => {
   const [translationErrorText, setTranslationErrorText] = useState(null)
   const [rangeRect, setRangeRect] = useState(null)
   const [popperElement, setPopperElement] = useState(null);
-
-  function generateGetBoundingClientRect() {
-    return () => ({
-        width: rangeRect.width || 0,
-        height: rangeRect.height || 0,
-        top: rangeRect.top || 0,
-        right: rangeRect.right || 0,
-        bottom: rangeRect.bottom || 0,
-        left: rangeRect.left || 0,
-    });
-  }
+  const [selectedMatchTheWord, setSelectedMatchTheWord] = useState(null)
+  const [wordOrderSelections, setWordOrderSelections] = useState({})
 
   const popper = usePopper(rangeRect, popperElement);
-
-  // useEffect(() => {
-  //   if (popper && popper.update) {
-  //     popper.update().then(() => {
-
-  //     })
-  //   }
-    
-  // }, [rangeRect])
 
   const translate = (e) => {
     const selection = window.getSelection()
@@ -110,7 +93,7 @@ const PersonalLessonView = ({ store }) => {
             })
             .catch((err) => {
               setTranslationErrorText(err)
-              console.log('rest api error', err);
+              
             })
         }
       } else {
@@ -135,58 +118,6 @@ const PersonalLessonView = ({ store }) => {
       document.removeEventListener('mouseup', translate)
     }
   }, []);
-
-  //console.log('Range', popper)
-
-  const renderFillInGapsInline = (content) => {
-    return (
-      <span style={{ display: 'inline-block', marginTop: 8 }}>
-        {content}
-      </span>
-    )
-  }
-
-  const renderFillInGapsSentence = (sentence) => {
-    if (sentence.text === '') {
-      return <br/>;
-    }
-
-    let counter = -1;
-    let parts = (sentence.text + '[end]').split('$input');
-
-    parts = parts.map((part) => part.trim()).map((part) => {
-      if (part.includes('[end]')) {
-        return (
-          <Fragment>
-            {part.replace('[end]', '')}
-          </Fragment>
-        );
-      }
-
-      const randKey = `fill-in-gaps-${uuid.v4()}`
-      counter++;
-
-      return (
-        <Fragment>
-          {part}
-          <Input
-            type='text'
-            size={'sm'}
-            style={{
-              width: 100,
-              display: 'inline-block',
-              marginLeft: 8,
-              marginRight: 8
-            }}
-            id={randKey}
-          />
-
-        </Fragment>
-      );
-    })
-
-    return (parts)
-  }
 
   const renderTest = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
@@ -274,7 +205,6 @@ const PersonalLessonView = ({ store }) => {
     )
   }
 
-
   const renderTrueFalse = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
@@ -287,6 +217,17 @@ const PersonalLessonView = ({ store }) => {
         
           <Row>
             {exercise.data.true_false.map((prediction, i) => {
+              const userAnswer = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].find(ma => ma.index === prediction.index) : null
+              let border = 'secondary'
+
+              if (userAnswer) {
+                if (userAnswer.state === userAnswer.answer) {
+                  border = 'success'
+                } else {
+                  border = 'danger'
+                }
+              }
+
               return (
                 <Fragment>
                   <span className='d-block text-start'>
@@ -295,16 +236,51 @@ const PersonalLessonView = ({ store }) => {
 
                   <Row className='justify-content-around mt-1'>
                     <Col md={4}>
-                      <Card className={`bg-transparent justify-content-center border-${parseInt(prediction.state) === 1 ? 'success' : 'secondary'} shadow-none`}>
+                      <Card
+                        className={`bg-transparent justify-content-center ${userAnswer && userAnswer.answer === 1 ? 'border-' + border : 'border-secondary'} shadow-none`}
+                        onClick={() => {
+                          if (!userAnswer) {
+                            setAnswer(exercise, {
+                              answer: {
+                                index: prediction.index,
+                                state: prediction.state,
+                                answer: 1
+                              }
+                            })
+                          }
+                        }}
+                      >
                         <CardBody>
-                          <CardTitle className="" tag='span'>Правильно</CardTitle>
+                          <CardTitle
+                            className=""
+                            tag='span'
+                          >
+                            Правильно
+                          </CardTitle>
                         </CardBody>
                       </Card>
                     </Col>
                     <Col md={4}>
-                      <Card className={`bg-transparent border-${parseInt(prediction.state) === 0 ? 'success' : 'secondary'} shadow-none`}>
+                      <Card
+                        className={`bg-transparent ${userAnswer && userAnswer.answer === 0 ? 'border-' + border : 'border-secondary'} shadow-none`}
+                        onClick={() => {
+                          if (!userAnswer) {
+                            setAnswer(exercise, {
+                              answer: {
+                                index: prediction.index,
+                                state: prediction.state,
+                                answer: 0
+                              }
+                            })
+                          }
+                        }}  
+                      >
                         <CardBody>
-                          <CardTitle tag='span'>Неправильно</CardTitle>
+                          <CardTitle
+                            tag='span'
+                          >
+                            Неправильно
+                          </CardTitle>
                         </CardBody>
                       </Card>
                     </Col>
@@ -325,6 +301,22 @@ const PersonalLessonView = ({ store }) => {
   }
 
   const renderMatchTheWords = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    let leftWords = exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.left }))
+    let rightWords = exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.right }))
+    const correctAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter((answer) => answer.left.index === answer.right.index) : []
+
+    leftWords = leftWords.filter(lw => {
+      const isCorrect = correctAnswers.find(ca => ca.left.index === lw.index)
+
+      return !isCorrect
+    })
+
+    rightWords = rightWords.filter(lw => {
+      const isCorrect = correctAnswers.find(ca => ca.right.index === lw.index)
+
+      return !isCorrect
+    }).sort(() => Math.random() - 0.5)
+
     return (
       <Fragment>
         {exercise.name && exercise.name !== '' && (
@@ -333,23 +325,25 @@ const PersonalLessonView = ({ store }) => {
           </span>
         )}
         
-        
           <Row>
-            {exercise.data.match_the_words.map((word) => {
+            {correctAnswers.map((answer, i) => {
+              let activeLeftColor = 'success'
+              let activeRightColor = 'success'
+
               return (
                 <Fragment>
                   <Col md={12} className='row' style={{alignItems: 'center'}}>
                     <Col md='6' xl='6'>
-                      <Card className={`bg-transparent border-success shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-left`}>
+                      <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`}>
                         <CardBody>
-                          <CardTitle tag='h6'>{word.words.left}</CardTitle>
+                          <CardTitle tag='h6'>{answer.left.word.word}</CardTitle>
                         </CardBody>
                       </Card>
                     </Col>
                     <Col md='6' xl='6'>
-                      <Card className={`bg-transparent border-success shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-right`}>
+                      <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`}>
                         <CardBody>
-                          <CardTitle tag='h6'>{word.words.right}</CardTitle>
+                          <CardTitle tag='h6'>{answer.right.word.word}</CardTitle>
                         </CardBody>
                       </Card>
                     </Col>
@@ -357,7 +351,53 @@ const PersonalLessonView = ({ store }) => {
                     borderColor='#28c76f'
                         toAnchor="left"
                         block="true"
-                        orientation="h" from={`match-the-words-${exerciseNativeIndex}-${word.index}-left`} to={`match-the-words-${exerciseNativeIndex}-${word.index}-right`} />
+                        orientation="h" from={`match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`} to={`match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`} />
+                  </Col>
+                </Fragment>
+              )
+            })}
+            {leftWords.map((word, i) => {
+              const onClickLeft = answerMatchTheWords(exercise, word.index)
+              const onClickRight = answerMatchTheWords(exercise, rightWords[i].index)
+
+              let activeLeftColor = 'secondary'
+              let activeRightColor = 'secondary'
+
+              if (selectedMatchTheWord) {
+                if (selectedMatchTheWord.index === word.index) {
+                  if (selectedMatchTheWord.type === 'left') {
+                    activeLeftColor = 'info'
+                  } else {
+                    activeRightColor = 'info'
+                  }
+                }
+              }
+
+              return (
+                <Fragment>
+                  <Col md={12} className='row' style={{alignItems: 'center'}}>
+                    <Col md='6' xl='6'>
+                      <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-left`}>
+                        <CardBody
+                          onClick={() => {
+                            onClickLeft('left', word)
+                          }}
+                        >
+                          <CardTitle tag='h6'>{word.word}</CardTitle>
+                        </CardBody>
+                      </Card>
+                    </Col>
+                    <Col md='6' xl='6'>
+                      <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-right`}>
+                        <CardBody
+                          onClick={() => {
+                            onClickRight('right', rightWords[i])
+                          }}
+                        >
+                          <CardTitle tag='h6'>{rightWords[i].word}</CardTitle>
+                        </CardBody>
+                      </Card>
+                    </Col>
                   </Col>
                 </Fragment>
               )
@@ -383,104 +423,135 @@ const PersonalLessonView = ({ store }) => {
           </span>
         )}
         
-        
-          <Row>
-            {exercise.data.fill_in_gaps.sentences.map(sentence => renderFillInGapsInline(renderFillInGapsSentence(sentence)))}
-          </Row>
-          
-          <div className='divider'>
-            <div className='divider-text'>
+        <Row style={{ lineHeight: 1 }}>
+          {
+            exercise.data.fill_in_gaps.sentences.map((sentence, sentenceIndex) => {
+              let content = null
+              let currentPosition = -1
+              
+              if (sentence.text === '') {
+                content = (<br/>)
+              } else {
+                let parts = (sentence.text + '[end]').split('$input');
+
+                content = parts.map((part) => part.trim()).map((part) => {
+                  if (part.includes('[end]')) {
+                    return (
+                      <Fragment>
+                        {part.replace('[end]', '')}
+                      </Fragment>
+                    );
+                  }
             
-            </div>
-          </div>
+                  
+                  currentPosition++
+                  const randKey = `fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
+
+                  const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
+                  let lastAnswerValue = null
+                  let isDisabled = false
+                  let valid = undefined
+                  let invalid = undefined
+
+                  if (answers) {
+                    if (answers.length > 0) {
+                      lastAnswerValue = answers[answers.length-1]
+                    }
+
+                    if (answers.length > 2) {
+                      isDisabled = true
+                    }
+                  }
+
+                  const correctAnswer = sentence.words.find(sw => sw.position === currentPosition)
+
+                  if (lastAnswerValue) {
+                    if (correctAnswer.words[0].toLowerCase().trim() === lastAnswerValue.answer.toLowerCase().trim()) {
+                      valid = true
+                    } else {
+                      invalid = true
+                    }
+                  }
+
+                  return (
+                    <Fragment>
+                      <span>
+                        {part}
+                      </span>
+                      
+                      <Input
+                        type='text'
+                        size={'sm'}
+                        valid={valid}
+                        invalid={invalid}
+                        isDisabled={isDisabled}
+                        defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
+                        style={{
+                          width: 100,
+                          display: 'inline-block',
+                          marginLeft: 8,
+                          marginRight: 8
+                        }}
+                        id={randKey}
+                        onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
+                      />
+                      <span id={`${randKey}-answers`}>
+                        <MoreVertical size={14} />
+                      </span>
+                      <UncontrolledPopover trigger={"click"} placement='top' target={`${randKey}-answers`}>
+                        <PopoverHeader>Історія відповідей</PopoverHeader>
+                        <PopoverBody>
+                          <ListGroup>
+                          {answers && answers.length > 0 && answers.map((answer) => {
+                            const isCorrect = answer.answer.toLowerCase().trim() === correctAnswer.words[0].toLowerCase().trim()
+
+                            if (isCorrect) {
+                              return (
+                                <ListGroupItem color='success'>
+                                  {answer.answer}
+                                </ListGroupItem>
+                              )
+                            } else {
+                              return (
+                                <ListGroupItem color='danger'>
+                                  {answer.answer}
+                                </ListGroupItem>
+                              )
+                            }
+                          })}
+                          {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+                          </ListGroup>
+
+                        </PopoverBody>
+                      </UncontrolledPopover>
+                    </Fragment>
+
+                  );
+                })
+              }
+
+              return (
+                <div style={{ display: 'inline-block' }}>
+                  {content}
+                </div>
+              )
+            })
+          }
+        </Row>
+          
+        <div className='divider'>
+          <div className='divider-text'></div>
+        </div>
         
       </Fragment>
     )
   }
 
-  const renderFillInGapsFromBoxInline = (content) => {
-    return (
-      <span style={{ display: 'inline-block', marginTop: 8 }}>
-        {content}
-      </span>
-    )
-  }
-
-  const renderFillInGapsFromBoxSentences = (data) => {
-    const sentences = data.text.split('\n')
-
-    return sentences.map((sentence) => renderFillInGapsFromBoxInline(renderFillInGapsFromBoxSentence(data, sentence)))
-  }
-
-  const renderFillInGapsFromBoxSentence = (data, sentence) => {
-    if (sentence === '') {
-      return <br/>;
-    }
-
-    let parts = (sentence + '[end]').split('$select');
-
-    parts = parts.map((part) => part.trim()).map((part) => {
-      if (part.includes('[end]')) {
-        return (
-          <Fragment>
-            {part.replace('[end]', '')}
-          </Fragment>
-        );
-      }
-
-      const randKey = `fill-in-gaps-from-box-${uuid.v4()}`
-
-      return (
-        <Fragment>
-          <section className='d-flex align-items-end ml-1 me-1'>
-          {part}
-          <div style={{ width: 150, display: 'inline-block', marginLeft: 5,
-                marginRight: 5}}>                     
-            <Select
-              id={randKey}
-              isClearable={false}
-              menuPlacement='auto'
-              className='react-select'
-              classNamePrefix='select'
-              options={data.words.map(option => ({
-                value: option.position,
-                label: option.word,
-                color: 'red'
-              }))}
-              placeholder={''}
-              theme={selectThemeColors}
-              styles={{
-                display: 'inline-block',
-                marginLeft: 5,
-                marginRight: 5
-              }}
-              maxMenuHeight={190}
-              //defaultValue={exerciseTypeOptions[0]}
-              onChange={() => {
-                
-              }}
-            />
-          </div>
-          <section className="exercise-answer-dot-wrapper">
-            <div className="exercise-answer-dot exercise-answer-dot-selected"></div>
-            <div className="exercise-answer-dot"></div>
-            <div className="exercise-answer-dot"></div>
-          </section>
-          {/* <UncontrolledTooltip placement='top' target={randKey}>
-            {
-              sentence.words[counter].words && sentence.words[counter].words.find(w => w.isCurrect) ? 
-              sentence.words[counter].words.find(w => w.isCurrect).word : ''
-            }
-          </UncontrolledTooltip> */}
-  </section>
-        </Fragment>
-      );
-    })
-
-    return (parts)
-  }
-
   const renderFillInGapsFromBox = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    let currentPosition = -1;
+    const data = exercise.data.fill_in_gaps_from_box
+    let sentences = data.text.split('\n')
+
     return (
       <Fragment>
         {exercise.name && exercise.name !== '' && (
@@ -489,16 +560,153 @@ const PersonalLessonView = ({ store }) => {
           </span>
         )}
         
-        
-          <Row>
-            {renderFillInGapsFromBoxInline(renderFillInGapsFromBoxSentences(exercise.data.fill_in_gaps_from_box))}
-          </Row>
-          
-          <div className='divider'>
-            <div className='divider-text'>
+        <Row style={{ lineHeight: 2.5 }}>
+          {
+            sentences.map((sentence, sentenceIndex) => {
+              let content = null
+              
+              if (sentence === '') {
+                content = (<br/>)
+              } else {
+                let parts = (sentence + '[end]').split('$select');
+
+                content = parts.map((part) => part.trim()).map((part) => {
+                  if (part.includes('[end]')) {
+                    return (
+                      <Fragment>
+                        {part.replace('[end]', '')}
+                      </Fragment>
+                    );
+                  }
             
-            </div>
+                  const randKey = `fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
+
+                  const randOptions = Array.from(data.words).sort(() => Math.random() - 0.5).map(option => ({
+                    value: option.position,
+                    label: option.word,
+                    color: 'red'
+                  }))
+                  
+                  currentPosition++
+
+                  const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition) : []
+                  let lastAnswerValue = null
+                  let isDisabled = false
+                  let borderColor = '#ededed'
+
+                  if (answers) {
+                    if (answers.length > 0) {
+                      lastAnswerValue = answers[answers.length-1]
+                    }
+
+                    if (answers.length > 2) {
+                      isDisabled = true
+                    }
+                  }
+
+                  if (lastAnswerValue) {
+                    if (lastAnswerValue.position === lastAnswerValue.answer) {
+                      borderColor = 'green !important;'
+                    } else {
+                      borderColor = 'red !important;'
+                    }
+                  }
+
+                  return (
+                    <Fragment>
+                      <span>
+                        {part}
+                      </span>
+                      
+                      <Select
+                        id={randKey}
+                        isClearable={false}
+                        isSearchable={false}
+                        isDisabled={isDisabled}
+                        menuPlacement='auto'
+                        className='react-select--inline'
+                        classNamePrefix='select'
+                        options={randOptions}
+                        placeholder={''}
+                        value={lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null}
+                        theme={selectThemeColors}
+                        styles={{
+                          borderColor: borderColor,
+                          boxShadow: 'none',
+                          menu: styles => ({ ...styles,                 
+                            width: "max-content",
+                            minWidth: "100%",
+                            borderColor,
+                            boxShadow: 'none',
+                          }),
+                          control: styles => ({
+                            ...styles,
+                            borderColor,
+                            boxShadow: 'none',
+                            "&:hover": {
+                              borderColor,
+                              boxShadow: 'none',
+                            },
+                            "&:focus": {
+                              borderColor,
+                              boxShadow: 'none',
+                            }
+                          })
+                        }}
+
+                        //defaultValue={exerciseTypeOptions[0]}
+                        onChange={answerFillInGapsFromBox(exercise, currentPosition)}
+                      />
+                      <span id={`${randKey}-answers`}>
+                        <MoreVertical size={14} />
+                      </span>
+                      <UncontrolledPopover trigger={"click"} placement='top' target={`${randKey}-answers`}>
+                        <PopoverHeader>Історія відповідей</PopoverHeader>
+                        <PopoverBody>
+                          <ListGroup>
+                          {answers && answers.length > 0 && answers.map((answer) => {
+                            const isCorrect = answer.position === answer.answer
+
+                            if (isCorrect) {
+                              return (
+                                <ListGroupItem color='success'>
+                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                </ListGroupItem>
+                              )
+                            } else {
+                              return (
+                                <ListGroupItem color='danger'>
+                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                </ListGroupItem>
+                              )
+                            }
+                          })}
+                          {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+                          </ListGroup>
+
+                        </PopoverBody>
+                      </UncontrolledPopover>
+                    </Fragment>
+                  );
+                })
+              }
+
+              return (
+                
+                  <div style={{ display: 'inline-block' }}>
+                    {content}
+                  </div>
+                
+              )
+            })
+          }
+        </Row>
+        
+        <div className='divider'>
+          <div className='divider-text'>
+          
           </div>
+        </div>
         
       </Fragment>
     )
@@ -514,9 +722,150 @@ const PersonalLessonView = ({ store }) => {
         )}
         
         
-          <Row>
-            {exercise.data.choose_correct_option.sentences.map(sentence => renderChooseCorrectOptionInline(renderChooseCorrectOptionSentence(sentence)))}
-          </Row>
+        <Row style={{ lineHeight: 2.5 }}>
+          {
+            exercise.data.choose_correct_option.sentences.map((sentence, sentenceIndex) => {
+              let content = null
+              let currentPosition = -1
+              
+              if (sentence.text === '') {
+                content = (<br/>)
+              } else {
+                let parts = (sentence.text + '[end]').split('$select');
+
+                content = parts.map((part) => part.trim()).map((part) => {
+                  if (part.includes('[end]')) {
+                    return (
+                      <Fragment>
+                        {part.replace('[end]', '')}
+                      </Fragment>
+                    );
+                  }
+
+                  currentPosition++
+            
+                  const randKey = `choose-correct-option-${exercise.id}-${sentenceIndex}-${currentPosition}`
+
+                  const randOptions = Array.from(sentence.words.find(w => w.position === currentPosition).words).sort(() => Math.random() - 0.5).map(option => ({
+                    value: option.word,
+                    label: option.word,
+                    color: 'red'
+                  }))
+                  
+                  const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
+                  let lastAnswerValue = null
+                  let isDisabled = false
+                  let borderColor = '#ededed'
+
+                  if (answers) {
+                    if (answers.length > 0) {
+                      lastAnswerValue = answers[answers.length-1]
+                    }
+
+                    if (answers.length > 2) {
+                      isDisabled = true
+                    }
+                  }
+
+                  const correctAnswer = Array.from(sentence.words.find(w => w.position === currentPosition).words).find(w => w.isCurrect)
+
+                  if (lastAnswerValue) {
+                    if (correctAnswer.word.trim().toLowerCase() === lastAnswerValue.answer.trim().toLowerCase()) {
+                      borderColor = 'green !important;'
+                    } else {
+                      borderColor = 'red !important;'
+                    }
+                  }
+
+                  return (
+                    <Fragment>
+                      <span>
+                        {part}
+                      </span>
+                      
+                      <Select
+                        id={randKey}
+                        isClearable={false}
+                        isSearchable={false}
+                        isDisabled={isDisabled}
+                        menuPlacement='auto'
+                        className='react-select--inline'
+                        classNamePrefix='select'
+                        options={randOptions}
+                        placeholder={''}
+                        value={lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null}
+                        theme={selectThemeColors}
+                        styles={{
+                          borderColor: borderColor,
+                          boxShadow: 'none',
+                          menu: styles => ({ ...styles,                 
+                            width: "max-content",
+                            minWidth: "100%",
+                            borderColor,
+                            boxShadow: 'none',
+                          }),
+                          control: styles => ({
+                            ...styles,
+                            borderColor,
+                            boxShadow: 'none',
+                            "&:hover": {
+                              borderColor,
+                              boxShadow: 'none',
+                            },
+                            "&:focus": {
+                              borderColor,
+                              boxShadow: 'none',
+                            }
+                          })
+                        }}
+
+                        //defaultValue={exerciseTypeOptions[0]}
+                        onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
+                      />
+                      <span id={`${randKey}-answers`}>
+                        <MoreVertical size={14} />
+                      </span>
+                      <UncontrolledPopover trigger={"click"} placement='top' target={`${randKey}-answers`}>
+                        <PopoverHeader>Історія відповідей</PopoverHeader>
+                        <PopoverBody>
+                          <ListGroup>
+                          {answers && answers.length > 0 && answers.map((answer) => {
+                            const isCorrect = correctAnswer.word.trim().toLowerCase() === answer.answer.trim().toLowerCase()
+
+                            if (isCorrect) {
+                              return (
+                                <ListGroupItem color='success'>
+                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                </ListGroupItem>
+                              )
+                            } else {
+                              return (
+                                <ListGroupItem color='danger'>
+                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                </ListGroupItem>
+                              )
+                            }
+                          })}
+                          {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+                          </ListGroup>
+
+                        </PopoverBody>
+                      </UncontrolledPopover>
+                    </Fragment>
+                  );
+                })
+              }
+
+              return (
+                
+                  <div style={{ display: 'inline-block' }}>
+                    {content}
+                  </div>
+                
+              )
+            })
+          }
+        </Row>
           
           <div className='divider'>
             <div className='divider-text'>
@@ -528,76 +877,120 @@ const PersonalLessonView = ({ store }) => {
     )
   }
 
-  const renderChooseCorrectOptionInline = (content) => {
-    return (
-      <span style={{ display: 'inline-block', marginTop: 8 }}>
-        {content}
-      </span>
-    )
+  const answerFillInGapsFromBox = (exercise, position) => {
+    return (e) => {
+      setAnswer(exercise, {
+        answer: {
+          position,
+          answer: e.value
+        }
+      })
+    }
   }
 
-  const renderChooseCorrectOptionSentence = (sentence) => {
-    if (sentence.text === '') {
-      return <br/>;
+  const answerFillInGaps = (exercise, sentenceIndex, position) => {
+    return (e) => {
+      setAnswer(exercise, {
+        answer: {
+          position,
+          sentenceIndex,
+          answer: e.target.value
+        }
+      })
+    }
+  }
+
+  const answerChooseCorrectOption = (exercise, sentenceIndex, position) => {
+    return (e) => {
+      setAnswer(exercise, {
+        answer: {
+          position,
+          sentenceIndex,
+          answer: e.value
+        }
+      })
+    }
+  }
+
+  const answerMatchTheWords = (exercise, index) => {
+    return (type, word) => {
+      if (!selectedMatchTheWord) {
+        setSelectedMatchTheWord({
+          index, type, word
+        })
+      } else {
+        if (type !== selectedMatchTheWord) {
+          setAnswer(exercise, {
+            answer: {
+              left: selectedMatchTheWord.type === 'left' ? selectedMatchTheWord : { index, type, word },
+              right: selectedMatchTheWord.type === 'right' ? selectedMatchTheWord : { index, type, word },
+            }
+          })
+        }
+
+        setSelectedMatchTheWord(null)
+      }
+    }
+  }
+
+  const setAnswer = (exercise, data) => {
+    let payload = {
+      exerciseId: exercise.id,
     }
 
-    let counter = -1;
-    let parts = (sentence.text + '[end]').split('$select');
+    switch(exercise.type) {
+      case 'article':
+        payload.isMultipleAnswers = false
+        payload.answer = data.answer
+      break;
 
-    parts = parts.map((part) => part.trim()).map((part) => {
-      if (part.includes('[end]')) {
-        return (
-          <Fragment>
-            {part.replace('[end]', '')}
-          </Fragment>
-        );
-      }
+      case 'fill_in_gaps_from_box':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
 
-      const randKey = `choose-correct-option-${uuid.v4()}`
-      counter++;
+      case 'true_false':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
 
-      const options = sentence.words[counter].words;
+      case 'choose_correct_option':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
 
-      return (
-        <Fragment>
-          {part}
-          <div style={{ width: 150, display: 'inline-block', marginLeft: 5,
-                marginRight: 5}}>                     
-            <Select
-              id={randKey}
-              isClearable={false}
-              menuPlacement='auto'
-              className='react-select'
-              classNamePrefix='select'
-              options={options.map(option => ({
-                value: option.position,
-                label: option.word,
-                color: 'red'
-              }))}
-              placeholder={''}
-              theme={selectThemeColors}
-              styles={{
-                display: 'inline-block',
-                marginLeft: 5,
-                marginRight: 5
-              }}
-              maxMenuHeight={190}
-              //defaultValue={exerciseTypeOptions[0]}
-              onChange={() => {
-                
-              }}
-            />
-          </div>
+      case 'fill_in_gaps':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
 
-        </Fragment>
-      );
+      case 'match_the_words':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'word_order':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+    }
+
+    dispatch(addAnswer(payload))
+    dispatch(addAnswerApi({
+      classId: store.class.id,
+      exerciseId: exercise.id,
+      isMultipleAnswers: payload.isMultipleAnswers,
+      answer: payload.answer
+    }))
+    WS.getConnection().emit('class:newUserAnswer', {
+      classId: store.class.id,
+      exerciseId: exercise.id,
+      isMultipleAnswers: payload.isMultipleAnswers,
+      answer: payload.answer
     })
-
-    return (parts)
   }
 
   let initAudio = (phrase) => {
-    console.log(phrase)
     const utterThis = new SpeechSynthesisUtterance(phrase);
     utterThis.voice = window.speechSynthesis.getVoices()[0];
     window.speechSynthesis.speak(utterThis);
@@ -658,7 +1051,12 @@ const PersonalLessonView = ({ store }) => {
                 <CardBody className='invoice-padding translation-area'>
                   
                                 
-                  { store
+                  { 
+                    store
+                    .class
+                    .courseLesson &&
+
+                    store
                     .class
                     .courseLesson
                     .sections.find(section => section.id === store.selectedSection) && 
@@ -859,7 +1257,7 @@ const PersonalLessonView = ({ store }) => {
                             src={exercise.data.audio.url}
                             autoPlay={false}
                             autoPlayAfterSrcChange={false}
-                            //onPlay={e => console.log("onPlay")}
+                            
                             // other props here
                           />
 
@@ -1008,7 +1406,18 @@ const PersonalLessonView = ({ store }) => {
                               <Label className='form-label' for='articleText'>
                                 Напишіть текст:
                               </Label>
-                              <Input type='textarea' id='articleText' rows='5' placeholder='Введіть текст статті'/>
+                              <Input
+                                type='textarea'
+                                id='articleText'
+                                rows='5'
+                                placeholder='Введіть текст статті'
+                                defaultValue={store.myAnswers[exercise.id] ? store.myAnswers[exercise.id] : '' }
+                                onBlur={(e) => {
+                                  setAnswer(exercise, {
+                                    answer: e.target.value
+                                  })
+                                }}
+                              />
                             </Col>
                               <div className='divider'>
                                 <div className='divider-text'>
@@ -1055,9 +1464,9 @@ const PersonalLessonView = ({ store }) => {
                       return renderChooseCorrectOption(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
-                    // if (exercise.type === 'match_the_words') {
-                    //   return renderMatchTheWords(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
-                    // }
+                    if (exercise.type === 'match_the_words') {
+                      return renderMatchTheWords(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
 
                     if (exercise.type === 'true_false') {
                       return renderTrueFalse(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
@@ -1068,6 +1477,8 @@ const PersonalLessonView = ({ store }) => {
                     }
 
                     if (exercise.type === 'word_order') {
+                      const selectedValues = wordOrderSelections[exercise.id] ? wordOrderSelections[exercise.id] : []
+                      const answersValues = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id] : []
                       const propositions = exercise.data.word_order.propositions.map((proposition) => {
                         return {
                           ...proposition,
@@ -1083,15 +1494,33 @@ const PersonalLessonView = ({ store }) => {
                             </span>
                           )}
                           
-
                           {
-                            propositions.map((proposition) => {
-
+                            propositions.map((proposition, i) => {
                               return (
                                 <Row style={{ marginTop: 50 }}>
-                                  
                                     {
-                                      proposition.wordsRandom.map((wordsRandom) => {
+                                      proposition.wordsRandom.map((wordsRandom, wordPosition) => {
+                                        let lastAnswerPropositionValue = Array.from(answersValues).reverse().find(
+                                          (av) => av.proposition === i && av.wordPosition === wordPosition
+                                        )
+                                        let value = selectedValues.reverse().find((sv) => sv.proposition === i && sv.wordPosition === wordPosition)
+
+                                        if (value) {
+                                          value = {
+                                            value: value.answer,
+                                            label: value.answer
+                                          }
+                                        }
+
+                                        if (lastAnswerPropositionValue) {
+                                          lastAnswerPropositionValue = {
+                                            value: lastAnswerPropositionValue.answer,
+                                            label: lastAnswerPropositionValue.answer
+                                          }
+                                        }
+
+                                        
+
                                         return (
                                           <div style={{ maxWidth: '150px', display: 'inline-block', marginTop: 5}}>
                                             <Select
@@ -1106,16 +1535,51 @@ const PersonalLessonView = ({ store }) => {
                                               }))}
                                               placeholder={''}
                                               theme={selectThemeColors}
-                                              //defaultValue={exerciseTypeOptions[0]}
-                                              onChange={() => {
+                                              defaultValue={lastAnswerPropositionValue}
+                                              //value={value}
+                                              onChange={(e) => {
+                                                const previousAnswer = selectedValues.find((sv) => sv.proposition === i && sv.wordPosition === wordPosition)
+                                                let newSelectedValues = Array.from(selectedValues);
+
+                                                if (previousAnswer) {
+                                                  newSelectedValues = Array.from(selectedValues).map((sv) => {
+                                                    if (sv.proposition === i && sv.wordPosition === wordPosition) {
+                                                      sv.answer = e.value
+                                                    }
+  
+                                                    return sv
+                                                  })
+                                                } else {
+                                                  newSelectedValues.push({
+                                                    proposition: i,
+                                                    wordPosition,
+                                                    answer: e.value
+                                                  })
+                                                }
                                                 
+                                                const newWordOrderSelections = Object.assign({}, {
+                                                  [exercise.id]: newSelectedValues
+                                                })
+
+                                                setWordOrderSelections(newWordOrderSelections)
                                               }}
                                             />
                                           </div>
                                         )
                                       })
                                     }
-                                  
+                                  <Button outline color='primary' className='mt-1' onClick={() => {
+                                    const selectedSentenceWords = wordOrderSelections[exercise.id] ? 
+                                      wordOrderSelections[exercise.id].filter(
+                                        (wos) => wos.proposition === i
+                                      ) : 
+                                      []
+                                    setAnswer(exercise, {
+                                      answer: selectedSentenceWords
+                                    })
+                                  }}>
+                                    Перевірити
+                                  </Button>
                                 </Row>
                               );
 
@@ -1123,9 +1587,7 @@ const PersonalLessonView = ({ store }) => {
                           }
                           
                             
-                            <Button outline color='primary' className='mt-1'>
-                              Перевірити
-                            </Button>
+                            
 
                             <div className='divider'>
                               <div className='divider-text'>
@@ -1173,7 +1635,9 @@ const PersonalLessonView = ({ store }) => {
               <CardBody>
                 
                 <ListGroup block className='mb-75'>
-                  {store.class.courseLesson.sections.map((section) => (
+                  { store
+                    .class
+                    .courseLesson && store.class.courseLesson.sections.map((section) => (
                     <ListGroupItem className='d-flex justify-content-between align-items-center'>
                       <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
                         {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }

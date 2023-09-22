@@ -2,7 +2,7 @@ import axios from 'axios'
 
 export default class ApiService {
   constructor () {
-    axios.defaults.baseURL = 'https://my.kalynaed.com/api' // 'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
+    axios.defaults.baseURL = 'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
     axios.defaults.headers['Content-Type'] = 'application/json'
     // ** Request Interceptor
     axios.interceptors.request.use(
@@ -114,6 +114,14 @@ export default class ApiService {
 
   studentVocabularyDelete(id) {
     return axios.delete(`/student/vocabulary/${id}`)
+  }
+
+  studentClassAddAnswer(classId, exerciseId, isMultipleAnswers, answer) {
+    return axios.post(`/student/classes/${classId}/answer`, {
+      exerciseId,
+      isMultipleAnswers,
+      answer
+    })
   }
 
   teacherSettingsSetInfo(firstName, lastName, email, phone, zoomLink) {

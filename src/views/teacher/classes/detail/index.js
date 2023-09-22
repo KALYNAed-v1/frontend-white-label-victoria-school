@@ -8,6 +8,8 @@ import { getClass } from "./store"
 import PersonalLessonView from "./personalLesson"
 import CoursesModal from "./coursesModal"
 import GroupLessonView from "./groupLesson"
+import WS from '../../../../@core/ws'
+import { addAnswer } from "./store"
 
 
 const ClassDetail = () => {
@@ -17,6 +19,20 @@ const ClassDetail = () => {
   
   useEffect(() => {
     dispatch(getClass(parseInt(id)))
+  }, [id])
+
+  useEffect(() => {
+    WS.getConnection().on('class:newUserAnswer', (data) => {
+      
+      if (parseInt(id) === parseInt(data.classId)) {
+        console.log(data, id)
+        dispatch(addAnswer(data))
+      }
+    })
+
+    return () => {
+      WS.getConnection().off('class:newUserAnswer')
+    }
   }, [id])
 
   if (store.isLoading) {

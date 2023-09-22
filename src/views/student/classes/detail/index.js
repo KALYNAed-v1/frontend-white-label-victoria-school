@@ -4,6 +4,7 @@ import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import { Alert, Col, Nav, NavItem, NavLink, Row, TabContent, TabPane } from "reactstrap"
 import { Link, useParams } from "react-router-dom"
 import { Fragment, useEffect, useState } from "react"
+import WS from '../../../../@core/ws'
 import { getClass } from "./store"
 import PersonalLessonView from "./personalLesson"
 import GroupLessonView from "./groupLesson"
@@ -16,6 +17,16 @@ const ClassDetail = () => {
   
   useEffect(() => {
     dispatch(getClass(parseInt(id)))
+  }, [id])
+
+  useEffect(() => {
+    WS.getConnection().on('class:courseChanged', () => {
+      dispatch(getClass(parseInt(id)))
+    })
+
+    return () => {
+      WS.getConnection().off('class:courseChanged')
+    }
   }, [id])
 
   if (store.isLoading) {
