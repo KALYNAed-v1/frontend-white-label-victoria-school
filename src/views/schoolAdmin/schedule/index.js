@@ -21,8 +21,9 @@ import CreateLessonModal from './createLessonModal'
 import { openModal } from './createLessonModal/store'
 
 const calendarsColor = {
-  1: 'warning',
-  0: 'secondary',
+  '2': 'warning',
+  '1': 'success',
+  '0': 'danger'
 }
 
 const Schedule = () => {

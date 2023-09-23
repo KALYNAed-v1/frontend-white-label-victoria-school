@@ -52,7 +52,8 @@ const Calendar = props => {
         end: ev.endDate,
         count: ev.lessonsCount,
         isPlanned: moment(ev.startDate).isAfter(moment()),
-        title: ev.lessonsCount.toString()
+        title: ev.lessonsCount.toString(),
+        status: ev.status,
         //display: 'background'
       }
     }) : [],
@@ -105,7 +106,7 @@ const Calendar = props => {
 
       return [
         // Background Color
-        `bg-light-${colorName}`
+        `bg-light-secondary`
       ]
     },
 

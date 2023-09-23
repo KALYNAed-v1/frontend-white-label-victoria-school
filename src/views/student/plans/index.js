@@ -134,7 +134,7 @@ const StudentPlans = () => {
                     planPackId: plan.pack.id
                   }))
                 }}>
-                  Перезамовити
+                  Замовити ще
                 </Button>
               </Col>
             </Row>

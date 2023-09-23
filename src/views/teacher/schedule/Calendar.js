@@ -42,17 +42,15 @@ const Calendar = props => {
     }
   }, [calendarApi])
 
-  console.log(store.data)
-
   // ** calendarOptions(Props)
   const calendarOptions = {
     locales: allLocales,
     locale: 'uk', // the initial locale
     events: store.data.length ? store.data.map(ev => {
-      console.log(store.data)
       return {
         lessonId: ev.id,
         start: ev.startAt,
+        status: ev.status,
         end: ev.endAt,
         title: ev.class.type === 'personal' ? `${ev.class.student.firstName} ${ev.class.student.lastName}` : ev.class.group.name
         //display: 'background'
@@ -99,7 +97,7 @@ const Calendar = props => {
 
     eventClassNames({ event: calendarEvent }) {
       // eslint-disable-next-line no-underscore-dangle
-      const colorName = calendarsColor[calendarEvent._def.extendedProps.calendar]
+      const colorName = calendarsColor[calendarEvent._def.extendedProps.status]
 
       return [
         // Background Color

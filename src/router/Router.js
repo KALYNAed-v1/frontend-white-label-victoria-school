@@ -54,7 +54,17 @@ const Router = () => {
   
   const getHomeRoute = () => {
     if (user) {
-      return '/dashboard' //getHomeRouteForLoggedInUser(user.role)
+      if (user.role === 'student') {
+        return '/classes'
+      }
+
+      if (user.role === 'teacher') {
+        return '/analytics'
+      }
+
+      if (user.role === 'schoolAdmin') {
+        return '/analytics'
+      }
     } else {
       return '/auth/login'
     }

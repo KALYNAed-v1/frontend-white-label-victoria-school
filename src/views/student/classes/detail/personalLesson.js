@@ -11,7 +11,7 @@ import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import {  Mic, MoreVertical, Play, } from 'react-feather'
+import {  Mic, Eye, Play, } from 'react-feather'
 
 
 import Select from 'react-select'
@@ -466,10 +466,15 @@ const PersonalLessonView = ({ store }) => {
                   const correctAnswer = sentence.words.find(sw => sw.position === currentPosition)
 
                   if (lastAnswerValue) {
-                    if (correctAnswer.words[0].toLowerCase().trim() === lastAnswerValue.answer.toLowerCase().trim()) {
-                      valid = true
+                    if (correctAnswer.words[0].toLowerCase().trim() !== '') {
+                      if (correctAnswer.words[0].toLowerCase().trim() === lastAnswerValue.answer.toLowerCase().trim()) {
+                        valid = true
+                      } else {
+                        invalid = true
+                      }
                     } else {
-                      invalid = true
+                      valid = false
+                      invalid = false
                     }
                   }
 
@@ -496,9 +501,9 @@ const PersonalLessonView = ({ store }) => {
                         onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
                       />
                       <span id={`${randKey}-answers`}>
-                        <MoreVertical size={14} />
+                        <Eye size={14} />
                       </span>
-                      <UncontrolledPopover trigger={"click"} placement='top' target={`${randKey}-answers`}>
+                      <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
                         <PopoverHeader>Історія відповідей</PopoverHeader>
                         <PopoverBody>
                           <ListGroup>
@@ -612,6 +617,13 @@ const PersonalLessonView = ({ store }) => {
                     }
                   }
 
+                  let value = lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null
+
+                  if (isDisabled && lastAnswerValue.position !== lastAnswerValue.answer) {
+                    borderColor = 'green !important;'
+                    value = randOptions.find((ro) => ro.value === currentPosition)
+                  }
+
                   return (
                     <Fragment>
                       <span>
@@ -628,7 +640,7 @@ const PersonalLessonView = ({ store }) => {
                         classNamePrefix='select'
                         options={randOptions}
                         placeholder={''}
-                        value={lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null}
+                        value={value}
                         theme={selectThemeColors}
                         styles={{
                           borderColor: borderColor,
@@ -657,10 +669,10 @@ const PersonalLessonView = ({ store }) => {
                         //defaultValue={exerciseTypeOptions[0]}
                         onChange={answerFillInGapsFromBox(exercise, currentPosition)}
                       />
-                      <span id={`${randKey}-answers`}>
-                        <MoreVertical size={14} />
+                      <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
+                        <Eye size={14} />
                       </span>
-                      <UncontrolledPopover trigger={"click"} placement='top' target={`${randKey}-answers`}>
+                      <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
                         <PopoverHeader>Історія відповідей</PopoverHeader>
                         <PopoverBody>
                           <ListGroup>
@@ -757,6 +769,8 @@ const PersonalLessonView = ({ store }) => {
                   let isDisabled = false
                   let borderColor = '#ededed'
 
+                  const correctAnswer = Array.from(sentence.words.find(w => w.position === currentPosition).words).find(w => w.isCurrect)
+
                   if (answers) {
                     if (answers.length > 0) {
                       lastAnswerValue = answers[answers.length-1]
@@ -767,8 +781,6 @@ const PersonalLessonView = ({ store }) => {
                     }
                   }
 
-                  const correctAnswer = Array.from(sentence.words.find(w => w.position === currentPosition).words).find(w => w.isCurrect)
-
                   if (lastAnswerValue) {
                     if (correctAnswer.word.trim().toLowerCase() === lastAnswerValue.answer.trim().toLowerCase()) {
                       borderColor = 'green !important;'
@@ -777,12 +789,19 @@ const PersonalLessonView = ({ store }) => {
                     }
                   }
 
+                  let value = lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null
+
+                  if (isDisabled && correctAnswer.word.trim().toLowerCase() !== lastAnswerValue.answer.trim().toLowerCase()) {
+                    value = randOptions.find((ro) => ro.value === correctAnswer.word)
+                    borderColor = 'green !important;'
+                  }
+
                   return (
                     <Fragment>
                       <span>
                         {part}
                       </span>
-                      
+                      <span style={{ whiteSpace: 'nowrap'}}>
                       <Select
                         id={randKey}
                         isClearable={false}
@@ -793,7 +812,7 @@ const PersonalLessonView = ({ store }) => {
                         classNamePrefix='select'
                         options={randOptions}
                         placeholder={''}
-                        value={lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null}
+                        value={value}
                         theme={selectThemeColors}
                         styles={{
                           borderColor: borderColor,
@@ -822,10 +841,11 @@ const PersonalLessonView = ({ store }) => {
                         //defaultValue={exerciseTypeOptions[0]}
                         onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
                       />
-                      <span id={`${randKey}-answers`}>
-                        <MoreVertical size={14} />
+                      <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
+                        <Eye size={14} />
                       </span>
-                      <UncontrolledPopover trigger={"click"} placement='top' target={`${randKey}-answers`}>
+                    </span>
+                      <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
                         <PopoverHeader>Історія відповідей</PopoverHeader>
                         <PopoverBody>
                           <ListGroup>
@@ -890,13 +910,15 @@ const PersonalLessonView = ({ store }) => {
 
   const answerFillInGaps = (exercise, sentenceIndex, position) => {
     return (e) => {
-      setAnswer(exercise, {
-        answer: {
-          position,
-          sentenceIndex,
-          answer: e.target.value
-        }
-      })
+      if (e.target.value !== '') {
+        setAnswer(exercise, {
+          answer: {
+            position,
+            sentenceIndex,
+            answer: e.target.value
+          }
+        })
+      }
     }
   }
 
@@ -919,7 +941,7 @@ const PersonalLessonView = ({ store }) => {
           index, type, word
         })
       } else {
-        if (type !== selectedMatchTheWord) {
+        if (type !== selectedMatchTheWord.type) {
           setAnswer(exercise, {
             answer: {
               left: selectedMatchTheWord.type === 'left' ? selectedMatchTheWord : { index, type, word },

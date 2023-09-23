@@ -1,5 +1,5 @@
 import DataTable from 'react-data-table-component'
-import { ChevronDown, Play, X } from 'react-feather'
+import { ChevronDown, Play, Volume2, X } from 'react-feather'
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import { useDispatch } from 'react-redux'
@@ -39,7 +39,7 @@ const Table = ({ data, params, total, isLoading }) => {
           
             <div className='d-flex flex-column'>
               <Button color='secondary' onClick={() => initAudio(row.phrase)}>
-                <Play size={14} />
+                <Volume2 size={14} />
               </Button>
             </div>
           </div>
