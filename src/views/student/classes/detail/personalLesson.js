@@ -583,6 +583,8 @@ const PersonalLessonView = ({ store }) => {
                       </Fragment>
                     );
                   }
+
+                  currentPosition++
             
                   const randKey = `fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
 
@@ -592,7 +594,6 @@ const PersonalLessonView = ({ store }) => {
                     color: 'red'
                   }))
                   
-                  currentPosition++
 
                   const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition) : []
                   let lastAnswerValue = null

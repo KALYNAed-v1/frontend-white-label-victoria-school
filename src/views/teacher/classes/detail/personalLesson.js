@@ -8,7 +8,7 @@ import parse from 'html-react-parser'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import {  Mic, } from 'react-feather'
+import {  Eye, Mic, } from 'react-feather'
 
 
 import Select from 'react-select'
@@ -19,7 +19,7 @@ import AudioPlayer from 'react-h5-audio-player'
 import { selectThemeColors } from '@utils'
 
 // ** Reactstrap Imports
-import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle } from 'reactstrap'
+import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, UncontrolledPopover, PopoverHeader, PopoverBody } from 'reactstrap'
 import { endPersonalLesson, setActiveCourseLessonSection } from './store'
 
 import useApi from '@src/api'
@@ -28,7 +28,7 @@ import '@styles/react/libs/flatpickr/flatpickr.scss'
 import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
-import { closeModal, openModal, getClassCourses } from './coursesModal/store';
+import { getClassCourses } from './coursesModal/store';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -39,66 +39,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
 const PersonalLessonView = ({ store }) => {
   // ** Store Vars
   const dispatch = useDispatch()
-  const navigate = useNavigate()
-
   // ** Hooks
-  
-  const renderFillInGapsInline = (content) => {
-    return (
-      <span style={{ display: 'inline-block', marginTop: 8 }}>
-        {content}
-      </span>
-    )
-  }
-
-  const renderFillInGapsSentence = (sentence) => {
-    if (sentence.text === '') {
-      return <br/>;
-    }
-
-    let counter = -1;
-    let parts = (sentence.text + '[end]').split('$input');
-
-    parts = parts.map((part) => part.trim()).map((part) => {
-      if (part.includes('[end]')) {
-        return (
-          <Fragment>
-            {part.replace('[end]', '')}
-          </Fragment>
-        );
-      }
-
-      const randKey = `fill-in-gaps-${uuid.v4()}`
-      counter++;
-
-      return (
-        <Fragment>
-          {part}
-          <Input
-            type='text'
-            size={'sm'}
-            style={{
-              width: 100,
-              display: 'inline-block',
-              marginLeft: 8,
-              marginRight: 8
-            }}
-            id={randKey}
-          />
-          <UncontrolledTooltip placement='top' target={randKey}>
-            {
-              sentence.words[counter].hint !== '' ? 
-                sentence.words[counter].hint :
-                sentence.words[counter].words[0]
-            }
-          </UncontrolledTooltip>
-
-        </Fragment>
-      );
-    })
-
-    return (parts)
-  }
 
   const renderTest = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
@@ -185,7 +126,6 @@ const PersonalLessonView = ({ store }) => {
       </Fragment>
     )
   }
-
 
   const renderTrueFalse = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
@@ -402,8 +342,8 @@ const PersonalLessonView = ({ store }) => {
                     );
                   }
             
-                  const randKey = `fill-in-gaps-${uuid.v4()}`
                   currentPosition++
+                  const randKey = `fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
 
                   const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
                   let lastAnswerValue = null
@@ -444,7 +384,7 @@ const PersonalLessonView = ({ store }) => {
                         size={'sm'}
                         valid={valid}
                         invalid={invalid}
-                        isDisabled={true}
+                        isDisabled={false}
                         value={lastAnswerValue ? lastAnswerValue.answer : ''}
                         style={{
                           width: 100,
@@ -462,6 +402,35 @@ const PersonalLessonView = ({ store }) => {
                           sentence.words[currentPosition].words[0]
                         }
                       </UncontrolledTooltip>
+                      <span id={`${randKey}-answers`}>
+                        <Eye size={14} />
+                      </span>
+                      <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+                        <PopoverHeader>Історія відповідей</PopoverHeader>
+                        <PopoverBody>
+                          <ListGroup>
+                          {answers && answers.length > 0 && answers.map((answer) => {
+                            const isCorrect = answer.answer.toLowerCase().trim() === correctAnswer.words[0].toLowerCase().trim()
+
+                            if (isCorrect) {
+                              return (
+                                <ListGroupItem color='success'>
+                                  {answer.answer}
+                                </ListGroupItem>
+                              )
+                            } else {
+                              return (
+                                <ListGroupItem color='danger'>
+                                  {answer.answer}
+                                </ListGroupItem>
+                              )
+                            }
+                          })}
+                          {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+                          </ListGroup>
+
+                        </PopoverBody>
+                      </UncontrolledPopover>
                     </Fragment>
                   );
                 })
@@ -484,82 +453,6 @@ const PersonalLessonView = ({ store }) => {
     )
   }
 
-  const renderFillInGapsFromBoxInline = (content) => {
-    return (
-      <span style={{ display: 'inline-block', marginTop: 8 }}>
-        {content}
-      </span>
-    )
-  }
-
-  const renderFillInGapsFromBoxSentences = (data) => {
-    const sentences = data.text.split('\n')
-
-    return sentences.map((sentence) => renderFillInGapsFromBoxInline(renderFillInGapsFromBoxSentence(data, sentence)))
-  }
-
-  const renderFillInGapsFromBoxSentence = (data, sentence) => {
-    if (sentence === '') {
-      return <br/>;
-    }
-
-    let parts = (sentence + '[end]').split('$select');
-
-    parts = parts.map((part) => part.trim()).map((part) => {
-      if (part.includes('[end]')) {
-        return (
-          <Fragment>
-            {part.replace('[end]', '')}
-          </Fragment>
-        );
-      }
-
-      const randKey = `fill-in-gaps-from-box-${uuid.v4()}`
-
-      return (
-        <Fragment>
-          {part}
-          <div style={{ width: 150, display: 'inline-block', marginLeft: 5,
-                marginRight: 5}}>                     
-            <Select
-              id={randKey}
-              isClearable={false}
-              menuPlacement='auto'
-              className='react-select'
-              classNamePrefix='select'
-              options={data.words.map(option => ({
-                value: option.position,
-                label: option.word,
-                color: 'red'
-              }))}
-              placeholder={''}
-              theme={selectThemeColors}
-              styles={{
-                display: 'inline-block',
-                marginLeft: 5,
-                marginRight: 5
-              }}
-              maxMenuHeight={190}
-              //defaultValue={exerciseTypeOptions[0]}
-              onChange={() => {
-                
-              }}
-            />
-          </div>
-          {/* <UncontrolledTooltip placement='top' target={randKey}>
-            {
-              sentence.words[counter].words && sentence.words[counter].words.find(w => w.isCurrect) ? 
-              sentence.words[counter].words.find(w => w.isCurrect).word : ''
-            }
-          </UncontrolledTooltip> */}
-
-        </Fragment>
-      );
-    })
-
-    return (parts)
-  }
-
   const renderFillInGapsFromBox = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     let currentPosition = -1;
     const data = exercise.data.fill_in_gaps_from_box
@@ -575,7 +468,7 @@ const PersonalLessonView = ({ store }) => {
         
         <Row style={{ lineHeight: 2.5 }}>
           {
-            sentences.map((sentence) => {
+            sentences.map((sentence, sentenceIndex) => {
               let content = null
               
               if (sentence === '') {
@@ -591,8 +484,10 @@ const PersonalLessonView = ({ store }) => {
                       </Fragment>
                     );
                   }
+
+                  currentPosition++
             
-                  const randKey = `fill-in-gaps-from-box-${uuid.v4()}`
+                  const randKey = `fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
 
                   const randOptions = Array.from(data.words).sort(() => Math.random() - 0.5).map(option => ({
                     value: option.position,
@@ -600,8 +495,6 @@ const PersonalLessonView = ({ store }) => {
                     color: 'red'
                   }))
                   
-                  currentPosition++
-
                   const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer.position === currentPosition) : []
                   let lastAnswerValue = null
                   let isDisabled = false
@@ -625,53 +518,86 @@ const PersonalLessonView = ({ store }) => {
                     }
                   }
 
-                  console.log(borderColor)
-
                   return (
                     <Fragment>
                       <span>
                         {part}
                       </span>
-                      
-                      <Select
-                        id={randKey}
-                        isClearable={false}
-                        isSearchable={false}
-                        isDisabled={true}
-                        menuPlacement='auto'
-                        className='react-select--inline'
-                        classNamePrefix='select'
-                        options={randOptions}
-                        placeholder={''}
-                        value={lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null}
-                        theme={selectThemeColors}
-                        styles={{
-                          borderColor: borderColor,
-                          boxShadow: 'none',
-                          menu: styles => ({ ...styles,                 
-                            width: "max-content",
-                            minWidth: "100%",
-                            borderColor,
+                      <span style={{ whiteSpace: 'nowrap'}}>
+                        <Select
+                          id={randKey}
+                          isClearable={false}
+                          isSearchable={false}
+                          isDisabled={false}
+                          menuPlacement='auto'
+                          className='react-select--inline'
+                          classNamePrefix='select'
+                          options={randOptions}
+                          placeholder={''}
+                          value={lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null}
+                          theme={selectThemeColors}
+                          styles={{
+                            borderColor: borderColor,
                             boxShadow: 'none',
-                          }),
-                          control: styles => ({
-                            ...styles,
-                            borderColor,
-                            boxShadow: 'none',
-                            "&:hover": {
+                            menu: styles => ({ ...styles,                 
+                              width: "max-content",
+                              minWidth: "100%",
                               borderColor,
                               boxShadow: 'none',
-                            },
-                            "&:focus": {
+                            }),
+                            control: styles => ({
+                              ...styles,
                               borderColor,
                               boxShadow: 'none',
-                            }
-                          })
-                        }}
+                              "&:hover": {
+                                borderColor,
+                                boxShadow: 'none',
+                              },
+                              "&:focus": {
+                                borderColor,
+                                boxShadow: 'none',
+                              }
+                            })
+                          }}
 
-                        //defaultValue={exerciseTypeOptions[0]}
-                        //onChange={answerFillInGapsFromBox(exercise, currentPosition)}
-                      />
+                          //defaultValue={exerciseTypeOptions[0]}
+                          //onChange={answerFillInGapsFromBox(exercise, currentPosition)}
+                        />
+                        <UncontrolledTooltip placement='top' target={randKey}>
+                          {
+                            randOptions.find((ro) => ro.value === currentPosition).label
+                          }
+                        </UncontrolledTooltip>
+                        <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
+                          <Eye size={14} />
+                        </span>
+                      </span>
+                      <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+                        <PopoverHeader>Історія відповідей</PopoverHeader>
+                        <PopoverBody>
+                          <ListGroup>
+                          {answers && answers.length > 0 && answers.map((answer) => {
+                            const isCorrect = answer.position === answer.answer
+
+                            if (isCorrect) {
+                              return (
+                                <ListGroupItem color='success'>
+                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                </ListGroupItem>
+                              )
+                            } else {
+                              return (
+                                <ListGroupItem color='danger'>
+                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                </ListGroupItem>
+                              )
+                            }
+                          })}
+                          {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+                          </ListGroup>
+
+                        </PopoverBody>
+                      </UncontrolledPopover>
                     </Fragment>
                   );
                 })
@@ -730,7 +656,7 @@ const PersonalLessonView = ({ store }) => {
 
                   currentPosition++
             
-                  const randKey = `choose-correct-option-${uuid.v4()}`
+                  const randKey = `choose-correct-option-${exercise.id}-${sentenceIndex}-${currentPosition}`
 
                   const randOptions = Array.from(sentence.words.find(w => w.position === currentPosition).words).sort(() => Math.random() - 0.5).map(option => ({
                     value: option.word,
@@ -768,46 +694,86 @@ const PersonalLessonView = ({ store }) => {
                       <span>
                         {part}
                       </span>
-                      
-                      <Select
-                        id={randKey}
-                        isClearable={false}
-                        isSearchable={false}
-                        isDisabled={true}
-                        menuPlacement='auto'
-                        className='react-select--inline'
-                        classNamePrefix='select'
-                        options={randOptions}
-                        placeholder={''}
-                        value={lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null}
-                        theme={selectThemeColors}
-                        styles={{
-                          borderColor: borderColor,
-                          boxShadow: 'none',
-                          menu: styles => ({ ...styles,                 
-                            width: "max-content",
-                            minWidth: "100%",
-                            borderColor,
-                            boxShadow: 'none',
-                          }),
-                          control: styles => ({
-                            ...styles,
-                            borderColor,
-                            boxShadow: 'none',
-                            "&:hover": {
-                              borderColor,
-                              boxShadow: 'none',
-                            },
-                            "&:focus": {
-                              borderColor,
-                              boxShadow: 'none',
-                            }
-                          })
-                        }}
 
-                        //defaultValue={exerciseTypeOptions[0]}
-                        //onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
-                      />
+                      <span style={{ whiteSpace: 'nowrap'}}>
+                        <Select
+                          id={randKey}
+                          isClearable={false}
+                          isSearchable={false}
+                          isDisabled={false}
+                          menuPlacement='auto'
+                          className='react-select--inline'
+                          classNamePrefix='select'
+                          options={randOptions}
+                          placeholder={''}
+                          value={lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null}
+                          theme={selectThemeColors}
+                          styles={{
+                            borderColor: borderColor,
+                            boxShadow: 'none',
+                            menu: styles => ({ ...styles,                 
+                              width: "max-content",
+                              minWidth: "100%",
+                              borderColor,
+                              boxShadow: 'none',
+                            }),
+                            control: styles => ({
+                              ...styles,
+                              borderColor,
+                              boxShadow: 'none',
+                              "&:hover": {
+                                borderColor,
+                                boxShadow: 'none',
+                              },
+                              "&:focus": {
+                                borderColor,
+                                boxShadow: 'none',
+                              }
+                            })
+                          }}
+
+                          //defaultValue={exerciseTypeOptions[0]}
+                          //onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
+                        />
+                        <UncontrolledTooltip placement='top' target={randKey}>
+                          {
+                            sentence.words[counter].words && sentence.words[counter].words.find(w => w.isCurrect) ? 
+                            sentence.words[counter].words.find(w => w.isCurrect).word : ''
+                          }
+                        </UncontrolledTooltip>
+                        <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
+                          <Eye size={14} />
+                        </span>
+                      </span>
+
+                      <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+                        <PopoverHeader>Історія відповідей</PopoverHeader>
+                        <PopoverBody>
+                          <ListGroup>
+                          {answers && answers.length > 0 && answers.map((answer) => {
+                            const isCorrect = correctAnswer.word.trim().toLowerCase() === answer.answer.trim().toLowerCase()
+
+                            if (isCorrect) {
+                              return (
+                                <ListGroupItem color='success'>
+                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                </ListGroupItem>
+                              )
+                            } else {
+                              return (
+                                <ListGroupItem color='danger'>
+                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                </ListGroupItem>
+                              )
+                            }
+                          })}
+                          {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+                          </ListGroup>
+
+                        </PopoverBody>
+                      </UncontrolledPopover>
+                      
+                      
                     </Fragment>
                   );
                 })
@@ -832,80 +798,6 @@ const PersonalLessonView = ({ store }) => {
         
       </Fragment>
     )
-  }
-
-  const renderChooseCorrectOptionInline = (content) => {
-    return (
-      <span style={{ display: 'inline-block', marginTop: 8 }}>
-        {content}
-      </span>
-    )
-  }
-
-  const renderChooseCorrectOptionSentence = (sentence) => {
-    if (sentence.text === '') {
-      return <br/>;
-    }
-
-    let counter = -1;
-    let parts = (sentence.text + '[end]').split('$select');
-
-    parts = parts.map((part) => part.trim()).map((part) => {
-      if (part.includes('[end]')) {
-        return (
-          <Fragment>
-            {part.replace('[end]', '')}
-          </Fragment>
-        );
-      }
-
-      const randKey = `choose-correct-option-${uuid.v4()}`
-      counter++;
-
-      const options = sentence.words[counter].words;
-
-      return (
-        <Fragment>
-          {part}
-          <div style={{ width: 150, display: 'inline-block', marginLeft: 5,
-                marginRight: 5}}>                     
-            <Select
-              id={randKey}
-              isClearable={false}
-              menuPlacement='auto'
-              className='react-select'
-              classNamePrefix='select'
-              options={options.map(option => ({
-                value: option.position,
-                label: option.word,
-                color: 'red'
-              }))}
-              placeholder={''}
-              theme={selectThemeColors}
-              styles={{
-                display: 'inline-block',
-                marginLeft: 5,
-                marginRight: 5
-              }}
-              maxMenuHeight={190}
-              //defaultValue={exerciseTypeOptions[0]}
-              onChange={() => {
-                
-              }}
-            />
-          </div>
-          <UncontrolledTooltip placement='top' target={randKey}>
-            {
-              sentence.words[counter].words && sentence.words[counter].words.find(w => w.isCurrect) ? 
-              sentence.words[counter].words.find(w => w.isCurrect).word : ''
-            }
-          </UncontrolledTooltip>
-
-        </Fragment>
-      );
-    })
-
-    return (parts)
   }
 
   let exerciseIndex = 0;

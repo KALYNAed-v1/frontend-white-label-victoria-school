@@ -1,5 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit'
 
+import WS from '../@core/ws'
+
 // import api from '@src/api'
 
 const initialUser = () => {
@@ -35,6 +37,8 @@ export const authSlice = createSlice({
         state.school = action.payload.school
         localStorage.setItem('schoolData', JSON.stringify(action.payload.school))
       }
+
+      WS.connect()
     },
     handleLogout: state => {
       state.user = {}
@@ -43,6 +47,7 @@ export const authSlice = createSlice({
       localStorage.removeItem('userData')
       localStorage.removeItem('schoolData')
       localStorage.removeItem('accessToken')
+      WS.disconnect()
     }
   }
 })
