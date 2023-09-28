@@ -123,10 +123,6 @@ const StudentsClasses = ({ studentId }) => {
                   <span>{schoolClass.teacher.email}</span>
                 </div>
                 <div className='mt-50 mt-sm-0'>
-                  <Button outline className='btn-icon me-50'>
-                    Увійти в клас
-                  </Button>
-
                   {
                     schoolClass.type === 'personal' && (
                       <UncontrolledButtonDropdown>

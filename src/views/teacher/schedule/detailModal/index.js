@@ -77,8 +77,6 @@ const CreateGroupModal = (props) => {
     }
   }, [store.data])
 
-  console.log(store.data)
-
   const deleteLesson = () => {
     useApi
       .teacherScheduleDeleteLesson(store.data.id)
@@ -174,8 +172,12 @@ const CreateGroupModal = (props) => {
                 }}
               />
              </Col>
+
             
             <Col xs={12} className='text-center mt-2 pt-50'>
+              <Button type='submit' className='me-1' color='primary' onClick={() => navigate(`/classes/${store.data.classId}`)}>
+                Увійти в клас
+              </Button>
               <Button type='submit' className='me-1' color='primary'>
                 Зберегти
               </Button>

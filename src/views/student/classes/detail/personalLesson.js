@@ -255,7 +255,7 @@ const PersonalLessonView = ({ store }) => {
                             className=""
                             tag='span'
                           >
-                            Правильно
+                            TRUE
                           </CardTitle>
                         </CardBody>
                       </Card>
@@ -279,7 +279,7 @@ const PersonalLessonView = ({ store }) => {
                           <CardTitle
                             tag='span'
                           >
-                            Неправильно
+                            FALSE
                           </CardTitle>
                         </CardBody>
                       </Card>

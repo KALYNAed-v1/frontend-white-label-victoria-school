@@ -19,7 +19,7 @@ import AudioPlayer from 'react-h5-audio-player'
 import { selectThemeColors } from '@utils'
 
 // ** Reactstrap Imports
-import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, UncontrolledPopover, PopoverHeader, PopoverBody } from 'reactstrap'
+import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, UncontrolledPopover, PopoverHeader, PopoverBody, CardHeader } from 'reactstrap'
 import { endPersonalLesson, setActiveCourseLessonSection } from './store'
 
 import useApi from '@src/api'
@@ -65,7 +65,7 @@ const PersonalLessonView = ({ store }) => {
                     if (question.answers.filter(qaf => qaf.isCorrect).length > 1) {
                       if (qa.isCorrect) {
                         elem = (
-                          <div className='form-check form-check-inline form-check-success'>
+                          <div className='form-check form-check-inline'>
                             <Input type='checkbox' />
                             <Label className='form-check-label'>
                               {parse(qa.answer)}
@@ -86,7 +86,7 @@ const PersonalLessonView = ({ store }) => {
                     } else {
                       if (qa.isCorrect) {
                         elem = (
-                          <div className='form-check form-check-success'>
+                          <div className='form-check'>
                             <Input type='radio' />
                             <Label className='form-check-label'>
                               {parse(qa.answer)}
@@ -166,7 +166,7 @@ const PersonalLessonView = ({ store }) => {
                             className=""
                             tag='span'
                           >
-                            Правильно
+                            TRUE
                           </CardTitle>
                         </CardBody>
                       </Card>
@@ -179,7 +179,7 @@ const PersonalLessonView = ({ store }) => {
                           <CardTitle
                             tag='span'
                           >
-                            Неправильно
+                            FALSE
                           </CardTitle>
                         </CardBody>
                       </Card>
@@ -204,6 +204,7 @@ const PersonalLessonView = ({ store }) => {
     let leftWords = exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.left }))
     let rightWords = exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.right }))
     const correctAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter((answer) => answer.left.index === answer.right.index) : []
+    const userAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : []
 
     leftWords = leftWords.filter(lw => {
       const isCorrect = correctAnswers.find(ca => ca.left.index === lw.index)
@@ -216,8 +217,6 @@ const PersonalLessonView = ({ store }) => {
 
       return !isCorrect
     }).sort(() => Math.random() - 0.5)
-
-    console.log(leftWords, rightWords, correctAnswers)
 
     return (
       <Fragment>
@@ -233,14 +232,47 @@ const PersonalLessonView = ({ store }) => {
               let activeLeftColor = 'success'
               let activeRightColor = 'success'
 
+              const randKey = `match-the-words-${exercise.id}-${exerciseNativeIndex}-${i}`
+
               return (
                 <Fragment>
                   <Col md={12} className='row' style={{alignItems: 'center'}}>
                     <Col md='6' xl='6'>
                       <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`}>
+                        <CardHeader>
+                          <span id={`${randKey}-success-answers`}>
+                            <Eye size={14} />
+                          </span>
+                        </CardHeader>
                         <CardBody>
                           <CardTitle tag='h6'>{answer.left.word.word}</CardTitle>
                         </CardBody>
+                        <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-success-answers`}>
+                          <PopoverHeader>Історія відповідей</PopoverHeader>
+                          <PopoverBody>
+                            <ListGroup>
+                            {userAnswers && userAnswers.filter(a => a.left.index === answer.left.word.index).length > 0 && userAnswers.filter(a => a.left.index === answer.left.word.index).map((answer) => {
+                              const isCorrect = answer.left.index === answer.right.index
+
+                              if (isCorrect) {
+                                return (
+                                  <ListGroupItem color='success'>
+                                    {answer.right.word.word}
+                                  </ListGroupItem>
+                                )
+                              } else {
+                                return (
+                                  <ListGroupItem color='danger'>
+                                    {answer.right.word.word}
+                                  </ListGroupItem>
+                                )
+                              }
+                            })}
+                            {!userAnswers || userAnswers.filter(a => a.left.index === answer.left.word.index).length < 1 && (<p>Відповідей не додано</p>)}
+                            </ListGroup>
+
+                          </PopoverBody>
+                        </UncontrolledPopover>
                       </Card>
                     </Col>
                     <Col md='6' xl='6'>
@@ -262,6 +294,7 @@ const PersonalLessonView = ({ store }) => {
             {leftWords.map((word, i) => {
               // const onClickLeft = answerMatchTheWords(exercise, word.index)
               // const onClickRight = answerMatchTheWords(exercise, rightWords[i].index)
+              const randKey = `match-the-words-${exercise.id}-${exerciseNativeIndex}-${i}`
 
               let activeLeftColor = 'secondary'
               let activeRightColor = 'secondary'
@@ -280,13 +313,47 @@ const PersonalLessonView = ({ store }) => {
                 <Fragment>
                   <Col md={12} className='row' style={{alignItems: 'center'}}>
                     <Col md='6' xl='6'>
-                      <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-left`}>
-                        <CardBody
+                      
+                        <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-left`}>
+                          <CardHeader>
+                            <span id={`${randKey}-answers`}>
+                              <Eye size={14} />
+                            </span>
+                          </CardHeader>
+                          <CardBody>
+                            <CardTitle tag='h6'>{word.word}</CardTitle>
+                          </CardBody>
+                        </Card>
+                        
                           
-                        >
-                          <CardTitle tag='h6'>{word.word}</CardTitle>
-                        </CardBody>
-                      </Card>
+                        <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+                          <PopoverHeader>Історія відповідей</PopoverHeader>
+                          <PopoverBody>
+                            <ListGroup>
+                            {userAnswers && userAnswers.filter(a => a.left.index === word.index).length > 0 && userAnswers.filter(a => a.left.index === word.index).map((answer) => {
+                              const isCorrect = answer.left.index === answer.right.index
+
+                              if (isCorrect) {
+                                return (
+                                  <ListGroupItem color='success'>
+                                    {answer.right.word.word}
+                                  </ListGroupItem>
+                                )
+                              } else {
+                                return (
+                                  <ListGroupItem color='danger'>
+                                    {answer.right.word.word}
+                                  </ListGroupItem>
+                                )
+                              }
+                            })}
+                            {!userAnswers || userAnswers.filter(a => a.left.index === word.index).length < 1 && (<p>Відповідей не додано</p>)}
+                            </ListGroup>
+
+                          </PopoverBody>
+                        </UncontrolledPopover>
+                        
+                          
                     </Col>
                     <Col md='6' xl='6'>
                       <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-right`}>
@@ -364,14 +431,17 @@ const PersonalLessonView = ({ store }) => {
                   const correctAnswer = sentence.words.find(sw => sw.position === currentPosition)
 
                   if (lastAnswerValue) {
-                    if (correctAnswer.words[0].toLowerCase().trim() === lastAnswerValue.answer.toLowerCase().trim()) {
-                      valid = true
+                    if (correctAnswer.words[0].toLowerCase().trim() === '' || correctAnswer.words[0].toLowerCase().trim() === ' ') {
+                      valid = undefined
+                      invalid = undefined
                     } else {
-                      invalid = true
+                      if (correctAnswer.words[0].toLowerCase().trim() === lastAnswerValue.answer.toLowerCase().trim()) {
+                        valid = true
+                      } else {
+                        invalid = true
+                      }
                     }
                   }
-
-                  console.log(sentence.words)
 
                   return (
                     <Fragment>
@@ -393,7 +463,6 @@ const PersonalLessonView = ({ store }) => {
                           marginRight: 8
                         }}
                         id={randKey}
-                        //onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
                       />
                       <UncontrolledTooltip placement='top' target={randKey}>
                         {
