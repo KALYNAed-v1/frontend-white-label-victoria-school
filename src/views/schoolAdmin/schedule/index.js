@@ -106,7 +106,20 @@ const Schedule = () => {
 
   return (
     <Fragment>
-    <div className='app-calendar overflow-hidden border'>
+      <Row className='justify-content-end'>
+        <Col className='col-md-2 offset-md-7'>
+          <Button
+            color='primary'
+            onClick={() => {
+              onAddLessonClick()
+            }}
+          >
+            Запланувати урок
+          </Button>
+        </Col>
+      </Row>
+    <div className='app-calendar overflow-hidden border mt-1'>
+      
       <Row className='g-0'>
         <Col className='position-relative'>
           <Calendar

@@ -69,8 +69,6 @@ const CreateLessonModal = (props) => {
     setValue
   } = useForm({ defaultValues })
 
-  console.log(store.data)
-
   const loadTeachers = (q) => {
     return useApi
       .schoolAdminScheduleTeachers({ q })
@@ -99,8 +97,6 @@ const CreateLessonModal = (props) => {
             item.value = item.id
             item.label = `${ item.group.name } (група)`
           }
-
-          console.log(item)
           
           return item;
         })
