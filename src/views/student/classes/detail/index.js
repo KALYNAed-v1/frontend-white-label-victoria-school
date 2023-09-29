@@ -35,6 +35,17 @@ const ClassDetail = () => {
     )
   }
 
+  if (store.error) {
+    return (
+      <Alert color='danger'>
+        <h4 className='alert-heading'>Класу не існує</h4>
+        <div className='alert-body'>
+          {store.error}. Перейти до списку всіх груп: <Link to='/classes'>Список класів</Link>
+        </div>
+      </Alert>
+    )
+  }
+
   if (!store.isLoading && !store.class) {
     return (
       <Alert color='danger'>

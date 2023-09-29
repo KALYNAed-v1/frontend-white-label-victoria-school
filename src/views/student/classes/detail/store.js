@@ -20,6 +20,7 @@ export const studentClassSlice = createSlice({
     isLoading: false,
     class: null,
     myAnswers: {},
+    error: null,
     total: 0,
     params: {},
   },
@@ -45,10 +46,12 @@ export const studentClassSlice = createSlice({
   extraReducers: (builder) => {
     builder.addCase(getClass.pending, (state) => {
       state.isLoading = true
+      state.error = null
     })
     builder.addCase(getClass.fulfilled, (state, action) => {
       state.class = action.payload.data.class
       state.myAnswers = action.payload.data.answers
+      state.error = !action.payload.data.canAccessToClass ? 'На жаль доступ до цього класу обмежений' : null
 
       if (state.class.courseLesson) {
         state.class.courseLesson.sections = state.class.courseLesson.sections.sort((a, b) => parseInt(a.position) - parseInt(b.position))
@@ -64,8 +67,10 @@ export const studentClassSlice = createSlice({
         }
       }
       
-      
-
+      state.isLoading = false
+    })
+    builder.addCase(getClass.rejected, (state, action) => {
+      state.error = 'На жаль доступ до цього класу обмежений'
       state.isLoading = false
     })
   }
