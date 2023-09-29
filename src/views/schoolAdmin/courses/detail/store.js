@@ -11,6 +11,11 @@ export const getCourse = createAsyncThunk('schoolAdmin/courses/getCourse', async
 export const updateCourse = createAsyncThunk('schoolAdmin/courses/updateCourse', async (payload, { dispatch }) => {
   const response = await useApi.schoolAdminUpdateCourse(payload.courseId, payload.params)
   await dispatch(getCourse(payload.courseId))
+
+  setTimeout(() => {
+    window.location.href = `/courses/${payload.courseId}`
+  }, 50)
+
   return response.data.data
 })
 

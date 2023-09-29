@@ -87,7 +87,10 @@ const CreateCourseModal = (props) => {
       .schoolAdminCreateCourse(data)
       .then(res => {
         props.closeCreateModal()
-        navigate(`/courses/${res.data.data.course.id}`)
+        setTimeout(() => {
+          window.location.href = `/courses/${res.data.data.course.id}`
+        }, 50)
+        //navigate(`/courses/${res.data.data.course.id}`)
       })
       .catch(err => {
         toast.error(err.response.data.message || err, {
