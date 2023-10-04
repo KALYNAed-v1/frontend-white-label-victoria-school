@@ -50,13 +50,23 @@ const PersonalLessonView = ({ store }) => {
   const [isTranslationLoading, setTranslationLoading] = useState(false)
   const [selectionTranslate, setSelectionTranslate] = useState(null)
   const [translationText, setTranslationText] = useState(null)
+  const [translationSelectedText, setTranslationSelectedText] = useState(null)
   const [translationErrorText, setTranslationErrorText] = useState(null)
   const [rangeRect, setRangeRect] = useState(null)
   const [popperElement, setPopperElement] = useState(null);
   const [selectedMatchTheWord, setSelectedMatchTheWord] = useState(null)
   const [wordOrderSelections, setWordOrderSelections] = useState({})
+  
 
   const popper = usePopper(rangeRect, popperElement);
+
+  console.log(translationSelectedText)
+
+  useEffect(() => {
+    if (!popper.state && translationSelectedText) {
+      setTranslationSelectedText(null)
+    }
+  }, [popper.state])
 
   const translate = (e) => {
     const selection = window.getSelection()
@@ -74,6 +84,7 @@ const PersonalLessonView = ({ store }) => {
           setTranslationErrorText('Довжина строки не повинна перевищувати 100 символів')
         } else {
           setTranslationLoading(true)
+          setTranslationSelectedText(selection.toString())
           axios
             .post(
               'https://translation.googleapis.com/language/translate/v2',
@@ -1212,8 +1223,18 @@ const PersonalLessonView = ({ store }) => {
   }
 
   let initAudio = (phrase) => {
+    console.log(phrase, window.speechSynthesis.getVoices())
     const utterThis = new SpeechSynthesisUtterance(phrase);
-    utterThis.voice = window.speechSynthesis.getVoices()[0];
+    utterThis.voice = window.speechSynthesis.getVoices().find(voice => voice.lang === 'en-GB');
+
+    utterThis.addEventListener("error", (event) => {
+      console.log(
+        `An error has occurred with the speech synthesis: ${event}`,
+      );
+    });
+
+    console.log(utterThis.text);
+    window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterThis);
   };
 
@@ -1245,7 +1266,7 @@ const PersonalLessonView = ({ store }) => {
                                   <div class="d-flex">
                                     <div class="avatar rounded me-1 bg-light-primary" onClick={(e) => {
                                       e.preventDefault()
-                                          initAudio(selectionTranslate.toString())
+                                          initAudio(translationSelectedText)
                                         }}>
                                       <span class="avatar-content">
                                         
