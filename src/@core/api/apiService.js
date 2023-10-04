@@ -512,6 +512,10 @@ export default class ApiService {
     return axios.put(`/schoolAdmin/schoolSettings/account`, data)
   }
 
+  schoolAdminUpdatePaymentSchoolSettings(data) {
+    return axios.post(`/schoolAdmin/schoolSettings/paymentSettings`, data)
+  }
+
   schoolAdminUploadSchoolLogo(data) {
     return axios.post(`/schoolAdmin/schoolSettings/logo`, data)
   }

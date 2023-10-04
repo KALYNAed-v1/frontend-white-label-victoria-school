@@ -128,70 +128,54 @@ const PersonalLessonView = ({ store }) => {
           </span>
         )}
         
-        
         {
           exercise.data.test.map(question => {
-            return (
-              <Fragment>
-                <span className='d-block text-start mt-2'>
+            const isMultipleAnswers = question.answers.filter(qaf => qaf.isCorrect).length > 1;
+
+            if (!isMultipleAnswers) {
+              return (
+                <Fragment>
+                  <span className='d-block text-start mt-2'>
                     <h5>{question.index+1}. {question.text}</h5>
-                </span>
-                {
-                  question.answers.map((qa) => {
-                    let elem = null
+                  </span>
+                  {
+                    question.answers.map((qa) => {
+                      let elem = null
+                      let myAnswer = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].find(ma => ma.questionIndex === question.index && ma.answer === qa.index) : null
+                      const isQuestionAnswerExist = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : false
 
-                    if (question.answers.filter(qaf => qaf.isCorrect).length > 1) {
-                      if (qa.isCorrect) {
-                        elem = (
-                          <div className='form-check form-check-inline form-check-success'>
-                            <Input type='checkbox' />
-                            <Label className='form-check-label'>
-                              {qa.answer}
-                            </Label>
-                          </div>
-                        )
-                      } else {
-                        elem = (
-                          <div className='form-check form-check-inline'>
-                            <Input type='checkbox' />
-                            <Label className='form-check-label'>
-                              {qa.answer}
-                            </Label>
-                          </div>
-                        )
+                      const isCorrect = myAnswer && qa.isCorrect
+                      let color = ''
+
+                      if (myAnswer) {
+                        color = isCorrect ? 'form-check-success' : 'form-check-danger'
                       }
 
-                    } else {
-                      if (qa.isCorrect) {
-                        elem = (
-                          <div className='form-check form-check-success'>
-                            <Input type='radio' />
-                            <Label className='form-check-label'>
-                              {qa.answer}
-                            </Label>
-                          </div>
-                        )
-                      } else {
-                        elem = (
-                          <div className='form-check'>
-                            <Input type='radio' />
-                            <Label className='form-check-label'>
-                              {qa.answer}
-                            </Label>
-                          </div>
-                        )
-                      }
-                    }
-                    return (
-                      <Row className='mt-1 d-block text-start'>
-                        { elem }
-                      </Row>
-                    )
-                  })
-                }
-              </Fragment>
-            )
-
+                      elem = (
+                        <div className={`form-check ${color}`}>
+                          <Input
+                            type='radio'
+                            value={qa.index}
+                            onChange={answerTest(exercise, question.index, qa.index)}
+                            disabled={!!isQuestionAnswerExist}
+                            checked={!!myAnswer}
+                          />
+                          <Label className='form-check-label'>
+                            {qa.answer}
+                          </Label>
+                        </div>
+                      )
+                      
+                      return (
+                        <Row className='mt-1 d-block text-start'>
+                          { elem }
+                        </Row>
+                      )
+                    })
+                  }
+                </Fragment>
+              )
+            }
           })
         }
           
@@ -898,6 +882,20 @@ const PersonalLessonView = ({ store }) => {
     )
   }
 
+  const answerTest = (exercise, questionIndex, answerIndex) => {
+    return (e) => {
+      if (e.target.checked) {
+        setAnswer(exercise, {
+          answer: {
+            questionIndex,
+            answer: answerIndex
+          }
+        })
+      }
+      console.log(questionIndex, answerIndex, e.target.checked)
+    }
+  }
+
   const answerFillInGapsFromBox = (exercise, position) => {
     return (e) => {
       setAnswer(exercise, {
@@ -993,6 +991,11 @@ const PersonalLessonView = ({ store }) => {
       break;
 
       case 'word_order':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'test':
         payload.isMultipleAnswers = true
         payload.answer = data.answer
       break;

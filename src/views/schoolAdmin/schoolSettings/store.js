@@ -43,6 +43,12 @@ export const updateWorkingSchedule = createAsyncThunk('schoolAdmin/schoolSetting
   return response.data.data
 })
 
+export const updatePaymentSettings = createAsyncThunk('schoolAdmin/schoolSettings/paymentSettings/update', async (payload, { dispatch }) => {
+  const response = await useApi.schoolAdminUpdatePaymentSchoolSettings(payload)
+  await dispatch(getSchoolSettings())
+
+  return response.data.data
+})
 
 export const appUsersSlice = createSlice({
   name: 'schoolAdminSchoolSettings',
@@ -51,6 +57,7 @@ export const appUsersSlice = createSlice({
     isSettingsLoading: false,
     isSettingsUpdating: false,
     isLessonsDurationAdding: false,
+    isPaymentSettingsUpdating: false
   },
   reducers: {},
   extraReducers: (builder) => {
@@ -70,6 +77,9 @@ export const appUsersSlice = createSlice({
     builder.addCase(uploadLogo.pending, (state) => {
       state.isSettingsUpdating = true
     })
+    builder.addCase(updatePaymentSettings.pending, (state) => {
+      state.isPaymentSettingsUpdating = true
+    })
     builder.addCase(uploadLogo.fulfilled, (state) => {
       state.isSettingsUpdating = false
     })
@@ -78,6 +88,9 @@ export const appUsersSlice = createSlice({
     })
     builder.addCase(addLessonDuration.fulfilled, (state) => {
       state.isLessonsDurationAdding = false
+    })
+    builder.addCase(updatePaymentSettings.fulfilled, (state) => {
+      state.isPaymentSettingsUpdating = false
     })
   }
 })

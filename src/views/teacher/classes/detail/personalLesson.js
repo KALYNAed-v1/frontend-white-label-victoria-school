@@ -39,6 +39,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
 const PersonalLessonView = ({ store }) => {
   // ** Store Vars
   const dispatch = useDispatch()
+
   // ** Hooks
 
   const renderTest = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
@@ -46,74 +47,65 @@ const PersonalLessonView = ({ store }) => {
       <Fragment>
         {exercise.name && exercise.name !== '' && (
           <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
           </span>
         )}
         
-        
         {
           exercise.data.test.map(question => {
-            return (
-              <Fragment>
-                <span className='d-block text-start mt-2'>
-                    <h5>{question.index+1}. {parse(question.text)}</h5>
-                </span>
-                {
-                  question.answers.map((qa) => {
-                    let elem = null
+            const isMultipleAnswers = question.answers.filter(qaf => qaf.isCorrect).length > 1;
 
-                    if (question.answers.filter(qaf => qaf.isCorrect).length > 1) {
-                      if (qa.isCorrect) {
-                        elem = (
-                          <div className='form-check form-check-inline'>
-                            <Input type='checkbox' />
-                            <Label className='form-check-label'>
-                              {parse(qa.answer)}
-                            </Label>
-                          </div>
-                        )
-                      } else {
-                        elem = (
-                          <div className='form-check form-check-inline'>
-                            <Input type='checkbox' />
-                            <Label className='form-check-label'>
-                              {parse(qa.answer)}
-                            </Label>
-                          </div>
-                        )
+            if (!isMultipleAnswers) {
+              return (
+                <Fragment>
+                  <span className='d-block text-start mt-2'>
+                    <h5>{question.index+1}. {question.text}</h5>
+                  </span>
+                  {
+                    question.answers.map((qa) => {
+                      let elem = null
+                      let myAnswer = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index && ma.answer === qa.index) : null
+                      const isQuestionAnswerExist = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : false
+
+                      const isCorrect = myAnswer && qa.isCorrect
+                      let color = ''
+
+                      if (myAnswer) {
+                        color = isCorrect ? 'form-check-success' : 'form-check-danger'
                       }
 
-                    } else {
-                      if (qa.isCorrect) {
-                        elem = (
-                          <div className='form-check'>
-                            <Input type='radio' />
-                            <Label className='form-check-label'>
-                              {parse(qa.answer)}
-                            </Label>
-                          </div>
-                        )
-                      } else {
-                        elem = (
-                          <div className='form-check'>
-                            <Input type='radio' />
-                            <Label className='form-check-label'>
-                              {parse(qa.answer)}
-                            </Label>
-                          </div>
-                        )
-                      }
-                    }
-                    return (
-                      <Row className='mt-1 d-block text-start'>
-                        { elem }
-                      </Row>
-                    )
-                  })
-                }
-              </Fragment>
-            )
-
+                      elem = (
+                        <div className={`form-check ${color}`}>
+                          <Input
+                            type='radio'
+                            value={qa.index}
+                            //onChange={answerTest(exercise, question.index, qa.index)}
+                            disabled={!!isQuestionAnswerExist}
+                            checked={!!myAnswer}
+                          />
+                          <Label className='form-check-label'>
+                            {
+                              qa.isCorrect ? (
+                                <font color="green">{qa.answer}</font>
+                              ) : (
+                                qa.answer
+                              )
+                            }
+                            
+                          </Label>
+                        </div>
+                      )
+                      
+                      return (
+                        <Row className='mt-1 d-block text-start'>
+                          { elem }
+                        </Row>
+                      )
+                    })
+                  }
+                </Fragment>
+              )
+            }
           })
         }
           

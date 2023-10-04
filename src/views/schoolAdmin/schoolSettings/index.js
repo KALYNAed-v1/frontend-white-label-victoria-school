@@ -21,6 +21,7 @@ import '@styles/react/libs/flatpickr/flatpickr.scss'
 import '@styles/react/pages/page-account-settings.scss'
 import { useDispatch, useSelector } from 'react-redux'
 import ScoolsPlansList from './schoolsPlans'
+import PaymentGateways from './paymentGateways'
 import { getSchoolSettings } from './store'
 
 const AccountSettings = () => {
@@ -64,6 +65,9 @@ const AccountSettings = () => {
             </TabPane>
             <TabPane tabId='3'>
               <ScoolsPlansList data={schoolSettings} />
+            </TabPane>
+            <TabPane tabId='4'>
+              <PaymentGateways data={schoolSettings} />
             </TabPane>
           </TabContent>
         </Col>
