@@ -380,6 +380,14 @@ export default class ApiService {
     return axios.delete(`/schoolAdmin/students/${id}`)
   }
 
+  schoolAdminStudentGetSchoolPlansToSet(id) {
+    return axios.get(`/schoolAdmin/students/${id}/getSchoolPlanPack`)
+  }
+
+  schoolAdminStudentSetSchoolPlan(id, planPackId) {
+    return axios.post(`/schoolAdmin/students/${id}/setSchoolPlanPack`, { planPackId })
+  }
+
   schoolAdminGetCourses(params) {
     return axios.get('/schoolAdmin/courses', { params })
   }

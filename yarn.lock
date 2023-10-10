@@ -11807,6 +11807,11 @@ react-sortablejs@6.0.0:
     classnames "^2.2.6"
     tiny-invariant "^1.1.0"
 
+react-speech-kit@^3.0.1:
+  version "3.0.1"
+  resolved "https://registry.yarnpkg.com/react-speech-kit/-/react-speech-kit-3.0.1.tgz#8bd936adfe064be1c5a07e2992dfdfd772e80d14"
+  integrity sha512-MXNOciISanhmnxpHJkBOev3M3NPDpW1T7nTc/eGw5pO9cXpoUccRxZkmr/IlpTPbPEneDNeTmbwri/YweyctZg==
+
 react-text-selection-popover@^2.0.2:
   version "2.0.2"
   resolved "https://registry.yarnpkg.com/react-text-selection-popover/-/react-text-selection-popover-2.0.2.tgz#29933b9cd66cef348c74a0a42c7ea7eb8079bdde"

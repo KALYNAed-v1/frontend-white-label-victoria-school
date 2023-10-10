@@ -15,12 +15,17 @@ import { Row, Col, Alert, Card, CardBody, Nav, NavItem, Badge, Progress, Button,
 //import PlanCard from './PlanCard'
 import UserInfoCard from './UserInfoCard'
 
+import toast from 'react-hot-toast'
+import useApi from '@src/api'
+
 // ** Styles
 import '@styles/react/apps/app-users.scss'
+import SetSchoolPlanModal from './setSchoolPlanModal'
 
 const UserView = () => {
   // ** Store Vars
   const store = useSelector(state => state.schoolAdminStudents)
+  const [isSetPlanModalOpened, setIsSetPlanModalOpened] = useState(false)
   const dispatch = useDispatch()
 
   // ** Hooks
@@ -73,7 +78,23 @@ const UserView = () => {
                 </div>
               </Col>
               <Col xs={12}>
-                
+                <Button
+                  color='primary'
+                  outline
+                  onClick={() => {
+                    useApi
+                      .schoolAdminStudentSetSchoolPlan(id, plan.pack.id)
+                      .then(res => {
+                        dispatch(getUser(id))
+                      })
+                      .catch(err => {
+                        toast.error(err.response.data.message || err, {
+                          duration: 5000
+                        })
+                      })
+                  }}
+                  style={{ marginBottom: '20px' }}
+                >Продовжити тариф</Button>
               </Col>
             </Row>
           </CardBody>
@@ -83,25 +104,34 @@ const UserView = () => {
   }
 
   return store.selectedUser !== null && store.selectedUser !== undefined ? (
-    <div className='app-user-view'>
-      <Row>
-        <Col xl='4' lg='5' xs={{ order: 1 }} md={{ order: 0, size: 5 }}>
-          <UserInfoCard selectedUser={store.selectedUser} />
-        </Col>
-        <Col xl='8' lg='7' xs={{ order: 0 }} md={{ order: 1, size: 7 }}>
-          <Nav pills className='mb-2'>
-            <NavItem>
-              <NavLink>Активні тарифи</NavLink>
-            </NavItem>
-          </Nav>
-          <TabContent activeTab={active}>
-            <TabPane tabId='plans'>
-              {store.selectedUser.plans.map(plan => renderPlan(plan))}
-            </TabPane>
-          </TabContent>
-        </Col>
-      </Row>
-    </div>
+    <Fragment>
+      <div className='app-user-view'>
+        <Row>
+          <Col xl='4' lg='5' xs={{ order: 1 }} md={{ order: 0, size: 5 }}>
+            <UserInfoCard selectedUser={store.selectedUser} />
+          </Col>
+          <Col xl='8' lg='7' xs={{ order: 0 }} md={{ order: 1, size: 7 }}>
+            <Nav pills className='mb-2'>
+              <NavItem>
+                <NavLink>Активні тарифи</NavLink>
+              </NavItem>
+            </Nav>
+            <TabContent activeTab={active}>
+              <TabPane tabId='plans'>
+                <Button color='primary' outline onClick={() => setIsSetPlanModalOpened(true)} style={{ marginBottom: '20px' }}>Додати тариф</Button>
+                {store.selectedUser.plans.map(plan => renderPlan(plan))}
+              </TabPane>
+            </TabContent>
+          </Col>
+        </Row>
+      </div>
+      <SetSchoolPlanModal
+        show={isSetPlanModalOpened}
+        closeModal={() => { setIsSetPlanModalOpened(false) }}
+        studentId={store.selectedUser ? store.selectedUser.id : null }
+      />
+    </Fragment>
+    
   ) : (
     <Alert color='danger'>
       <h4 className='alert-heading'>Користувача не існує</h4>

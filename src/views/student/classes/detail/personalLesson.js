@@ -4,6 +4,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import * as uuid from 'uuid'
 import toast from 'react-hot-toast'
 import LineTo, { SteppedLineTo } from 'react-lineto';
+import { useSpeechSynthesis } from 'react-speech-kit';
 import axios from 'axios';
 import WS from '../../../../@core/ws'
 
@@ -59,6 +60,7 @@ const PersonalLessonView = ({ store }) => {
   
 
   const popper = usePopper(rangeRect, popperElement);
+  const { speak } = useSpeechSynthesis();
 
   console.log(translationSelectedText)
 
@@ -1223,10 +1225,15 @@ const PersonalLessonView = ({ store }) => {
   }
 
   let initAudio = (phrase) => {
+    const SpeechRecognition =  window.SpeechRecognition || window.webkitSpeechRecognition;   
+    let recognition = new SpeechRecognition();
+
     console.log(phrase, window.speechSynthesis.getVoices())
     const utterThis = new SpeechSynthesisUtterance(phrase);
-    utterThis.voice = window.speechSynthesis.getVoices().find(voice => voice.lang === 'en-GB');
-
+    utterThis.voice = window.speechSynthesis.getVoices().find(voice => voice.lang === 'en-US');
+    // utterThis.volume = 1;
+    // utterThis.rate = 1;
+    // utterThis.pitch = 1.3;
     utterThis.addEventListener("error", (event) => {
       console.log(
         `An error has occurred with the speech synthesis: ${event}`,
@@ -1265,7 +1272,7 @@ const PersonalLessonView = ({ store }) => {
                                 <CardBody>
                                   <div class="d-flex">
                                     <div class="avatar rounded me-1 bg-light-primary" onClick={(e) => {
-                                      e.preventDefault()
+                                      //e.preventDefault()
                                           initAudio(translationSelectedText)
                                         }}>
                                       <span class="avatar-content">
