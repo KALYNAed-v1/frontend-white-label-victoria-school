@@ -57,14 +57,14 @@ const ClassDetail = () => {
       return (
         <Fragment>
           <PersonalLessonView  store={store} />
-          <CoursesModal />
+          <CoursesModal classId={store.class.id}/>
         </Fragment>
       )
     } else {
       return (
         <Fragment>
           <GroupLessonView  store={store} />
-          <CoursesModal />
+          <CoursesModal classId={store.class.id} />
         </Fragment>
       )
     }

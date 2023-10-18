@@ -160,6 +160,14 @@ export default class ApiService {
     return axios.get('/teacher/classes/courses', { params })
   }
 
+  teacherClassCoursesGet(courseId, lessonId) {
+    return axios.get(`/teacher/courses/${courseId}/lessons/${lessonId}`)
+  }
+
+  teacherClassCourseShare(classId, params) {
+    return axios.post(`/teacher/classes/${classId}/shareCourse`, params)
+  }
+
   teacherClassAttachCourse(classId, lessonId) {
     return axios.put(`/teacher/classes/${classId}/attachLesson/${lessonId}`)
   }
