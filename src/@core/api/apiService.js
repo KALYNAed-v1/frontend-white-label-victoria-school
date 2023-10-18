@@ -44,6 +44,10 @@ export default class ApiService {
     localStorage.setItem('accessToken', token)
   }
 
+  getAuth() {
+    return axios.get('/auth/get')
+  }
+
   authSignin(email, password) {
     return axios.post('/auth/signin', { email, password })
   }

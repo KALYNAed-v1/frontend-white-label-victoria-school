@@ -150,8 +150,8 @@ const AddLessonExerciseModal = (props) => {
   const [articleType, setArticleType] = useState('article')
   const [articleHeading, setArticleHeading] = useState('')
   const [articleHeadingEditorState, setArticleHeadingEditorState] = useState(EditorState.createEmpty())
-  const [articleText, setArticleText] = useState('')
   const [articleTextEditorState, setArticleTextEditorState] = useState(EditorState.createEmpty())
+  const [articleText, setArticleText] = useState('')
 
   const [wordOrderText, setWordOrderText] = useState('')
   const [wordOrderPropositions, setWordOrderPropositions] = useState([

@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 
 import WS from '../@core/ws'
 
@@ -16,9 +16,15 @@ const initialSchool = () => {
   return item ? JSON.parse(item) : null
 }
 
+// export const getAuth = createAsyncThunk('auth/get', async (payload, { dispatch, getState }) => {
+//   const response = await useApi.getAuth()
+//   return response.data
+// })
+
 export const authSlice = createSlice({
   name: 'auth',
   initialState: {
+    isLoading: false,
     user: initialUser(),
     school: initialSchool()
   },

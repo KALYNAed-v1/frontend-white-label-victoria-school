@@ -52,11 +52,11 @@ const PersonalLessonView = ({ store }) => {
 
     return (
       <Fragment>
-        {exercise.name && exercise.name !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
-          </span>
-        )}
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
         
         {
           propositions.map((proposition, propositionIndex) => {
@@ -188,11 +188,11 @@ const PersonalLessonView = ({ store }) => {
   const renderTest = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
-        {exercise.name && exercise.name !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
-          </span>
-        )}
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
         
         {
           exercise.data.test.map(question => {
@@ -265,11 +265,11 @@ const PersonalLessonView = ({ store }) => {
   const renderTrueFalse = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
-        {exercise.name && exercise.name !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
-          </span>
-        )}
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
         
         
           <Row>
@@ -355,11 +355,11 @@ const PersonalLessonView = ({ store }) => {
 
     return (
       <Fragment>
-        {exercise.name && exercise.name !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
-          </span>
-        )}
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
         
         
           <Row>
@@ -518,11 +518,11 @@ const PersonalLessonView = ({ store }) => {
   const renderFillInGaps = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
-        {exercise.name && exercise.name !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
-          </span>
-        )}
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
         
         <Row style={{ lineHeight: 1 }}>
           {
@@ -664,11 +664,11 @@ const PersonalLessonView = ({ store }) => {
 
     return (
       <Fragment>
-        {exercise.name && exercise.name !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
-          </span>
-        )}
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
         
         <Row style={{ lineHeight: 2.5 }}>
           {
@@ -831,11 +831,11 @@ const PersonalLessonView = ({ store }) => {
   const renderChooseCorrectOption = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
-        {exercise.name && exercise.name !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {exercise.name}</h4>
-          </span>
-        )}
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
         
         
         <Row style={{ lineHeight: 2.5 }}>
@@ -1039,7 +1039,7 @@ const PersonalLessonView = ({ store }) => {
                       return parseInt(a.position) - parseInt(b.position);
                     })
                     .map((exercise, exerciseNativeIndex, exerciseNativeArray) => {
-                    if (exercise.name && exercise.name !== '') {
+                    if (exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n') {
                       exerciseIndex++;
                     }
                     
@@ -1047,11 +1047,11 @@ const PersonalLessonView = ({ store }) => {
                       return (
                         <Fragment>
                           <Row>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
                           </Row>
                           
                           
@@ -1072,11 +1072,11 @@ const PersonalLessonView = ({ store }) => {
                     if (exercise.type === 'gif') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
                           
                           <Row>
                             <img src={ exercise.data.gif.url } />
@@ -1094,11 +1094,11 @@ const PersonalLessonView = ({ store }) => {
                     if (exercise.type === 'video') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
                          
                           <Row>
                             {exercise.data.video.url.includes('https://drive.google.com/') ? (
@@ -1120,11 +1120,11 @@ const PersonalLessonView = ({ store }) => {
                     if (exercise.type === 'wordwall_integration') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
                          
                           <Row>
                             <iframe src={exercise.data.wordwall_integration.url} width={'100%'} height="480" frameborder="0" allowfullscreen></iframe>
@@ -1142,11 +1142,11 @@ const PersonalLessonView = ({ store }) => {
                     if (exercise.type === 'quizlet_integration') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
                          
                           <Row>
                             <iframe src={exercise.data.quizlet_integration.url} width={'100%'} height="500" scrolling="no" frameborder="0" allowfullscreen></iframe>
@@ -1164,11 +1164,11 @@ const PersonalLessonView = ({ store }) => {
                     if (exercise.type === 'learningapps_integration') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
                          
                           <Row>
                             <iframe src={exercise.data.learningapps_integration.url} style={{border:'0px', width:'100%', height:'500px'}} allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
@@ -1186,11 +1186,11 @@ const PersonalLessonView = ({ store }) => {
                     if (exercise.type === 'miro_integration') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
                          
                           <Row>
                             <iframe width="768" height="432" src={exercise.data.miro_integration.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
@@ -1208,11 +1208,11 @@ const PersonalLessonView = ({ store }) => {
                     if (exercise.type === 'audio') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
                           
                           <Row>
                           <AudioPlayer
@@ -1242,11 +1242,11 @@ const PersonalLessonView = ({ store }) => {
                     if (exercise.type === 'external_link') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
                           
                           <Row>
                             <Button color='primary' outline href={exercise.data.external_link.url} target="_blank">
@@ -1267,11 +1267,11 @@ const PersonalLessonView = ({ store }) => {
                     if (exercise.type === 'notify') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
                           
                           <Row>
                             <Alert color={exercise.data.notify.color}>
@@ -1295,7 +1295,7 @@ const PersonalLessonView = ({ store }) => {
                       if (exercise.data.article.type === 'article') {
                         return (
                           <Fragment>
-                            {exercise.name && exercise.name !== '' && (
+                            {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                               </span>
@@ -1325,7 +1325,7 @@ const PersonalLessonView = ({ store }) => {
                       if (exercise.data.article.type === 'plain_text') {
                         return (
                           <Fragment>
-                            {exercise.name && exercise.name !== '' && (
+                            {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                               </span>
@@ -1353,7 +1353,7 @@ const PersonalLessonView = ({ store }) => {
                       if (exercise.data.article.type === 'custom_text') {
                         return (
                           <Fragment>
-                            {exercise.name && exercise.name !== '' && (
+                            {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                               </span>
@@ -1391,11 +1391,11 @@ const PersonalLessonView = ({ store }) => {
                     if (exercise.type === 'pdf') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
                           
                           <Row>
                             <iframe src={exercise.data.pdf.url} width="640" height="640" allow="autoplay"></iframe>
@@ -1442,11 +1442,11 @@ const PersonalLessonView = ({ store }) => {
 
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
                           
                           
                             <Row>
