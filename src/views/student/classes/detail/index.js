@@ -2,10 +2,10 @@ import { useDispatch, useSelector } from "react-redux"
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import { Alert, Col, Nav, NavItem, NavLink, Row, TabContent, TabPane } from "reactstrap"
-import { Link, useParams } from "react-router-dom"
+import { Link, useParams, useLocation } from "react-router-dom"
 import { Fragment, useEffect, useState } from "react"
 import WS from '../../../../@core/ws'
-import { getClass } from "./store"
+import { getClass, getClassWithLesson } from "./store"
 import PersonalLessonView from "./personalLesson"
 import GroupLessonView from "./groupLesson"
 import CoursesModal from "./coursesModal"
@@ -15,10 +15,19 @@ const ClassDetail = () => {
   const dispatch = useDispatch()
   const store = useSelector((state) => state.studentClass)
   const { id } = useParams()
-  
+  const search = useLocation().search;
+  const lessonId = new URLSearchParams(search).get('lesson');
+
   useEffect(() => {
-    dispatch(getClass(parseInt(id)))
-  }, [id])
+    if (lessonId && id) {
+      dispatch(getClassWithLesson({
+        classId: parseInt(id),
+        lessonId
+      }))
+    } else if (!lessonId && id) {
+      dispatch(getClass(parseInt(id)))
+    }
+  }, [lessonId, id])
 
   useEffect(() => {
     WS.getConnection().on('class:courseChanged', () => {
@@ -62,15 +71,15 @@ const ClassDetail = () => {
     if (store.class.type === 'personal') {
       return (
         <Fragment>
-          <PersonalLessonView store={store} />
-          <CoursesModal classId={store.class.id}/>
+          <PersonalLessonView store={store} lessonId={lessonId} />
+          <CoursesModal classId={store.class.id} lessonId={lessonId} />
         </Fragment>
       )
     } else {
       return (
         <Fragment>
-          <GroupLessonView store={store} />
-          <CoursesModal classId={store.class.id}/>
+          <GroupLessonView store={store} lessonId={lessonId} />
+          <CoursesModal classId={store.class.id} lessonId={lessonId} />
         </Fragment>
       )
     }

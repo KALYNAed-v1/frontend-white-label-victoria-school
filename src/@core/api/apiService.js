@@ -184,8 +184,8 @@ export default class ApiService {
     return axios.get('/teacher/analytics', { params })
   }
 
-  studentClassesGet(id) {
-    return axios.get(`/student/classes/${id}`)
+  studentClassesGet(id, lessonId = null) {
+    return axios.get(!lessonId ? `/student/classes/${id}` : `/student/classes/${id}?lessonId=${lessonId}`)
   }
 
   teacherClassesEndPersonalLesson(classId) {

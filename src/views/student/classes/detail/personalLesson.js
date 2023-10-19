@@ -43,7 +43,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalLessonView = ({ store }) => {
+const PersonalLessonView = ({ store, lessonId }) => {
   // ** Store Vars
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -1797,6 +1797,19 @@ const PersonalLessonView = ({ store }) => {
                         }}>Мої курси</Button>
                       
                     </ListGroupItem>
+
+                    { lessonId && (
+                      <ListGroupItem className='d-flex justify-content-between align-items-center'>
+                      
+                        <Button onClick={() => {
+                          navigate(`/classes/${store.class.id}`)
+                        }}>Повернутись до закріпленого уроку</Button>
+                        
+                      </ListGroupItem>
+                    ) }
+
+
+                    
                 </ListGroup>
               </CardBody>
             </Card>
