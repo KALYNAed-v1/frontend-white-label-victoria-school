@@ -8,6 +8,7 @@ import WS from '../../../../@core/ws'
 import { getClass } from "./store"
 import PersonalLessonView from "./personalLesson"
 import GroupLessonView from "./groupLesson"
+import CoursesModal from "./coursesModal"
 
 
 const ClassDetail = () => {
@@ -60,11 +61,17 @@ const ClassDetail = () => {
   if (!store.isLoading && store.class) {
     if (store.class.type === 'personal') {
       return (
-        <PersonalLessonView store={store} />
+        <Fragment>
+          <PersonalLessonView store={store} />
+          <CoursesModal classId={store.class.id}/>
+        </Fragment>
       )
     } else {
       return (
-        <GroupLessonView store={store} />
+        <Fragment>
+          <GroupLessonView store={store} />
+          <CoursesModal classId={store.class.id}/>
+        </Fragment>
       )
     }
     

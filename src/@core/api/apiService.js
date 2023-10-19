@@ -120,6 +120,14 @@ export default class ApiService {
     return axios.delete(`/student/vocabulary/${id}`)
   }
 
+  studentClassCoursesList(classId, params) {
+    return axios.get(`/student/classes/${classId}/courses`, { params })
+  }
+
+  studentClassCoursesGet(classId, courseId) {
+    return axios.get(`/student/classes/${classId}/courses/${courseId}`)
+  }
+
   studentClassAddAnswer(classId, exerciseId, isMultipleAnswers, answer) {
     return axios.post(`/student/classes/${classId}/answer`, {
       exerciseId,

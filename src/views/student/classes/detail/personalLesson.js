@@ -35,6 +35,7 @@ import '@styles/react/libs/flatpickr/flatpickr.scss'
 import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
+import { getClassCourses, openModal } from './coursesModal/store';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -1761,22 +1762,41 @@ const PersonalLessonView = ({ store }) => {
             </Fragment>
           </Col>
           <Col xl={4} md={4} sm={12}>
-          <Fragment>
+            <Fragment>
+              <Card className='invoice-action-wrapper'>
+                <CardBody>
+                  
+                  <ListGroup block className='mb-75'>
+                    { store
+                      .class
+                      .courseLesson && store.class.courseLesson.sections.map((section) => (
+                      <ListGroupItem className='d-flex justify-content-between align-items-center'>
+                        <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
+                          {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }
+                        </span>
+                        
+                      </ListGroupItem>
+                    ))}
+
+                  </ListGroup>
+                </CardBody>
+              </Card>
+              
+            </Fragment>
+            <Fragment>
             <Card className='invoice-action-wrapper'>
               <CardBody>
                 
                 <ListGroup block className='mb-75'>
-                  { store
-                    .class
-                    .courseLesson && store.class.courseLesson.sections.map((section) => (
+                  
                     <ListGroupItem className='d-flex justify-content-between align-items-center'>
-                      <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
-                        {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }
-                      </span>
+                      
+                        <Button onClick={() => {
+                          dispatch(openModal())
+                          dispatch(getClassCourses(store.class.id))
+                        }}>Мої курси</Button>
                       
                     </ListGroupItem>
-                  ))}
-
                 </ListGroup>
               </CardBody>
             </Card>
