@@ -608,7 +608,7 @@ const PersonalLessonView = ({ store }) => {
                       </UncontrolledTooltip>
                       <span id={`${randKey}-answers`}>
                         <Eye size={14} />
-                      </span>
+                      </span>{' '}
                       <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
                         <PopoverHeader>Історія відповідей</PopoverHeader>
                         <PopoverBody>
@@ -641,7 +641,7 @@ const PersonalLessonView = ({ store }) => {
               }
 
               return (
-                <div style={{ display: 'inline-block' }}>
+                <div style={{ display: 'inline-block', marginTop: 8 }}>
                   {content}
                 </div>
               )

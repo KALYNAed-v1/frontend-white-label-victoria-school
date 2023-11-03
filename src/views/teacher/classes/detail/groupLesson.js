@@ -1,17 +1,18 @@
 // ** React Imports
-import React, { Fragment } from 'react'
-import { useNavigate } from 'react-router-dom'
+import React, { Fragment, useEffect, useRef, useState } from 'react'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import * as uuid from 'uuid'
+import toast from 'react-hot-toast'
 import LineTo, { SteppedLineTo } from 'react-lineto';
 import parse from 'html-react-parser'
+import Avatar from '@components/avatar'
 
 // ** Store & Actions
-import { useDispatch } from 'react-redux'
-import {  Mic, } from 'react-feather'
+import { useSelector, useDispatch } from 'react-redux'
+import {  Eye, Mic, } from 'react-feather'
 
 
-import Select, { components } from 'react-select'
-import Avatar from '@components/avatar'
+import Select, {components} from 'react-select'
 
 import ReactPlayer from 'react-player'
 import AudioPlayer from 'react-h5-audio-player'
@@ -19,17 +20,14 @@ import AudioPlayer from 'react-h5-audio-player'
 import { selectThemeColors } from '@utils'
 
 // ** Reactstrap Imports
-import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle } from 'reactstrap'
-import { endPersonalLesson, setActiveCourseLessonSection, setEndGroupLessonModalOpened, setSelectedGroupUser } from './store'
-
-import useApi from '@src/api'
+import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, UncontrolledPopover, PopoverHeader, PopoverBody, CardHeader } from 'reactstrap'
+import { endPersonalLesson, setActiveCourseLessonSection, setSelectedGroupUser } from './store'
 
 import '@styles/react/libs/flatpickr/flatpickr.scss'
 import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
-import { closeModal, openModal, getClassCourses } from './coursesModal/store';
-import EndGroupLessonModal from './endGroupLessonModal';
+import { openModal, closeModal, getClassCourses } from './coursesModal/store';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -40,140 +38,275 @@ export const escapedNewLineToLineBreakTag = (string) => {
 const GroupLessonView = ({ store }) => {
   // ** Store Vars
   const dispatch = useDispatch()
-  const navigate = useNavigate()
+
+  console.log(store)
 
   // ** Hooks
-  
-  const renderFillInGapsInline = (content) => {
+  const GroupUserComponent = ({ data, ...props }) => {
     return (
-      <span style={{ display: 'inline-block', marginTop: 8 }}>
-        {content}
-      </span>
+      <components.Option {...props}>
+        <div className='d-flex flex-wrap align-items-center'>
+          { data.avatar ? 
+            (<Avatar className='my-0 me-1' size='sm' img={data.avatar.originalUrl} />) :
+            (<Avatar className='my-0 me-1' size='sm' initials content={`${data.firstName} ${data.lastName}`} />)
+          }
+          <div>{`${data.firstName} ${data.lastName}`}</div>
+        </div>
+      </components.Option>
     )
   }
 
-  const renderFillInGapsSentence = (sentence) => {
-    if (sentence.text === '') {
-      return <br/>;
-    }
-
-    let counter = -1;
-    let parts = (sentence.text + '[end]').split('$input');
-
-    parts = parts.map((part) => part.trim()).map((part) => {
-      if (part.includes('[end]')) {
-        return (
-          <Fragment>
-            {part.replace('[end]', '')}
-          </Fragment>
-        );
+  const selectGroupUserRender = () => {
+    let selectedGroupUser = store.class.group.groupUsers.find(gu => parseInt(gu.userId) === parseInt(store.selectedGroupUser))
+    
+    if (selectedGroupUser) {
+      selectedGroupUser = {
+        ...selectedGroupUser.user,
+        label: `${selectedGroupUser.user.firstName} ${selectedGroupUser.user.lastName}`,
+        value: `${selectedGroupUser.user.id}`
       }
-
-      const randKey = `fill-in-gaps-${uuid.v4()}`
-      counter++;
-
-      return (
-        <Fragment>
-          {part}
-          <Input
-            type='text'
-            size={'sm'}
-            style={{
-              width: 100,
-              display: 'inline-block',
-              marginLeft: 8,
-              marginRight: 8
-            }}
-            id={randKey}
-          />
-          <UncontrolledTooltip placement='top' target={randKey}>
-            {
-              sentence.words[counter].hint !== '' ? 
-                sentence.words[counter].hint :
-                sentence.words[counter].words[0]
+    }
+    
+    return (
+      <Row>
+        <Col xs={12}>
+          <Label className='form-label' for='username'>
+            Оберіть студента
+          </Label>
+          <Select
+            isSearchable={false}
+            className='react-select'
+            classNamePrefix='select'
+            value={selectedGroupUser}
+            onChange={(v) => { dispatch(setSelectedGroupUser(v.id)) }}
+            theme={selectThemeColors}
+            options={
+              store.class.group.groupUsers.map((groupUser) => ({
+                ...groupUser.user,
+                label: `${groupUser.user.firstName} ${groupUser.user.lastName}`,
+                value: `${groupUser.user.id}`
+              }))
             }
-          </UncontrolledTooltip>
+            components={{
+              Option: GroupUserComponent
+            }}
+          />
+        </Col>
+      </Row>
+    )
+  }
 
-        </Fragment>
-      );
+  const renderWordOrder = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
+    const propositions = exercise.data.word_order.propositions.map((proposition) => {
+      return {
+        ...proposition,
+        wordsRandom: Object.values(proposition.words).sort(() => Math.random() - 0.5)
+      }
     })
 
-    return (parts)
+    return (
+      <Fragment>
+        {selectGroupUserRender()}
+                          <Row className='mt-1'>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
+        </Row>
+        {
+          propositions.map((proposition, propositionIndex) => {
+            const randKey = `word-order-${exercise.id}-${propositionIndex}`
+            
+            const myAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(ma => ma.propositionIndex === propositionIndex) : []
+            const isDisabled = true
+
+            return (
+              <Row style={{ marginTop: 50 }}>
+                  {
+                    proposition.words.map((word, wordPosition) => {
+                      return (
+                        <div style={{ display: 'inline-block', marginTop: 5, maxWidth: 'max-content'}}>
+                          <Select
+                            id='type'
+                            menuPlacement='auto'
+                            isClearable={false}
+                            isDisabled={isDisabled}
+                            className='react-select--inline'
+                            classNamePrefix='select'
+                            options={proposition.wordsRandom.map(option => ({
+                              value: option,
+                              label: option
+                            }))}
+                            value={{
+                              label: word,
+                              value: word
+                            }}
+                            placeholder={''}
+                            theme={selectThemeColors}
+                            styles={{
+                              boxShadow: 'none',
+                              menu: styles => ({ ...styles,                 
+                                width: "max-content",
+                                minWidth: "100%",
+                                
+                                boxShadow: 'none',
+                              }),
+                              control: styles => ({
+                                ...styles,
+                                
+                                boxShadow: 'none',
+                                "&:hover": {
+                                  
+                                  boxShadow: 'none',
+                                },
+                                "&:focus": {
+                                  
+                                  boxShadow: 'none',
+                                }
+                              })
+                            }}
+                            //defaultValue={lastAnswerPropositionValue}
+                            
+                            
+                              
+                          />
+                        </div>
+                      )
+                    })
+                  }
+                  <Row>
+                    <Col sm={11} md={11} lg={11}>
+                      <Button outline color='primary' className='mt-1' disabled={true} onClick={() => {
+                        
+                      }}>
+                        Перевірити
+                      </Button>
+                      <span id={`${randKey}-answers`} style={{ marginLeft: 10, marginTop: 20, position: 'absolute' }}>
+                        <Eye size={14} />
+                    </span>
+                    <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+                      <PopoverHeader>Історія відповідей</PopoverHeader>
+                      <PopoverBody>
+                        <ListGroup>
+                        {myAnswers && myAnswers.length > 0 && myAnswers.map((answer) => {
+                          let isCorrect = true
+
+                          answer.answers.forEach((a, ai) => {
+                            if (answer.answers.length !== proposition.words.length || a.answer !== proposition.words[ai]) {
+                              isCorrect = false 
+                            }
+                          })
+
+                          if (isCorrect) {
+                            return (
+                              <ListGroupItem color='success'>
+                                {proposition.words.join(' ')}
+                              </ListGroupItem>
+                            )
+                          } else {
+                            return (
+                              <ListGroupItem color='danger'>
+                                {answer.answers.map(a => a.answer).join(' ')}
+                              </ListGroupItem>
+                            )
+                          }
+                        })}
+                        {!myAnswers || myAnswers.length < 1 && (<p>Відповідей не додано</p>)}
+                        </ListGroup>
+
+                      </PopoverBody>
+                    </UncontrolledPopover>
+                    </Col>
+                    
+                  </Row>
+                  
+                    
+              </Row>
+            );
+
+          })
+        }
+        
+          
+          
+
+          <div className='divider'>
+            <div className='divider-text'>
+            
+            </div>
+          </div>
+        
+      </Fragment>
+    )
   }
 
   const renderTest = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
-        {exercise.name && exercise.name !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-          </span>
-        )}
-        
-        
+        {selectGroupUserRender()}
+                          <Row className='mt-1'>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
+        </Row>
         {
           exercise.data.test.map(question => {
-            return (
-              <Fragment>
-                <span className='d-block text-start mt-2'>
-                    <h5>{question.index+1}. {parse(question.text)}</h5>
-                </span>
-                {
-                  question.answers.map((qa) => {
-                    let elem = null
+            const isMultipleAnswers = question.answers.filter(qaf => qaf.isCorrect).length > 1;
 
-                    if (question.answers.filter(qaf => qaf.isCorrect).length > 1) {
-                      if (qa.isCorrect) {
-                        elem = (
-                          <div className='form-check form-check-inline form-check-success'>
-                            <Input type='checkbox' />
-                            <Label className='form-check-label'>
-                              {parse(qa.answer)}
-                            </Label>
-                          </div>
-                        )
-                      } else {
-                        elem = (
-                          <div className='form-check form-check-inline'>
-                            <Input type='checkbox' />
-                            <Label className='form-check-label'>
-                              {parse(qa.answer)}
-                            </Label>
-                          </div>
-                        )
+            if (!isMultipleAnswers) {
+              return (
+                <Fragment>
+                  <span className='d-block text-start mt-2'>
+                    <h5>{question.index+1}. {question.text}</h5>
+                  </span>
+                  {
+                    question.answers.map((qa) => {
+                      let elem = null
+                      let myAnswer = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index && ma.answer === qa.index) : null
+                      const isQuestionAnswerExist = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : false
+
+                      const isCorrect = myAnswer && qa.isCorrect
+                      let color = ''
+
+                      if (myAnswer) {
+                        color = isCorrect ? 'form-check-success' : 'form-check-danger'
                       }
 
-                    } else {
-                      if (qa.isCorrect) {
-                        elem = (
-                          <div className='form-check form-check-success'>
-                            <Input type='radio' />
-                            <Label className='form-check-label'>
-                              {parse(qa.answer)}
-                            </Label>
-                          </div>
-                        )
-                      } else {
-                        elem = (
-                          <div className='form-check'>
-                            <Input type='radio' />
-                            <Label className='form-check-label'>
-                              {parse(qa.answer)}
-                            </Label>
-                          </div>
-                        )
-                      }
-                    }
-                    return (
-                      <Row className='mt-1 d-block text-start'>
-                        { elem }
-                      </Row>
-                    )
-                  })
-                }
-              </Fragment>
-            )
-
+                      elem = (
+                        <div className={`form-check ${color}`}>
+                          <Input
+                            type='radio'
+                            value={qa.index}
+                            //onChange={answerTest(exercise, question.index, qa.index)}
+                            disabled={!!isQuestionAnswerExist}
+                            checked={!!myAnswer}
+                          />
+                          <Label className='form-check-label'>
+                            {
+                              qa.isCorrect ? (
+                                <font color="green">{qa.answer}</font>
+                              ) : (
+                                qa.answer
+                              )
+                            }
+                            
+                          </Label>
+                        </div>
+                      )
+                      
+                      return (
+                        <Row className='mt-1 d-block text-start'>
+                          { elem }
+                        </Row>
+                      )
+                    })
+                  }
+                </Fragment>
+              )
+            }
           })
         }
           
@@ -187,37 +320,62 @@ const GroupLessonView = ({ store }) => {
     )
   }
 
-
   const renderTrueFalse = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
-        {exercise.name && exercise.name !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-          </span>
-        )}
-        
+        {selectGroupUserRender()}
+                          <Row className='mt-1'>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
+        </Row>
         
           <Row>
             {exercise.data.true_false.map((prediction, i) => {
+              const userAnswer = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.index === prediction.index) : null
+              let border = 'secondary'
+
+              if (userAnswer) {
+                if (userAnswer.state === userAnswer.answer) {
+                  border = 'success'
+                } else {
+                  border = 'danger'
+                }
+              }
+
               return (
                 <Fragment>
                   <span className='d-block text-start'>
-                    <h5>{i+1}. {parse(prediction.sentence)}</h5>
+                    <h5>{i+1}. {prediction.sentence}</h5>
                   </span>
 
                   <Row className='justify-content-around mt-1'>
                     <Col md={4}>
-                      <Card className={`bg-transparent justify-content-center border-${parseInt(prediction.state) === 1 ? 'success' : 'secondary'} shadow-none`}>
+                      <Card
+                        className={`bg-transparent justify-content-center ${userAnswer && userAnswer.answer === 1 ? 'border-' + border : 'border-secondary'} shadow-none`}
+                      >
                         <CardBody>
-                          <CardTitle className="" tag='span'>Правильно</CardTitle>
+                          <CardTitle
+                            className=""
+                            tag='span'
+                          >
+                            TRUE
+                          </CardTitle>
                         </CardBody>
                       </Card>
                     </Col>
                     <Col md={4}>
-                      <Card className={`bg-transparent border-${parseInt(prediction.state) === 0 ? 'success' : 'secondary'} shadow-none`}>
+                      <Card
+                        className={`bg-transparent ${userAnswer && userAnswer.answer === 0 ? 'border-' + border : 'border-secondary'} shadow-none`}
+                      >
                         <CardBody>
-                          <CardTitle tag='span'>Неправильно</CardTitle>
+                          <CardTitle
+                            tag='span'
+                          >
+                            FALSE
+                          </CardTitle>
                         </CardBody>
                       </Card>
                     </Col>
@@ -238,31 +396,86 @@ const GroupLessonView = ({ store }) => {
   }
 
   const renderMatchTheWords = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    let leftWords = exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.left }))
+    let rightWords = exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.right }))
+    const correctAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter((answer) => answer.left.index === answer.right.index) : []
+    const userAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : []
+
+    leftWords = leftWords.filter(lw => {
+      const isCorrect = correctAnswers.find(ca => ca.left.index === lw.index)
+
+      return !isCorrect
+    })
+
+    rightWords = rightWords.filter(lw => {
+      const isCorrect = correctAnswers.find(ca => ca.right.index === lw.index)
+
+      return !isCorrect
+    }).sort(() => Math.random() - 0.5)
+
     return (
       <Fragment>
-        {exercise.name && exercise.name !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-          </span>
-        )}
+        {selectGroupUserRender()}
+                          <Row className='mt-1'>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
         
-        
+        </Row>
           <Row>
-            {exercise.data.match_the_words.map((word) => {
+            {correctAnswers.map((answer, i) => {
+              let activeLeftColor = 'success'
+              let activeRightColor = 'success'
+
+              const randKey = `match-the-words-${exercise.id}-${exerciseNativeIndex}-${i}`
+
               return (
                 <Fragment>
                   <Col md={12} className='row' style={{alignItems: 'center'}}>
                     <Col md='6' xl='6'>
-                      <Card className={`bg-transparent border-success shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-left`}>
+                      <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`}>
+                        <CardHeader>
+                          <span id={`${randKey}-success-answers`}>
+                            <Eye size={14} />
+                          </span>
+                        </CardHeader>
                         <CardBody>
-                          <CardTitle tag='h6'>{word.words.left}</CardTitle>
+                          <CardTitle tag='h6'>{answer.left.word.word}</CardTitle>
                         </CardBody>
+                        <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-success-answers`}>
+                          <PopoverHeader>Історія відповідей</PopoverHeader>
+                          <PopoverBody>
+                            <ListGroup>
+                            {userAnswers && userAnswers.filter(a => a.left.index === answer.left.word.index).length > 0 && userAnswers.filter(a => a.left.index === answer.left.word.index).map((answer) => {
+                              const isCorrect = answer.left.index === answer.right.index
+
+                              if (isCorrect) {
+                                return (
+                                  <ListGroupItem color='success'>
+                                    {answer.right.word.word}
+                                  </ListGroupItem>
+                                )
+                              } else {
+                                return (
+                                  <ListGroupItem color='danger'>
+                                    {answer.right.word.word}
+                                  </ListGroupItem>
+                                )
+                              }
+                            })}
+                            {!userAnswers || userAnswers.filter(a => a.left.index === answer.left.word.index).length < 1 && (<p>Відповідей не додано</p>)}
+                            </ListGroup>
+
+                          </PopoverBody>
+                        </UncontrolledPopover>
                       </Card>
                     </Col>
                     <Col md='6' xl='6'>
-                      <Card className={`bg-transparent border-success shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-right`}>
+                      <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`}>
                         <CardBody>
-                          <CardTitle tag='h6'>{word.words.right}</CardTitle>
+                          <CardTitle tag='h6'>{answer.right.word.word}</CardTitle>
                         </CardBody>
                       </Card>
                     </Col>
@@ -270,7 +483,84 @@ const GroupLessonView = ({ store }) => {
                     borderColor='#28c76f'
                         toAnchor="left"
                         block="true"
-                        orientation="h" from={`match-the-words-${exerciseNativeIndex}-${word.index}-left`} to={`match-the-words-${exerciseNativeIndex}-${word.index}-right`} />
+                        orientation="h" from={`match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`} to={`match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`} />
+                  </Col>
+                </Fragment>
+              )
+            })}
+            {leftWords.map((word, i) => {
+              // const onClickLeft = answerMatchTheWords(exercise, word.index)
+              // const onClickRight = answerMatchTheWords(exercise, rightWords[i].index)
+              const randKey = `match-the-words-${exercise.id}-${exerciseNativeIndex}-${i}`
+
+              let activeLeftColor = 'secondary'
+              let activeRightColor = 'secondary'
+
+              // if (selectedMatchTheWord) {
+              //   if (selectedMatchTheWord.index === word.index) {
+              //     if (selectedMatchTheWord.type === 'left') {
+              //       activeLeftColor = 'info'
+              //     } else {
+              //       activeRightColor = 'info'
+              //     }
+              //   }
+              // }
+
+              return (
+                <Fragment>
+                  <Col md={12} className='row' style={{alignItems: 'center'}}>
+                    <Col md='6' xl='6'>
+                      
+                        <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-left`}>
+                          <CardHeader>
+                            <span id={`${randKey}-answers`}>
+                              <Eye size={14} />
+                            </span>
+                          </CardHeader>
+                          <CardBody>
+                            <CardTitle tag='h6'>{word.word}</CardTitle>
+                          </CardBody>
+                        </Card>
+                        
+                          
+                        <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+                          <PopoverHeader>Історія відповідей</PopoverHeader>
+                          <PopoverBody>
+                            <ListGroup>
+                            {userAnswers && userAnswers.filter(a => a.left.index === word.index).length > 0 && userAnswers.filter(a => a.left.index === word.index).map((answer) => {
+                              const isCorrect = answer.left.index === answer.right.index
+
+                              if (isCorrect) {
+                                return (
+                                  <ListGroupItem color='success'>
+                                    {answer.right.word.word}
+                                  </ListGroupItem>
+                                )
+                              } else {
+                                return (
+                                  <ListGroupItem color='danger'>
+                                    {answer.right.word.word}
+                                  </ListGroupItem>
+                                )
+                              }
+                            })}
+                            {!userAnswers || userAnswers.filter(a => a.left.index === word.index).length < 1 && (<p>Відповідей не додано</p>)}
+                            </ListGroup>
+
+                          </PopoverBody>
+                        </UncontrolledPopover>
+                        
+                          
+                    </Col>
+                    <Col md='6' xl='6'>
+                      <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-right`}>
+                        <CardBody
+                          
+                        >
+                          <CardTitle tag='h6'>{rightWords[i].word}</CardTitle>
+                        </CardBody>
+                      </Card>
+                    </Col>
                   </Col>
                 </Fragment>
               )
@@ -290,122 +580,315 @@ const GroupLessonView = ({ store }) => {
   const renderFillInGaps = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
-        {exercise.name && exercise.name !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-          </span>
-        )}
-        
-        
-          <Row>
-            {exercise.data.fill_in_gaps.sentences.map(sentence => renderFillInGapsInline(renderFillInGapsSentence(sentence)))}
-          </Row>
-          
-          <div className='divider'>
-            <div className='divider-text'>
+        {selectGroupUserRender()}
+                          <Row className='mt-1'>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
+        </Row>
+        <Row style={{ lineHeight: 1 }}>
+          {
+            exercise.data.fill_in_gaps.sentences.map((sentence, sentenceIndex) => {
+              let content = null
+              let currentPosition = -1
+              
+              if (sentence.text === '') {
+                content = (<br/>)
+              } else {
+                let parts = (sentence.text + '[end]').split('$input');
+
+                content = parts.map((part) => part.trim()).map((part) => {
+                  if (part.includes('[end]')) {
+                    return (
+                      <Fragment>
+                        {part.replace('[end]', '')}
+                      </Fragment>
+                    );
+                  }
             
-            </div>
-          </div>
+                  currentPosition++
+                  const randKey = `fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
+
+                  const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
+                  let lastAnswerValue = null
+                  let isDisabled = false
+                  let valid = undefined
+                  let invalid = undefined
+
+                  if (answers) {
+                    if (answers.length > 0) {
+                      lastAnswerValue = answers[answers.length-1]
+                    }
+
+                    if (answers.length > 2) {
+                      isDisabled = true
+                    }
+                  }
+
+                  const correctAnswer = sentence.words.find(sw => sw.position === currentPosition)
+
+                  if (lastAnswerValue) {
+                    if (correctAnswer.words[0].toLowerCase().trim() === '' || correctAnswer.words[0].toLowerCase().trim() === ' ') {
+                      valid = undefined
+                      invalid = undefined
+                    } else {
+                      if (correctAnswer.words[0].toLowerCase().trim() === lastAnswerValue.answer.toLowerCase().trim()) {
+                        valid = true
+                      } else {
+                        invalid = true
+                      }
+                    }
+                  }
+
+                  return (
+                    <Fragment>
+                      <span>
+                        {part}
+                      </span>
+                      
+                      <Input
+                        type='text'
+                        size={'sm'}
+                        valid={valid}
+                        invalid={invalid}
+                        isDisabled={false}
+                        value={lastAnswerValue ? lastAnswerValue.answer : ''}
+                        style={{
+                          width: 100,
+                          display: 'inline-block',
+                          marginLeft: 8,
+                          marginRight: 8
+                        }}
+                        id={randKey}
+                      />
+                      <UncontrolledTooltip placement='top' target={randKey}>
+                        {
+                          sentence.words[currentPosition].hint !== '' ? 
+                          sentence.words[currentPosition].hint :
+                          sentence.words[currentPosition].words[0]
+                        }
+                      </UncontrolledTooltip>
+                      <span id={`${randKey}-answers`}>
+                        <Eye size={14} />
+                      </span>{' '}
+                      <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+                        <PopoverHeader>Історія відповідей</PopoverHeader>
+                        <PopoverBody>
+                          <ListGroup>
+                          {answers && answers.length > 0 && answers.map((answer) => {
+                            const isCorrect = answer.answer.toLowerCase().trim() === correctAnswer.words[0].toLowerCase().trim()
+
+                            if (isCorrect) {
+                              return (
+                                <ListGroupItem color='success'>
+                                  {answer.answer}
+                                </ListGroupItem>
+                              )
+                            } else {
+                              return (
+                                <ListGroupItem color='danger'>
+                                  {answer.answer}
+                                </ListGroupItem>
+                              )
+                            }
+                          })}
+                          {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+                          </ListGroup>
+
+                        </PopoverBody>
+                      </UncontrolledPopover>
+                    </Fragment>
+                  );
+                })
+              }
+
+              return (
+                <div style={{ display: 'inline-block', marginTop: 8 }}>
+                  {content}
+                </div>
+              )
+            })
+          }
+        </Row>
+          
+        <div className='divider'>
+          <div className='divider-text'></div>
+        </div>
         
       </Fragment>
     )
   }
 
-  const renderFillInGapsFromBoxInline = (content) => {
-    return (
-      <span style={{ display: 'inline-block', marginTop: 8 }}>
-        {content}
-      </span>
-    )
-  }
-
-  const renderFillInGapsFromBoxSentences = (data) => {
-    const sentences = data.text.split('\n')
-
-    return sentences.map((sentence) => renderFillInGapsFromBoxInline(renderFillInGapsFromBoxSentence(data, sentence)))
-  }
-
-  const renderFillInGapsFromBoxSentence = (data, sentence) => {
-    if (sentence === '') {
-      return <br/>;
-    }
-
-    let parts = (sentence + '[end]').split('$select');
-
-    parts = parts.map((part) => part.trim()).map((part) => {
-      if (part.includes('[end]')) {
-        return (
-          <Fragment>
-            {part.replace('[end]', '')}
-          </Fragment>
-        );
-      }
-
-      const randKey = `fill-in-gaps-from-box-${uuid.v4()}`
-
-      return (
-        <Fragment>
-          {part}
-          <div style={{ width: 150, display: 'inline-block', marginLeft: 5,
-                marginRight: 5}}>                     
-            <Select
-              id={randKey}
-              isClearable={false}
-              menuPlacement='auto'
-              className='react-select'
-              classNamePrefix='select'
-              options={data.words.map(option => ({
-                value: option.position,
-                label: option.word,
-                color: 'red'
-              }))}
-              placeholder={''}
-              theme={selectThemeColors}
-              styles={{
-                display: 'inline-block',
-                marginLeft: 5,
-                marginRight: 5
-              }}
-              maxMenuHeight={190}
-              //defaultValue={exerciseTypeOptions[0]}
-              onChange={() => {
-                
-              }}
-            />
-          </div>
-          {/* <UncontrolledTooltip placement='top' target={randKey}>
-            {
-              sentence.words[counter].words && sentence.words[counter].words.find(w => w.isCurrect) ? 
-              sentence.words[counter].words.find(w => w.isCurrect).word : ''
-            }
-          </UncontrolledTooltip> */}
-
-        </Fragment>
-      );
-    })
-
-    return (parts)
-  }
-
   const renderFillInGapsFromBox = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    let currentPosition = -1;
+    const data = exercise.data.fill_in_gaps_from_box
+    let sentences = data.text.split('\n')
+
     return (
       <Fragment>
-        {exercise.name && exercise.name !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-          </span>
-        )}
-        
-        
-          <Row>
-            {renderFillInGapsFromBoxInline(renderFillInGapsFromBoxSentences(exercise.data.fill_in_gaps_from_box))}
-          </Row>
-          
-          <div className='divider'>
-            <div className='divider-text'>
+        {selectGroupUserRender()}
+                          <Row className='mt-1'>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
+        </Row>
+        <Row style={{ lineHeight: 2.5 }}>
+          {
+            sentences.map((sentence, sentenceIndex) => {
+              let content = null
+              
+              if (sentence === '') {
+                content = (<br/>)
+              } else {
+                let parts = (sentence + '[end]').split('$select');
+
+                content = parts.map((part) => part.trim()).map((part) => {
+                  if (part.includes('[end]')) {
+                    return (
+                      <Fragment>
+                        {part.replace('[end]', '')}
+                      </Fragment>
+                    );
+                  }
+
+                  currentPosition++
             
-            </div>
+                  const randKey = `fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
+
+                  const randOptions = Array.from(data.words).sort(() => Math.random() - 0.5).map(option => ({
+                    value: option.position,
+                    label: option.word,
+                    color: 'red'
+                  }))
+                  
+                  const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer.position === currentPosition) : []
+                  let lastAnswerValue = null
+                  let isDisabled = false
+                  let borderColor = '#ededed'
+
+                  if (answers) {
+                    if (answers.length > 0) {
+                      lastAnswerValue = answers[answers.length-1]
+                    }
+
+                    if (answers.length > 2) {
+                      isDisabled = true
+                    }
+                  }
+
+                  if (lastAnswerValue) {
+                    if (lastAnswerValue.position === lastAnswerValue.answer) {
+                      borderColor = 'green !important;'
+                    } else {
+                      borderColor = 'red !important;'
+                    }
+                  }
+
+                  return (
+                    <Fragment>
+                      <span>
+                        {part}
+                      </span>
+                      <span style={{ whiteSpace: 'nowrap'}}>
+                        <Select
+                          id={randKey}
+                          isClearable={false}
+                          isSearchable={false}
+                          isDisabled={false}
+                          menuPlacement='auto'
+                          className='react-select--inline'
+                          classNamePrefix='select'
+                          options={randOptions}
+                          placeholder={''}
+                          value={lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null}
+                          theme={selectThemeColors}
+                          styles={{
+                            borderColor: borderColor,
+                            boxShadow: 'none',
+                            menu: styles => ({ ...styles,                 
+                              width: "max-content",
+                              minWidth: "100%",
+                              borderColor,
+                              boxShadow: 'none',
+                            }),
+                            control: styles => ({
+                              ...styles,
+                              borderColor,
+                              boxShadow: 'none',
+                              "&:hover": {
+                                borderColor,
+                                boxShadow: 'none',
+                              },
+                              "&:focus": {
+                                borderColor,
+                                boxShadow: 'none',
+                              }
+                            })
+                          }}
+
+                          //defaultValue={exerciseTypeOptions[0]}
+                          //onChange={answerFillInGapsFromBox(exercise, currentPosition)}
+                        />
+                        <UncontrolledTooltip placement='top' target={randKey}>
+                          {
+                            randOptions.find((ro) => ro.value === currentPosition).label
+                          }
+                        </UncontrolledTooltip>
+                        <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
+                          <Eye size={14} />
+                        </span>
+                      </span>
+                      <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+                        <PopoverHeader>Історія відповідей</PopoverHeader>
+                        <PopoverBody>
+                          <ListGroup>
+                          {answers && answers.length > 0 && answers.map((answer) => {
+                            const isCorrect = answer.position === answer.answer
+
+                            if (isCorrect) {
+                              return (
+                                <ListGroupItem color='success'>
+                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                </ListGroupItem>
+                              )
+                            } else {
+                              return (
+                                <ListGroupItem color='danger'>
+                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                </ListGroupItem>
+                              )
+                            }
+                          })}
+                          {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+                          </ListGroup>
+
+                        </PopoverBody>
+                      </UncontrolledPopover>
+                    </Fragment>
+                  );
+                })
+              }
+
+              return (
+                
+                  <div style={{ display: 'inline-block' }}>
+                    {content}
+                  </div>
+                
+              )
+            })
+          }
+        </Row>
+        
+        <div className='divider'>
+          <div className='divider-text'>
+          
           </div>
+        </div>
         
       </Fragment>
     )
@@ -414,16 +897,170 @@ const GroupLessonView = ({ store }) => {
   const renderChooseCorrectOption = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
-        {exercise.name && exercise.name !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-          </span>
-        )}
+        {selectGroupUserRender()}
+                          <Row className='mt-1'>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
         
-        
-          <Row>
-            {exercise.data.choose_correct_option.sentences.map(sentence => renderChooseCorrectOptionInline(renderChooseCorrectOptionSentence(sentence)))}
-          </Row>
+        </Row>
+        <Row style={{ lineHeight: 2.5 }}>
+          {
+            exercise.data.choose_correct_option.sentences.map((sentence, sentenceIndex) => {
+              let content = null
+              let currentPosition = -1
+              
+              if (sentence.text === '') {
+                content = (<br/>)
+              } else {
+                let parts = (sentence.text + '[end]').split('$select');
+
+                content = parts.map((part) => part.trim()).map((part) => {
+                  if (part.includes('[end]')) {
+                    return (
+                      <Fragment>
+                        {part.replace('[end]', '')}
+                      </Fragment>
+                    );
+                  }
+
+                  currentPosition++
+            
+                  const randKey = `choose-correct-option-${exercise.id}-${sentenceIndex}-${currentPosition}`
+
+                  const randOptions = Array.from(sentence.words.find(w => w.position === currentPosition).words).sort(() => Math.random() - 0.5).map(option => ({
+                    value: option.word,
+                    label: option.word,
+                    color: 'red'
+                  }))
+                  
+                  const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
+                  let lastAnswerValue = null
+                  let isDisabled = false
+                  let borderColor = '#ededed'
+
+                  if (answers) {
+                    if (answers.length > 0) {
+                      lastAnswerValue = answers[answers.length-1]
+                    }
+
+                    if (answers.length > 2) {
+                      isDisabled = true
+                    }
+                  }
+
+                  const correctAnswer = Array.from(sentence.words.find(w => w.position === currentPosition).words).find(w => w.isCurrect)
+
+                  if (lastAnswerValue) {
+                    if (correctAnswer.word.trim().toLowerCase() === lastAnswerValue.answer.trim().toLowerCase()) {
+                      borderColor = 'green !important;'
+                    } else {
+                      borderColor = 'red !important;'
+                    }
+                  }
+
+                  return (
+                    <Fragment>
+                      <span>
+                        {part}
+                      </span>
+
+                      <span style={{ whiteSpace: 'nowrap'}}>
+                        <Select
+                          id={randKey}
+                          isClearable={false}
+                          isSearchable={false}
+                          isDisabled={false}
+                          menuPlacement='auto'
+                          className='react-select--inline'
+                          classNamePrefix='select'
+                          options={randOptions}
+                          placeholder={''}
+                          value={lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null}
+                          theme={selectThemeColors}
+                          styles={{
+                            borderColor: borderColor,
+                            boxShadow: 'none',
+                            menu: styles => ({ ...styles,                 
+                              width: "max-content",
+                              minWidth: "100%",
+                              borderColor,
+                              boxShadow: 'none',
+                            }),
+                            control: styles => ({
+                              ...styles,
+                              borderColor,
+                              boxShadow: 'none',
+                              "&:hover": {
+                                borderColor,
+                                boxShadow: 'none',
+                              },
+                              "&:focus": {
+                                borderColor,
+                                boxShadow: 'none',
+                              }
+                            })
+                          }}
+
+                          //defaultValue={exerciseTypeOptions[0]}
+                          //onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
+                        />
+                        <UncontrolledTooltip placement='top' target={randKey}>
+                          {
+                            sentence.words[currentPosition].words && sentence.words[currentPosition].words.find(w => w.isCurrect) ? 
+                            sentence.words[currentPosition].words.find(w => w.isCurrect).word : ''
+                          }
+                        </UncontrolledTooltip>
+                        <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
+                          <Eye size={14} />
+                        </span>
+                      </span>
+
+                      <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+                        <PopoverHeader>Історія відповідей</PopoverHeader>
+                        <PopoverBody>
+                          <ListGroup>
+                          {answers && answers.length > 0 && answers.map((answer) => {
+                            const isCorrect = correctAnswer.word.trim().toLowerCase() === answer.answer.trim().toLowerCase()
+
+                            if (isCorrect) {
+                              return (
+                                <ListGroupItem color='success'>
+                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                </ListGroupItem>
+                              )
+                            } else {
+                              return (
+                                <ListGroupItem color='danger'>
+                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                </ListGroupItem>
+                              )
+                            }
+                          })}
+                          {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+                          </ListGroup>
+
+                        </PopoverBody>
+                      </UncontrolledPopover>
+                      
+                      
+                    </Fragment>
+                  );
+                })
+              }
+
+              return (
+                
+                  <div style={{ display: 'inline-block' }}>
+                    {content}
+                  </div>
+                
+              )
+            })
+          }
+        </Row>
           
           <div className='divider'>
             <div className='divider-text'>
@@ -435,99 +1072,10 @@ const GroupLessonView = ({ store }) => {
     )
   }
 
-  const renderChooseCorrectOptionInline = (content) => {
-    return (
-      <span style={{ display: 'inline-block', marginTop: 8 }}>
-        {content}
-      </span>
-    )
-  }
-
-  const renderChooseCorrectOptionSentence = (sentence) => {
-    if (sentence.text === '') {
-      return <br/>;
-    }
-
-    let counter = -1;
-    let parts = (sentence.text + '[end]').split('$select');
-
-    parts = parts.map((part) => part.trim()).map((part) => {
-      if (part.includes('[end]')) {
-        return (
-          <Fragment>
-            {part.replace('[end]', '')}
-          </Fragment>
-        );
-      }
-
-      const randKey = `choose-correct-option-${uuid.v4()}`
-      counter++;
-
-      const options = sentence.words[counter].words;
-
-      return (
-        <Fragment>
-          {part}
-          <div style={{ width: 150, display: 'inline-block', marginLeft: 5,
-                marginRight: 5}}>                     
-            <Select
-              id={randKey}
-              isClearable={false}
-              menuPlacement='auto'
-              className='react-select'
-              classNamePrefix='select'
-              options={options.map(option => ({
-                value: option.position,
-                label: option.word,
-                color: 'red'
-              }))}
-              placeholder={''}
-              theme={selectThemeColors}
-              styles={{
-                display: 'inline-block',
-                marginLeft: 5,
-                marginRight: 5
-              }}
-              maxMenuHeight={190}
-              //defaultValue={exerciseTypeOptions[0]}
-              onChange={() => {
-                
-              }}
-            />
-          </div>
-          <UncontrolledTooltip placement='top' target={randKey}>
-            {
-              sentence.words[counter].words && sentence.words[counter].words.find(w => w.isCurrect) ? 
-              sentence.words[counter].words.find(w => w.isCurrect).word : ''
-            }
-          </UncontrolledTooltip>
-
-        </Fragment>
-      );
-    })
-
-    return (parts)
-  }
-
-  const GroupUserComponent = ({ data, ...props }) => {
-    return (
-      <components.Option {...props}>
-        <div className='d-flex flex-wrap align-items-center'>
-          { data.avatar ? 
-            (<Avatar className='my-0 me-1' size='sm' img={data.avatar.originalUrl} />) :
-            (<Avatar className='my-0 me-1' size='sm' initials content={`${data.firstName} ${data.lastName}`} />)
-          }
-          <div>{`${data.firstName} ${data.lastName}`}</div>
-        </div>
-      </components.Option>
-    )
-  }
-
   let exerciseIndex = 0;
 
   return (
     <Fragment>
-      <EndGroupLessonModal store={store} />
       <div className='invoice-add-wrapper'>
         <Row className='invoice-add'>
           <Col xl={8} md={8} sm={12}>
@@ -559,58 +1107,22 @@ const GroupLessonView = ({ store }) => {
                       return parseInt(a.position) - parseInt(b.position);
                     })
                     .map((exercise, exerciseNativeIndex, exerciseNativeArray) => {
-                    if (exercise.name && exercise.name !== '') {
+                    if (exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n') {
                       exerciseIndex++;
                     }
 
-                    const selectGroupUserRender = () => {
-                      let selectedGroupUser = store.class.group.groupUsers.find(gu => parseInt(gu.userId) === parseInt(store.selectedGroupUser))
-                      
-                      if (selectedGroupUser) {
-                        selectedGroupUser = {
-                          ...selectedGroupUser.user,
-                          label: `${selectedGroupUser.user.firstName} ${selectedGroupUser.user.lastName}`,
-                          value: `${selectedGroupUser.user.id}`
-                        }
-                      }
-                      
-                      return (
-                        <Row>
-                          <Col xs={12}>
-                            <Label className='form-label' for='username'>
-                              Оберіть студента
-                            </Label>
-                            <Select
-                              className='react-select'
-                              classNamePrefix='select'
-                              value={selectedGroupUser}
-                              onChange={(v) => { dispatch(setSelectedGroupUser(v.id)) }}
-                              theme={selectThemeColors}
-                              options={
-                                store.class.group.groupUsers.map((groupUser) => ({
-                                  ...groupUser.user,
-                                  label: `${groupUser.user.firstName} ${groupUser.user.lastName}`,
-                                  value: `${groupUser.user.id}`
-                                }))
-                              }
-                              components={{
-                                Option: GroupUserComponent
-                              }}
-                            />
-                          </Col>
-                        </Row>
-                      )
-                    }
+                    
                     
                     if (exercise.type === 'image') {
                       return (
                         <Fragment>
-                          <Row>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
+                          {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
                           </Row>
                           
                           
@@ -631,12 +1143,14 @@ const GroupLessonView = ({ store }) => {
                     if (exercise.type === 'gif') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
-                          
+                          {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
+                          </Row>
                           <Row>
                             <img src={ exercise.data.gif.url } />
 
@@ -653,12 +1167,14 @@ const GroupLessonView = ({ store }) => {
                     if (exercise.type === 'video') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
-                         
+                          {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
+                         </Row>
                           <Row>
                             {exercise.data.video.url.includes('https://drive.google.com/') ? (
                               <iframe src={exercise.data.video.url} width={'100%'} height="480"></iframe>
@@ -679,12 +1195,14 @@ const GroupLessonView = ({ store }) => {
                     if (exercise.type === 'wordwall_integration') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
-                         
+                          {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
+                         </Row>
                           <Row>
                             <iframe src={exercise.data.wordwall_integration.url} width={'100%'} height="480" frameborder="0" allowfullscreen></iframe>
                             
@@ -701,12 +1219,14 @@ const GroupLessonView = ({ store }) => {
                     if (exercise.type === 'quizlet_integration') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
-                         
+                          {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
+                         </Row>
                           <Row>
                             <iframe src={exercise.data.quizlet_integration.url} width={'100%'} height="500" scrolling="no" frameborder="0" allowfullscreen></iframe>
                             
@@ -723,12 +1243,14 @@ const GroupLessonView = ({ store }) => {
                     if (exercise.type === 'learningapps_integration') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
-                         
+                          {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
+                         </Row>
                           <Row>
                             <iframe src={exercise.data.learningapps_integration.url} style={{border:'0px', width:'100%', height:'500px'}} allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
                             
@@ -745,12 +1267,14 @@ const GroupLessonView = ({ store }) => {
                     if (exercise.type === 'miro_integration') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
-                         
+                          {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
+                         </Row>
                           <Row>
                             <iframe width="768" height="432" src={exercise.data.miro_integration.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
                             
@@ -767,12 +1291,14 @@ const GroupLessonView = ({ store }) => {
                     if (exercise.type === 'audio') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
-                          
+                          {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
+                          </Row>
                           <Row>
                           <AudioPlayer
                             src={exercise.data.audio.url}
@@ -801,12 +1327,14 @@ const GroupLessonView = ({ store }) => {
                     if (exercise.type === 'external_link') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
-                          
+                          {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
+                          </Row>
                           <Row>
                             <Button color='primary' outline href={exercise.data.external_link.url} target="_blank">
                               Перейти за посиланням
@@ -826,12 +1354,14 @@ const GroupLessonView = ({ store }) => {
                     if (exercise.type === 'notify') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
-                          
+                          {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
+                          </Row>
                           <Row>
                             <Alert color={exercise.data.notify.color}>
                               <div className='alert-body'>
@@ -854,12 +1384,14 @@ const GroupLessonView = ({ store }) => {
                       if (exercise.data.article.type === 'article') {
                         return (
                           <Fragment>
-                            {exercise.name && exercise.name !== '' && (
+                            {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                            {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                               </span>
                             )}
-                            
+                            </Row>
                             <Row>
                               { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
@@ -884,7 +1416,7 @@ const GroupLessonView = ({ store }) => {
                       if (exercise.data.article.type === 'plain_text') {
                         return (
                           <Fragment>
-                            {exercise.name && exercise.name !== '' && (
+                            {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                               </span>
@@ -912,8 +1444,7 @@ const GroupLessonView = ({ store }) => {
                       if (exercise.data.article.type === 'custom_text') {
                         return (
                           <Fragment>
-                            {selectGroupUserRender()}
-                            {exercise.name && exercise.name !== '' && (
+                            {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
                               </span>
@@ -928,7 +1459,14 @@ const GroupLessonView = ({ store }) => {
                               <Label className='form-label' for='articleText'>
                                 Напишіть текст:
                               </Label>
-                              <Input type='textarea' id='articleText' rows='5' placeholder='Введіть текст статті'/>
+                              <Input
+                                disabled={true}
+                                type='textarea' 
+                                id='articleText' 
+                                rows='5' 
+                                placeholder='Введіть текст статті' 
+                                defaultValue={store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : '' }
+                                />
                             </Col>
                               <div className='divider'>
                                 <div className='divider-text'>
@@ -944,12 +1482,14 @@ const GroupLessonView = ({ store }) => {
                     if (exercise.type === 'pdf') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
-                          
+                          {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
+                          </Row>
                           <Row>
                             <iframe src={exercise.data.pdf.url} width="640" height="640" allow="autoplay"></iframe>
 
@@ -975,9 +1515,9 @@ const GroupLessonView = ({ store }) => {
                       return renderChooseCorrectOption(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
-                    // if (exercise.type === 'match_the_words') {
-                    //   return renderMatchTheWords(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
-                    // }
+                    if (exercise.type === 'match_the_words') {
+                      return renderMatchTheWords(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
 
                     if (exercise.type === 'true_false') {
                       return renderTrueFalse(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
@@ -988,87 +1528,22 @@ const GroupLessonView = ({ store }) => {
                     }
 
                     if (exercise.type === 'word_order') {
-                      const propositions = exercise.data.word_order.propositions.map((proposition) => {
-                        return {
-                          ...proposition,
-                          wordsRandom: Object.values(proposition.words).sort(() => Math.random() - 0.5)
-                        }
-                      })
-
-                      return (
-                        <Fragment>
-                          {selectGroupUserRender()}
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
-                          
-
-                          {
-                            propositions.map((proposition) => {
-
-                              return (
-                                <Row style={{ marginTop: 50 }}>
-                                  
-                                    {
-                                      proposition.wordsRandom.map((wordsRandom) => {
-                                        return (
-                                          <div style={{ maxWidth: '150px', display: 'inline-block', marginTop: 5}}>
-                                            <Select
-                                              id='type'
-                                              menuPlacement='auto'
-                                              isClearable={false}
-                                              className='react-select'
-                                              classNamePrefix='select'
-                                              options={proposition.wordsRandom.map(option => ({
-                                                value: option,
-                                                label: option
-                                              }))}
-                                              placeholder={''}
-                                              theme={selectThemeColors}
-                                              //defaultValue={exerciseTypeOptions[0]}
-                                              onChange={() => {
-                                                
-                                              }}
-                                            />
-                                          </div>
-                                        )
-                                      })
-                                    }
-                                  
-                                </Row>
-                              );
-
-                            })
-                          }
-                          
-                            
-                            <Button outline color='primary' className='mt-1'>
-                              Перевірити
-                            </Button>
-
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          
-                        </Fragment>
-                      )
+                      return renderWordOrder(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'voice_recording') {
 
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && (
-                            <span className='d-block text-start'>
-                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
-                            </span>
-                          )}
+                          {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name)}</h4>
+                              </span>
+                            )}
                           
-                          
+                          </Row>
                             <Row>
                               {exercise.data.voice_recording.text}
                             </Row>
@@ -1127,7 +1602,7 @@ const GroupLessonView = ({ store }) => {
                     </ListGroupItem>
                     <ListGroupItem className='d-flex justify-content-between align-items-center'>
                       
-                      <Button onClick={() => dispatch(setEndGroupLessonModalOpened(true))}>Завершити урок</Button>
+                      <Button onClick={() => dispatch(endPersonalLesson(store.class.id))}>Завершити урок</Button>
                       
                     </ListGroupItem>
                 </ListGroup>

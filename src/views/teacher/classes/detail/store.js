@@ -47,6 +47,7 @@ export const teacherClassSlice = createSlice({
     isLoading: false,
     isEndGroupLessonModalOpened: false,
     userAnswers: {},
+    allAnswers: {},
     class: null,
     total: 0,
     params: {},
@@ -82,7 +83,16 @@ export const teacherClassSlice = createSlice({
     })
     builder.addCase(getClass.fulfilled, (state, action) => {
       state.class = action.payload.data.class
-      state.userAnswers = action.payload.data.answers
+      
+
+      if (action.payload.data.class.type === 'personal') {
+        state.userAnswers = action.payload.data.answers
+      } else if (action.payload.data.class.type === 'group') {
+        if (action.payload.data.class.group && action.payload.data.class.group.groupUsers && action.payload.data.class.group.groupUsers.length > 0) {
+          state.userAnswers = action.payload.data.answers[action.payload.data.class.group.groupUsers[0].userId]
+          state.selectedGroupUser = action.payload.data.class.group.groupUsers[0].userId
+        }
+      }
 
       if (state.class.courseLesson) {
         state.class.courseLesson.sections = state.class.courseLesson.sections.sort((a, b) => parseInt(a.position) - parseInt(b.position))
@@ -94,12 +104,6 @@ export const teacherClassSlice = createSlice({
 
           if (!isSectionExist) {
             state.selectedSection = state.class.courseLesson.sections.length > 0 ? state.class.courseLesson.sections[0].id : null
-          }
-        }
-
-        if (action.payload.data.class.type === 'group') {
-          if (action.payload.data.class.group && action.payload.data.class.group.groupUsers && action.payload.data.class.group.groupUsers.length > 0) {
-            state.selectedGroupUser = action.payload.data.class.group.groupUsers[0].userId
           }
         }
       }
