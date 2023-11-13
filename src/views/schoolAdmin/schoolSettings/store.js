@@ -2,6 +2,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 
 import useApi from '@src/api'
+import { handleSetData } from '../../../redux/auth'
 
 export const getSchoolSettings = createAsyncThunk('schoolAdmin/schoolSettings/getSettings', async id => {
   const response = await useApi.schoolAdminGetSchoolSettings()
@@ -10,6 +11,7 @@ export const getSchoolSettings = createAsyncThunk('schoolAdmin/schoolSettings/ge
 
 export const updateSchoolSettings = createAsyncThunk('schoolAdmin/schoolSettings/updateSettings', async (payload, { dispatch }) => {
   const response = await useApi.schoolAdminUpdateSchoolSettings(payload)
+  
   await dispatch(getSchoolSettings())
 
   return response.data.data

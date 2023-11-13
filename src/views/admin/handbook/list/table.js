@@ -23,7 +23,7 @@ const Table = ({ store }) => {
         <div className='d-flex justify-content-left align-items-center'>
           <div className='d-flex flex-column'>
             <Link
-              to={`/lessons/students/${row.id}`}
+              to={`/handbook/edit/${row.id}`}
               className='text-truncate text-body'
             >
               <span className='fw-bolder'>{row.title}</span>

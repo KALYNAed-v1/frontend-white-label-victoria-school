@@ -12,6 +12,7 @@ import SchoolSettingsRoutes from './SchoolSettings'
 import ScheduleRoutes from './Schedule'
 import AnalyticsRoutes from './Analytics'
 import LessonsRoutes from './Lessons'
+import HandbookRoutes from './Handbook'
 
 // ** Layouts
 import BlankLayout from '@layouts/BlankLayout'
@@ -48,7 +49,8 @@ const Routes = [
   ...CoursesRoutes,
   ...SchoolSettingsRoutes,
   ...ScheduleRoutes,
-  ...LessonsRoutes
+  ...LessonsRoutes,
+  ...HandbookRoutes
 ]
 
 const getRouteMeta = route => {

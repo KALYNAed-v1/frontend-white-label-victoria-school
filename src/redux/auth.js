@@ -46,6 +46,21 @@ export const authSlice = createSlice({
 
       WS.connect()
     },
+    handleSetData: (state, action) => {
+      if (action.payload.user) {
+        state.user = action.payload.user
+        localStorage.setItem('userData', JSON.stringify(action.payload.user))
+      }
+
+      if (action.payload.token) {
+        localStorage.setItem('accessToken', JSON.stringify(action.payload.token))
+      }
+
+      if (action.payload.school) {
+        state.school = action.payload.school
+        localStorage.setItem('schoolData', JSON.stringify(action.payload.school))
+      }
+    },
     handleLogout: state => {
       state.user = {}
       state.school = {}
@@ -58,6 +73,6 @@ export const authSlice = createSlice({
   }
 })
 
-export const { handleLogin, handleLogout } = authSlice.actions
+export const { handleLogin, handleLogout, handleSetData } = authSlice.actions
 
 export default authSlice.reducer

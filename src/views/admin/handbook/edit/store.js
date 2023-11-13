@@ -15,6 +15,12 @@ export const editHandbook = createAsyncThunk('admin/handbook/edit', async (paylo
   return response.data
 })
 
+export const deleteHandbook = createAsyncThunk('admin/handbook/delete', async (payload, { dispatch, getState }) => {
+  const response = await useApi.adminHandbookDelete(payload)
+
+  return response.data
+})
+
 export const adminHandbookSlice = createSlice({
   name: 'adminHandbookEdit',
   initialState: {
@@ -47,7 +53,17 @@ export const adminHandbookSlice = createSlice({
 
       if (action.payload.success) {
         setTimeout(() => {
-          window.location.href = `/handbook/view/${action.payload.data.id}`
+          window.location.href = `/handbook/edit/${action.payload.data.id}`
+        }, 50)
+      }
+    })
+
+    builder.addCase(deleteHandbook.fulfilled, (state, action) => {
+      state.isEditnig = false
+
+      if (action.payload.success) {
+        setTimeout(() => {
+          window.location.href = `/handbook`
         }, 50)
       }
     })

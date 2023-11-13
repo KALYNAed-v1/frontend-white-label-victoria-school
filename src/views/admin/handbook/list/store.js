@@ -58,7 +58,7 @@ export const adminHandbookSlice = createSlice({
 
       if (action.payload.success) {
         setTimeout(() => {
-          window.location.href = `/handbook/view/${action.payload.data.id}`
+          window.location.href = `/handbook/edit/${action.payload.data.id}`
         }, 50)
       }
     })

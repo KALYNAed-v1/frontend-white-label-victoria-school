@@ -66,6 +66,10 @@ export default class ApiService {
     })
   }
 
+  authGetData() {
+    return axios.get(`/auth/user`)
+  }
+
   authInviteCheck(inviteId, inviteCode) {
     return axios.get(`/auth/invite/${inviteId}/${inviteCode}`)
   }
@@ -560,6 +564,14 @@ export default class ApiService {
     return axios.put(`/schoolAdmin/schoolSettings/workingSchedule`, { schedule })
   }
 
+  schoolAdminHandbookList(params) {
+    return axios.get('/schoolAdmin/handbook', { params })
+  }
+
+  schoolAdminHandbookGet(id) {
+    return axios.get(`/schoolAdmin/handbook/${id}`)
+  }
+
   schoolAdminAnalytics(params) {
     return axios.get(`/schoolAdmin/analytics`, { params })
   }
@@ -730,6 +742,10 @@ export default class ApiService {
   }
 
   adminHandbookEdit(id, params) {
-    return axios.post(`/admin/handbook/${id}`, params)
+    return axios.put(`/admin/handbook/${id}`, params)
+  }
+
+  adminHandbookDelete(id) {
+    return axios.delete(`/admin/handbook/${id}`)
   }
 }

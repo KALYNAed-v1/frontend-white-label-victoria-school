@@ -46,12 +46,16 @@ import schoolAdminSchedule from '@src/views/schoolAdmin/schedule/store'
 import schoolAdminScheduleDetail from '@src/views/schoolAdmin/schedule/detail/store'
 import schoolAdminScheduleCreateLessonModal from '@src/views/schoolAdmin/schedule/createLessonModal/store'
 
+import schoolAdminHandbookList from '@src/views/schoolAdmin/handbook/list/store'
+import schoolAdminHandbookView from '@src/views/schoolAdmin/handbook/view/store'
+
 import adminAdmins from '@src/views/admin/admins/store'
 import adminTeachers from '@src/views/admin/teachers/store'
 import adminStudents from '@src/views/admin/students/store'
 import adminPayments from '@src/views/admin/payments/store'
 import adminSchools from '@src/views/admin/schools/store'
 import adminHandbookList from '@src/views/admin/handbook/list/store'
+import adminHandbookEdit from '@src/views/admin/handbook/edit/store'
 
 
 import studentCalendar from '@src/views/student/calendar/store'
@@ -94,12 +98,15 @@ const rootReducer = {
   schoolAdminAdmins,
   schoolAdminTeachers,
   schoolAdminStudents,
+  schoolAdminHandbookList,
+  schoolAdminHandbookView,
   adminAdmins,
   adminTeachers,
   adminStudents,
   adminPayments,
   adminSchools,
   adminHandbookList,
+  adminHandbookEdit,
   schoolAdminCourses,
   schoolAdminCoursesDetail,
   schoolAdminCoursesLessonDetail,
