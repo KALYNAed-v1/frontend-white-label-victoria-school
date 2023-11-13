@@ -38,7 +38,14 @@ const UserDropdown = () => {
   }, [])
 
   //** Vars
-  const userAvatar = (userData && userData.avatar) || require('@src/assets/images/avatars/avatar-blank.png').default
+  let userAvatar = (userData && userData.avatar) || require('@src/assets/images/avatars/avatar-blank.png').default
+
+  if (['schoolAdmin', 'teacher', 'student'].includes(user.role)) {
+    if (school && school.logo) {
+      userAvatar = school.logo.originalUrl
+    }
+  }
+
   let fullName = `${user['firstName']} ${user['lastName']}`
   let balance = `Баланс: ${(parseInt(user['balance']) / 100).toFixed(2)} UAH`
 
