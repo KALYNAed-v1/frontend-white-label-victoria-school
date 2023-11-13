@@ -56,7 +56,7 @@ export const appUsersSlice = createSlice({
   name: 'schoolAdminSchoolSettings',
   initialState: {
     settings: null,
-    isSettingsLoading: false,
+    isSettingsLoading: true,
     isSettingsUpdating: false,
     isLessonsDurationAdding: false,
     isPaymentSettingsUpdating: false

@@ -38,7 +38,7 @@ const Table = ({ store }) => {
             initials
             className='me-1'
             color={row.avatarColor || 'light-primary'}
-            content={`${row.teacher.firstName} ${row.teacher.lastName}`}
+            content={`${row.teacher.firstName || ''} ${row.teacher.lastName || ''}`}
           />
         )
       }
@@ -57,7 +57,7 @@ const Table = ({ store }) => {
             initials
             className='me-1'
             color={row.avatarColor || 'light-primary'}
-            content={`${row.group.name}`}
+            content={`${row.group.name || ''}`}
           />
         )
       }
@@ -93,8 +93,8 @@ const Table = ({ store }) => {
       cell: row => (
         <div className='d-flex justify-content-left align-items-center'>
           <div className='d-flex flex-column'>
-            <span className='fw-bolder'>{row.teacher.firstName} {row.teacher.firstName}</span>
-            <small className='text-truncate text-muted mb-0'>{row.teacher.email}</small>
+            <span className='fw-bolder'>{row.teacher ? row.teacher.firstName : ''} {row.teacher ? row.teacher.lastName : ''}</span>
+            <small className='text-truncate text-muted mb-0'>{row.teacher ? row.teacher.email : ''}</small>
           </div>
         </div>
       )
