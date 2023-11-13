@@ -1504,19 +1504,34 @@ const GroupLessonView = ({ store, lessonId }) => {
                             )}
                           
                           <Row>
-                          <AudioPlayer
-                            src={exercise.data.audio.url}
-                            autoPlay={false}
-                            autoPlayAfterSrcChange={false}
-                            
-                            // other props here
+                          <ReactPlayer
+                            url={exercise.data.audio.url} 
+                            controls={true} 
+                            muted={false}
+                            config={{
+                              file: {
+                                //forceSafariHLS: true,
+                                forceAudio: true,
+                                attributes: { controlsList: 'nodownload' }
+                              }
+                            }}
+                            height={50} 
+                            width={'100%'}
+                            style={{
+                              marginBottom: '15px'
+                            }}
+                            onError={e => console.log('onError', e)}
                           />
 
-                          <div className='d-flex p-1 border'>
-                            <span>
-                              {exercise.data.audio.script && parse(exercise.data.audio.script)}
-                            </span>
-                          </div>
+                          {
+                            exercise.data.audio.script && exercise.data.audio.script.trim() !== '' && exercise.data.audio.script.trim() !== '<p></p>' && (
+                              <div className='d-flex p-1 border'>
+                                <span>
+                                  {exercise.data.audio.script && parse(exercise.data.audio.script)}
+                                </span>
+                              </div>
+                            )
+                          }
                           <div className='divider'>
                             <div className='divider-text'>
                             
