@@ -1,4 +1,4 @@
-import { User, Circle, Settings, CreditCard, Cast, PieChart } from 'react-feather'
+import { User, Circle, Settings, CreditCard, Cast, PieChart, Book } from 'react-feather'
 
 export default [
   {
@@ -43,6 +43,12 @@ export default [
     title: 'Платежі',
     icon: <CreditCard size={20} />,
     navLink: '/payments'
+  },
+  {
+    id: 'admin-handbook',
+    title: 'База знань',
+    icon: <Book size={20} />,
+    navLink: '/handbook'
   },
   {
     id: 'admin-system-settings',

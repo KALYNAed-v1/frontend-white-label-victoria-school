@@ -65,6 +65,10 @@ const Router = () => {
       if (user.role === 'schoolAdmin') {
         return '/analytics'
       }
+
+      if (user.role === 'admin') {
+        return '/analytics'
+      }
     } else {
       return '/auth/login'
     }

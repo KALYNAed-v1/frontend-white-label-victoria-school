@@ -5,6 +5,7 @@ import { Fragment } from 'react'
 import DashboardRoutes from './Dashboard'
 import SettingsRoutes from './Settings'
 import AdminsRoutes from './Admins'
+import HandbookRoutes from './Handbook'
 import TeachersRoutes from './Teachers'
 import StudentsRoutes from './Students'
 import PaymentsRoutes from './Payments'
@@ -41,6 +42,7 @@ const Routes = [
   ...DashboardRoutes,
   ...SettingsRoutes,
   ...AdminsRoutes,
+  ...HandbookRoutes,
   ...TeachersRoutes,
   ...StudentsRoutes,
   ...PaymentsRoutes,

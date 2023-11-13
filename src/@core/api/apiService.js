@@ -716,4 +716,20 @@ export default class ApiService {
   adminGetPayments(params) {
     return axios.get('/admin/payments', { params })
   }
+
+  adminHandbookList(params) {
+    return axios.get('/admin/handbook', { params })
+  }
+
+  adminHandbookGet(id) {
+    return axios.get(`/admin/handbook/${id}`)
+  }
+
+  adminHandbookCreate(params) {
+    return axios.post('/admin/handbook', params)
+  }
+
+  adminHandbookEdit(id, params) {
+    return axios.post(`/admin/handbook/${id}`, params)
+  }
 }

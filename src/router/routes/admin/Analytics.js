@@ -1,6 +1,6 @@
 import { lazy } from 'react'
 
-const Analytics = lazy(() => import('../../../views/schoolAdmin/analytics'))
+const Analytics = lazy(() => import('../../../views/admin/analytics'))
 
 const AnalyticsRoutes = [
   {
