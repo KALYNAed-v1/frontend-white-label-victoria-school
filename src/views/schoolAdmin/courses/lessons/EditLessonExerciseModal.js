@@ -1301,7 +1301,7 @@ const EditLessonExerciseModal = (props) => {
                 editorState={nameEditorState}
                 onEditorStateChange={data => setNameEditorState(data)}
                 toolbar={{
-                  options: ['inline', 'history'],
+                  options: ['inline', 'history', 'colorPicker'],
                   inline: {
                     options: ['bold', 'italic', 'underline', 'strikethrough'],
                   }
