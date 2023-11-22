@@ -37,7 +37,7 @@ import '@styles/react/libs/react-select/_react-select.scss'
 import '@styles/react/libs/editor/editor.scss'
 
 import { selectThemeColors } from '@utils'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { createLessonExercise } from './store'
 import { HelpCircle, Plus, X } from 'react-feather'
 import { Editor } from 'react-draft-wysiwyg'
@@ -117,6 +117,7 @@ const exerciseTypeOptions = [
 const AddLessonExerciseModal = (props) => {
   const show = props.show || false
   const dispatch = useDispatch()
+  const store = useSelector(state => state.schoolAdminCoursesLessonDetail)
   const [nameEditorState, setNameEditorState] = useState(EditorState.createEmpty())
 
   const [selectedExerciseType, setSelectedExerciseType] = useState(null)
@@ -774,12 +775,13 @@ const AddLessonExerciseModal = (props) => {
       courseId: props.lesson.courseId,
       lessonId: props.lesson.id,
       sectionId: props.section,
-      params: dataForCreate
+      params: dataForCreate,
+      reset: reset
     }))
 
-    reset()
+    //reset()
 
-    props.closeCreateModal()
+    //props.closeCreateModal()
   }
 
   if (!selectedExerciseType) {
@@ -2061,7 +2063,7 @@ const AddLessonExerciseModal = (props) => {
             )}
 
             <Col xs={12} className='text-center mt-2 pt-50'>
-              <Button type='submit' className='me-1' color='primary'>
+              <Button type='submit' className='me-1' color='primary' disabled={store.isCreating}>
                 Створити
               </Button>
               <Button type='reset' color='secondary' outline onClick={() => {

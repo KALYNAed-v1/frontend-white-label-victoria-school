@@ -1,6 +1,8 @@
 // ** Redux Imports
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 
+import toast from 'react-hot-toast'
+
 import useApi from '@src/api'
 
 export const getCourseLesson = createAsyncThunk('schoolAdmin/courses/getLesson', async payload => {
@@ -22,6 +24,12 @@ export const deleteLessonSection = createAsyncThunk('schoolAdmin/courses/lessons
 export const createLessonExercise = createAsyncThunk('schoolAdmin/courses/lessons/createExercise', async (payload, { dispatch }) => {
   const response = await useApi.schoolAdminCreateLessonExercise(payload.courseId, payload.lessonId, payload.sectionId, payload.params)
 
+  // Reset form
+  payload.reset()
+
+  // Close modal
+  dispatch(closeCreateModal())
+
   await dispatch(getCourseLesson({
     courseId: payload.courseId,
     lessonId: payload.lessonId
@@ -32,6 +40,8 @@ export const createLessonExercise = createAsyncThunk('schoolAdmin/courses/lesson
 
 export const editLessonExercise = createAsyncThunk('schoolAdmin/courses/lessons/editExercise', async (payload, { dispatch }) => {
   const response = await useApi.schoolAdminEditLessonExercise(payload.courseId, payload.lessonId, payload.sectionId, payload.exerciseId, payload.params)
+
+  payload.reset()
 
   await dispatch(getCourseLesson({
     courseId: payload.courseId,
@@ -67,12 +77,24 @@ export const adminSchoolCourseLessonSlice = createSlice({
     isLoading: true,
     selectedLesson: null,
     selectedSection: null,
-    editableExercise: null
+    editableExercise: null,
+    isCreateModalOpened: false,
+    isCreating: false,
+    isEditing: false
   },
   reducers: {
     editExercise(state, action) {
       state.editableExercise = action.payload
     },
+    openCreateModal(state, action) {
+      state.isCreateModalOpened = true
+    },
+    closeCreateModal(state, action) {
+      state.isCreateModalOpened = false
+    },
+    setCreating(state, action) {
+      state.isCreating = action.payload
+    }
   },
   extraReducers: builder => {
     builder
@@ -101,9 +123,39 @@ export const adminSchoolCourseLessonSlice = createSlice({
         state.isLoading = false
         state.selectedSection = action.payload
       })
+
+      .addCase(createLessonExercise.pending, (state, action) => {
+        state.isCreating = true
+      })
+      .addCase(createLessonExercise.fulfilled, (state, action) => {
+        state.isCreating = false
+      })
+      .addCase(createLessonExercise.rejected, (state, action) => {
+        state.isCreating = false
+
+        toast.error('Одне або декілька полів заповнено не вірно', {
+          duration: 5000
+        })
+      })
+
+      .addCase(editLessonExercise.pending, (state, action) => {
+        state.isEditing = true
+      })
+      .addCase(editLessonExercise.fulfilled, (state, action) => {
+        state.isEditing = false
+        state.editableExercise = null
+      })
+      .addCase(editLessonExercise.rejected, (state, action) => {
+        state.isEditing = false
+
+
+        toast.error('Одне або декілька полів заповнено не вірно', {
+          duration: 5000
+        })
+      })
   }
 })
 
-export const { editExercise } = adminSchoolCourseLessonSlice.actions
+export const { editExercise, openCreateModal, closeCreateModal} = adminSchoolCourseLessonSlice.actions
 
 export default adminSchoolCourseLessonSlice.reducer

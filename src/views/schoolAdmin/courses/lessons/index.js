@@ -21,7 +21,7 @@ import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 // ** Reactstrap Imports
 import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle } from 'reactstrap'
-import { deleteLessonExercise, deleteLessonSection, editExercise, getCourseLesson, setActiveCourseLessonSection } from './store'
+import { closeCreateModal, openCreateModal, deleteLessonExercise, deleteLessonSection, editExercise, getCourseLesson, setActiveCourseLessonSection } from './store'
 
 import useApi from '@src/api'
 
@@ -363,7 +363,7 @@ const CourseLessonView = () => {
               outline
               onClick={() => {
                 setSelectedPosition(exerciseNativeIndex + 1)
-                setShowCreateExerciseModal(true) 
+                dispatch(openCreateModal())
               }}
             >
               <Plus size={12} />
@@ -447,7 +447,7 @@ const CourseLessonView = () => {
               outline
               onClick={() => {
                 setSelectedPosition(exerciseNativeIndex + 1)
-                setShowCreateExerciseModal(true) 
+                dispatch(openCreateModal())
               }}
             >
               <Plus size={12} />
@@ -531,7 +531,7 @@ const CourseLessonView = () => {
               outline
               onClick={() => {
                 setSelectedPosition(exerciseNativeIndex + 1)
-                setShowCreateExerciseModal(true) 
+                dispatch(openCreateModal())
               }}
             >
               <Plus size={12} />
@@ -589,7 +589,7 @@ const CourseLessonView = () => {
               outline
               onClick={() => {
                 setSelectedPosition(exerciseNativeIndex + 1)
-                setShowCreateExerciseModal(true) 
+                dispatch(openCreateModal())
               }}
             >
               <Plus size={12} />
@@ -723,7 +723,7 @@ const CourseLessonView = () => {
               outline
               onClick={() => {
                 setSelectedPosition(exerciseNativeIndex + 1)
-                setShowCreateExerciseModal(true) 
+                dispatch(openCreateModal())
               }}
             >
               <Plus size={12} />
@@ -781,7 +781,7 @@ const CourseLessonView = () => {
                 outline
                 onClick={() => {
                   setSelectedPosition(exerciseNativeIndex + 1)
-                  setShowCreateExerciseModal(true) 
+                  dispatch(openCreateModal())
                 }}
               >
                 <Plus size={12} />
@@ -959,7 +959,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -1016,7 +1016,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -1076,7 +1076,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -1132,7 +1132,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -1188,7 +1188,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -1244,7 +1244,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -1300,7 +1300,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -1391,7 +1391,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -1450,7 +1450,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -1513,7 +1513,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -1575,7 +1575,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -1636,7 +1636,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -1701,7 +1701,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -1759,7 +1759,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -1888,7 +1888,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -1953,7 +1953,7 @@ const CourseLessonView = () => {
                                 outline
                                 onClick={() => {
                                   setSelectedPosition(exerciseNativeIndex+1)
-                                  setShowCreateExerciseModal(true) 
+                                  dispatch(openCreateModal())
                                 }}
                               >
                                 <Plus size={12} />
@@ -2050,9 +2050,9 @@ const CourseLessonView = () => {
         lesson={store.selectedLesson.lesson}
       />
       <AddLessonExerciseModal
-        show={showCreateExerciseModal}
+        show={store.isCreateModalOpened}
         closeCreateModal={() => {
-          setShowCreateExerciseModal(false)
+          dispatch(closeCreateModal())
           setSelectedPosition(0)
         }}
         //createCourseSection={createCourseSection}
@@ -2062,8 +2062,6 @@ const CourseLessonView = () => {
       />
       <EditLessonExerciseModal
         closeCreateModal={() => {
-          setShowCreateExerciseModal(false)
-          setSelectedPosition(0)
           dispatch(editExercise(null))
         }}
         //createCourseSection={createCourseSection}

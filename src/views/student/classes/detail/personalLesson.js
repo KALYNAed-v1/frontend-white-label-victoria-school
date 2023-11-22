@@ -97,7 +97,7 @@ const PersonalLessonView = ({ store, lessonId }) => {
                 params: {
                   q: selection.toString(),
                   target: 'uk',
-                  key: 'AIzaSyD8FVrdAjrvPP2ZXYnqzy8jQWRaOWI0oEI'
+                  key: 'AIzaSyCkMaa9v68gKSKylvX4qthZPNy7cOLIKh4'
                 }
               }
             )
