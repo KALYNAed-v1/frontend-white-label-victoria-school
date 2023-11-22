@@ -4,6 +4,8 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import useApi from '@src/api'
 import toast from 'react-hot-toast'
 
+import { handleSetData } from '../../../redux/auth'
+
 export const getStudentPlans = createAsyncThunk('student/plans/list', async (payload, { dispatch, getState }) => {
   const response = await useApi.studentPlansList(getState().studentPlans.params)
   return response.data
@@ -13,11 +15,20 @@ export const payStudentPlan = createAsyncThunk('student/plans/pay', async (paylo
   try {
     const response = await useApi.studentPlansPay(payload)
     await dispatch(getStudentPlans())
+    
+    useApi.authGetData().then((res) => {
+      if (res.data.success && res.data.data) {
+        dispatch(handleSetData({
+          school: res.data.data.school || null,
+          user: res.data.data.user
+        }))
+      }
+    })
+
     return response.data
   } catch (e) {
     return rejectWithValue(e.response)
   }
-  
 })
 
 export const studentPlansSlice = createSlice({

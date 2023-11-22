@@ -129,7 +129,7 @@ const StudentPlans = () => {
                 </div>
               </Col>
               <Col xs={12}>
-                <Button color='primary' className='me-1 mt-1' onClick={() => {
+                <Button color='primary' className='me-1 mt-1' disabled={!plan.plan.isActive} onClick={() => {
                   dispatch(payStudentPlan({
                     planPackId: plan.pack.id
                   }))
