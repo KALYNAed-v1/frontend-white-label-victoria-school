@@ -22,17 +22,28 @@ const CreateLessonsPackModal = (props) => {
     //setError,
     handleSubmit,
     reset,
-    formState: { errors }
-  } = useForm({})
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
+      count: undefined,
+      amount: undefined,
+      expire: '1'
+    }
+  })
 
   const addDuration = (data) => {
+    console.log(data)
     props.addPack(
       props.selectedDuration,
       parseInt(data.count),
       parseFloat(data.amount),
-      parseInt(data.expire.replace(' міс.'))
+      parseInt(data.expire)
     )
-    reset({})
+    reset({
+      count: undefined,
+      amount: undefined,
+      expire: '1'
+    })
     props.closeModal()
   }
 
@@ -84,18 +95,18 @@ const CreateLessonsPackModal = (props) => {
                 control={control}
                 render={({ field }) => (
                   <Input {...field} type='select' name='expire' id='expire' placeholder='Трив. уроку' invalid={errors.expire && true}>
-                    <option>1 міс.</option>
-                    <option>2 міс.</option>
-                    <option>3 міс.</option>
-                    <option>4 міс.</option>
-                    <option>5 міс.</option>
-                    <option>6 міс.</option>
-                    <option>7 міс.</option>
-                    <option>8 міс.</option>
-                    <option>9 міс.</option>
-                    <option>10 міс.</option>
-                    <option>11 міс.</option>
-                    <option>12 міс.</option>
+                    <option value={1}>1 міс.</option>
+                    <option value={2}>2 міс.</option>
+                    <option value={3}>3 міс.</option>
+                    <option value={4}>4 міс.</option>
+                    <option value={5}>5 міс.</option>
+                    <option value={6}>6 міс.</option>
+                    <option value={7}>7 міс.</option>
+                    <option value={8}>8 міс.</option>
+                    <option value={9}>9 міс.</option>
+                    <option value={10}>10 міс.</option>
+                    <option value={11}>11 міс.</option>
+                    <option value={12}>12 міс.</option>
                   </Input>
                 )}
               />

@@ -108,7 +108,7 @@ const GroupLessonView = ({ store }) => {
       <Fragment>
         {selectGroupUserRender()}
                           <Row className='mt-1'>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -246,7 +246,7 @@ const GroupLessonView = ({ store }) => {
       <Fragment>
         {selectGroupUserRender()}
                           <Row className='mt-1'>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -325,7 +325,7 @@ const GroupLessonView = ({ store }) => {
       <Fragment>
         {selectGroupUserRender()}
                           <Row className='mt-1'>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -417,7 +417,7 @@ const GroupLessonView = ({ store }) => {
       <Fragment>
         {selectGroupUserRender()}
                           <Row className='mt-1'>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -582,7 +582,7 @@ const GroupLessonView = ({ store }) => {
       <Fragment>
         {selectGroupUserRender()}
                           <Row className='mt-1'>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -730,7 +730,7 @@ const GroupLessonView = ({ store }) => {
       <Fragment>
         {selectGroupUserRender()}
                           <Row className='mt-1'>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -899,7 +899,7 @@ const GroupLessonView = ({ store }) => {
       <Fragment>
         {selectGroupUserRender()}
                           <Row className='mt-1'>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -1118,7 +1118,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -1145,7 +1145,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -1169,7 +1169,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -1197,7 +1197,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -1221,7 +1221,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -1245,7 +1245,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -1269,7 +1269,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -1293,7 +1293,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -1344,7 +1344,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -1371,7 +1371,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -1401,7 +1401,7 @@ const GroupLessonView = ({ store }) => {
                           <Fragment>
                             {selectGroupUserRender()}
                           <Row className='mt-1'>
-                            {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                            {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -1431,7 +1431,7 @@ const GroupLessonView = ({ store }) => {
                       if (exercise.data.article.type === 'plain_text') {
                         return (
                           <Fragment>
-                            {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                            {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -1459,7 +1459,7 @@ const GroupLessonView = ({ store }) => {
                       if (exercise.data.article.type === 'custom_text') {
                         return (
                           <Fragment>
-                            {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                            {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -1499,7 +1499,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
@@ -1552,7 +1552,7 @@ const GroupLessonView = ({ store }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && (
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>

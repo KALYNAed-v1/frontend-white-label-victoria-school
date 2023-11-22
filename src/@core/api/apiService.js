@@ -92,6 +92,10 @@ export default class ApiService {
     return axios.put('/student/settings/password', { currentPassword, newPassword, newPasswordConfirm })
   }
 
+  studentGetFondyLink(amount) {
+    return axios.post('/student/settings/pay/fondy', { amount })
+  }
+
   studentNotificationsGet(params) {
     return axios.get('/student/notifications', { params })
   }

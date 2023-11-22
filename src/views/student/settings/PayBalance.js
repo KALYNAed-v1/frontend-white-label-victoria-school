@@ -6,7 +6,6 @@ import {
   Row,
   Col,
   Card,
-  Form,
   Label,
   Input,
   Button,
@@ -16,35 +15,42 @@ import {
   InputGroup
 } from 'reactstrap'
 
-// ** Third Party Components
-import { useForm, Controller } from 'react-hook-form'
+import toast from 'react-hot-toast'
 
-const PayBalance = () => {
+import useApi from '@src/api'
+
+const PayBalance = ({ store }) => {
+  const bankAccount = store.school.paymentGateways.find(pg => pg.paymentGateway.gateway === 'bank-account')
+  const fondy = store.school.paymentGateways.find(pg => pg.paymentGateway.gateway === 'fondy')
+
   // ** States
-  const [paymentMethod, setPaymentMethod] = useState('card')
+  const [paymentMethod, setPaymentMethod] = useState(fondy ? 'fondy' : 'bank-account')
+  const [amount, setAmount] = useState(1000)
+  const [loadingFondyLink, setLoadingFondyLink] = useState(false)
 
-  // ** Hooks
-  const {
-    control,
-    setError,
-    handleSubmit,
-    formState: {}
-  } = useForm({
-    defaultValues: {
-      amount: 1000.00,
-      iban: 'UA 44 899998 0314040698000022775',
-      receiver: 'ГУ Казначейства  у  Хмельницькій області',
-      paymentComment: 'Поповнення балансу користувача Bohdan Hluzdan (#3)'
-    }
-  })
+  const getFondyLink = () => {
+    setLoadingFondyLink(true)
 
-  const onSubmit = data => {
-    if (data.cardInput.length <= 0) {
-      setError('cardInput', {
-        type: 'manual',
-        message: 'Please Enter Valid Card Number'
+    useApi.studentGetFondyLink(amount)
+      .then((response) => {
+        if (response.data.success) {
+          setTimeout(() => {
+            window.location.href = response.data.data.url
+          }, 50)
+        } else {
+          toast.error(response.data.error || 'Щось пішло не так... Спробуйте ще раз.', {
+            duration: 5000
+          })
+        }
       })
-    }
+      .catch((e) => {
+        toast.error('Щось пішло не так... Спробуйте ще раз.', {
+          duration: 5000
+        })
+      })
+      .finally(() => {
+        setLoadingFondyLink(false)
+      })
   }
 
   return (
@@ -56,7 +62,7 @@ const PayBalance = () => {
         <CardBody className='my-1 py-25'>
           <Row className='gx-4'>
             <Col lg='6'>
-              <Row tag={Form} className='gx-2 gy-1' onSubmit={handleSubmit(onSubmit)}>
+              <Row className='gx-2 gy-1'>
                 <Col xs={12}>
                   <div className='form-check mb-1'>
                     <Input
@@ -64,8 +70,9 @@ const PayBalance = () => {
                       value='card'
                       id='card-radio'
                       name='payment-method-radio'
-                      checked={paymentMethod === 'card'}
-                      onChange={() => setPaymentMethod('card')}
+                      checked={paymentMethod === 'fondy'}
+                      disabled={!fondy}
+                      onChange={() => setPaymentMethod('fondy')}
                     />
                     <Label className='form-check-label' for='card-radio'>
                       Онлайн платіж
@@ -74,66 +81,73 @@ const PayBalance = () => {
                   <div className='form-check mb-1'>
                     <Input
                       type='radio'
-                      value='paypal'
-                      id='paypal-radio'
+                      value='bank-account'
+                      id='bank-account-radio'
                       name='payment-method-radio'
-                      checked={paymentMethod === 'paypal'}
-                      onChange={() => setPaymentMethod('paypal')}
+                      checked={paymentMethod === 'bank-account'}
+                      disabled={!bankAccount}
+                      onChange={() => setPaymentMethod('bank-account')}
                     />
-                    <Label className='form-check-label' for='paypal-radio'>
+                    <Label className='form-check-label' for='bank-account-radio'>
                       Платіж за реквізитами
                     </Label>
                   </div>
                 </Col>
-                {paymentMethod === 'card' && (
+
+                {paymentMethod === 'fondy' && (
                   <Fragment>
                     <Col xs={12}>
                       <Label className='form-label' for='credit-card'>
                         Введіть суму (грн.)
                       </Label>
                       <InputGroup>
-                        <Controller
-                          id='credit-card'
+                        <Input 
                           name='amount'
-                          control={control}
+                          id='amount'
                           placeholder='1000.00'
-                          render={({ field }) => (
-                            <Input
-                              {...field}
-                              type='number'
-                              defaultValue={'1000.00'}
-                            />
-                          )}
+                          type='number'
+                          defaultValue={amount}
+                          onChange={(e) => {
+                            setAmount(e.target.value)
+                          }}
                         />
                       </InputGroup>
                     </Col>
                     
                     <Col className='mt-2 pt-1' xs={12}>
-                      <Button type='submit' className='me-1' color='primary'>
+                      <Button type='submit' className='me-1' color='primary' onClick={getFondyLink} disabled={loadingFondyLink}>
                         Перейти до оплати
                       </Button>
                     </Col>
                   </Fragment>
                 )}
-                {paymentMethod === 'paypal' && (
+                {paymentMethod === 'bank-account' && (
                   <Fragment>
                     <Col xs={12}>
                       <Label className='form-label' for='credit-card'>
                         Розрахунковий рахунок
                       </Label>
                       <InputGroup>
-                        <Controller
-                          id='credit-card'
-                          name='iban'
-                          control={control}
-                          placeholder='1000.00'
-                          render={({ field }) => (
-                            <Input
-                              {...field}
-                              type='text'
-                              disabled
-                            />
-                          )}
+                        <Input 
+                          name='IBAN'
+                          id='IBAN'
+                          type='text'
+                          value={bankAccount.settings.IBAN}
+                          disabled={true}
+                        />
+                      </InputGroup>
+                    </Col>
+                    <Col xs={12}>
+                      <Label className='form-label' for='credit-card'>
+                        Код ЄДРПОУ
+                      </Label>
+                      <InputGroup>
+                        <Input 
+                          name='EDRPOU'
+                          id='EDRPOU'
+                          type='text'
+                          value={bankAccount.settings.EDRPOU}
+                          disabled={true}
                         />
                       </InputGroup>
                     </Col>
@@ -142,18 +156,12 @@ const PayBalance = () => {
                         Отримувач
                       </Label>
                       <InputGroup>
-                        <Controller
-                          id='credit-card'
-                          name='receiver'
-                          control={control}
-                          placeholder=''
-                          render={({ field }) => (
-                            <Input
-                              {...field}
-                              type='text'
-                              disabled
-                            />
-                          )}
+                        <Input 
+                          name='name'
+                          id='name'
+                          type='text'
+                          value={bankAccount.settings.name}
+                          disabled={true}
                         />
                       </InputGroup>
                     </Col>
@@ -163,29 +171,15 @@ const PayBalance = () => {
                         Призначення платежу
                       </Label>
                       <InputGroup>
-                        <Controller
-                          id='credit-card'
-                          name='paymentComment'
-                          control={control}
-                          placeholder=''
-                          render={({ field }) => (
-                            <Input
-                              {...field}
-                              type='text'
-                              disabled
-                            />
-                          )}
+                        <Input 
+                          name='name'
+                          id='name'
+                          type='textarea'
+                          value={`Поповнення балансу студента #${store.user.id} (${store.user.email})`}
+                          disabled={true}
                         />
                       </InputGroup>
                     </Col>
-                    
-                    {paymentMethod === 'card' && (
-                      <Col className='mt-2 pt-1' xs={12}>
-                        <Button type='submit' className='me-1' color='primary'>
-                          Перейти до оплати
-                        </Button>
-                      </Col>
-                    )}
                   </Fragment>
                 )}
               </Row>

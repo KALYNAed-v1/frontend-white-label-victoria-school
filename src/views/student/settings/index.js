@@ -22,7 +22,8 @@ import { useSelector } from 'react-redux'
 const AccountSettings = () => {
   // ** States
   const [activeTab, setActiveTab] = useState('1')
-  const user = useSelector(state => state.auth.user)
+  const store = useSelector(state => state.auth)
+  const { user } = store
 
   const toggleTab = tab => {
     setActiveTab(tab)
@@ -46,7 +47,7 @@ const AccountSettings = () => {
               <SecurityTabContent />
             </TabPane>
             <TabPane tabId='3'>
-              <BillingTabContent />
+              <BillingTabContent store={store} />
             </TabPane>
           </TabContent>
         </Col>
