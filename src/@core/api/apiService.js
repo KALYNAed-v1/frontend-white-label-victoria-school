@@ -96,6 +96,10 @@ export default class ApiService {
     return axios.post('/student/settings/pay/fondy', { amount })
   }
 
+  studentGetFondyOrderStatus(orderId) {
+    return axios.get(`/student/settings/pay/fondy/check/${orderId}`)
+  }
+
   studentNotificationsGet(params) {
     return axios.get('/student/notifications', { params })
   }
