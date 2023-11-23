@@ -420,6 +420,10 @@ export default class ApiService {
     return axios.post(`/schoolAdmin/students/${id}/setSchoolPlanPack`, { planPackId })
   }
 
+  schoolAdminStudentChargeOffSchoolPlan(id, planPackId, count) {
+    return axios.post(`/schoolAdmin/students/${id}/chargeOffSchoolPlanPack`, { planPackId, count })
+  }
+
   schoolAdminGetCourses(params) {
     return axios.get('/schoolAdmin/courses', { params })
   }

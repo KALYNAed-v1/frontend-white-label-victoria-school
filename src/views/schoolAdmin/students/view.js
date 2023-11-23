@@ -21,11 +21,13 @@ import useApi from '@src/api'
 // ** Styles
 import '@styles/react/apps/app-users.scss'
 import SetSchoolPlanModal from './setSchoolPlanModal'
+import ChargeOffSchoolPlanModal from './chargeOffSchoolPlanModal'
 
 const UserView = () => {
   // ** Store Vars
   const store = useSelector(state => state.schoolAdminStudents)
   const [isSetPlanModalOpened, setIsSetPlanModalOpened] = useState(false)
+  const [chargeOffPlan, setChargeOffPlan] = useState(null)
   const dispatch = useDispatch()
 
   // ** Hooks
@@ -95,6 +97,15 @@ const UserView = () => {
                   }}
                   style={{ marginBottom: '20px' }}
                 >Продовжити тариф</Button>
+
+                <Button
+                  color='primary'
+                  outline
+                  onClick={() => {
+                    setChargeOffPlan(plan.pack.id)
+                  }}
+                  style={{ marginBottom: '20px', marginLeft: '10px' }}
+                >Списати урок</Button>
               </Col>
             </Row>
           </CardBody>
@@ -129,6 +140,12 @@ const UserView = () => {
         show={isSetPlanModalOpened}
         closeModal={() => { setIsSetPlanModalOpened(false) }}
         studentId={store.selectedUser ? store.selectedUser.id : null }
+      />
+      <ChargeOffSchoolPlanModal
+        show={chargeOffPlan !== null}
+        closeModal={() => { setChargeOffPlan(null) }}
+        studentId={store.selectedUser ? store.selectedUser.id : null }
+        chargeOffPlan={chargeOffPlan}
       />
     </Fragment>
     
