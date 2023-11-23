@@ -59,6 +59,8 @@ const PersonalLessonView = ({ store, lessonId }) => {
   const [popperElement, setPopperElement] = useState(null);
   const [selectedMatchTheWord, setSelectedMatchTheWord] = useState(null)
   const [wordOrderSelections, setWordOrderSelections] = useState({})
+  const [translateOwnVariant, setTranslateOwnVariant] = useState('')
+  const [isAddingToVocabulary, setIsAddingToVocabulary] = useState(false)
   
 
   const popper = usePopper(rangeRect, popperElement);
@@ -69,6 +71,7 @@ const PersonalLessonView = ({ store, lessonId }) => {
   useEffect(() => {
     if (!popper.state && translationSelectedText) {
       setTranslationSelectedText(null)
+      setTranslateOwnVariant('')
     }
   }, [popper.state])
 
@@ -119,6 +122,35 @@ const PersonalLessonView = ({ store, lessonId }) => {
         setTranslationText(null)
       }
     }
+  }
+
+  const addWordToVocabulary = () => {
+    setIsAddingToVocabulary(true)
+    console.log({
+      phrase: translationSelectedText,
+      translation: translationText,
+      customTranslation: translateOwnVariant
+    })
+
+    useApi.studentVocabularyCreate({
+      phrase: translationSelectedText,
+      translation: translationText,
+      customTranslation: translateOwnVariant
+    })
+      .then((res) => {
+        setIsAddingToVocabulary(false)
+        toast.success('Успішно додано до словника.', {
+          duration: 5000
+        })
+      })
+      .catch(e => {
+        console.log(e)
+        setIsAddingToVocabulary(false)
+        toast.error('Сталась помилка. Спробуйте ще раз.', {
+          duration: 5000
+        })
+      })
+      
   }
 
   useEffect(() => {
@@ -1258,7 +1290,7 @@ const PersonalLessonView = ({ store, lessonId }) => {
               <Card className='invoice-preview-card' >
               {
                     isTranslateModalOpened && (
-                      <div id="translate-popover-el" ref={setPopperElement} style={{...popper.styles.popper, zIndex: 1000}} {...popper.attributes.popper}>
+                      <div id="translate-popover-el" ref={setPopperElement} style={{...popper.styles.popper, zIndex: 1000, width: '300px'}} {...popper.attributes.popper}>
                         <Card style={{border: '1px'}}>
                           { isTranslationLoading ? (
                             <CardBody>
@@ -1278,17 +1310,36 @@ const PersonalLessonView = ({ store, lessonId }) => {
                                           initAudio(translationSelectedText)
                                         }}>
                                       <span class="avatar-content">
-                                        
-                                          <Play size={14} />
-                                        
-                                        
+                                        <Play size={14} />
                                       </span>
                                     </div>
                                     <div>
                                       <h6 class="mb-0">{selectionTranslate.toString()}</h6>
                                       <small>{translationText}</small>
                                     </div>
+                                    
                                   </div>
+                                  <Col sm='12' className='mt-1'>
+                                    <Label>
+                                      Свій варіант:
+                                    </Label>
+                                    <Input
+                                      name='ownVariant'
+                                      type='text'
+                                      value={translateOwnVariant}
+                                      defaultValue={''}
+                                      onChange={(e) => {
+                                        setTranslateOwnVariant(e.target.value)
+                                      }}
+                                    />
+                                      <Button
+                                        className='mt-1'
+                                        onClick={addWordToVocabulary}
+                                        disabled={isAddingToVocabulary}
+                                      >
+                                        Додати в словник
+                                      </Button>
+                                    </Col>
                                 
                                 </CardBody>
                               )}

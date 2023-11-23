@@ -1973,7 +1973,7 @@ const CourseLessonView = () => {
                       outline
                       onClick={() => {
                         setSelectedPosition(0)
-                        setShowCreateExerciseModal(true)
+                        dispatch(openCreateModal())
                       }}
                     >
                       Додати вправу
