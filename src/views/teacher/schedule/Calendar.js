@@ -47,12 +47,24 @@ const Calendar = props => {
     locales: allLocales,
     locale: 'uk', // the initial locale
     events: store.data.length ? store.data.map(ev => {
+      let name = 'Unknown'
+
+      if (ev) {
+        if (ev.class && ev.class.type === 'personal' && ev.class.student) {
+          if (ev.class.student.firstName || ev.class.student.lastName) {
+            name = `${ev.class.student.firstName} ${ev.class.student.lastName}`
+          }
+        } else if (ev.class && ev.class.type === 'group' && ev.class.group) {
+          name = ev.class.group.name
+        }
+      }
+
       return {
         lessonId: ev.id,
         start: ev.startAt,
         status: ev.status,
         end: ev.endAt,
-        title: ev.class.type === 'personal' ? `${ev.class.student.firstName} ${ev.class.student.lastName}` : ev.class.group.name
+        title: name
         //display: 'background'
       }
     }) : [],

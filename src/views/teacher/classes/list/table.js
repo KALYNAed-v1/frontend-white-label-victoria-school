@@ -22,7 +22,7 @@ const Table = ({ store }) => {
 
   const renderLogo = row => {
     if (row.type === 'personal') {
-      if (row.student.avatar) {
+      if (row.student && row.student.avatar) {
         return (
           <Avatar
             className='me-1'
@@ -31,12 +31,13 @@ const Table = ({ store }) => {
           />
         )
       } else {
+        const name = row.student && (row.student.firstName || row.student.lastName) ? `${row.student.firstName} ${row.student.lastName}` : 'Unknown'
         return (
           <Avatar
             initials
             className='me-1'
             color={row.avatarColor || 'light-primary'}
-            content={`${row.student.firstName} ${row.student.lastName}`}
+            content={name}
           />
         )
       }
@@ -92,7 +93,7 @@ const Table = ({ store }) => {
         <div className='d-flex justify-content-left align-items-center'>
           <div className='d-flex flex-column'>
             {row.type === 'personal' ? 
-              (<span className='fw-bolder'>{row.student.firstName} {row.student.firstName}</span>):
+              (<span className='fw-bolder'>{row.student ? `${row.student.firstName} ${row.student.firstName}` : 'Unknown' }</span>):
               (<span className='fw-bolder'>{row.group.name}</span>)
             }
           </div>
