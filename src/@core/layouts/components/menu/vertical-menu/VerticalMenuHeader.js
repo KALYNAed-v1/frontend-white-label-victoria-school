@@ -51,7 +51,7 @@ const VerticalMenuHeader = props => {
       <ul className='nav navbar-nav flex-row'>
         <li className='nav-item me-auto'>
           <NavLink to={'/'} className='navbar-brand'>
-            Kalyna
+            KALYNA education
           </NavLink>
         </li>
         <li className='nav-item nav-toggle'>
