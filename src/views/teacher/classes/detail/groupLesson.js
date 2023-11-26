@@ -780,6 +780,8 @@ const GroupLessonView = ({ store }) => {
                     }
                   }
 
+                  console.log(answers)
+
                   if (lastAnswerValue) {
                     if (lastAnswerValue.position === lastAnswerValue.answer) {
                       borderColor = 'green !important;'

@@ -66,13 +66,47 @@ export const teacherClassSlice = createSlice({
       state.isEndGroupLessonModalOpened = action.payload
     },
     addAnswer(state, action) {
-      if (!action.payload.isMultipleAnswers) {
-        state.userAnswers[action.payload.exerciseId] = action.payload.answer
-      } else {
-        if (state.userAnswers[action.payload.exerciseId]) {
-          state.userAnswers[action.payload.exerciseId].push(action.payload.answer)
+      // Group
+      if (state.class.type === 'group') {
+        // Selected user
+        if (parseInt(action.payload.userId) === parseInt(state.selectedGroupUser)) {
+          if (!action.payload.isMultipleAnswers) {
+            state.userAnswers[action.payload.exerciseId] = action.payload.answer
+          } else {
+            if (state.userAnswers[action.payload.exerciseId]) {
+              state.userAnswers[action.payload.exerciseId].push(action.payload.answer)
+            } else {
+              state.userAnswers[action.payload.exerciseId] = [action.payload.answer]
+            }
+          }
+        }
+
+        // Add to all answers
+        if (!state.allAnswers[action.payload.userId]) {
+          state.allAnswers[action.payload.userId] = {}
+        }
+
+        if (!action.payload.isMultipleAnswers) {
+          state.allAnswers[action.payload.userId][action.payload.exerciseId] = action.payload.answer
         } else {
-          state.userAnswers[action.payload.exerciseId] = [action.payload.answer]
+          if (state.allAnswers[action.payload.userId][action.payload.exerciseId]) {
+            state.allAnswers[action.payload.userId][action.payload.exerciseId].push(action.payload.answer)
+          } else {
+            state.allAnswers[action.payload.userId][action.payload.exerciseId] = [action.payload.answer]
+          }
+        }
+      }
+
+      // Personal
+      if (state.class.type === 'personal') {
+        if (!action.payload.isMultipleAnswers) {
+          state.userAnswers[action.payload.exerciseId] = action.payload.answer
+        } else {
+          if (state.userAnswers[action.payload.exerciseId]) {
+            state.userAnswers[action.payload.exerciseId].push(action.payload.answer)
+          } else {
+            state.userAnswers[action.payload.exerciseId] = [action.payload.answer]
+          }
         }
       }
     }
@@ -91,6 +125,7 @@ export const teacherClassSlice = createSlice({
         if (action.payload.data.class.group && action.payload.data.class.group.groupUsers && action.payload.data.class.group.groupUsers.length > 0) {
           state.userAnswers = action.payload.data.answers[action.payload.data.class.group.groupUsers[0].userId]
           state.selectedGroupUser = action.payload.data.class.group.groupUsers[0].userId
+          state.allAnswers = action.payload.data.answers
         }
       }
 
