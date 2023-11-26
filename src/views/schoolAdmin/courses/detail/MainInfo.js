@@ -18,7 +18,7 @@ import '@styles/react/libs/react-select/_react-select.scss'
 import { updateCourse } from './store'
 import EditCourseCropModal from './EditCourseCropModal'
 
-const statusOptions = [{ value: 'en', label: 'English' }]
+const statusOptions = [{ value: 'en', label: 'English' }, { value: 'pl', label: 'Polish' }]
 
 const MainInfoTabs = ({ data }) => {
   const dispatch = useDispatch()
