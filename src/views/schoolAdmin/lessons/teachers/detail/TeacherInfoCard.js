@@ -47,11 +47,6 @@ const TeacherInfoCard = ({ teacher }) => {
               <div className='d-flex flex-column align-items-center text-center'>
                 <div className='user-info'>
                   <h4>{teacher !== null ? `${teacher.firstName} ${teacher.lastName}` : 'N/A'}</h4>
-                  {teacher !== null ? (
-                    <Badge color={'light-info'} className='text-capitalize'>
-                      {'Some text'}
-                    </Badge>
-                  ) : null}
                 </div>
               </div>
             </div>

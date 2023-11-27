@@ -76,23 +76,44 @@ const StudentsClasses = ({ studentId }) => {
   }
 
   const renderTeacherAvatar = (teacher) => {
-    if (teacher && teacher.avatar) {
-      return (
-        <img
-          height='38'
-          width='38'
-          alt='user-avatar'
-          src={teacher.avatar.originalUrl}
-          className='img-fluid rounded me-1'
-        />
-      )
+    if (teacher) {
+      if (teacher && teacher.avatar) {
+        return (
+          <img
+            height='38'
+            width='38'
+            alt='user-avatar'
+            src={teacher.avatar.originalUrl}
+            className='img-fluid rounded me-1'
+          />
+        )
+      } else {
+        return (
+          <Avatar
+            initials
+            color={'light-primary'}
+            className='rounded me-1'
+            content={`${teacher.firstName} ${teacher.lastName}`}
+            contentStyles={{
+              borderRadius: 0,
+              fontSize: 'calc(18px)',
+              width: '100%',
+              height: '100%'
+            }}
+            style={{
+              height: '38px',
+              width: '38px'
+            }}
+          />
+        )
+      }
     } else {
       return (
         <Avatar
           initials
           color={'light-primary'}
           className='rounded me-1'
-          content={`${teacher.firstName} ${teacher.lastName}`}
+          content={`Не назначений`}
           contentStyles={{
             borderRadius: 0,
             fontSize: 'calc(18px)',
@@ -106,6 +127,7 @@ const StudentsClasses = ({ studentId }) => {
         />
       )
     }
+    
   }
 
   const renderTeacher = (schoolClass) => {
