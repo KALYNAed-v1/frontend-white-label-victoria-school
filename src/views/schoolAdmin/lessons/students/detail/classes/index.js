@@ -119,8 +119,8 @@ const StudentsClasses = ({ studentId }) => {
               </div>
               <div className='d-flex align-item-center justify-content-between flex-grow-1'>
                 <div className='me-1'>
-                  <p className='fw-bolder mb-0'>{schoolClass.teacher.firstName} {schoolClass.teacher.lastName}</p>
-                  <span>{schoolClass.teacher.email}</span>
+                  <p className='fw-bolder mb-0'>{`${schoolClass.teacher ? schoolClass.teacher.firstName + ' ' + schoolClass.teacher.lastName : '(Відсутній)'}`}</p>
+                  <span>{schoolClass.teacher ? schoolClass.teacher.email : 'N/A'}</span>
                 </div>
                 <div className='mt-50 mt-sm-0'>
                   {
