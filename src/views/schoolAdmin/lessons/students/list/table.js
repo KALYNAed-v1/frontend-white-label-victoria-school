@@ -11,6 +11,8 @@ import ReactPaginate from 'react-paginate'
 const Table = ({ store }) => {
   const dispatch = useDispatch()
 
+  console.log(store)
+
   const progressComponent = () => {
     return (
       <div className='mb-5'>
@@ -85,7 +87,7 @@ const Table = ({ store }) => {
         forcePage={store.params.currentPage !== 0 ? store.params.currentPage - 1 : 0}
         onPageChange={page => {
           dispatch(changeParams({
-            currentPage: page
+            currentPage: page.selected + 1
           }))
           dispatch(getLessonsStudents())
         }}
