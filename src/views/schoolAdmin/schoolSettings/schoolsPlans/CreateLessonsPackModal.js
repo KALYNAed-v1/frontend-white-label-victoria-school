@@ -16,6 +16,7 @@ import { useForm, Controller } from 'react-hook-form'
 
 const CreateLessonsPackModal = (props) => {
   const show = props.show || false
+  console.log(props)
 
   const {
     control,

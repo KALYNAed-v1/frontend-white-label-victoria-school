@@ -44,7 +44,7 @@ const AnalyticsUsersActivity = () => {
           <StatsHorizontalUsersActivity isLoading={store.isLoading} icon={<UserX size={21} />} color='danger' stats={studentsNotActive.toString()} statTitle='Не активні студенти' />
         </Col>
         <Col lg='3' sm='6'>
-          <StatsHorizontalUsersActivity isLoading={store.isLoading} icon={<User size={21} />} color='success' stats={teachersActive.toString()} statTitle='Активні вичителі' />
+          <StatsHorizontalUsersActivity isLoading={store.isLoading} icon={<User size={21} />} color='success' stats={teachersActive.toString()} statTitle='Активні вчителі' />
         </Col>
         <Col lg='3' sm='6'>
           <StatsHorizontalUsersActivity isLoading={store.isLoading} icon={<UserX size={21} />} color='danger' stats={teachersNotActive.toString()} statTitle='Не активні вчителі' />
