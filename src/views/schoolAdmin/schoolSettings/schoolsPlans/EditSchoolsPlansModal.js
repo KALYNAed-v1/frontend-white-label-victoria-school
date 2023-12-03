@@ -99,16 +99,19 @@ const EditSchoolsPlansModal = (props) => {
   // }
 
   const addPack = (durationIndex, count, amount, expire) => {
+    const newDurations = durations.map((duration, di) => {
+      const newDuration = JSON.parse(JSON.stringify(duration))
+
+      if (di === durationIndex) {
+        newDuration.packs.push({
+          count, amount, expire
+        })
+      }
+      
+      return newDuration
+    })
     setDurations([
-      ...durations.map((duration, di) => {
-        if (di === durationIndex) {
-          duration.packs.push({
-            count, amount, expire
-          })
-        }
-        
-        return duration
-      })
+      ...newDurations
     ])
   }
 
