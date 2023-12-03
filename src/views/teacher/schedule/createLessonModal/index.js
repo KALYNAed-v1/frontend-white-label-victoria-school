@@ -120,30 +120,56 @@ const CreateLessonModal = (props) => {
 
   const UserComponent = ({ data, ...props }) => {
     if (data.type === 'personal') {
-      return (
-        <components.Option {...props}>
-          <div className='d-flex flex-wrap align-items-center'>
-            { data.student.avatar ? 
-              (<Avatar className='my-0 me-1' size='sm' img={data.student.avatar.originalUrl} />) :
-              (<Avatar className='my-0 me-1' size='sm' initials content={`${data.student.firstName} ${data.student.lastName}`} />)
-            }
-            <div>{`${data.student.firstName} ${data.student.lastName} (студент)`}</div>
-          </div>
-        </components.Option>
-      )
+      if (data.student) {
+        return (
+          <components.Option {...props}>
+            <div className='d-flex flex-wrap align-items-center'>
+              { data.student.avatar ? 
+                (<Avatar className='my-0 me-1' size='sm' img={data.student.avatar.originalUrl} />) :
+                (<Avatar className='my-0 me-1' size='sm' initials content={`${data.student.firstName} ${data.student.lastName}`} />)
+              }
+              <div>{`${data.student.firstName} ${data.student.lastName} (студент)`}</div>
+            </div>
+          </components.Option>
+        )
+      } else {
+        return (
+          <components.Option {...props}>
+            <div className='d-flex flex-wrap align-items-center'>
+              <Avatar className='my-0 me-1' size='sm' initials content={`Видаленно`} />
+              <div>{`Видаленно (студент)`}</div>
+            </div>
+          </components.Option>
+        )
+      }
     }
 
-    return (
-      <components.Option {...props}>
-        <div className='d-flex flex-wrap align-items-center'>
-          { data.group.logo ? 
-            (<Avatar className='my-0 me-1' size='sm' img={data.group.logo.originalUrl} />) :
-            (<Avatar className='my-0 me-1' size='sm' initials content={`${data.group.name}`} />)
-          }
-          <div>{`${data.group.name} (група)`}</div>
-        </div>
-      </components.Option>
-    )
+    if (data.type === 'group') {
+      if (data.group) {
+        return (
+          <components.Option {...props}>
+            <div className='d-flex flex-wrap align-items-center'>
+              { data.group.logo ? 
+                (<Avatar className='my-0 me-1' size='sm' img={data.group.logo.originalUrl} />) :
+                (<Avatar className='my-0 me-1' size='sm' initials content={`${data.group.name}`} />)
+              }
+              <div>{`${data.group.name} (група)`}</div>
+            </div>
+          </components.Option>
+        )
+      } else {
+        return (
+          <components.Option {...props}>
+            <div className='d-flex flex-wrap align-items-center'>
+              <Avatar className='my-0 me-1' size='sm' initials content={`Видаленно`} />
+              <div>{`Видаленно (група)`}</div>
+            </div>
+          </components.Option>
+        )
+      }
+    }
+
+    return null
   }
 
   const renderModalBody = () => {
