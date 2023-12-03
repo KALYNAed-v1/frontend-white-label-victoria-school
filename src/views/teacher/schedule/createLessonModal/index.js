@@ -88,7 +88,7 @@ const CreateLessonModal = (props) => {
             item.label = `${ item.student.firstName } ${ item.student.lastName } (студент)`
           } else {
             item.value = item.id
-            item.label = `${ item.group.name } (група)`
+            item.label = `${ item.group ? item.group.name : 'Без назви' } (група)`
           }
           
           return item;
