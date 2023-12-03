@@ -93,7 +93,7 @@ const Table = ({ store }) => {
         <div className='d-flex justify-content-left align-items-center'>
           <div className='d-flex flex-column'>
             {row.type === 'personal' ? 
-              (<span className='fw-bolder'>{row.student ? `${row.student.firstName} ${row.student.firstName}` : 'Unknown' }</span>):
+              (<span className='fw-bolder'>{row.student ? `${row.student.firstName} ${row.student.lastName}` : 'Unknown' }</span>):
               (<span className='fw-bolder'>{row.group.name}</span>)
             }
           </div>
