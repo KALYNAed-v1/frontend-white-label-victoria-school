@@ -8,7 +8,7 @@ import useApi from '@src/api'
 
 // ** Third Party Components
 import toast from 'react-hot-toast'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useForm, Controller } from 'react-hook-form'
 // import { Facebook, Twitter, Mail, GitHub, HelpCircle, Coffee, X } from 'react-feather'
 
@@ -40,6 +40,7 @@ const Login = () => {
   const { skin } = useSkin()
   const dispatch = useDispatch()
   const navigate = useNavigate()
+  const user = useSelector(state => state.auth.user)
 
   const {
     control,
@@ -80,6 +81,11 @@ const Login = () => {
         }
       }
     }
+  }
+
+  if (user) {
+    navigate('/')
+    return null
   }
 
   return (
