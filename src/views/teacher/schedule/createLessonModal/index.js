@@ -136,8 +136,8 @@ const CreateLessonModal = (props) => {
         return (
           <components.Option {...props}>
             <div className='d-flex flex-wrap align-items-center'>
-              <Avatar className='my-0 me-1' size='sm' initials content={`Видаленно`} />
-              <div>{`Видаленно (студент)`}</div>
+              <Avatar className='my-0 me-1' size='sm' initials content={`Видалено`} />
+              <div>{`Видалено (студент)`}</div>
             </div>
           </components.Option>
         )
@@ -161,8 +161,8 @@ const CreateLessonModal = (props) => {
         return (
           <components.Option {...props}>
             <div className='d-flex flex-wrap align-items-center'>
-              <Avatar className='my-0 me-1' size='sm' initials content={`Видаленно`} />
-              <div>{`Видаленно (група)`}</div>
+              <Avatar className='my-0 me-1' size='sm' initials content={`Видалено`} />
+              <div>{`Видалено (група)`}</div>
             </div>
           </components.Option>
         )
