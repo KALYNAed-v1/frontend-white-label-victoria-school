@@ -24,40 +24,62 @@ const Table = ({ store }) => {
 
   const renderLogo = row => {
     if (row.type === 'personal') {
-      if (row.teacher.avatar) {
-        return (
-          <Avatar
-            className='me-1'
-            color={'light-primary'}
-            img={row.teacher.avatar.originalUrl}
-          />
-        )
+      if (row.teacher) {
+        if (row.teacher.avatar) {
+          return (
+            <Avatar
+              className='me-1'
+              color={'light-primary'}
+              img={row.teacher.avatar.originalUrl}
+            />
+          )
+        } else {
+          return (
+            <Avatar
+              initials
+              className='me-1'
+              color={row.avatarColor || 'light-primary'}
+              content={`${row.teacher.firstName || ''} ${row.teacher.lastName || ''}`}
+            />
+          )
+        }
       } else {
         return (
           <Avatar
             initials
             className='me-1'
             color={row.avatarColor || 'light-primary'}
-            content={`${row.teacher.firstName || ''} ${row.teacher.lastName || ''}`}
+            content={`Unknown`}
           />
         )
       }
     } else {
-      if (row.group.logo) {
-        return (
-          <Avatar
-            className='me-1'
-            color={'light-primary'}
-            img={row.group.logo.originalUrl}
-          />
-        )
+      if (row.group) {
+        if (row.group.logo) {
+          return (
+            <Avatar
+              className='me-1'
+              color={'light-primary'}
+              img={row.group.logo.originalUrl}
+            />
+          )
+        } else {
+          return (
+            <Avatar
+              initials
+              className='me-1'
+              color={row.avatarColor || 'light-primary'}
+              content={row.group.name}
+            />
+          )
+        }
       } else {
         return (
           <Avatar
             initials
             className='me-1'
             color={row.avatarColor || 'light-primary'}
-            content={`${row.group.name || ''}`}
+            content={'Без назви'}
           />
         )
       }
