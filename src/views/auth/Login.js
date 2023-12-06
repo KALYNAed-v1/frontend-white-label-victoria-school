@@ -30,6 +30,7 @@ import { Row, Col, Form, Input, Label, Button, CardText, CardTitle } from 'react
 
 // ** Styles
 import '@styles/react/pages/page-authentication.scss'
+import { useEffect } from 'react'
 
 const defaultValues = {
   password: '',
@@ -83,10 +84,13 @@ const Login = () => {
     }
   }
 
-  if (user) {
-    navigate('/')
-    return null
-  }
+  useEffect(() => {
+    if (user) {
+      setTimeout(() => {
+        navigate('/')
+      }, 100)
+    }
+  }, [user])
 
   return (
     <div className='auth-wrapper auth-cover'>

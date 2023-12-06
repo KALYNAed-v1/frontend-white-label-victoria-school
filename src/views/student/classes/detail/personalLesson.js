@@ -721,7 +721,8 @@ const PersonalLessonView = ({ store, lessonId }) => {
                           width: 100,
                           display: 'inline-block',
                           marginLeft: 8,
-                          marginRight: 8
+                          marginRight: 8,
+                          //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
                         }}
                         id={randKey}
                         onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
