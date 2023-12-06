@@ -62,8 +62,8 @@ export const authSlice = createSlice({
       }
     },
     handleLogout: state => {
-      state.user = {}
-      state.school = {}
+      state.user = null
+      state.school = null
 
       localStorage.removeItem('userData')
       localStorage.removeItem('schoolData')
