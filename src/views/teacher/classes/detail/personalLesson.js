@@ -17,6 +17,7 @@ import ReactPlayer from 'react-player'
 import AudioPlayer from 'react-h5-audio-player'
 
 import { selectThemeColors } from '@utils'
+import CardAction from '@components/card-actions'
 
 // ** Reactstrap Imports
 import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, UncontrolledPopover, PopoverHeader, PopoverBody, CardHeader } from 'reactstrap'
@@ -1530,6 +1531,19 @@ const PersonalLessonView = ({ store }) => {
             </Card>
             
           </Fragment>
+          {store.class.type === 'personal' && store.class.student && store.class.student.notes && store.class.student.notes !== '' && (
+            <Fragment>
+              <CardAction title={'Коментар'} actions='collapse'>
+                <Card className='invoice-action-wrapper'>
+                  <CardBody>
+                    {store.class.student.notes}
+                  </CardBody>
+                </Card>
+              </CardAction>
+            
+            
+          </Fragment>
+          )}
           </Col>
         </Row>
       </div>
