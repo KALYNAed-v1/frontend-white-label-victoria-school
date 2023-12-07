@@ -25,7 +25,7 @@ const HorizontalNavMenuItems = props => {
       return canViewMenuGroup(item) && <TagName item={item} index={index} key={item.id} {...props} />
     }
 
-    const userCanView = user && (!item.permission || user.permissions.find(p => p.permission.key === item.permission))
+    const userCanView = user && (!item.permission || (user.permissions && user.permissions.find(p => p.permission.key === item.permission)))
 
     return canViewMenuItem(item) && userCanView && <TagName item={item} index={index} key={item.id} {...props} />
   })
