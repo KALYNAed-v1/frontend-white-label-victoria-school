@@ -7,15 +7,18 @@ const SchoolAdminCoursesLessonDetail = lazy(() => import('../../../views/schoolA
 const CoursesRoutes = [
   {
     path: '/courses',
-    element: <SchoolAdminCourses />
+    element: <SchoolAdminCourses />,
+    permission: 'schoolAdmin:courses'
   },
   {
     path: '/courses/:id',
-    element: <SchoolAdminCoursesDetail />
+    element: <SchoolAdminCoursesDetail />,
+    permission: 'schoolAdmin:courses'
   },
   {
     path: '/courses/:courseId/lessons/:id',
-    element: <SchoolAdminCoursesLessonDetail />
+    element: <SchoolAdminCoursesLessonDetail />,
+    permission: 'schoolAdmin:courses'
   }
 ]
 

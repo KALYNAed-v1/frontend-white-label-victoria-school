@@ -23,7 +23,9 @@ const CourseView = () => {
     setActiveTab(tab)
   }
   // ** Store Vars
-  const store = useSelector(state => state.teacherCoursesDetail)
+  //const store = useSelector(state => state.schoolAdminCoursesDetail)
+  const selectedCourse = useSelector(state => state.teacherCoursesDetail.selectedCourse)
+  const selectedCourseId = useSelector(state => state.teacherCoursesDetail.selectedCourseId)
   const dispatch = useDispatch()
 
   // ** Hooks
@@ -42,18 +44,18 @@ const CourseView = () => {
   //   }
   // }
 
-  return store.selectedCourse !== null && store.selectedCourse !== undefined ? (
-    <div className='app-user-view'>
+  return selectedCourse !== null && selectedCourse !== undefined ? (
+    <div className='app-user-view' key={selectedCourseId}>
       <Row>
         <Col xs={12}>
           <Tabs className='mb-2' activeTab={activeTab} toggleTab={toggleTab} />
 
           <TabContent activeTab={activeTab}>
             <TabPane tabId='1'>
-              <MainInfo data={store.selectedCourse} />
+              <LessonsTabs data={selectedCourse} />
             </TabPane>
             <TabPane tabId='2'>
-              <LessonsTabs data={store.selectedCourse} />
+              <MainInfo data={selectedCourse} />
             </TabPane>
           </TabContent>
         </Col>

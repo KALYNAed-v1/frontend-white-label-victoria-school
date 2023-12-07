@@ -2,7 +2,7 @@
 import { useState, Fragment } from 'react'
 import { useNavigate } from 'react-router-dom'
 // ** Reactstrap Imports
-import { Row, Col, Card, Form, CardBody, Button, Badge, Modal, Input, Label, ModalBody, ModalHeader } from 'reactstrap'
+import { Row, Col, Card, Form, CardBody, Button, Badge, Modal, Input, Label, ModalBody, ModalHeader, ListGroup, ListGroupItem } from 'reactstrap'
 
 // ** Third Party Components
 import Swal from 'sweetalert2'
@@ -46,11 +46,20 @@ const statusOptions = [
 
 const MySwal = withReactContent(Swal)
 
-const UserInfoCard = ({ selectedUser }) => {
+const UserInfoCard = ({ selectedUser, permissions }) => {
   // ** State
   const [show, setShow] = useState(false)
   const dispatch = useDispatch()
   const navigate = useNavigate()
+
+  const [userPermissions, setUserPermissions] = useState(permissions.map((p) => {
+    const userPermission = selectedUser.permissions.find(up => up.permission.id === p.id)
+
+    return {
+      key: p.key,
+      value: !!userPermission
+    }
+  }))
 
   // ** Hook
   const {
@@ -105,6 +114,8 @@ const UserInfoCard = ({ selectedUser }) => {
 
   const onSubmit = data => {
     if (Object.values(data).every(field => field.length > 0)) {
+      data.permissions = userPermissions
+
       useApi
         .schoolAdminUpdateAdmin(selectedUser.id, data)
         .then(() => {
@@ -309,6 +320,46 @@ const UserInfoCard = ({ selectedUser }) => {
                   )}
                 />
               </Col>
+              {permissions && permissions.length > 0 && (
+                <Col xs={12}>
+                  <Label className='form-label' for='balance'>
+                    Права доступу
+                  </Label>
+                  <ListGroup flush>
+                    {permissions.map((permission) => (
+                      <ListGroupItem className='d-flex'>
+                        <div className='form-check form-switch'>
+                        <Input
+                          type='switch' 
+                          defaultChecked={selectedUser.permissions.find(p => p.id === permission.id)}
+                          id={`switch-permission=${permission.key}`}
+                          name={`permissions[${permission.key}]`}
+                          checked={userPermissions.find(up => up.key === permission.key).value}
+                          onChange={(e) => {
+                            setUserPermissions(
+                              userPermissions.map((up) => {
+                                if (up.key === permission.key) {
+                                  return {
+                                    key: permission.key,
+                                    value: e.target.checked
+                                  }
+                                }
+
+                                return up
+                              })
+                            )
+                          }}
+                        />
+                          <Label for={`switch-permission=${permission.key}`} className='form-check-label'>
+                            {permission.name.uk}
+                          </Label>
+                        </div>
+                        </ListGroupItem>
+                    ))}
+                  </ListGroup>
+                </Col>
+              )}
+              
               <Col xs={12} className='text-center mt-2 pt-50'>
                 <Button type='submit' className='me-1' color='primary'>
                   Зберегти

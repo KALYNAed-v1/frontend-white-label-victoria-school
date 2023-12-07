@@ -1,3 +1,5 @@
+import { useSelector } from 'react-redux'
+
 // ** Menu Components Imports
 import HorizontalNavMenuLink from './HorizontalNavMenuLink'
 import HorizontalNavMenuGroup from './HorizontalNavMenuGroup'
@@ -8,6 +10,8 @@ import {
 } from '@layouts/utils'
 
 const HorizontalNavMenuItems = props => {
+  const user = useSelector(state => state.auth.user)
+
   // ** Components Object
   const Components = {
     HorizontalNavMenuGroup,
@@ -20,7 +24,10 @@ const HorizontalNavMenuItems = props => {
     if (item.children) {
       return canViewMenuGroup(item) && <TagName item={item} index={index} key={item.id} {...props} />
     }
-    return canViewMenuItem(item) && <TagName item={item} index={index} key={item.id} {...props} />
+
+    const userCanView = user && (!item.permission || user.permissions.find(p => p.permission.key === item.permission))
+
+    return canViewMenuItem(item) && userCanView && <TagName item={item} index={index} key={item.id} {...props} />
   })
 
   return RenderNavItems

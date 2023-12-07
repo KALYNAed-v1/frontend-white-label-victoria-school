@@ -5,6 +5,7 @@ export default [
     id: 'courses',
     title: 'Матеріали',
     icon: <FileText size={20} />,
-    navLink: '/courses'
+    navLink: '/courses',
+    permission: 'schoolAdmin:courses'
   }
 ]

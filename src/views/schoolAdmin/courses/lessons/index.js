@@ -3,7 +3,7 @@ import React, { Fragment, useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import * as uuid from 'uuid'
 import toast from 'react-hot-toast'
-import LineTo, { SteppedLineTo } from 'react-lineto';
+import LineTo from 'react-lineto';
 import parse from 'html-react-parser'
 
 // ** Store & Actions
@@ -513,7 +513,7 @@ const CourseLessonView = () => {
                         </CardBody>
                       </Card>
                     </Col>
-                    <LineTo fromAnchor="right" delay="0"
+                    <LineTo fromAnchor="right" delay={100}
                     borderColor='#28c76f'
                         toAnchor="left"
                         block="true"
@@ -1123,7 +1123,7 @@ const CourseLessonView = () => {
                             )} />
                           </span>
                           <Row>
-                            <iframe src={exercise.data.wordwall_integration.url} width={'100%'} height="480" frameborder="0" allowfullscreen></iframe>
+                            <iframe src={exercise.data.wordwall_integration.url} width={'100%'} height="480" frameBorder="0" allowfullscreen></iframe>
                             
                             <div className='divider'>
                               <div className='divider-text'>
@@ -1179,7 +1179,7 @@ const CourseLessonView = () => {
                             )} />
                           </span>
                           <Row>
-                            <iframe src={exercise.data.quizlet_integration.url} width={'100%'} height="500" frameborder="0" allowfullscreen></iframe>
+                            <iframe src={exercise.data.quizlet_integration.url} width={'100%'} height="500" frameBorder="0" allowfullscreen></iframe>
                             
                             <div className='divider'>
                               <div className='divider-text'>

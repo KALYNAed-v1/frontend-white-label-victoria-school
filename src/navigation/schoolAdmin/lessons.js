@@ -5,6 +5,7 @@ export default [
     id: 'lessons',
     title: 'Уроки',
     icon: <BookOpen size={20} />,
-    navLink: '/lessons/students'
+    navLink: '/lessons/students',
+    permission: 'schoolAdmin:lessons'
   }
 ]

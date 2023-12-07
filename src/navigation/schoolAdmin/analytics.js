@@ -5,6 +5,7 @@ export default [
     id: 'analytics',
     title: 'Аналітика',
     icon: <PieChart size={20} />,
-    navLink: '/analytics'
+    navLink: '/analytics',
+    permission: 'schoolAdmin:analytics'
   }
 ]

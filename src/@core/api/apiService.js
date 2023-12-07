@@ -432,6 +432,14 @@ export default class ApiService {
     return axios.get(`/schoolAdmin/courses/${id}`)
   }
 
+  teacherGetCourses(params) {
+    return axios.get('/teacher/courses', { params })
+  }
+
+  teacherGetCourse(id) {
+    return axios.get(`/teacher/courses/${id}`)
+  }
+
   schoolAdminCreateCourse(params) {
     return axios.post('/schoolAdmin/courses', params)
   }
@@ -474,6 +482,10 @@ export default class ApiService {
 
   schoolAdminGetCourseLesson(courseId, courseLessonId) {
     return axios.get(`/schoolAdmin/courses/${courseId}/lessons/${courseLessonId}`)
+  }
+
+  teacherGetCourseLesson(courseId, courseLessonId) {
+    return axios.get(`/teacher/courses/${courseId}/lessons/${courseLessonId}`)
   }
 
   schoolAdminCreateLessonSection(courseId, lessonId, params) {
@@ -524,6 +536,14 @@ export default class ApiService {
     return axios.get(`/schoolAdmin/courses/${id}`)
   }
 
+  teacherGetCourses(params) {
+    return axios.get('/teacher/courses', { params })
+  }
+
+  teacherGetCourse(id) {
+    return axios.get(`/teacher/courses/${id}`)
+  }
+
   schoolAdminCreateCourse(params) {
     return axios.post('/schoolAdmin/courses', params)
   }
@@ -566,6 +586,10 @@ export default class ApiService {
 
   schoolAdminAddLessonDuration(duration) {
     return axios.post(`/schoolAdmin/schoolSettings/lessonsDuration/add`, { duration })
+  }
+
+  schoolAdminChangeClassName(classId, name) {
+    return axios.post(`/schoolAdmin/lessons/students/classes/${classId}/changeClassName`, { name })
   }
 
   schoolAdminRemoveLessonDuration(duration) {

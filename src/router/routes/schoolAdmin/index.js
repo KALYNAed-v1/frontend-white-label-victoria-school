@@ -64,16 +64,18 @@ const getRouteMeta = route => {
 }
 
 // ** Return Filtered Array of Routes & Paths
-const MergeLayoutRoutes = (layout, defaultLayout) => {
+const MergeLayoutRoutes = (layout, defaultLayout, user) => {
   const LayoutRoutes = []
 
   if (Routes) {
     Routes.filter(route => {
       let isBlank = false
+      let userHasPermisssion = user && (!route.permission || user.permissions.find(p => p.permission.key === route.permission))
       // ** Checks if Route layout or Default layout matches current layout
       if (
         (route.meta && route.meta.layout && route.meta.layout === layout) ||
         ((route.meta === undefined || route.meta.layout === undefined) && defaultLayout === layout)
+        && userHasPermisssion
       ) {
         let RouteTag = PublicRoute
 
@@ -106,14 +108,14 @@ const MergeLayoutRoutes = (layout, defaultLayout) => {
   return LayoutRoutes
 }
 
-const getSchoolAdminRoutes = layout => {
+const getSchoolAdminRoutes = (layout, user) => {
   const defaultLayout = layout || 'vertical'
   const layouts = ['vertical', 'horizontal', 'blank']
 
   const AllRoutes = []
 
   layouts.forEach(layoutItem => {
-    const LayoutRoutes = MergeLayoutRoutes(layoutItem, defaultLayout)
+    const LayoutRoutes = MergeLayoutRoutes(layoutItem, defaultLayout, user)
 
     AllRoutes.push({
       path: '/',

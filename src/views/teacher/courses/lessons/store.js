@@ -8,44 +8,6 @@ export const getCourseLesson = createAsyncThunk('teacher/courses/getLesson', asy
   return response.data.data
 })
 
-export const deleteLessonSection = createAsyncThunk('teacher/courses/lessons/deleteSection', async (payload, { dispatch }) => {
-  const response = await useApi.teacherDeleteLessonSection(payload.courseId, payload.lessonId, payload.sectionId)
-
-  await dispatch(getCourseLesson({
-    courseId: payload.courseId,
-    lessonId: payload.lessonId
-  }))
-
-  return response.data.data
-})
-
-export const createLessonExercise = createAsyncThunk('teacher/courses/lessons/createExercise', async (payload, { dispatch }) => {
-  const response = await useApi.teacherCreateLessonExercise(payload.courseId, payload.lessonId, payload.sectionId, payload.params)
-
-  await dispatch(getCourseLesson({
-    courseId: payload.courseId,
-    lessonId: payload.lessonId
-  }))
-
-  return response.data.data
-})
-
-export const deleteLessonExercise = createAsyncThunk('teacher/courses/lessons/deleteExercise', async (payload, { dispatch }) => {
-  const response = await useApi.teacherDeleteLessonExercise(
-    payload.courseId,
-    payload.lessonId,
-    payload.sectionId,
-    payload.exerciseId
-  )
-
-  await dispatch(getCourseLesson({
-    courseId: payload.courseId,
-    lessonId: payload.lessonId
-  }))
-
-  return response.data.data
-})
-
 export const setActiveCourseLessonSection = createAsyncThunk('teacher/courses/setActiveSection', async sectionId => {
   return sectionId
 })
@@ -53,23 +15,58 @@ export const setActiveCourseLessonSection = createAsyncThunk('teacher/courses/se
 export const adminSchoolCourseLessonSlice = createSlice({
   name: 'teacherCoursesLessonDetail',
   initialState: {
+    isLoading: true,
     selectedLesson: null,
-    selectedSection: null
+    selectedSection: null,
+    editableExercise: null,
+    isCreateModalOpened: false,
+    isCreating: false,
+    isEditing: false
   },
-  reducers: {},
+  reducers: {
+    editExercise(state, action) {
+      state.editableExercise = action.payload
+    },
+    openCreateModal(state, action) {
+      state.isCreateModalOpened = true
+    },
+    closeCreateModal(state, action) {
+      state.isCreateModalOpened = false
+    },
+    setCreating(state, action) {
+      state.isCreating = action.payload
+    }
+  },
   extraReducers: builder => {
     builder
+      .addCase(getCourseLesson.pending, (state, action) => {
+        state.isLoading = true
+      })
       .addCase(getCourseLesson.fulfilled, (state, action) => {
+        state.isLoading = false
         state.selectedLesson = action.payload
+        state.selectedLesson.lesson.sections = state.selectedLesson.lesson.sections.sort((a, b) => parseInt(a.position) - parseInt(b.position))
         
         if (!state.selectedSection) {
           state.selectedSection = action.payload.lesson.sections.length > 0 ? action.payload.lesson.sections[0].id : null
+        } else {
+          const isSectionExist = action.payload.lesson.sections.length > 0 && action.payload.lesson.sections.find(s => s.id === state.selectedSection) !== undefined
+
+          if (!isSectionExist) {
+            state.selectedSection = action.payload.lesson.sections.length > 0 ? action.payload.lesson.sections[0].id : null
+          }
         }
       })
+      .addCase(setActiveCourseLessonSection.pending, (state, action) => {
+        state.isLoading = true
+      })
       .addCase(setActiveCourseLessonSection.fulfilled, (state, action) => {
+        state.isLoading = false
         state.selectedSection = action.payload
       })
   }
 })
+
+export const { editExercise, openCreateModal, closeCreateModal} = adminSchoolCourseLessonSlice.actions
 
 export default adminSchoolCourseLessonSlice.reducer

@@ -5,7 +5,8 @@ const SchoolSettings = lazy(() => import('../../../views/schoolAdmin/schoolSetti
 const SchoolSettingsRoutes = [
   {
     path: '/school-settings',
-    element: <SchoolSettings />
+    element: <SchoolSettings />,
+    permission: 'schoolAdmin:schoolSettings'
   }
 ]
 

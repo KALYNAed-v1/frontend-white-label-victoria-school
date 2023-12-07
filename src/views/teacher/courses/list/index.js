@@ -9,9 +9,7 @@ import Courses from './Courses'
 
 // ** Store & Actions
 import { useDispatch, useSelector } from 'react-redux'
-import { getData, deleteCourse } from './store'
-
-// import CreateCourseModal from './CreateCourseModal'
+import { getData } from './store'
 
 // ** Styles
 import '@styles/react/apps/app-users.scss'
@@ -23,8 +21,6 @@ const CoursesList = () => {
   const [currentPage] = useState(1)
   const [rowsPerPage] = useState(10)
   const [showCreateModal, setShowCreateModal] = useState(false)
-
-  console.log(showCreateModal)
 
   // ** Vars
   const dispatch = useDispatch()
@@ -41,35 +37,12 @@ const CoursesList = () => {
     )
   }, [dispatch])
 
-  const handleDeleteClick = (id) => {
-    return MySwal.fire({
-      title: 'Ви впевнені, що хочете видалити?',
-      text: "Дану операцію не можна буде відмінити!",
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Так, видалити!',
-      cancelButtonText: 'Відміна',
-      customClass: {
-        confirmButton: 'btn btn-primary',
-        cancelButton: 'btn btn-outline-danger ms-1'
-      },
-      buttonsStyling: false
-    }).then(function (result) {
-      if (result.value) {
-        dispatch(deleteCourse(id))
-      }
-    })
-  }
-
   return (
     <div className='app-user-list'>
       <Courses
         store={store}
         dispatch={dispatch}
         getData={getData}
-        deleteCourse={handleDeleteClick}
-        openCreateModal={() => setShowCreateModal(true)}
-        closeCreateModal={() => setShowCreateModal(false)}
       />
     </div>
   )
