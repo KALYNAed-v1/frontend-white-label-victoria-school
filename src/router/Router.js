@@ -63,23 +63,26 @@ const Router = () => {
       }
 
       if (user.role === 'schoolAdmin') {
-        let url = 'not-found'
-        const userHasAnalyticsPermission = user.permissions.find(p => p.permission.key === 'schoolAdmin:analytics')
-        const userHasSchedulePermission = user.permissions.find(p => p.permission.key === 'schoolAdmin:schedule')
-        const userHasCoursesPermission = user.permissions.find(p => p.permission.key === 'schoolAdmin:courses')
-        const userHasLessonsPermission = user.permissions.find(p => p.permission.key === 'schoolAdmin:lessons')
-        const userHasSchoolSettingsPermission = user.permissions.find(p => p.permission.key === 'schoolAdmin:schoolSettings')
+        let url = '/users/students'
 
-        if (userHasAnalyticsPermission) {
-          url = '/analytics'
-        } else if (userHasSchedulePermission) {
-          url = '/schedule'
-        } else if (userHasCoursesPermission) {
-          url = '/courses'
-        } else if (userHasLessonsPermission) {
-          url = '/lessons/students'
-        } else if (userHasSchoolSettingsPermission) {
-          url = '/school-settings'
+        if (user.permissions) {
+          const userHasAnalyticsPermission = user.permissions.find(p => p.permission.key === 'schoolAdmin:analytics')
+          const userHasSchedulePermission = user.permissions.find(p => p.permission.key === 'schoolAdmin:schedule')
+          const userHasCoursesPermission = user.permissions.find(p => p.permission.key === 'schoolAdmin:courses')
+          const userHasLessonsPermission = user.permissions.find(p => p.permission.key === 'schoolAdmin:lessons')
+          const userHasSchoolSettingsPermission = user.permissions.find(p => p.permission.key === 'schoolAdmin:schoolSettings')
+
+          if (userHasAnalyticsPermission) {
+            url = '/analytics'
+          } else if (userHasSchedulePermission) {
+            url = '/schedule'
+          } else if (userHasCoursesPermission) {
+            url = '/courses'
+          } else if (userHasLessonsPermission) {
+            url = '/lessons/students'
+          } else if (userHasSchoolSettingsPermission) {
+            url = '/school-settings'
+          }
         }
 
         return url
