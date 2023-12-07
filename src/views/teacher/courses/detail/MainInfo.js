@@ -1,5 +1,5 @@
 // ** React Imports
-import { Fragment, useState } from 'react'
+import { Fragment, createRef, useState } from 'react'
 
 import { useForm, Controller } from 'react-hook-form'
 import 'cleave.js/dist/addons/cleave-phone.us'
@@ -15,9 +15,8 @@ import { selectThemeColors } from '@utils'
 import { useDispatch } from 'react-redux'
 import Select from 'react-select'
 import '@styles/react/libs/react-select/_react-select.scss'
-import { updateCourse } from './store'
 
-const statusOptions = [{ value: 'en', label: 'English' }]
+const statusOptions = [{ value: 'en', label: 'English' }, { value: 'pl', label: 'Polish' }]
 
 const MainInfoTabs = ({ data }) => {
   const dispatch = useDispatch()
@@ -36,51 +35,39 @@ const MainInfoTabs = ({ data }) => {
 
   // ** States
   const [cover, setCover] = useState(data.cover.originalUrl)
+  const [coverName, setCoverName] = useState('no-image.png')
+  const [coverMime, setCoverMime] = useState('image/png')
+
+  const [isCropModalOpened, setCropModalOpened] = useState(false)
+  const fileInput = createRef()
 
   const onChange = e => {
     const reader = new FileReader(),
-      files = e.target.files
+      files = e.target.files;
+
+    setCoverName(files[0].name)
+    setCoverMime(files[0].type)
+
     reader.onload = function () {
       setCover(reader.result)
+      setCropModalOpened(true)
     }
     reader.readAsDataURL(files[0])
   }
 
   const onSubmit = newData => {
-    if (Object.values(newData).every(field => field.length > 0)) {
-      dispatch(updateCourse({
-        courseId: data.id,
-        params: {
-          name: newData.name,
-          description: newData.description
-        }
-      }))
-
-      // useApi
-      //   .schoolAdminSettingsSetInfo(newData.firstName, newData.lastName, newData.email)
-      //   .then(res => {
-      //     dispatch(handleLogin({
-      //       user: res.data.data.user
-      //     }))
-          
-      //     toast.success('Дані успішно оновлено', {
-      //       duration: 5000
-      //     })
-      //   })
-      //   .catch(err => {
-      //     toast.error(err.response.data.message || err, {
-      //       duration: 5000
-      //     })
-      //   })
-    } else {
-      for (const key in newData) {
-        if (newData[key].length === 0) {
-          setError(key, {
-            type: 'manual'
-          })
-        }
-      }
-    }
+    // dispatch(updateCourse({
+    //   courseId: data.id,
+    //   params: {
+    //     name: newData.name,
+    //     description: newData.description,
+    //     cover: {
+    //       content: cover,
+    //       mime: coverMime,
+    //       name: coverName
+    //     }
+    //   }
+    // }))
   }
 
   const handleImgReset = () => {
@@ -96,16 +83,13 @@ const MainInfoTabs = ({ data }) => {
         <CardBody className='py-2 my-25'>
           <div className='d-flex'>
             <div className='me-25'>
-              <img className='rounded me-50' src={cover} alt='Generic placeholder image' height='100' width='100' />
+              <img className='rounded me-50' src={cover} alt='Generic placeholder image' height='163' width='100' />
             </div>
             <div className='d-flex align-items-end mt-75 ms-1'>
               <div>
-                <Button tag={Label} className='mb-75 me-75' size='sm' color='primary'>
+                <Button tag={Label} className='mb-75 me-75' size='sm' color='primary' disabled={true}>
                   Завантажити
-                  <Input type='file' onChange={onChange} hidden accept='image/*' />
-                </Button>
-                <Button className='mb-75' color='secondary' size='sm' outline onClick={handleImgReset}>
-                  Скинути
+                  <Input type='file' name='image' id='image' onChange={onChange} ref={fileInput} hidden accept='image/*' />
                 </Button>
                 <p className='mb-0'>Дозволені формати JPG, GIF або PNG. Максимальний розмір 800kB</p>
               </div>
@@ -121,7 +105,7 @@ const MainInfoTabs = ({ data }) => {
                   name='name'
                   control={control}
                   render={({ field }) => (
-                    <Input id='name' placeholder='Назва курсу' invalid={errors.name && true} {...field} />
+                    <Input id='name' disabled={true} placeholder='Назва курсу' invalid={errors.name && true} {...field} />
                   )}
                 />
                 {errors && errors.name && <FormFeedback>Поле заповнено невірно</FormFeedback>}
@@ -131,6 +115,7 @@ const MainInfoTabs = ({ data }) => {
                   Мова
                 </Label>
                 <Select
+                  isDisabled={true}
                   id='language'
                   isClearable={false}
                   className='react-select'
@@ -148,15 +133,9 @@ const MainInfoTabs = ({ data }) => {
                   name='description'
                   control={control}
                   render={({ field }) => (
-                    <Input {...field} type='textarea' id='description' rows='5' placeholder='Введіть опис курсу' invalid={errors.description && true} />
+                    <Input {...field} type='textarea' id='description' rows='5' placeholder='Введіть опис курсу' disabled={true} invalid={errors.description && true} />
                   )}
                 />
-              </Col>
-              
-              <Col className='mt-2' sm='12'>
-                <Button type='submit' className='me-1' color='primary'>
-                  Зберегти зміни
-                </Button>
               </Col>
             </Row>
           </Form>

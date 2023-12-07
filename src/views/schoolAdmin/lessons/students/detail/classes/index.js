@@ -9,6 +9,7 @@ import Avatar from '@components/avatar'
 import Calendar from "./schedule"
 import CreateClassModal from "./CreateClassModal"
 import ChangeTeacherModal from "./ChangeTeacherModal"
+import ChangeClassNameModal from "./ChangeClassNameModal"
 
 
 const StudentsClasses = ({ studentId }) => {
@@ -18,6 +19,7 @@ const StudentsClasses = ({ studentId }) => {
   const [showModal, setShowModal] = useState(false)
   const [isCreateModalOpened, setIsCreateModalOpened] = useState(false)
   const [selectedClassToChangeTeacher, setSelectedClassTochangeTeacher] = useState(null)
+  const [selectedClassToChangeName, setSelectedClassToChangeName] = useState(null)
 
   useEffect(() => {
     dispatch(getLessonsStudentsDetailClasses(studentId))
@@ -163,6 +165,14 @@ const StudentsClasses = ({ studentId }) => {
                           <DropdownItem
                             tag='a'
                             onClick={() => {
+                              setSelectedClassToChangeName(schoolClass)
+                            }}
+                          >
+                            Змінити назву класу
+                          </DropdownItem>
+                          <DropdownItem
+                            tag='a'
+                            onClick={() => {
                               dispatch(deleteLessonsStudentsDetailClasses({
                                 id: schoolClass.id,
                                 userId: studentId
@@ -230,6 +240,7 @@ const StudentsClasses = ({ studentId }) => {
       </TabContent>
       <CreateClassModal studentId={studentId} show={isCreateModalOpened} closeCreateModal={() => setIsCreateModalOpened(false)} />
       <ChangeTeacherModal store={store} studentId={studentId} selectedClass={selectedClassToChangeTeacher} show={selectedClassToChangeTeacher !== null} closeModal={() => setSelectedClassTochangeTeacher(null)} />
+      <ChangeClassNameModal studentId={studentId} selectedClass={selectedClassToChangeName} show={selectedClassToChangeName !== null} closeModal={() => setSelectedClassToChangeName(null)} />
     </Fragment>
     
   )

@@ -10,27 +10,33 @@ const LessonsGroupsDetail = lazy(() => import('../../../views/schoolAdmin/lesson
 const LessonsRoutes = [
   {
     path: '/lessons/students',
-    element: <LessonsStudents />
+    element: <LessonsStudents />,
+    permission: 'schoolAdmin:lessons'
   },
   {
     path: '/lessons/students/:id',
-    element: <LessonsStudentsDetail />
+    element: <LessonsStudentsDetail />,
+    permission: 'schoolAdmin:lessons'
   },
   {
     path: '/lessons/teachers',
-    element: <LessonsTeachers />
+    element: <LessonsTeachers />,
+    permission: 'schoolAdmin:lessons'
   },
   {
     path: '/lessons/teachers/:id',
-    element: <LessonsTeachersDetail />
+    element: <LessonsTeachersDetail />,
+    permission: 'schoolAdmin:lessons'
   },
   {
     path: '/lessons/groups',
-    element: <LessonsGroups />
+    element: <LessonsGroups />,
+    permission: 'schoolAdmin:lessons'
   },
   {
     path: '/lessons/groups/:id',
-    element: <LessonsGroupsDetail />
+    element: <LessonsGroupsDetail />,
+    permission: 'schoolAdmin:lessons'
   }
 ]
 

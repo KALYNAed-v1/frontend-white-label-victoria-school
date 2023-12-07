@@ -1,3 +1,5 @@
+import { useSelector } from 'react-redux'
+
 // ** Vertical Menu Components
 import VerticalNavMenuLink from './VerticalNavMenuLink'
 import VerticalNavMenuGroup from './VerticalNavMenuGroup'
@@ -18,13 +20,18 @@ const VerticalMenuNavItems = props => {
     VerticalNavMenuSectionHeader
   }
 
+  const user = useSelector(state => state.auth.user)
+
   // ** Render Nav Menu Items
   const RenderNavItems = props.items.map((item, index) => {
     const TagName = Components[resolveNavItemComponent(item)]
     if (item.children) {
       return canViewMenuGroup(item) && <TagName item={item} index={index} key={item.id} {...props} />
     }
-    return canViewMenuItem(item) && <TagName key={item.id || item.header} item={item} {...props} />
+
+    const userCanView = user && (!item.permission || user.permissions.find(p => p.permission.key === item.permission))
+
+    return canViewMenuItem(item) && userCanView && <TagName key={item.id || item.header} item={item} {...props} />
   })
 
   return RenderNavItems

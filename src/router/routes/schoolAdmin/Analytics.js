@@ -5,7 +5,8 @@ const Analytics = lazy(() => import('../../../views/schoolAdmin/analytics'))
 const AnalyticsRoutes = [
   {
     path: '/analytics',
-    element: <Analytics />
+    element: <Analytics />,
+    permission: 'schoolAdmin:analytics'
   }
 ]
 

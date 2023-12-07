@@ -12,18 +12,6 @@ export const getData = createAsyncThunk('teacher/courses/getData', async params 
   }
 })
 
-export const addCourse = createAsyncThunk('teacher/courses/addCourse', async (data) => {
-  const response = await useApi.teacherCreateCourse(data)
-  return response.data.data
-})
-
-export const deleteCourse = createAsyncThunk('teacher/courses/deleteCourse', async (id, { dispatch, getState }) => {
-  await useApi.teacherDeleteCourse(id)
-  await dispatch(getData(getState().teacherCourses.params))
-
-  return id
-})
-
 export const appUsersSlice = createSlice({
   name: 'teacherCourses',
   initialState: {
@@ -35,7 +23,6 @@ export const appUsersSlice = createSlice({
   reducers: {},
   extraReducers: {
     [getData.fulfilled]: (state, action) => {
-      console.log('test', action)
       state.data = action.payload.data
       state.params = action.payload.params
       state.total = action.payload.total
