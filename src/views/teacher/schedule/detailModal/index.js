@@ -42,7 +42,8 @@ const defaultValues = {
 const options = [
   { value: 2, label: 'Урок заплановано', color: 'primary' },
   { value: 1, label: 'Урок проведено', color: 'primary' },
-  { value: 0, label: 'Неявка учня', color: 'primary' },
+  { value: 0, label: 'Неявка учня (не списувати урок)', color: 'primary' },
+  { value: 3, label: 'Неявка учня (списати урок)', color: 'primary' },
 ]
 
 

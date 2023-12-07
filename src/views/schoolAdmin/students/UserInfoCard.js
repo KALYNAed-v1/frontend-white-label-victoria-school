@@ -65,6 +65,7 @@ const UserInfoCard = ({ selectedUser }) => {
       role: selectedUser.role,
       lastName: selectedUser.lastName,
       firstName: selectedUser.firstName,
+      notes: selectedUser.notes,
       balance: (selectedUser.balance / 100).toFixed(2)
     }
   })
@@ -135,7 +136,8 @@ const UserInfoCard = ({ selectedUser }) => {
       email: selectedUser.email,
       role: selectedUser.role,
       lastName: selectedUser.lastName,
-      firstName: selectedUser.firstName
+      firstName: selectedUser.firstName,
+      notes: selectedUser.notes
     })
   }
 
@@ -221,6 +223,13 @@ const UserInfoCard = ({ selectedUser }) => {
                     {selectedUser.status}
                   </Badge>
                 </li>
+                {selectedUser.notes && selectedUser.notes !== '' && (
+                  <li className='mb-75'>
+                    <span className='fw-bolder me-25'>Коментар:</span>
+                    <span>{selectedUser.notes}</span>
+                  </li>
+                )}
+                
               </ul>
             ) : null}
           </div>
@@ -310,6 +319,20 @@ const UserInfoCard = ({ selectedUser }) => {
                   name='balance'
                   render={({ field }) => (
                     <Input {...field} id='balance' type='number' placeholder='0' invalid={errors.balance && true} />
+                  )}
+                />
+              </Col>
+              <Col md={6} xs={12}>
+                <Label className='form-label' for='balance'>
+                  Коментар
+                </Label>
+                <Controller
+                  defaultValue=''
+                  control={control}
+                  id='notes'
+                  name='notes'
+                  render={({ field }) => (
+                    <Input {...field} id='notes' type='textarea' placeholder='' invalid={errors.notes && true} />
                   )}
                 />
               </Col>
