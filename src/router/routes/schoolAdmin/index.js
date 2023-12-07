@@ -70,7 +70,7 @@ const MergeLayoutRoutes = (layout, defaultLayout, user) => {
   if (Routes) {
     Routes.filter(route => {
       let isBlank = false
-      let userHasPermisssion = user && (!route.permission || user.permissions.find(p => p.permission.key === route.permission))
+      let userHasPermisssion = user && (!route.permission || (user.permissions && user.permissions.find(p => p.permission.key === route.permission)))
       // ** Checks if Route layout or Default layout matches current layout
       if (
         (route.meta && route.meta.layout && route.meta.layout === layout) ||
