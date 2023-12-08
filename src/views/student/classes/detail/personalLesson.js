@@ -19,11 +19,10 @@ import {  Mic, Eye, Play, } from 'react-feather'
 import Select from 'react-select'
 
 import ReactPlayer from 'react-player'
-import AudioPlayer from 'react-h5-audio-player'
 
 import { selectThemeColors } from '@utils'
 
-import { usePopper, createPopper } from 'react-popper';
+import { usePopper } from 'react-popper';
 
 // ** Reactstrap Imports
 import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, Modal, ModalHeader, ModalBody, ModalFooter, Popover, PopoverHeader, PopoverBody, UncontrolledPopover } from 'reactstrap'
@@ -1380,7 +1379,7 @@ const PersonalLessonView = ({ store, lessonId }) => {
                       return parseInt(a.position) - parseInt(b.position);
                     })
                     .map((exercise, exerciseNativeIndex, exerciseNativeArray) => {
-                    if (exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n') {
+                    if (exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.type !== 'notify') {
                       exerciseIndex++;
                     }
                     
@@ -1556,13 +1555,7 @@ const PersonalLessonView = ({ store, lessonId }) => {
                             )}
                           
                           <Row>
-                          {/* <AudioPlayer
-                            src={exercise.data.audio.url}
-                            autoPlay={false}
-                            autoPlayAfterSrcChange={false}
-                            
-                            // other props here
-                          /> */}
+                          
 
                           <ReactPlayer
                             url={exercise.data.audio.url} 
@@ -1584,14 +1577,25 @@ const PersonalLessonView = ({ store, lessonId }) => {
                           />
 
                           {
-                            exercise.data.audio.script && exercise.data.audio.script.trim() !== '' && exercise.data.audio.script.trim() !== '<p></p>' && (
-                              <div className='d-flex p-1 border'>
-                                <span>
-                                  {exercise.data.audio.script && parse(exercise.data.audio.script)}
-                                </span>
-                              </div>
-                            )
+                            store.lesesonSettings && 
+                            store.lesesonSettings.find((ls) => 
+                              parseInt(ls.classId) === parseInt(store.class.id) &&
+                              parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                              parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                              ls.key === 'audioScriptVisible' && 
+                              parseInt(ls.value) === 1) &&
+                              exercise.data.audio.script &&
+                              exercise.data.audio.script.trim() !== '' &&
+                              exercise.data.audio.script.trim() !== '<p></p>' &&
+                              (
+                                <div className='d-flex p-1 border'>
+                                  <span>
+                                    {exercise.data.audio.script && parse(exercise.data.audio.script)}
+                                  </span>
+                                </div>
+                              )
                           }
+
                           <div className='divider'>
                             <div className='divider-text'>
                             
@@ -1629,30 +1633,36 @@ const PersonalLessonView = ({ store, lessonId }) => {
                     }
 
                     if (exercise.type === 'notify') {
-                      return (
-                        <Fragment>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                          
-                          <Row>
-                            <Alert color={exercise.data.notify.color}>
-                              <div className='alert-body'>
-                                {parse(exercise.data.notify.text)}
+                      if (
+                        store.lesesonSettings && 
+                        store.lesesonSettings.find((ls) => 
+                          parseInt(ls.classId) === parseInt(store.class.id) &&
+                          parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                          parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                          ls.key === 'audioScriptVisible' && 
+                          parseInt(ls.value) === 1)
+                      ) {
+                        return (
+                          <Fragment>
+                            <Row>
+                              <Alert color={exercise.data.notify.color}>
+                                <div className='alert-body'>
+                                  {parse(exercise.data.notify.text)}
+                                </div>
+                                
+                              </Alert>
+  
+                              <div className='divider'>
+                                <div className='divider-text'>
+                                
+                                </div>
                               </div>
-                              
-                            </Alert>
+                            </Row>
+                          </Fragment>
+                        )
+                      }
 
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          </Row>
-                        </Fragment>
-                      )
+                      return null
                     }
 
                     if (exercise.type === 'article') {

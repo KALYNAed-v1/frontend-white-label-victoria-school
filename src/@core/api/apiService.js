@@ -192,6 +192,10 @@ export default class ApiService {
     return axios.put(`/teacher/classes/${classId}/attachLesson/${lessonId}`)
   }
 
+  teacherClassChangeExerciseSetting(classId, lessonId, exerciseId, params) {
+    return axios.put(`/teacher/classes/${classId}/changeExerciseSetting/${lessonId}/${exerciseId}`, params)
+  }
+
   teacherAnalytics(params) {
     return axios.get('/teacher/analytics', { params })
   }

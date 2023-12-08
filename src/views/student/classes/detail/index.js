@@ -5,7 +5,7 @@ import { Alert, Col, Nav, NavItem, NavLink, Row, TabContent, TabPane } from "rea
 import { Link, useParams, useLocation } from "react-router-dom"
 import { Fragment, useEffect, useState } from "react"
 import WS from '../../../../@core/ws'
-import { getClass, getClassWithLesson } from "./store"
+import { changeExerciseSetting, getClass, getClassWithLesson } from "./store"
 import PersonalLessonView from "./personalLesson"
 import GroupLessonView from "./groupLesson"
 import CoursesModal from "./coursesModal"
@@ -33,11 +33,19 @@ const ClassDetail = () => {
     WS.getConnection().on('class:courseChanged', () => {
       dispatch(getClass(parseInt(id)))
     })
+    WS.getConnection().on('class:changeExerciseSetting', (data) => {
+      if (parseInt(id) == parseInt(data.classId)) {
+        dispatch(changeExerciseSetting(data))
+      }
+    })
 
     return () => {
       WS.getConnection().off('class:courseChanged')
+      WS.getConnection().off('class:changeExerciseSetting')
     }
   }, [id])
+
+  console.log(store)
 
   if (store.isLoading) {
     return (

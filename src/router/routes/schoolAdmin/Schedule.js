@@ -5,7 +5,8 @@ const SchoolSchedule = lazy(() => import('../../../views/schoolAdmin/schedule'))
 const ScheduleRoutes = [
   {
     path: '/schedule',
-    element: <SchoolSchedule />
+    element: <SchoolSchedule />,
+    permission: 'schoolAdmin:schedule'
   }
 ]
 

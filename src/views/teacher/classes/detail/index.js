@@ -35,6 +35,8 @@ const ClassDetail = () => {
     }
   }, [id])
 
+  console.log(store)
+
   if (store.isLoading) {
     return (
       <Spinner />
