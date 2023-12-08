@@ -86,7 +86,7 @@ const ClassDetail = () => {
     } else {
       return (
         <Fragment>
-          <GroupLessonView store={store} lessonId={lessonId} />
+          <PersonalLessonView store={store} lessonId={lessonId} />
           <CoursesModal classId={store.class.id} lessonId={lessonId} />
         </Fragment>
       )
