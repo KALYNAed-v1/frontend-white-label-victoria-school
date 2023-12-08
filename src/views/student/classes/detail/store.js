@@ -28,6 +28,7 @@ export const studentClassSlice = createSlice({
     error: null,
     total: 0,
     params: {},
+    lesesonSettings: [],
   },
   reducers: {
     changeParams(state, action) {
@@ -46,7 +47,41 @@ export const studentClassSlice = createSlice({
           state.myAnswers[action.payload.exerciseId] = [action.payload.answer]
         }
       }
-    }
+    },
+    changeExerciseSetting(state, action) {
+      const isExerciseExist = state.lesesonSettings.find(
+        ls => parseInt(ls.classId) === parseInt(action.payload.classId) &&
+          parseInt(ls.lessonId) === parseInt(action.payload.lessonId) &&
+          parseInt(ls.exerciseId) === parseInt(action.payload.exerciseId) &&
+          ls.key === action.payload.params.key
+      )
+
+      if (isExerciseExist) {
+        state.lesesonSettings = state.lesesonSettings.map((ls) => {
+          if (
+            parseInt(ls.classId) === parseInt(action.payload.classId) &&
+            parseInt(ls.lessonId) === parseInt(action.payload.lessonId) &&
+            parseInt(ls.exerciseId) === parseInt(action.payload.exerciseId) &&
+            ls.key === action.payload.params.key
+          ) {
+            ls.value = parseInt(action.payload.params.value)
+          }
+
+          return ls
+        })
+      } else {
+        state.lesesonSettings = [
+          ...state.lesesonSettings,
+          {
+            classId: action.payload.classId,
+            lessonId: action.payload.lessonId,
+            exerciseId: action.payload.exerciseId,
+            key: action.payload.params.key,
+            value: action.payload.params.value
+          }
+        ]
+      }
+    },
   },
   extraReducers: (builder) => {
     builder.addCase(getClass.pending, (state) => {
@@ -56,6 +91,7 @@ export const studentClassSlice = createSlice({
     builder.addCase(getClass.fulfilled, (state, action) => {
       state.class = action.payload.data.class
       state.myAnswers = action.payload.data.answers
+      state.lesesonSettings = action.payload.data.lesesonSettings
       state.error = !action.payload.data.canAccessToClass ? 'На жаль доступ до цього класу обмежений' : null
 
       if (state.class.courseLesson) {
@@ -84,6 +120,7 @@ export const studentClassSlice = createSlice({
     })
     builder.addCase(getClassWithLesson.fulfilled, (state, action) => {
       state.class = action.payload.data.class
+      state.lesesonSettings = action.payload.data.lesesonSettings
       state.myAnswers = action.payload.data.answers
       state.error = !action.payload.data.canAccessToClass ? 'На жаль доступ до цього класу обмежений' : null
 
@@ -110,6 +147,6 @@ export const studentClassSlice = createSlice({
   }
 })
 
-export const { changeParams, setActiveCourseLessonSection, addAnswer } = studentClassSlice.actions
+export const { changeParams, setActiveCourseLessonSection, addAnswer, changeExerciseSetting } = studentClassSlice.actions
 
 export default studentClassSlice.reducer

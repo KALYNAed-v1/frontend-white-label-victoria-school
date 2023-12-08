@@ -8,20 +8,19 @@ import parse from 'html-react-parser'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import {  Eye, Mic, } from 'react-feather'
+import {  Eye, EyeOff, Mic, } from 'react-feather'
 
 
 import Select from 'react-select'
 
 import ReactPlayer from 'react-player'
-import AudioPlayer from 'react-h5-audio-player'
 
 import { selectThemeColors } from '@utils'
 import CardAction from '@components/card-actions'
 
 // ** Reactstrap Imports
 import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, UncontrolledPopover, PopoverHeader, PopoverBody, CardHeader } from 'reactstrap'
-import { endPersonalLesson, setActiveCourseLessonSection } from './store'
+import { changeClassExerciseSetting, endPersonalLesson, setActiveCourseLessonSection } from './store'
 
 import useApi from '@src/api'
 
@@ -1040,7 +1039,7 @@ const PersonalLessonView = ({ store }) => {
                       return parseInt(a.position) - parseInt(b.position);
                     })
                     .map((exercise, exerciseNativeIndex, exerciseNativeArray) => {
-                    if (exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n') {
+                    if (exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.type !== 'notify') {
                       exerciseIndex++;
                     }
                     
@@ -1234,10 +1233,43 @@ const PersonalLessonView = ({ store }) => {
                             }}
                             onError={e => console.log('onError', e)}
                           />
+                           <span className='d-block text-end mb-1'>
+                              {
+                                store.lesesonSettings && 
+                                store.lesesonSettings.find((ls) => 
+                                  parseInt(ls.classId) === parseInt(store.class.id) &&
+                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                                  ls.key === 'audioScriptVisible' && 
+                                  parseInt(ls.value) === 1
+                                ) ? (
+                                  <Button color='primary' onClick={() => dispatch(changeClassExerciseSetting({
+                                    lessonId: store.class.courseLesson.id,
+                                    exerciseId: exercise.id,
+                                    params: {
+                                      key: 'audioScriptVisible',
+                                      value: 0
+                                    }
+                                    
+                                  }))}>Приховати скрипт</Button>
+                                ) : (
+                                  <Button color='primary' onClick={() => dispatch(changeClassExerciseSetting({
+                                    lessonId: store.class.courseLesson.id,
+                                    exerciseId: exercise.id,
+                                    params: {
+                                      key: 'audioScriptVisible',
+                                      value: 1
+                                    }
+                                  }))}>Відкрити скрипт</Button>
+                                )
 
+                              }
+                            </span>
+                            <br/>
                           {
                             exercise.data.audio.script && exercise.data.audio.script.trim() !== '' && exercise.data.audio.script.trim() !== '<p></p>' && (
                               <div className='d-flex p-1 border'>
+                                
                                 <span>
                                   {exercise.data.audio.script && parse(exercise.data.audio.script)}
                                 </span>
@@ -1288,6 +1320,38 @@ const PersonalLessonView = ({ store }) => {
                                 <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
+                            <span className='d-block text-end mb-1'>
+                              {
+                                store.lesesonSettings && 
+                                store.lesesonSettings.find((ls) => 
+                                  parseInt(ls.classId) === parseInt(store.class.id) &&
+                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                                  ls.key === 'notifyVisiblle' && 
+                                  parseInt(ls.value) === 1
+                                ) ? (
+                                  <EyeOff size={16} onClick={() => dispatch(changeClassExerciseSetting({
+                                    lessonId: store.class.courseLesson.id,
+                                    exerciseId: exercise.id,
+                                    params: {
+                                      key: 'notifyVisiblle',
+                                      value: 0
+                                    }
+                                    
+                                  }))} />
+                                ) : (
+                                  <Eye size={16} onClick={() => dispatch(changeClassExerciseSetting({
+                                    lessonId: store.class.courseLesson.id,
+                                    exerciseId: exercise.id,
+                                    params: {
+                                      key: 'notifyVisiblle',
+                                      value: 1
+                                    }
+                                  }))} />
+                                )
+
+                              }
+                            </span>
                           
                           <Row>
                             <Alert color={exercise.data.notify.color}>

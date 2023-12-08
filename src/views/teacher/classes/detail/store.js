@@ -38,6 +38,32 @@ export const endGroupLesson = createAsyncThunk('teacher/classes/endGroupLesson',
   return response.data
 })
 
+export const changeClassExerciseSetting = createAsyncThunk('teacher/classes/changeClassExerciseSetting', async (payload, { dispatch, getState }) => {
+  const response = await useApi.teacherClassChangeExerciseSetting(
+    getState().teacherClass.class.id, 
+    payload.lessonId,
+    payload.exerciseId,
+    payload.params
+  )
+
+  dispatch(changeExerciseSetting({
+    classId: getState().teacherClass.class.id,
+    lessonId: payload.lessonId,
+    exerciseId: payload.exerciseId,
+    params: payload.params
+  }))
+
+  WS.getConnection().emit('class:changeExerciseSetting', {
+    classId: getState().teacherClass.class.id,
+    lessonId: payload.lessonId,
+    exerciseId: payload.exerciseId,
+    params: payload.params
+  })
+  return response.data
+})
+
+
+
 
 export const teacherClassSlice = createSlice({
   name: 'teacherClass',
@@ -48,6 +74,7 @@ export const teacherClassSlice = createSlice({
     isEndGroupLessonModalOpened: false,
     userAnswers: {},
     allAnswers: {},
+    lesesonSettings: [],
     class: null,
     total: 0,
     params: {},
@@ -64,6 +91,40 @@ export const teacherClassSlice = createSlice({
     },
     setEndGroupLessonModalOpened(state, action) {
       state.isEndGroupLessonModalOpened = action.payload
+    },
+    changeExerciseSetting(state, action) {
+      const isExerciseExist = state.lesesonSettings.find(
+        ls => parseInt(ls.classId) === parseInt(action.payload.classId) &&
+          parseInt(ls.lessonId) === parseInt(action.payload.lessonId) &&
+          parseInt(ls.exerciseId) === parseInt(action.payload.exerciseId) &&
+          ls.key === action.payload.params.key
+      )
+
+      if (isExerciseExist) {
+        state.lesesonSettings = state.lesesonSettings.map((ls) => {
+          if (
+            parseInt(ls.classId) === parseInt(action.payload.classId) &&
+            parseInt(ls.lessonId) === parseInt(action.payload.lessonId) &&
+            parseInt(ls.exerciseId) === parseInt(action.payload.exerciseId) &&
+            ls.key === action.payload.params.key
+          ) {
+            ls.value = parseInt(action.payload.params.value)
+          }
+
+          return ls
+        })
+      } else {
+        state.lesesonSettings = [
+          ...state.lesesonSettings,
+          {
+            classId: action.payload.classId,
+            lessonId: action.payload.lessonId,
+            exerciseId: action.payload.exerciseId,
+            key: action.payload.params.key,
+            value: action.payload.params.value
+          }
+        ]
+      }
     },
     addAnswer(state, action) {
       // Group
@@ -117,6 +178,7 @@ export const teacherClassSlice = createSlice({
     })
     builder.addCase(getClass.fulfilled, (state, action) => {
       state.class = action.payload.data.class
+      state.lesesonSettings = action.payload.data.lesesonSettings
       
 
       if (action.payload.data.class.type === 'personal') {
@@ -166,6 +228,6 @@ export const teacherClassSlice = createSlice({
   }
 })
 
-export const { changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened, addAnswer } = teacherClassSlice.actions
+export const { changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened, addAnswer, changeExerciseSetting } = teacherClassSlice.actions
 
 export default teacherClassSlice.reducer
