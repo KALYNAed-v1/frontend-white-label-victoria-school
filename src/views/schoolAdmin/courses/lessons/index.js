@@ -907,7 +907,7 @@ const CourseLessonView = () => {
                       return parseInt(a.position) - parseInt(b.position);
                     })
                     .map((exercise, exerciseNativeIndex, exerciseNativeArray) => {
-                    if (exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n') {
+                    if (exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '') {
                       exerciseIndex++;
                     }
                     
