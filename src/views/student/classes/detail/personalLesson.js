@@ -42,7 +42,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalLessonView = ({ store, lessonId, openIrregularVerbs }) => {
+const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabulary }) => {
   // ** Store Vars
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -60,12 +60,11 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs }) => {
   const [wordOrderSelections, setWordOrderSelections] = useState({})
   const [translateOwnVariant, setTranslateOwnVariant] = useState('')
   const [isAddingToVocabulary, setIsAddingToVocabulary] = useState(false)
+  const [isSelectedAddingToVocabulary, setIsSelectedAddingToVocabulary] = useState(false)
   
 
   const popper = usePopper(rangeRect, popperElement);
   const { speak } = useSpeechSynthesis();
-
-  console.log(translationSelectedText)
 
   useEffect(() => {
     if (!popper.state && translationSelectedText) {
@@ -77,12 +76,13 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs }) => {
   const translate = (e) => {
     const selection = window.getSelection()
 
-    if (selection && selection.focusNode && selection.focusNode.parentElement.closest(".translation-area")) {
+    if (e && e.target && typeof e.target.className?.includes === 'function' && !e.target.className?.includes('add-to-vocabulary-btn') && selection && selection.focusNode && selection.focusNode.parentElement.closest(".translation-area") && !isSelectedAddingToVocabulary) {
       if (selection.toString().trim().length > 0 && !translationText) {
         selection.getRangeAt(0).expand('word')
         setRangeRect(selection.getRangeAt(0))
         setSelectionTranslate(selection)
         setTranslateModalOpened(true)
+        setIsSelectedAddingToVocabulary(true)
         
         setTranslationErrorText(null)
 
@@ -107,6 +107,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs }) => {
               setTranslationErrorText(null)
               setTranslationText(response.data.data.translations[0].translatedText)
               setTranslationLoading(false)
+              
             })
             .catch((err) => {
               setTranslationErrorText(err)
@@ -119,17 +120,13 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs }) => {
         setTranslateModalOpened(false)
         setTranslationErrorText(null)
         setTranslationText(null)
+        //setIsSelectedAddingToVocabulary(false)
       }
     }
   }
 
   const addWordToVocabulary = () => {
     setIsAddingToVocabulary(true)
-    console.log({
-      phrase: translationSelectedText,
-      translation: translationText,
-      customTranslation: translateOwnVariant
-    })
 
     useApi.studentVocabularyCreate({
       phrase: translationSelectedText,
@@ -138,13 +135,15 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs }) => {
     })
       .then((res) => {
         setIsAddingToVocabulary(false)
+        setIsSelectedAddingToVocabulary(false)
         toast.success('Успішно додано до словника.', {
           duration: 5000
         })
       })
       .catch(e => {
-        console.log(e)
+        console.error(e)
         setIsAddingToVocabulary(false)
+        setIsSelectedAddingToVocabulary(false)
         toast.error('Сталась помилка. Спробуйте ще раз.', {
           duration: 5000
         })
@@ -1134,7 +1133,6 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs }) => {
           }
         })
       }
-      console.log(questionIndex, answerIndex, e.target.checked)
     }
   }
 
@@ -1261,20 +1259,17 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs }) => {
   let initAudio = (phrase) => {
     const SpeechRecognition =  window.SpeechRecognition || window.webkitSpeechRecognition;   
     let recognition = new SpeechRecognition();
-
-    console.log(phrase, window.speechSynthesis.getVoices())
     const utterThis = new SpeechSynthesisUtterance(phrase);
     utterThis.voice = window.speechSynthesis.getVoices().find(voice => voice.lang === 'en-US');
     // utterThis.volume = 1;
     // utterThis.rate = 1;
     // utterThis.pitch = 1.3;
     utterThis.addEventListener("error", (event) => {
-      console.log(
+      console.error(
         `An error has occurred with the speech synthesis: ${event}`,
       );
     });
 
-    console.log(utterThis.text);
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterThis);
   };
@@ -1288,7 +1283,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs }) => {
           <Col xl={8} md={8} sm={12}>
             <Fragment>
               <Card className='invoice-preview-card' >
-              {
+                  {
                     isTranslateModalOpened && (
                       <div id="translate-popover-el" ref={setPopperElement} style={{...popper.styles.popper, zIndex: 1000, width: '300px'}} {...popper.attributes.popper}>
                         <Card style={{border: '1px'}}>
@@ -1333,8 +1328,12 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs }) => {
                                       }}
                                     />
                                       <Button
-                                        className='mt-1'
-                                        onClick={addWordToVocabulary}
+                                        className='mt-1 add-to-vocabulary-btn'
+                                        onClick={(e) => {
+                                          e.preventDefault()
+                                          setIsSelectedAddingToVocabulary(true)
+                                          addWordToVocabulary()
+                                        }}
                                         disabled={isAddingToVocabulary}
                                       >
                                         Додати в словник
@@ -1573,7 +1572,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs }) => {
                             style={{
                               marginBottom: '15px'
                             }}
-                            onError={e => console.log('onError', e)}
+                            onError={e => console.error('onError', e)}
                           />
 
                           {
@@ -1905,7 +1904,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs }) => {
       </div>
       <div class="class-irregular-verbs-button-open d-block">
         <div className="">
-          <Button className="btn-icon" color='primary' id='vocabularyOpenButton'>
+          <Button className="btn-icon" color='primary' id='vocabularyOpenButton' onClick={openVocabulary}>
             <Book size={16}/>
           </Button>
           <UncontrolledTooltip placement='left' target='vocabularyOpenButton'>

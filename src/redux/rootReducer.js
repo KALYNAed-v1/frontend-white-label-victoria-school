@@ -56,6 +56,8 @@ import schoolAdminScheduleMy from '@src/views/schoolAdmin/scheduleMy/store'
 import schoolAdminScheduleMyDetailModal from '@src/views/schoolAdmin/scheduleMy/detailModal/store'
 import schoolAdminScheduleMyCreateLessonModal from '@src/views/schoolAdmin/scheduleMy/createLessonModal/store'
 
+import schoolAdminVocabulary from '@src/views/schoolAdmin/vocabulary/store'
+
 import adminAdmins from '@src/views/admin/admins/store'
 import adminTeachers from '@src/views/admin/teachers/store'
 import adminStudents from '@src/views/admin/students/store'
@@ -118,6 +120,7 @@ const rootReducer = {
   schoolAdminCoursesDetail,
   schoolAdminCoursesLessonDetail,
   schoolAdminSchoolsPlans,
+  schoolAdminVocabulary,
   schoolCalendar,
   studentCalendar,
   studentNotifications,

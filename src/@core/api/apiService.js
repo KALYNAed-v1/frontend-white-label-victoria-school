@@ -132,6 +132,18 @@ export default class ApiService {
     return axios.delete(`/student/vocabulary/${id}`)
   }
 
+  schoolAdminVocabularyList(params) {
+    return axios.get('/schoolAdmin/vocabulary', { params })
+  }
+
+  schoolAdminVocabularyCreate(params) {
+    return axios.post('/schoolAdmin/vocabulary', params)
+  }
+
+  schoolAdminVocabularyDelete(id) {
+    return axios.delete(`/schoolAdmin/vocabulary/${id}`)
+  }
+
   studentClassCoursesList(classId, params) {
     return axios.get(`/student/classes/${classId}/courses`, { params })
   }

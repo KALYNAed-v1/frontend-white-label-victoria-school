@@ -5,10 +5,13 @@ import * as uuid from 'uuid'
 import toast from 'react-hot-toast'
 import LineTo, { SteppedLineTo } from 'react-lineto';
 import parse from 'html-react-parser'
+import axios from 'axios';
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import {  Book, Eye, EyeOff, FileText, Mic, } from 'react-feather'
+import {  Book, Eye, EyeOff, FileText, Mic, Play } from 'react-feather'
+
+import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 
 import Select from 'react-select'
@@ -29,6 +32,8 @@ import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import { openModal, closeModal, getClassCourses } from './coursesModal/store';
+import { useSpeechSynthesis } from 'react-speech-kit';
+import { usePopper } from 'react-popper';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -36,11 +41,123 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalLessonView = ({ store, openIrregularVerbs }) => {
+const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
   // ** Store Vars
   const dispatch = useDispatch()
 
+  const [isTranslateModalOpened, setTranslateModalOpened] = useState(false);
+  const [isTranslationLoading, setTranslationLoading] = useState(false)
+  const [selectionTranslate, setSelectionTranslate] = useState(null)
+  const [translationText, setTranslationText] = useState(null)
+  const [translationSelectedText, setTranslationSelectedText] = useState(null)
+  const [translationErrorText, setTranslationErrorText] = useState(null)
+  const [rangeRect, setRangeRect] = useState(null)
+  const [popperElement, setPopperElement] = useState(null);
+  const [translateOwnVariant, setTranslateOwnVariant] = useState('')
+  const [isAddingToVocabulary, setIsAddingToVocabulary] = useState(false)
+  const [isSelectedAddingToVocabulary, setIsSelectedAddingToVocabulary] = useState(false)
+
   // ** Hooks
+
+  const popper = usePopper(rangeRect, popperElement);
+  const { speak } = useSpeechSynthesis();
+
+  useEffect(() => {
+    if (!popper.state && translationSelectedText) {
+      setTranslationSelectedText(null)
+      setTranslateOwnVariant('')
+    }
+  }, [popper.state])
+
+  const translate = (e) => {
+    const selection = window.getSelection()
+
+    if (e && e.target && typeof e.target.className?.includes === 'function' && !e.target.className?.includes('add-to-vocabulary-btn') && selection && selection.focusNode && selection.focusNode.parentElement.closest(".translation-area") && !isSelectedAddingToVocabulary) {
+      if (selection.toString().trim().length > 0 && !translationText) {
+        selection.getRangeAt(0).expand('word')
+        setRangeRect(selection.getRangeAt(0))
+        setSelectionTranslate(selection)
+        setTranslateModalOpened(true)
+        setIsSelectedAddingToVocabulary(true)
+        
+        setTranslationErrorText(null)
+
+        if (selection.toString().length > 100) {
+          setTranslationErrorText('Довжина строки не повинна перевищувати 100 символів')
+        } else {
+          setTranslationLoading(true)
+          setTranslationSelectedText(selection.toString())
+          axios
+            .post(
+              'https://translation.googleapis.com/language/translate/v2',
+              {},
+              {
+                params: {
+                  q: selection.toString(),
+                  target: 'uk',
+                  key: 'AIzaSyCkMaa9v68gKSKylvX4qthZPNy7cOLIKh4'
+                }
+              }
+            )
+            .then((response) => {
+              setTranslationErrorText(null)
+              setTranslationText(response.data.data.translations[0].translatedText)
+              setTranslationLoading(false)
+              
+            })
+            .catch((err) => {
+              setTranslationErrorText(err)
+              
+            })
+        }
+      } else {
+        setRangeRect(null)
+        setSelectionTranslate(null)
+        setTranslateModalOpened(false)
+        setTranslationErrorText(null)
+        setTranslationText(null)
+        //setIsSelectedAddingToVocabulary(false)
+      }
+    }
+  }
+
+  const addWordToVocabulary = () => {
+    setIsAddingToVocabulary(true)
+
+    useApi.teacherVocabularyCreate({
+      phrase: translationSelectedText,
+      translation: translationText,
+      customTranslation: translateOwnVariant
+    })
+      .then((res) => {
+        setIsAddingToVocabulary(false)
+        setIsSelectedAddingToVocabulary(false)
+        toast.success('Успішно додано до словника.', {
+          duration: 5000
+        })
+      })
+      .catch(e => {
+        setIsAddingToVocabulary(false)
+        setIsSelectedAddingToVocabulary(false)
+        toast.error('Сталась помилка. Спробуйте ще раз.', {
+          duration: 5000
+        })
+      })
+      
+  }
+
+  useEffect(() => {
+    // Translation listener
+    // document.addEventListener('selectionchange', translationSelection)
+    // document.addEventListener('ontouchend', translate)
+    document.addEventListener('mouseup', translate)
+
+    return () => {
+      // document.removeEventListener('selectionchange', translationSelection)
+      // document.removeEventListener('ontouchend', translate)
+      document.removeEventListener('mouseup', translate)
+    }
+  }, []);
 
   const renderWordOrder = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
     const propositions = exercise.data.word_order.propositions.map((proposition) => {
@@ -1004,6 +1121,24 @@ const PersonalLessonView = ({ store, openIrregularVerbs }) => {
     )
   }
 
+  let initAudio = (phrase) => {
+    const SpeechRecognition =  window.SpeechRecognition || window.webkitSpeechRecognition;   
+    let recognition = new SpeechRecognition();
+    const utterThis = new SpeechSynthesisUtterance(phrase);
+    utterThis.voice = window.speechSynthesis.getVoices().find(voice => voice.lang === 'en-US');
+    // utterThis.volume = 1;
+    // utterThis.rate = 1;
+    // utterThis.pitch = 1.3;
+    utterThis.addEventListener("error", (event) => {
+      console.error(
+        `An error has occurred with the speech synthesis: ${event}`,
+      );
+    });
+
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterThis);
+  };
+
   let exerciseIndex = 0;
 
   return (
@@ -1013,7 +1148,73 @@ const PersonalLessonView = ({ store, openIrregularVerbs }) => {
           <Col xl={8} md={8} sm={12}>
             <Fragment>
               <Card className='invoice-preview-card'>
-                <CardBody className='invoice-padding'>
+                  {
+                    isTranslateModalOpened && (
+                      <div id="translate-popover-el" ref={setPopperElement} style={{...popper.styles.popper, zIndex: 1000, width: '300px'}} {...popper.attributes.popper}>
+                        <Card style={{border: '1px'}}>
+                          { isTranslationLoading ? (
+                            <CardBody>
+                              <Spinner />
+                            </CardBody>
+                          ) : (
+                            <Fragment>
+                              { translationErrorText ? (
+                                <CardBody >
+                                  {translationErrorText}
+                                </CardBody>
+                              ) : (
+                                <CardBody>
+                                  <div class="d-flex">
+                                    <div class="avatar rounded me-1 bg-light-primary" onClick={(e) => {
+                                      //e.preventDefault()
+                                          initAudio(translationSelectedText)
+                                        }}>
+                                      <span class="avatar-content">
+                                        <Play size={14} />
+                                      </span>
+                                    </div>
+                                    <div>
+                                      <h6 class="mb-0">{selectionTranslate.toString()}</h6>
+                                      <small>{translationText}</small>
+                                    </div>
+                                    
+                                  </div>
+                                  <Col sm='12' className='mt-1'>
+                                    <Label>
+                                      Свій варіант:
+                                    </Label>
+                                    <Input
+                                      name='ownVariant'
+                                      type='text'
+                                      value={translateOwnVariant}
+                                      defaultValue={''}
+                                      onChange={(e) => {
+                                        setTranslateOwnVariant(e.target.value)
+                                      }}
+                                    />
+                                      <Button
+                                        className='mt-1 add-to-vocabulary-btn'
+                                        onClick={(e) => {
+                                          e.preventDefault()
+                                          setIsSelectedAddingToVocabulary(true)
+                                          addWordToVocabulary()
+                                        }}
+                                        disabled={isAddingToVocabulary}
+                                      >
+                                        Додати в словник
+                                      </Button>
+                                    </Col>
+                                
+                                </CardBody>
+                              )}
+                            </Fragment>
+                          ) }
+                          
+                        </Card>
+                      </div>
+                    )
+                  }
+                <CardBody className='invoice-padding translation-area'>
                   { store
                     .class
                     .courseLesson &&
@@ -1231,7 +1432,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs }) => {
                             style={{
                               marginBottom: '15px'
                             }}
-                            onError={e => console.log('onError', e)}
+                            onError={e => console.error('onError', e)}
                           />
                            <span className='d-block text-end mb-1'>
                               {
@@ -1613,7 +1814,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs }) => {
       </div>
       <div class="class-irregular-verbs-button-open d-block">
         <div className="">
-          <Button className="btn-icon" color='primary' id='vocabularyOpenButton'>
+          <Button className="btn-icon" color='primary' id='vocabularyOpenButton' onClick={openVocabulary}>
             <Book size={16}/>
           </Button>
           <UncontrolledTooltip placement='left' target='vocabularyOpenButton'>
