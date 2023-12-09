@@ -1597,7 +1597,7 @@ const PersonalLessonView = ({ store }) => {
           </Fragment>
           {store.class.type === 'personal' && store.class.student && store.class.student.notes && store.class.student.notes !== '' && (
             <Fragment>
-              <CardAction title={'Коментар'} actions='collapse'>
+              <CardAction title={'Коментар про учня'} actions='collapse'>
                 <Card className='invoice-action-wrapper'>
                   <CardBody>
                     {store.class.student.notes}

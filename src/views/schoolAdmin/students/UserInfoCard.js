@@ -225,7 +225,7 @@ const UserInfoCard = ({ selectedUser }) => {
                 </li>
                 {selectedUser.notes && selectedUser.notes !== '' && (
                   <li className='mb-75'>
-                    <span className='fw-bolder me-25'>Коментар:</span>
+                    <span className='fw-bolder me-25'>Коментар про учня:</span>
                     <span>{selectedUser.notes}</span>
                   </li>
                 )}
