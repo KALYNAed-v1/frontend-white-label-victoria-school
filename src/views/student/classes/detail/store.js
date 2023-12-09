@@ -18,6 +18,11 @@ export const addAnswerApi = createAsyncThunk('student/classes/addAnswer', async 
   return response.data
 })
 
+export const getVocabulary = createAsyncThunk('student/classes/vocabulary', async (payload, { dispatch, getState }) => {
+  const response = await useApi.studentVocabularyList(getState().studentClass.vocabulary.params)
+  return response
+})
+
 export const studentClassSlice = createSlice({
   name: 'studentClass',
   initialState: {
@@ -29,10 +34,27 @@ export const studentClassSlice = createSlice({
     total: 0,
     params: {},
     lesesonSettings: [],
+    vocabulary: {
+      params: {
+        itemsPerPage: 10,
+        currentPage: 1,
+        q: '',
+        isLoadMore: false
+      },
+      items: [],
+      isLoading: false,
+      isMorePages: false
+    }
   },
   reducers: {
     changeParams(state, action) {
       state.params = {...state.params, ...action.payload }
+    },
+    changeVocabulary(state, action) {
+      state.vocabulary = {
+        ...state.vocabulary,
+        ...action.payload
+      }
     },
     setActiveCourseLessonSection(state, action) {
       state.selectedSection = action.payload
@@ -144,9 +166,23 @@ export const studentClassSlice = createSlice({
       state.error = 'На жаль доступ до цього класу обмежений'
       state.isLoading = false
     })
+    builder.addCase(getVocabulary.pending, (state) => {
+      state.vocabulary.isLoading = true
+    })
+    builder.addCase(getVocabulary.fulfilled, (state, action) => {
+      if (state.vocabulary.params.isLoadMore) {
+        state.vocabulary.items = state.vocabulary.items.concat(action.payload.data.data)
+        state.vocabulary.params.isLoadMore = false
+      } else {
+        state.vocabulary.items = action.payload.data.data
+      }
+
+      state.vocabulary.isLoading = false
+      state.vocabulary.isMorePages = parseInt(action.payload.data._meta.pagination.total) > parseInt(state.vocabulary.params.itemsPerPage) * parseInt(state.vocabulary.params.currentPage)
+    })
   }
 })
 
-export const { changeParams, setActiveCourseLessonSection, addAnswer, changeExerciseSetting } = studentClassSlice.actions
+export const { changeParams, setActiveCourseLessonSection, addAnswer, changeExerciseSetting, changeVocabulary } = studentClassSlice.actions
 
 export default studentClassSlice.reducer

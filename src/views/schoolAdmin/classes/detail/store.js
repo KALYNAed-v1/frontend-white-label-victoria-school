@@ -38,6 +38,11 @@ export const endGroupLesson = createAsyncThunk('schoolAdmin/classes/endGroupLess
   return response.data
 })
 
+export const getVocabulary = createAsyncThunk('schoolAdmin/classes/vocabulary', async (payload, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminVocabularyList(getState().schoolAdminClass.vocabulary.params)
+  return response
+})
+
 export const changeClassExerciseSetting = createAsyncThunk('schoolAdmin/classes/changeClassExerciseSetting', async (payload, { dispatch, getState }) => {
   const response = await useApi.schoolAdminClassChangeExerciseSetting(
     getState().schoolAdminClass.class.id, 
@@ -78,10 +83,27 @@ export const schoolAdminClassSlice = createSlice({
     class: null,
     total: 0,
     params: {},
+    vocabulary: {
+      params: {
+        itemsPerPage: 10,
+        currentPage: 1,
+        q: '',
+        isLoadMore: false
+      },
+      items: [],
+      isLoading: false,
+      isMorePages: false
+    }
   },
   reducers: {
     changeParams(state, action) {
       state.params = {...state.params, ...action.payload }
+    },
+    changeVocabulary(state, action) {
+      state.vocabulary = {
+        ...state.vocabulary,
+        ...action.payload
+      }
     },
     setActiveCourseLessonSection(state, action) {
       state.selectedSection = action.payload
@@ -225,9 +247,24 @@ export const schoolAdminClassSlice = createSlice({
       state.isEndGroupLessonModalOpened = false
       alert('Урок успішно проведено!')
     })
+
+    builder.addCase(getVocabulary.pending, (state) => {
+      state.vocabulary.isLoading = true
+    })
+    builder.addCase(getVocabulary.fulfilled, (state, action) => {
+      if (state.vocabulary.params.isLoadMore) {
+        state.vocabulary.items = state.vocabulary.items.concat(action.payload.data.data)
+        state.vocabulary.params.isLoadMore = false
+      } else {
+        state.vocabulary.items = action.payload.data.data
+      }
+
+      state.vocabulary.isLoading = false
+      state.vocabulary.isMorePages = parseInt(action.payload.data._meta.pagination.total) > parseInt(state.vocabulary.params.itemsPerPage) * parseInt(state.vocabulary.params.currentPage)
+    })
   }
 })
 
-export const { changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened, addAnswer, changeExerciseSetting } = schoolAdminClassSlice.actions
+export const { changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened, addAnswer, changeExerciseSetting, changeVocabulary } = schoolAdminClassSlice.actions
 
 export default schoolAdminClassSlice.reducer

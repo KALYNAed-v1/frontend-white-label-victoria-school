@@ -126,7 +126,7 @@ const Table = ({ data, params, total, isLoading }) => {
         forcePage={params.currentPage !== 0 ? params.currentPage - 1 : 0}
         onPageChange={page => {
           dispatch(changeParams({
-            currentPage: page
+            currentPage: page.selected + 1
           }))
           dispatch(getVocabulary())
         }}
