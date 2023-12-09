@@ -9,11 +9,13 @@ import { changeExerciseSetting, getClass, getClassWithLesson } from "./store"
 import PersonalLessonView from "./personalLesson"
 import GroupLessonView from "./groupLesson"
 import CoursesModal from "./coursesModal"
+import IrregularVerbsModal from "./irregularVerbsModal"
 
 
 const ClassDetail = () => {
   const dispatch = useDispatch()
   const store = useSelector((state) => state.studentClass)
+  const [irregularVerbsModalOpened, setIrregularVerbsModalOpened] = useState(false)
   const { id } = useParams()
   const search = useLocation().search;
   const lessonId = new URLSearchParams(search).get('lesson');
@@ -79,15 +81,17 @@ const ClassDetail = () => {
     if (store.class.type === 'personal') {
       return (
         <Fragment>
-          <PersonalLessonView store={store} lessonId={lessonId} />
+          <PersonalLessonView store={store} lessonId={lessonId} openIrregularVerbs={() => setIrregularVerbsModalOpened(true)} />
           <CoursesModal classId={store.class.id} lessonId={lessonId} />
+          <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
         </Fragment>
       )
     } else {
       return (
         <Fragment>
-          <PersonalLessonView store={store} lessonId={lessonId} />
+          <PersonalLessonView store={store} lessonId={lessonId} openIrregularVerbs={() => setIrregularVerbsModalOpened(true)} />
           <CoursesModal classId={store.class.id} lessonId={lessonId} />
+          <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
         </Fragment>
       )
     }

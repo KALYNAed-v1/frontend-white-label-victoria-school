@@ -115,6 +115,14 @@ WE WILL RELEASE FUTURE UPDATES SO IN ORDER TO NOT OVERWRITE YOUR STYLES IT'S BET
   top: -0.125em;
 }
 
+.class-irregular-verbs-button-open {
+  position: fixed;
+  bottom: 50%;
+  right: 30px;
+  display: none;
+  z-index: 99;
+}
+
 // .card-img-overlay-shadow:hover {
 // 	opacity: 75%;
 //   transition: opacity 0.2s ease-in-out;
