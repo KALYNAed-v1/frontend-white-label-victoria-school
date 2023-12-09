@@ -30,6 +30,10 @@ const UserView = () => {
     dispatch(getUser(parseInt(id)))
   }, [dispatch])
 
+  useEffect(() => {
+    dispatch(getUser(parseInt(id)))
+  }, [id])
+
   // const [active, setActive] = useState('1')
 
   // const toggleTab = tab => {
