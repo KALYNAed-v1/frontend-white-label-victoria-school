@@ -10,9 +10,11 @@ import StudentsRoutes from './Students'
 import CoursesRoutes from './Courses'
 import SchoolSettingsRoutes from './SchoolSettings'
 import ScheduleRoutes from './Schedule'
+import ScheduleMyyRoutes from './ScheduleMy'
 import AnalyticsRoutes from './Analytics'
 import LessonsRoutes from './Lessons'
 import HandbookRoutes from './Handbook'
+import ClassesRoutes from './Classes'
 
 // ** Layouts
 import BlankLayout from '@layouts/BlankLayout'
@@ -45,10 +47,12 @@ const Routes = [
   ...SettingsRoutes,
   ...AdminsRoutes,
   ...TeachersRoutes,
+  ...ClassesRoutes,
   ...StudentsRoutes,
   ...CoursesRoutes,
   ...SchoolSettingsRoutes,
   ...ScheduleRoutes,
+  ...ScheduleMyyRoutes,
   ...LessonsRoutes,
   ...HandbookRoutes
 ]
