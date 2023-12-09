@@ -526,7 +526,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
 
   const renderMatchTheWords = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     let leftWords = exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.left }))
-    let rightWords = exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.right }))
+    let rightWords = exercise.data.match_the_words_random_right
     const correctAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter((answer) => answer.left.index === answer.right.index) : []
 
     leftWords = leftWords.filter(lw => {
@@ -539,7 +539,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
       const isCorrect = correctAnswers.find(ca => ca.right.index === lw.index)
 
       return !isCorrect
-    }).sort(() => Math.random() - 0.5)
+    })
 
     return (
       <Fragment>
