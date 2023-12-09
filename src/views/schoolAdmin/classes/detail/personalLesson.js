@@ -8,7 +8,7 @@ import parse from 'html-react-parser'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import {  Eye, EyeOff, Mic, } from 'react-feather'
+import {  Book, Eye, EyeOff, FileText, Mic, } from 'react-feather'
 
 
 import Select from 'react-select'
@@ -36,7 +36,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalLessonView = ({ store }) => {
+const PersonalLessonView = ({ store, openIrregularVerbs }) => {
   // ** Store Vars
   const dispatch = useDispatch()
 
@@ -1608,6 +1608,24 @@ const PersonalLessonView = ({ store }) => {
           )}
           </Col>
         </Row>
+      </div>
+      <div class="class-irregular-verbs-button-open d-block">
+        <div className="">
+          <Button className="btn-icon" color='primary' id='vocabularyOpenButton'>
+            <Book size={16}/>
+          </Button>
+          <UncontrolledTooltip placement='left' target='vocabularyOpenButton'>
+            Словник
+          </UncontrolledTooltip>
+        </div>
+        <div className="mt-1">
+          <Button className="btn-icon" color='primary' id='irregularVerbsOpenButton' onClick={openIrregularVerbs}>
+            <FileText size={16}/>
+          </Button>
+          <UncontrolledTooltip placement='left' target='irregularVerbsOpenButton'>
+            Неправильні дієслова
+          </UncontrolledTooltip>
+        </div>
       </div>
       
 

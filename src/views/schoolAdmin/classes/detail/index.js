@@ -3,18 +3,20 @@ import { useDispatch, useSelector } from "react-redux"
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import { Alert } from "reactstrap"
 import { Link, useParams } from "react-router-dom"
-import { Fragment, useEffect } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { getClass } from "./store"
 import PersonalLessonView from "./personalLesson"
 import CoursesModal from "./coursesModal"
 import GroupLessonView from "./groupLesson"
 import WS from '../../../../@core/ws'
 import { addAnswer } from "./store"
+import IrregularVerbsModal from "./irregularVerbsModal"
 
 
 const ClassDetail = () => {
   const dispatch = useDispatch()
   const store = useSelector((state) => state.schoolAdminClass)
+  const [irregularVerbsModalOpened, setIrregularVerbsModalOpened] = useState(false)
   const { id } = useParams()
   
   useEffect(() => {
@@ -58,15 +60,17 @@ const ClassDetail = () => {
     if (store.class.type === 'personal') {
       return (
         <Fragment>
-          <PersonalLessonView  store={store} />
+          <PersonalLessonView  store={store} openIrregularVerbs={() => setIrregularVerbsModalOpened(true)} />
           <CoursesModal classId={store.class.id}/>
+          <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
         </Fragment>
       )
     } else {
       return (
         <Fragment>
-          <GroupLessonView  store={store} />
+          <GroupLessonView  store={store} openIrregularVerbs={() => setIrregularVerbsModalOpened(true)} />
           <CoursesModal classId={store.class.id} />
+          <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
         </Fragment>
       )
     }
