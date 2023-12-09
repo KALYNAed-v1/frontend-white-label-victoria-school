@@ -1,4 +1,4 @@
-import { ListGroup, ListGroupItem, Card, CardTitle, CardBody, Label, Input, Button } from 'reactstrap';
+import { ListGroup, ListGroupItem, Card, CardTitle, CardBody, Label, Input, Button, CardText } from 'reactstrap';
 
 // ** Custom Components
 import Sidebar from '@components/sidebar'
@@ -728,12 +728,24 @@ const IrregularVerbsModal = ({ open, close }) => {
     window.speechSynthesis.speak(utterThis);
   };
 
+  let irregularVerbsFiltered = irregularVerbs.filter((iv) => {
+    if (search && search !== '') {
+      if (iv.v1.includes(search.toLowerCase()) || iv.v2.includes(search.toLowerCase()) || iv.v3.includes(search.toLowerCase())) {
+        return true
+      }
+
+      return false
+    }
+
+    return true
+  })
+
 
   return (
     <Sidebar
       size='lg'
       open={open}
-      title='Неправвильні дієслова'
+      title='Неправильні дієслова'
       headerClassName='mb-1'
       contentClassName='pt-0'
       toggleSidebar={close}
@@ -755,19 +767,7 @@ const IrregularVerbsModal = ({ open, close }) => {
         </div>
       
         {
-          irregularVerbs
-          .filter((iv) => {
-            if (search && search !== '') {
-              if (iv.v1.includes(search.toLowerCase()) || iv.v2.includes(search.toLowerCase()) || iv.v3.includes(search.toLowerCase())) {
-                return true
-              }
-
-              return false
-            }
-
-            return true
-          })
-          .map((iv) => (
+          irregularVerbsFiltered.length > 0 ? irregularVerbsFiltered.map((iv) => (
             <Card>
               <CardBody>
                 <CardTitle tag='h4'>{iv.v1}</CardTitle>
@@ -793,8 +793,13 @@ const IrregularVerbsModal = ({ open, close }) => {
                 </ListGroup>
               </CardBody>
             </Card>
-            
-          ))
+          )) : (
+            <Card className='text-center mb-3'>
+              <CardBody>
+                <CardText>За вашим запитом нічого не знайдено.</CardText>
+              </CardBody>
+            </Card>
+          )
         }
         </Fragment>
     </Sidebar>
