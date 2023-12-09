@@ -6,11 +6,13 @@ const SchoolAdminTeachersDetail = lazy(() => import('../../../views/schoolAdmin/
 const TeachersRoutes = [
   {
     path: '/users/teachers',
-    element: <SchoolAdminTeachers />
+    element: <SchoolAdminTeachers />,
+    permission: 'schoolAdmin:teachers'
   },
   {
     path: '/users/teachers/:id',
-    element: <SchoolAdminTeachersDetail />
+    element: <SchoolAdminTeachersDetail />,
+    permission: 'schoolAdmin:teachers'
   }
 ]
 

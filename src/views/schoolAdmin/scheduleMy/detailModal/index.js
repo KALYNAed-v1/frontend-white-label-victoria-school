@@ -1,0 +1,207 @@
+// ** React Imports
+import { Fragment, createRef, useEffect, useState } from 'react'
+
+// ** Reactstrap Imports
+import {
+  Card,
+  Row,
+  Col,
+  Modal,
+  Input,
+  Label,
+  Button,
+  ModalBody,
+  ModalHeader,
+  FormFeedback
+} from 'reactstrap'
+
+// ** Third Party Components
+import toast from 'react-hot-toast'
+import { useForm, Controller } from 'react-hook-form'
+import { useNavigate } from 'react-router-dom'
+
+import { selectThemeColors } from '@utils'
+import Spinner from '@src/@core/components/spinner/Loading-spinner'
+import Flatpickr from 'react-flatpickr'
+import Select, { components } from 'react-select' // eslint-disable-line
+
+import useApi from '@src/api'
+
+// ** Styles
+import '@styles/react/libs/react-select/_react-select.scss'
+import '@styles/react/libs/flatpickr/flatpickr.scss'
+import { useDispatch, useSelector } from 'react-redux'
+import { closeModal } from './store'
+import { getSchoolAdminMySchedule } from '../store'
+
+const defaultValues = {
+  name: '',
+  duration: ''
+}
+
+const options = [
+  { value: 2, label: 'Урок заплановано', color: 'primary' },
+  { value: 1, label: 'Урок проведено', color: 'primary' },
+  { value: 0, label: 'Неявка учня (не списувати урок)', color: 'primary' },
+  { value: 3, label: 'Неявка учня (списати урок)', color: 'primary' },
+]
+
+
+const CreateGroupModal = (props) => {
+  const show = props.show || false
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
+  const [selectedTeacher, setSelectedTeacher] = useState(null)
+  const [selectedPlan, setSelectedPlan] = useState(null)
+  const [selectedPlanDuration, setSelectedPlanDuration] = useState(null)
+  const store = useSelector(store => store.schoolAdminScheduleMyDetailModal)
+
+  const [lessonStart, setLessonStart] = useState(null)
+  const [lessonStatus, setLessonStatus] = useState(null)
+
+  const fileInput = createRef()
+
+  // ** Hooks
+  const {
+    control,
+    //setError,
+    handleSubmit,
+    formState: { errors },
+    reset,
+    setValue
+  } = useForm({ defaultValues })
+
+  useEffect(() => {
+    if (store.data) {
+      setLessonStart(store.data.startAt)
+      setLessonStatus(store.data.status)
+    }
+  }, [store.data])
+
+  const deleteLesson = () => {
+    useApi
+      .schoolAdminScheduleMyDeleteLesson(store.data.id)
+      .then(res => {
+        dispatch(closeModal())
+        dispatch(getSchoolAdminMySchedule())
+      })
+      .catch(err => {
+        toast.error(err.response.data.message || err, {
+          duration: 5000
+        })
+      })
+    
+  }
+
+  const onSubmit = data => {
+    data.lessonStart = lessonStart
+    data.lessonStatus = lessonStatus
+    data.lessonId = store.data.id
+
+    useApi
+      .schoolAdminScheduleMyUpdateLesson(data)
+      .then(res => {
+        dispatch(closeModal())
+        dispatch(getSchoolAdminMySchedule())
+      })
+      .catch(err => {
+        toast.error(err.response.data.message || err, {
+          duration: 5000
+        })
+      })
+  }
+
+  const renderLoader = () => {
+    return (
+      <div className='mb-5'>
+        <Spinner />
+      </div>
+    )
+  }
+
+  const OptionComponent = ({ data, ...props }) => {
+    return (
+      <components.Option {...props}>
+        <span className={`bullet bullet-${data.color} bullet-sm me-50`}></span>
+        {data.label}
+      </components.Option>
+    )
+  }
+
+  const renderModalBody = () => {
+    return (
+      <Fragment>
+      <div className='text-center mb-2'>
+            <h1 className='mb-1'>Урок</h1>
+          </div>
+          
+          <Row tag='form' className='gy-1 pt-75' onSubmit={handleSubmit(onSubmit)}>
+            <Col xs={12}>
+              <Label className='form-label' for='username'>
+                Час уроку
+              </Label>
+              <Flatpickr
+                required
+                id='startDate'
+                name='startDate'
+                className='form-control'
+                onChange={date => setLessonStart(date[0])}
+                value={lessonStart}
+                options={{
+                  enableTime: true,
+                  dateFormat: 'Y-m-d H:i'
+                }}
+              />
+            </Col>
+
+            <Col xs={12}>
+              <Label className='form-label' for='label'>
+                Статус уроку
+              </Label>
+              <Select
+                id='label'
+                value={options.find(x => parseInt(x.value) === parseInt(lessonStatus))}
+                options={options}
+                theme={selectThemeColors}
+                className='react-select'
+                classNamePrefix='select'
+                isClearable={false}
+                isSearchable={false}
+                onChange={data => setLessonStatus(data.value)}
+                components={{
+                  Option: OptionComponent
+                }}
+              />
+             </Col>
+
+            
+            <Col xs={12} className='text-center mt-2 pt-50'>
+              <Button type='submit' className='me-1' color='primary' onClick={() => navigate(`/classes/${store.data.classId}`)}>
+                Увійти в клас
+              </Button>
+              <Button type='submit' className='me-1' color='primary'>
+                Зберегти
+              </Button>
+              <Button type='reset' color='secondary' outline onClick={deleteLesson}>
+                Видалити урок
+              </Button>
+            </Col>
+          </Row>
+      </Fragment>
+    )
+  }
+
+  return (
+    <Fragment>
+      <Modal isOpen={store.isModalOpened} toggle={() => dispatch(closeModal())} className='modal-dialog-centered modal-lg'>
+        <ModalHeader className='bg-transparent' toggle={() => dispatch(closeModal())}></ModalHeader>
+        <ModalBody className='px-sm-5 mx-50 pb-5'>
+          {store.isLoading ? renderLoader() : null}
+          {store.data ? renderModalBody() : null}
+        </ModalBody>
+      </Modal>
+    </Fragment>
+  )
+}
+
+export default CreateGroupModal

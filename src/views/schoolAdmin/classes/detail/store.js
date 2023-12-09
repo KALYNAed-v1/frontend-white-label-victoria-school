@@ -1,0 +1,233 @@
+// ** Redux Imports
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+
+import useApi from '@src/api'
+
+import { closeModal } from './coursesModal/store'
+import WS from '../../../../@core/ws'
+
+export const getClass = createAsyncThunk('schoolAdmin/classes/get', async (payload, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminClassesGet(payload)
+  return response.data
+})
+
+export const attachCourseLesson = createAsyncThunk('schoolAdmin/classes/attachLesson', async (payload, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminClassAttachCourse(getState().schoolAdminClass.class.id, payload.lessonId)
+
+  await dispatch(getClass(getState().schoolAdminClass.class.id))
+
+  WS.getConnection().emit('class:courseChanged', {
+    classId: getState().schoolAdminClass.class.id
+  })
+
+  dispatch(closeModal())
+  return response.data
+})
+
+export const endPersonalLesson = createAsyncThunk('schoolAdmin/classes/endPersonalLesson', async (payload, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminClassesEndPersonalLesson(payload)
+
+  await dispatch(getClass(getState().schoolAdminClass.class.id))
+  return response.data
+})
+
+export const endGroupLesson = createAsyncThunk('schoolAdmin/classes/endGroupLesson', async (payload, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminClassesEndGroupLesson(payload.classId, payload.students)
+
+  await dispatch(getClass(getState().schoolAdminClass.class.id))
+  return response.data
+})
+
+export const changeClassExerciseSetting = createAsyncThunk('schoolAdmin/classes/changeClassExerciseSetting', async (payload, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminClassChangeExerciseSetting(
+    getState().schoolAdminClass.class.id, 
+    payload.lessonId,
+    payload.exerciseId,
+    payload.params
+  )
+
+  dispatch(changeExerciseSetting({
+    classId: getState().schoolAdminClass.class.id,
+    lessonId: payload.lessonId,
+    exerciseId: payload.exerciseId,
+    params: payload.params
+  }))
+
+  WS.getConnection().emit('class:changeExerciseSetting', {
+    classId: getState().schoolAdminClass.class.id,
+    lessonId: payload.lessonId,
+    exerciseId: payload.exerciseId,
+    params: payload.params
+  })
+  return response.data
+})
+
+
+
+
+export const schoolAdminClassSlice = createSlice({
+  name: 'schoolAdminClass',
+  initialState: {
+    selectedGroupUser: null,
+    selectedSection: null,
+    isLoading: false,
+    isEndGroupLessonModalOpened: false,
+    userAnswers: {},
+    allAnswers: {},
+    lesesonSettings: [],
+    class: null,
+    total: 0,
+    params: {},
+  },
+  reducers: {
+    changeParams(state, action) {
+      state.params = {...state.params, ...action.payload }
+    },
+    setActiveCourseLessonSection(state, action) {
+      state.selectedSection = action.payload
+    },
+    setSelectedGroupUser(state, action) {
+      state.selectedGroupUser = action.payload
+    },
+    setEndGroupLessonModalOpened(state, action) {
+      state.isEndGroupLessonModalOpened = action.payload
+    },
+    changeExerciseSetting(state, action) {
+      const isExerciseExist = state.lesesonSettings.find(
+        ls => parseInt(ls.classId) === parseInt(action.payload.classId) &&
+          parseInt(ls.lessonId) === parseInt(action.payload.lessonId) &&
+          parseInt(ls.exerciseId) === parseInt(action.payload.exerciseId) &&
+          ls.key === action.payload.params.key
+      )
+
+      if (isExerciseExist) {
+        state.lesesonSettings = state.lesesonSettings.map((ls) => {
+          if (
+            parseInt(ls.classId) === parseInt(action.payload.classId) &&
+            parseInt(ls.lessonId) === parseInt(action.payload.lessonId) &&
+            parseInt(ls.exerciseId) === parseInt(action.payload.exerciseId) &&
+            ls.key === action.payload.params.key
+          ) {
+            ls.value = parseInt(action.payload.params.value)
+          }
+
+          return ls
+        })
+      } else {
+        state.lesesonSettings = [
+          ...state.lesesonSettings,
+          {
+            classId: action.payload.classId,
+            lessonId: action.payload.lessonId,
+            exerciseId: action.payload.exerciseId,
+            key: action.payload.params.key,
+            value: action.payload.params.value
+          }
+        ]
+      }
+    },
+    addAnswer(state, action) {
+      // Group
+      if (state.class.type === 'group') {
+        // Selected user
+        if (parseInt(action.payload.userId) === parseInt(state.selectedGroupUser)) {
+          if (!action.payload.isMultipleAnswers) {
+            state.userAnswers[action.payload.exerciseId] = action.payload.answer
+          } else {
+            if (state.userAnswers[action.payload.exerciseId]) {
+              state.userAnswers[action.payload.exerciseId].push(action.payload.answer)
+            } else {
+              state.userAnswers[action.payload.exerciseId] = [action.payload.answer]
+            }
+          }
+        }
+
+        // Add to all answers
+        if (!state.allAnswers[action.payload.userId]) {
+          state.allAnswers[action.payload.userId] = {}
+        }
+
+        if (!action.payload.isMultipleAnswers) {
+          state.allAnswers[action.payload.userId][action.payload.exerciseId] = action.payload.answer
+        } else {
+          if (state.allAnswers[action.payload.userId][action.payload.exerciseId]) {
+            state.allAnswers[action.payload.userId][action.payload.exerciseId].push(action.payload.answer)
+          } else {
+            state.allAnswers[action.payload.userId][action.payload.exerciseId] = [action.payload.answer]
+          }
+        }
+      }
+
+      // Personal
+      if (state.class.type === 'personal') {
+        if (!action.payload.isMultipleAnswers) {
+          state.userAnswers[action.payload.exerciseId] = action.payload.answer
+        } else {
+          if (state.userAnswers[action.payload.exerciseId]) {
+            state.userAnswers[action.payload.exerciseId].push(action.payload.answer)
+          } else {
+            state.userAnswers[action.payload.exerciseId] = [action.payload.answer]
+          }
+        }
+      }
+    }
+  },
+  extraReducers: (builder) => {
+    builder.addCase(getClass.pending, (state) => {
+      state.isLoading = true
+    })
+    builder.addCase(getClass.fulfilled, (state, action) => {
+      state.class = action.payload.data.class
+      state.lesesonSettings = action.payload.data.lesesonSettings
+      
+
+      if (action.payload.data.class.type === 'personal') {
+        state.userAnswers = action.payload.data.answers
+      } else if (action.payload.data.class.type === 'group') {
+        if (action.payload.data.class.group && action.payload.data.class.group.groupUsers && action.payload.data.class.group.groupUsers.length > 0) {
+          state.userAnswers = action.payload.data.answers[action.payload.data.class.group.groupUsers[0].userId]
+          state.selectedGroupUser = action.payload.data.class.group.groupUsers[0].userId
+          state.allAnswers = action.payload.data.answers
+        }
+      }
+
+      if (state.class.courseLesson) {
+        state.class.courseLesson.sections = state.class.courseLesson.sections.sort((a, b) => parseInt(a.position) - parseInt(b.position))
+
+        if (!state.selectedSection) {
+          state.selectedSection = state.class.courseLesson.sections.length > 0 ? state.class.courseLesson.sections[0].id : null
+        } else {
+          const isSectionExist = state.class.courseLesson.sections.length > 0 && state.class.courseLesson.sections.find(s => s.id === state.selectedSection) !== undefined
+
+          if (!isSectionExist) {
+            state.selectedSection = state.class.courseLesson.sections.length > 0 ? state.class.courseLesson.sections[0].id : null
+          }
+        }
+      }
+      
+
+      state.isLoading = false
+    })
+
+    // End personal lesson
+    builder.addCase(endPersonalLesson.rejected, (state) => {
+      alert('Урок ще не почався або в користувача вичерпано допустимий ліміт уроків')
+    })
+    builder.addCase(endPersonalLesson.fulfilled, (state) => {
+      alert('Урок успішно проведено!')
+    })
+
+    // End group lesson
+    builder.addCase(endGroupLesson.rejected, (state) => {
+      alert('Урок ще не почався або в одного із користувача вичерпано допустимий ліміт уроків')
+    })
+    builder.addCase(endGroupLesson.fulfilled, (state) => {
+      state.isEndGroupLessonModalOpened = false
+      alert('Урок успішно проведено!')
+    })
+  }
+})
+
+export const { changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened, addAnswer, changeExerciseSetting } = schoolAdminClassSlice.actions
+
+export default schoolAdminClassSlice.reducer

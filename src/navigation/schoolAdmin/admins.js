@@ -10,19 +10,22 @@ export default [
         id: 'users-admins',
         title: 'Адміністратори',
         icon: <Circle size={12} />,
-        navLink: '/users/admins'
+        navLink: '/users/admins',
+        permission: 'schoolAdmin:admins'
       },
       {
         id: 'users-teachers',
         title: 'Вчителі',
         icon: <Circle size={12} />,
-        navLink: '/users/teachers'
+        navLink: '/users/teachers',
+        permission: 'schoolAdmin:teachers'
       },
       {
         id: 'users-students',
         title: 'Учні',
         icon: <Circle size={12} />,
-        navLink: '/users/students'
+        navLink: '/users/students',
+        permission: 'schoolAdmin:students'
       }
     ]
   }

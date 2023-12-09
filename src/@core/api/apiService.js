@@ -196,6 +196,34 @@ export default class ApiService {
     return axios.put(`/teacher/classes/${classId}/changeExerciseSetting/${lessonId}/${exerciseId}`, params)
   }
 
+  schoolAdminClassesList(params) {
+    return axios.get('/schoolAdmin/classes', { params })
+  }
+
+  schoolAdminClassesGet(id) {
+    return axios.get(`/schoolAdmin/classes/${id}`)
+  }
+
+  schoolAdminClassCoursesList(params) {
+    return axios.get('/schoolAdmin/classes/courses', { params })
+  }
+
+  schoolAdminClassCoursesGet(courseId, lessonId) {
+    return axios.get(`/schoolAdmin/courses/${courseId}/lessons/${lessonId}`)
+  }
+
+  schoolAdminClassCourseShare(classId, params) {
+    return axios.post(`/schoolAdmin/classes/${classId}/shareCourse`, params)
+  }
+
+  schoolAdminClassAttachCourse(classId, lessonId) {
+    return axios.put(`/schoolAdmin/classes/${classId}/attachLesson/${lessonId}`)
+  }
+
+  schoolAdminClassChangeExerciseSetting(classId, lessonId, exerciseId, params) {
+    return axios.put(`/schoolAdmin/classes/${classId}/changeExerciseSetting/${lessonId}/${exerciseId}`, params)
+  }
+
   teacherAnalytics(params) {
     return axios.get('/teacher/analytics', { params })
   }
@@ -211,6 +239,39 @@ export default class ApiService {
   teacherClassesEndGroupLesson(classId, students) {
     return axios.post(`/teacher/classes/${classId}/endGroupLesson`, { students })
   }
+
+  schoolAdminClassesEndPersonalLesson(classId) {
+    return axios.get(`/schoolAdmin/classes/${classId}/endPersonalLesson`)
+  }
+
+  schoolAdminClassesEndGroupLesson(classId, students) {
+    return axios.post(`/schoolAdmin/classes/${classId}/endGroupLesson`, { students })
+  }
+
+  schoolAdminScheduleMyGet(params) {
+    return axios.get('/schoolAdmin/schedule-my', { params })
+  }
+
+  schoolAdminScheduleMyGetDetail(params) {
+    return axios.get('/schoolAdmin/schedule-my/detail', { params })
+  }
+
+  schoolAdminScheduleMyUpdateLesson(params) {
+    return axios.put('/schoolAdmin/schedule-my/lesson', params)
+  }
+
+  schoolAdminScheduleMyDeleteLesson(id) {
+    return axios.delete(`/schoolAdmin/schedule-my/lesson/${id}`)
+  }
+
+  schoolAdminScheduleMyCreateLesson(params) {
+    return axios.post('/schoolAdmin/schedule-my/lesson', params)
+  }
+
+  schoolAdminScheduleMyGetStudentsAndGroupsForLesson(params) {
+    return axios.get('/schoolAdmin/schedule-my/lesson/students-groups', { params })
+  }
+
 
   teacherScheduleGet(params) {
     return axios.get('/teacher/schedule', { params })
