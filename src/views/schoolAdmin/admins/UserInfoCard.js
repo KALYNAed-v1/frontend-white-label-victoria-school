@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState, Fragment } from 'react'
+import { useState, Fragment, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 // ** Reactstrap Imports
 import { Row, Col, Card, Form, CardBody, Button, Badge, Modal, Input, Label, ModalBody, ModalHeader, ListGroup, ListGroupItem } from 'reactstrap'
@@ -77,6 +77,30 @@ const UserInfoCard = ({ selectedUser, permissions }) => {
       balance: (selectedUser.balance / 100).toFixed(2)
     }
   })
+
+  useEffect(() => {
+
+    if (selectedUser) {
+      reset({
+        email: selectedUser.email,
+        role: selectedUser.role,
+        lastName: selectedUser.lastName,
+        firstName: selectedUser.firstName,
+        balance: (selectedUser.balance / 100).toFixed(2)
+      })
+
+      setUserPermissions(permissions.map((p) => {
+        const userPermission = selectedUser.permissions.find(up => up.permission.id === p.id)
+    
+        return {
+          key: p.key,
+          value: !!userPermission
+        }
+      }))
+    }
+    
+
+  }, [selectedUser])
 
   // ** render user img
   const renderUserImg = () => {
