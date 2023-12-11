@@ -2,7 +2,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 
 import useApi from '@src/api'
-import { handleSetData } from '../../../redux/auth'
 
 export const getSchoolSettings = createAsyncThunk('schoolAdmin/schoolSettings/getSettings', async id => {
   const response = await useApi.schoolAdminGetSchoolSettings()

@@ -8,6 +8,16 @@ export const getPlatformPlans = createAsyncThunk('admin/adminPlansPlatform/list'
   return response.data
 })
 
+export const archivePlatformPlan = createAsyncThunk('admin/adminPlansPlatform/list', async (payload, { dispatch, getState }) => {
+  const response = await useApi.adminDeletePlatformPlan(payload)
+
+  if (response.data.success) {
+    await dispatch(getPlatformPlans())
+  }
+  
+  return response.data
+})
+
 export const adminPlansPlatformSlice = createSlice({
   name: 'adminPlansPlatform',
   initialState: {
@@ -24,7 +34,7 @@ export const adminPlansPlatformSlice = createSlice({
   reducers: {
     changeParams(state, action) {
       state.params = {...state.params, ...action.payload }
-    },
+    }
   },
   extraReducers: (builder) => {
     builder.addCase(getPlatformPlans.pending, (state) => {
@@ -35,7 +45,6 @@ export const adminPlansPlatformSlice = createSlice({
       state.total = action.payload._meta.pagination.total
       state.isLoading = false
     })
-    
   }
 })
 

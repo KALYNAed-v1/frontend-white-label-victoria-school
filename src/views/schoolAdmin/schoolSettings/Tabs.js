@@ -31,6 +31,12 @@ const Tabs = ({ activeTab, toggleTab }) => {
           <span className='fw-bold'>Прийом платежів</span>
         </NavLink>
       </NavItem>
+      <NavItem>
+        <NavLink active={activeTab === '5'} onClick={() => toggleTab('5')}>
+          <CreditCard size={18} className='me-50' />
+          <span className='fw-bold'>Оплата за платформу</span>
+        </NavLink>
+      </NavItem>
     </Nav>
   )
 }

@@ -67,6 +67,7 @@ import adminHandbookList from '@src/views/admin/handbook/list/store'
 import adminHandbookEdit from '@src/views/admin/handbook/edit/store'
 
 import adminPlansPlatform from '@src/views/admin/plans/platform/store'
+import adminPlansMarathons from '@src/views/admin/plans/marathons/store'
 
 
 import studentCalendar from '@src/views/student/calendar/store'
@@ -117,6 +118,7 @@ const rootReducer = {
   adminPayments,
   adminSchools,
   adminPlansPlatform,
+  adminPlansMarathons,
   adminHandbookList,
   adminHandbookEdit,
   schoolAdminCourses,
