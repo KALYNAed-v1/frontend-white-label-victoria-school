@@ -1708,17 +1708,15 @@ const EditLessonExerciseModal = (props) => {
                     I like [walking] in the park in the morning
                   </UncontrolledTooltip>
                 </Label>
-                <Controller
+                <Input
+                  id='fillInGapsFromBox'
+                  type="textarea"
                   name='fillInGapsFromBox'
-                  control={control}
                   defaultValue={fillInGapsFromBoxText}
-                  render={({ field }) => (
-                    <Input {...field} id='fillInGapsFromBox' type="textarea" onChange={(e) => {
-                      setFillInGapsFromBoxText(e.target.value)
-                    }} invalid={errors.fillInGapsFromBox && true} />
-                  )}
-                />
-                {errors.fillInGapsFromBox && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                  value={fillInGapsFromBoxText}
+                  onChange={(e) => {
+                    setFillInGapsFromBoxText(e.target.value)
+                  }} />
               </Col>
             )}
 
@@ -1735,17 +1733,16 @@ const EditLessonExerciseModal = (props) => {
                     I like [walking] in the park in the morning
                   </UncontrolledTooltip>
                 </Label>
-                <Controller
+                <Input
+                  id='fillInGaps'
+                  type="textarea"
                   name='fillInGaps'
-                  control={control}
                   defaultValue={fillInGapsText}
-                  render={({ field }) => (
-                    <Input {...field} id='fillInGaps' type="textarea" onChange={(e) => {
-                      setFillInGapsText(e.target.value)
-                    }} invalid={errors.fillInGaps && true} />
-                  )}
-                />
-                {errors.fillInGaps && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                  value={fillInGapsText}
+                  onChange={(e) => {
+                    setFillInGapsText(e.target.value)
+                  }} />
+                
               </Col>
             )}
 
