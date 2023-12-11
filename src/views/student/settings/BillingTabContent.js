@@ -4,10 +4,10 @@ import { Fragment } from 'react'
 import PayBalance from './PayBalance'
 import PaymentHistory from './PaymentHistory'
 
-const BillingTabContent = ({ store }) => {
+const BillingTabContent = ({ store, paymentMethod }) => {
   return (
     <Fragment>
-      <PayBalance store={store} />
+      <PayBalance store={store} selectedPaymentMethod={paymentMethod} />
     </Fragment>
   )
 }

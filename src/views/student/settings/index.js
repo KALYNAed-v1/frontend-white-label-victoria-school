@@ -3,6 +3,7 @@ import { Fragment, useState, useEffect } from 'react'
 
 // ** Reactstrap Imports
 import { Row, Col, TabContent, TabPane } from 'reactstrap'
+import { useLocation } from "react-router-dom"
 
 // ** Demo Components
 import Tabs from './Tabs'
@@ -21,6 +22,9 @@ import { useSelector } from 'react-redux'
 
 const AccountSettings = () => {
   // ** States
+  const search = useLocation().search;
+  const tabId = new URLSearchParams(search).get('tab');
+  const paymentMethod = new URLSearchParams(search).get('paymentMethod');
   const [activeTab, setActiveTab] = useState('1')
   const store = useSelector(state => state.auth)
   const { user } = store
@@ -30,8 +34,10 @@ const AccountSettings = () => {
   }
 
   useEffect(() => {
-    //axios.get('/account-setting/data').then(response => setData(response.data))
-  }, [])
+    if (tabId) {
+      setActiveTab(tabId.toString())
+    }
+  }, [tabId])
 
   return (
     <Fragment>
@@ -47,7 +53,7 @@ const AccountSettings = () => {
               <SecurityTabContent />
             </TabPane>
             <TabPane tabId='3'>
-              <BillingTabContent store={store} />
+              <BillingTabContent store={store} paymentMethod={paymentMethod} />
             </TabPane>
           </TabContent>
         </Col>

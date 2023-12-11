@@ -1,5 +1,5 @@
 // ** React Imports
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 
 // ** Reactstrap Imports
 import {
@@ -19,7 +19,7 @@ import toast from 'react-hot-toast'
 
 import useApi from '@src/api'
 
-const PayBalance = ({ store }) => {
+const PayBalance = ({ store, selectedPaymentMethod }) => {
   const bankAccount = store.school.paymentGateways.find(pg => pg.paymentGateway.gateway === 'bank-account')
   const fondy = store.school.paymentGateways.find(pg => pg.paymentGateway.gateway === 'fondy')
 
@@ -27,6 +27,12 @@ const PayBalance = ({ store }) => {
   const [paymentMethod, setPaymentMethod] = useState(fondy ? 'fondy' : 'bank-account')
   const [amount, setAmount] = useState(1000)
   const [loadingFondyLink, setLoadingFondyLink] = useState(false)
+
+  useEffect(() => {
+    if (selectedPaymentMethod && selectedPaymentMethod === 'bank-account') {
+      setPaymentMethod('bank-account')
+    }
+  }, [selectedPaymentMethod])
 
   const getFondyLink = () => {
     setLoadingFondyLink(true)
