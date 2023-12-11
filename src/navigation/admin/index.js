@@ -39,6 +39,25 @@ export default [
     navLink: '/schools'
   },
   {
+    id: 'plans',
+    title: 'Тарифні плани',
+    icon: <User size={20} />,
+    children: [
+      {
+        id: 'plans-platform',
+        title: 'Платформа',
+        icon: <Circle size={12} />,
+        navLink: '/plans/platform'
+      },
+      {
+        id: 'plans-marathons',
+        title: 'Марафони',
+        icon: <Circle size={12} />,
+        navLink: '/plans/marathons'
+      },
+    ]
+  },
+  {
     id: 'admin-payments',
     title: 'Платежі',
     icon: <CreditCard size={20} />,
