@@ -810,6 +810,26 @@ export default class ApiService {
     return axios.delete(`/admin/students/${id}`)
   }
 
+  adminGetPlatformPlans(params) {
+    return axios.get('/admin/platformPlans', { params })
+  }
+
+  adminCreatePlatformPlan(params) {
+    return axios.post('/admin/platformPlans', params)
+  }
+
+  adminGetPlatformPlan(id) {
+    return axios.get(`/admin/platformPlans/${id}`)
+  }
+
+  adminUpdatePlatformPlan(id, params) {
+    return axios.put(`/admin/platformPlans/${id}`, params)
+  }
+
+  adminDeletePlatformPlan(id) {
+    return axios.delete(`/admin/platformPlans/${id}`)
+  }
+
   adminGetSchools(params) {
     return axios.get('/admin/schools', { params })
   }
