@@ -8,8 +8,9 @@ import '@styles/base/pages/page-pricing.scss'
 import { useNavigate } from 'react-router-dom'
 
 import { useDispatch, useSelector } from 'react-redux'
-import { getStudentPlans, payStudentPlan } from './store'
+import { getStudentPlans, payStudentPlan, togglePaymentModal } from './store'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
+import PaymentModal from './paymentModal'
 
 const defaultCols = {
   sm: { offset: 2, size: 10 },
@@ -160,6 +161,12 @@ const StudentPlans = () => {
     <div className='app-user-list'>
       {store.data.map((plan) => renderPlan(plan))}
       {renderOtherPlans()}
+      <PaymentModal
+        opened={store.isPaymentModalOpened} 
+        schoolPackId={store.selectedPlanToPay}
+        amountToPay={store.amountToPay}
+        toggleModal={(state) => dispatch(togglePaymentModal(state))}
+      />
     </div>
   )
 }

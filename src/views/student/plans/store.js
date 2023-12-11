@@ -14,18 +14,29 @@ export const getStudentPlans = createAsyncThunk('student/plans/list', async (pay
 export const payStudentPlan = createAsyncThunk('student/plans/pay', async (payload, { dispatch, getState, rejectWithValue }) => {
   try {
     const response = await useApi.studentPlansPay(payload)
-    await dispatch(getStudentPlans())
-    
-    useApi.authGetData().then((res) => {
-      if (res.data.success && res.data.data) {
-        dispatch(handleSetData({
-          school: res.data.data.school || null,
-          user: res.data.data.user
-        }))
-      }
-    })
 
-    return response.data
+    if (response.data.success) {
+      await dispatch(getStudentPlans())
+    
+      useApi.authGetData().then((res) => {
+        if (res.data.success && res.data.data) {
+          dispatch(handleSetData({
+            school: res.data.data.school || null,
+            user: res.data.data.user
+          }))
+        }
+      })
+
+      return response.data
+    } else {
+      if (response.data.notEnoughMoney) {
+        dispatch(setAmountToPay(parseFloat(response.data.notEnoughMoney) / 100))
+        dispatch(togglePaymentModal(true))
+        dispatch(setSelectedPlanToPay(response.data.packId))
+      }
+
+      return response.data
+    }
   } catch (e) {
     return rejectWithValue(e.response)
   }
@@ -39,11 +50,23 @@ export const studentPlansSlice = createSlice({
     otherPlans: [],
     total: 0,
     params: {},
+    isPaymentModalOpened: false,
+    selectedPlanToPay: null,
+    amountToPay: null,
   },
   reducers: {
     changeParams(state, action) {
       state.params = {...state.params, ...action.payload }
     },
+    togglePaymentModal(state, action) {
+      state.isPaymentModalOpened = action.payload
+    },
+    setSelectedPlanToPay(state, action) {
+      state.selectedPlanToPay = action.payload
+    },
+    setAmountToPay(state, action) {
+      state.amountToPay = action.payload
+    }
   },
   extraReducers: (builder) => {
     builder.addCase(getStudentPlans.pending, (state) => {
@@ -59,6 +82,10 @@ export const studentPlansSlice = createSlice({
       state.isLoading = true
     })
 
+    builder.addCase(payStudentPlan.fulfilled, (state) => {
+      state.isLoading = false
+    })
+
     builder.addCase(payStudentPlan.rejected, (state, action) => {
       state.isLoading = false
 
@@ -68,6 +95,6 @@ export const studentPlansSlice = createSlice({
   }
 })
 
-export const { changeParams } = studentPlansSlice.actions
+export const { changeParams, togglePaymentModal, setSelectedPlanToPay, setAmountToPay } = studentPlansSlice.actions
 
 export default studentPlansSlice.reducer
