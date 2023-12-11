@@ -100,6 +100,14 @@ export default class ApiService {
     return axios.get(`/student/settings/pay/fondy/check/${orderId}`)
   }
 
+  schoolAdminGetFondyLink(amount) {
+    return axios.post('/schoolAdmin/schoolSettings/pay/fondy', { amount  })
+  }
+
+  schoolAdminGetFondyOrderStatus(orderId) {
+    return axios.get(`/schoolAdmin/schoolSettings/pay/fondy/check/${orderId}`)
+  }
+
   studentNotificationsGet(params) {
     return axios.get('/student/notifications', { params })
   }
@@ -812,6 +820,10 @@ export default class ApiService {
 
   adminGetPlatformPlans(params) {
     return axios.get('/admin/platformPlans', { params })
+  }
+
+  adminGetOtherPlatformPlans(params) {
+    return axios.get('/admin/platformPlans/otherPlans', { params })
   }
 
   adminCreatePlatformPlan(params) {

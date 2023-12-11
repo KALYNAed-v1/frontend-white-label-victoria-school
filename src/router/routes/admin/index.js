@@ -13,6 +13,7 @@ import SystemSettingsRoutes from './SystemSettings'
 import SchoolsRoutes from './Schools'
 import AnalyticsRoutes from './Analytics'
 import PlansPlatformRoutes from './PlansPlatform'
+import PlansMarathonsRoutes from './PlansMarathons'
 
 // ** Layouts
 import BlankLayout from '@layouts/BlankLayout'
@@ -46,6 +47,7 @@ const Routes = [
   ...HandbookRoutes,
   ...TeachersRoutes,
   ...PlansPlatformRoutes,
+  ...PlansMarathonsRoutes,
   ...StudentsRoutes,
   ...PaymentsRoutes,
   ...SystemSettingsRoutes,

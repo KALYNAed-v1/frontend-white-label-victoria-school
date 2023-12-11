@@ -3,6 +3,7 @@ import { Fragment, useState, useEffect } from 'react'
 
 // ** Reactstrap Imports
 import { Row, Col, TabContent, TabPane } from 'reactstrap'
+import { useLocation } from "react-router-dom"
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
@@ -23,10 +24,14 @@ import { useDispatch, useSelector } from 'react-redux'
 import ScoolsPlansList from './schoolsPlans'
 import PaymentGateways from './paymentGateways'
 import { getSchoolSettings } from './store'
+import BillingTabContent from './BillingTabContent'
 
 const AccountSettings = () => {
   // ** States
   const [activeTab, setActiveTab] = useState('1')
+  const search = useLocation().search;
+  const tabId = new URLSearchParams(search).get('tab');
+  const paymentMethod = new URLSearchParams(search).get('paymentMethod');
   const schoolSettings = useSelector((state) => state.schoolAdminSchoolSettings)
   const dispatch = useDispatch()
 
@@ -38,6 +43,7 @@ const AccountSettings = () => {
     dispatch(getSchoolSettings())
   }, [])
 
+  console.log(schoolSettings)
   if (schoolSettings.isSettingsLoading) {
     return (
       <Fragment>
@@ -68,6 +74,9 @@ const AccountSettings = () => {
             </TabPane>
             <TabPane tabId='4'>
               <PaymentGateways data={schoolSettings} />
+            </TabPane>
+            <TabPane tabId='5'>
+              <BillingTabContent data={schoolSettings} />
             </TabPane>
           </TabContent>
         </Col>
