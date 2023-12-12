@@ -20,11 +20,8 @@ import toast from 'react-hot-toast'
 import useApi from '@src/api'
 
 const PayBalance = ({ store, selectedPaymentMethod }) => {
-  // const bankAccount = store.school.paymentGateways.find(pg => pg.paymentGateway.gateway === 'bank-account')
-  // const fondy = store.school.paymentGateways.find(pg => pg.paymentGateway.gateway === 'fondy')
-
   // ** States
-  const [paymentMethod, setPaymentMethod] = useState('bank-account')
+  const [paymentMethod, setPaymentMethod] = useState('fondy')
   const [amount, setAmount] = useState(1000)
   const [loadingFondyLink, setLoadingFondyLink] = useState(false)
 

@@ -43,7 +43,6 @@ const AccountSettings = () => {
     dispatch(getSchoolSettings())
   }, [])
 
-  console.log(schoolSettings)
   if (schoolSettings.isSettingsLoading) {
     return (
       <Fragment>
