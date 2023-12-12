@@ -108,6 +108,14 @@ export default class ApiService {
     return axios.get(`/schoolAdmin/schoolSettings/pay/fondy/check/${orderId}`)
   }
 
+  schoolAdminPayPlatformPlan(params) {
+    return axios.post('/schoolAdmin/schoolSettings/payPlatformPlan', params)
+  }
+
+  schoolAdminPayPlatformPlanChangeStudents(params) {
+    return axios.post('/schoolAdmin/schoolSettings/payPlatformPlanChangeStudents', params)
+  }
+
   studentNotificationsGet(params) {
     return axios.get('/student/notifications', { params })
   }
