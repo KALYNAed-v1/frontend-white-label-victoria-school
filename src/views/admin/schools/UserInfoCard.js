@@ -1,5 +1,6 @@
+import moment from 'moment'
 // ** React Imports
-import { useState, Fragment } from 'react'
+import { useState, Fragment, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 // ** Reactstrap Imports
 import { Row, Col, Card, Form, CardBody, Button, Badge, Modal, Input, Label, ModalBody, ModalHeader } from 'reactstrap'
@@ -8,6 +9,7 @@ import { Row, Col, Card, Form, CardBody, Button, Badge, Modal, Input, Label, Mod
 import Swal from 'sweetalert2'
 import { useForm, Controller } from 'react-hook-form'
 import withReactContent from 'sweetalert2-react-content'
+import Flatpickr from 'react-flatpickr'
 
 // ** Custom Components
 import Avatar from '@components/avatar'
@@ -16,6 +18,7 @@ import useApi from '@src/api'
 
 // ** Styles
 import '@styles/react/libs/react-select/_react-select.scss'
+import '@styles/react/libs/flatpickr/flatpickr.scss'
 import { useDispatch } from 'react-redux'
 
 import { getUser } from './store'
@@ -23,9 +26,13 @@ import toast from 'react-hot-toast'
 
 const MySwal = withReactContent(Swal)
 
-const UserInfoCard = ({ selectedSchool }) => {
+const UserInfoCard = ({ selectedSchool, platformPlans }) => {
   // ** State
   const [show, setShow] = useState(false)
+  const [platformPlan, setSetPlatformPlan] = useState(null)
+  const [studentsLimit, setStudentsLimit] = useState(0)
+  const [expiredAt, setExpiredAt] = useState(null)
+  
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
@@ -43,6 +50,18 @@ const UserInfoCard = ({ selectedSchool }) => {
       balance: (selectedSchool.balance / 100).toFixed(2)
     }
   })
+
+  useEffect(() => {
+    if (selectedSchool) {
+      handleReset()
+
+      if (selectedSchool.platformPlan) {
+        setSetPlatformPlan(selectedSchool.platformPlan.platformPlan.id)
+        setStudentsLimit(selectedSchool.platformPlan.studentsLimit)
+        setExpiredAt(selectedSchool.platformPlan.expiredAt)
+      }
+    }
+  }, [selectedSchool])
 
   // ** render user img
   const renderUserImg = () => {
@@ -79,30 +98,24 @@ const UserInfoCard = ({ selectedSchool }) => {
   }
 
   const onSubmit = data => {
-    if (Object.values(data).every(field => field.length > 0)) {
-      useApi
-        .adminUpdateSchool(selectedSchool.id, data)
-        .then(() => {
-          dispatch(getUser(selectedSchool.id))
-          setShow(false)
-          toast.success('Успішно оновлено', {
-            duration: 5000
-          })
-        })
-        .catch(err => {
-          toast.error(err.response.data.message || err, {
-            duration: 5000
-          })
-        })
-    } else {
-      for (const key in data) {
-        if (data[key].length === 0) {
-          setError(key, {
-            type: 'manual'
-          })
-        }
-      }
-    }
+    data.platformPlan = platformPlan
+    data.studentsLimit = studentsLimit
+    data.expiredAt = expiredAt
+
+    useApi
+    .adminUpdateSchool(selectedSchool.id, data)
+    .then(() => {
+      dispatch(getUser(selectedSchool.id))
+      setShow(false)
+      toast.success('Успішно оновлено', {
+        duration: 5000
+      })
+    })
+    .catch(err => {
+      toast.error(err.response.data.message || err, {
+        duration: 5000
+      })
+    })
   }
 
   const handleReset = () => {
@@ -189,6 +202,22 @@ const UserInfoCard = ({ selectedSchool }) => {
                   <span className='fw-bolder me-25'>Баланс:</span>
                   <span>{ (selectedSchool.balance / 100).toFixed(2) } UAH</span>
                 </li>
+                {selectedSchool.platformPlan && (
+                  <Fragment>
+                    <li className='mb-75'>
+                      <span className='fw-bolder me-25'>Тарифний план:</span>
+                      <span>{selectedSchool.platformPlan.platformPlan.name}</span>
+                    </li>
+                    <li className='mb-75'>
+                      <span className='fw-bolder me-25'>Ліміт студентів:</span>
+                      <span>{selectedSchool.platformPlan.studentsLimit}</span>
+                    </li>
+                    <li className='mb-75'>
+                      <span className='fw-bolder me-25'>Тариф діє до:</span>
+                      <span>{moment(selectedSchool.platformPlan.expiredAt).format('DD.MM.YYYY')}</span>
+                    </li>
+                  </Fragment>
+                )}
               </ul>
             ) : null}
           </div>
@@ -238,6 +267,57 @@ const UserInfoCard = ({ selectedSchool }) => {
                     <Input {...field} id='balance' type='number' placeholder='0' invalid={errors.balance && true} />
                   )}
                 />
+              </Col>
+              <Col md={12} xs={12}>
+                <Label className='form-label' for='balance'>
+                  Тарифний план
+                </Label>
+                <Input
+                    type='select' 
+                    name='duration' 
+                    id='duration' 
+                    placeholder='Тарифний план' 
+                    value={platformPlan}
+                    onChange={(e) => {
+                      setSetPlatformPlan(e.target.value)
+                    }}
+                  >
+                    {platformPlans.map((pp) => (
+                      <option value={pp.id}>{pp.name} ({pp.price} UAH)</option>
+                    ))}
+                  </Input>
+              </Col>
+              <Col md={6} xs={12}>
+                <Label className='form-label' for='balance'>
+                  Ліміт студентів
+                </Label>
+                <Input
+                    type='number' 
+                    name='studentsLimit' 
+                    id='studentsLimit' 
+                    placeholder='Ліміт студентів' 
+                    value={studentsLimit}
+                    onChange={(e) => {
+                      setStudentsLimit(e.target.value)
+                    }}
+                  />
+              </Col>
+              <Col md={6} xs={12}>
+                <Label className='form-label' for='balance'>
+                  Діє до
+                </Label>
+                  <Flatpickr
+                    required
+                    id='startDate'
+                    name='startDate'
+                    className='form-control'
+                    onChange={date => setExpiredAt(date[0])}
+                    value={expiredAt}
+                    options={{
+                      enableTime: false,
+                      dateFormat: 'Y-m-d',
+                    }}
+                  />
               </Col>
               <Col xs={12} className='text-center mt-2 pt-50'>
                 <Button type='submit' className='me-1' color='primary'>

@@ -39,7 +39,8 @@ export const appUsersSlice = createSlice({
     data: [],
     total: 0,
     params: {},
-    selectedSchool: null
+    selectedSchool: null,
+    platformPlans: []
   },
   reducers: {},
   extraReducers: builder => {
@@ -50,7 +51,8 @@ export const appUsersSlice = createSlice({
         state.total = action.payload.totalPages
       })
       .addCase(getUser.fulfilled, (state, action) => {
-        state.selectedSchool = action.payload
+        state.selectedSchool = action.payload.school
+        state.platformPlans = action.payload.platformPlans
       })
   }
 })
