@@ -2268,7 +2268,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                             
                             <Row>
                               <Col xs={12}>
-                                  <h4>{ exercise.data.article.heading }</h4>
+                                  <h4>{ parse(exercise.data.article.heading) }</h4>
                                 </Col>
                                 <Col xs={12}>
                                   
