@@ -2,7 +2,7 @@
 import { Fragment, useState, useEffect } from 'react'
 
 // ** Reactstrap Imports
-import { Row, Col, TabContent, TabPane } from 'reactstrap'
+import { Row, Col, TabContent, TabPane, Alert } from 'reactstrap'
 import { useLocation } from "react-router-dom"
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
@@ -33,6 +33,7 @@ const AccountSettings = () => {
   const tabId = new URLSearchParams(search).get('tab');
   const paymentMethod = new URLSearchParams(search).get('paymentMethod');
   const schoolSettings = useSelector((state) => state.schoolAdminSchoolSettings)
+  const isSubscriptionExpired = useSelector((state) => state.auth.isSubscriptionExpired)
   const dispatch = useDispatch()
 
   const toggleTab = tab => {
@@ -57,6 +58,15 @@ const AccountSettings = () => {
 
   return (
     <Fragment>
+      {
+        isSubscriptionExpired && (
+          <Alert color='danger'>
+            <div className='alert-body'>
+              Доступ до платформи обмежено. Будь ласка оплатіть тарифний план.
+            </div>
+          </Alert>
+        )
+      }
       <Row>
         <Col xs={12}>
           <Tabs className='mb-2' activeTab={activeTab} toggleTab={toggleTab} />

@@ -6,6 +6,7 @@ export default [
     title: 'Матеріали',
     icon: <FileText size={20} />,
     navLink: '/courses',
-    permission: 'schoolAdmin:courses'
+    permission: 'schoolAdmin:courses',
+    subscriptionExpiredDisable: true
   }
 ]

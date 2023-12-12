@@ -71,7 +71,7 @@ const StudentsModal = (props) => {
             }
           })
           .catch((err) => {
-            toast.error(err?.response?.data?.error || err, {
+            toast.error(err?.response?.data?.message || err, {
               duration: 5000
             })
           })
