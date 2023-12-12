@@ -54,6 +54,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
   const [translateOwnVariant, setTranslateOwnVariant] = useState('')
   const [isAddingToVocabulary, setIsAddingToVocabulary] = useState(false)
   const [isSelectedAddingToVocabulary, setIsSelectedAddingToVocabulary] = useState(false)
+  const [sectionPosition, setSectionPoosition] = useState(1)
 
   // ** Hooks
   const popper = usePopper(rangeRect, popperElement);
@@ -65,6 +66,19 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
       setTranslateOwnVariant('')
     }
   }, [popper.state])
+
+  useEffect(() => {
+    if (store.class.courseLesson && store.selectedSection) {
+      const selectedSectionForPosition = store
+        .class
+        .courseLesson
+        .sections.find(section => section.id === store.selectedSection)
+
+      if (selectedSectionForPosition) {
+        setSectionPoosition(parseInt(selectedSectionForPosition.position) + 1)
+      }
+    }              
+  }, [store.selectedSection])
 
   const translate = (e) => {
     const selection = window.getSelection()
@@ -225,7 +239,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
         {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -398,7 +412,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
         {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -512,7 +526,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
         {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -638,7 +652,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
         {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -838,7 +852,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
         {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -1021,7 +1035,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
         {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -1225,7 +1239,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
         {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -1439,7 +1453,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
     utterThis.voice = window.speechSynthesis.getVoices().find(voice => voice.lang === 'en-US');
     // utterThis.volume = 1;
     // utterThis.rate = 1;
-    // utterThis.pitch = 1.3;
+    // utterThis.pitch = {sectionPosition}.3;
     utterThis.addEventListener("error", (event) => {
       console.error(
         `An error has occurred with the speech synthesis: ${event}`,
@@ -1565,7 +1579,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -1627,7 +1641,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -1686,7 +1700,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -1749,7 +1763,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -1808,7 +1822,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -1867,7 +1881,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -1926,7 +1940,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -1985,7 +1999,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -2103,7 +2117,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -2252,7 +2266,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
                             {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -2317,7 +2331,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Fragment>
                             {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -2379,7 +2393,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Fragment>
                             {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -2453,7 +2467,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                             <span className='d-block text-end mb-1'>
@@ -2541,7 +2555,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <Row className='mt-1'>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
-                                <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
                           
