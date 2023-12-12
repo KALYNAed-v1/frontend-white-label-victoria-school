@@ -86,6 +86,14 @@ const TeacherSchedule = () => {
   return (
     
     <Fragment>
+      {store.expiredLessonsExists && (
+        <Alert color='warning'>
+          <div className='alert-body'>
+            У вас є уроки, яким необхідно проставити статус. Перевірте графік!
+          </div>
+        </Alert>
+      )}
+      
     <div className='app-calendar overflow-hidden border'>
       <Row className='g-0'>
         <Col className='position-relative'>
