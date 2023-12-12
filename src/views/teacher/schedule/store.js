@@ -12,6 +12,7 @@ export const teacherScheduleSlice = createSlice({
   name: 'teacherSchedule',
   initialState: {
     isLoading: false,
+    expiredLessonsExists: false,
     data: [],
     total: 0,
     params: {},
@@ -27,6 +28,12 @@ export const teacherScheduleSlice = createSlice({
     })
     builder.addCase(getTeacherSchedule.fulfilled, (state, action) => {
       state.data = action.payload.data.lessons
+
+      if (action.payload.data.expiredLessonsCount && action.payload.data.expiredLessonsCount > 0) {
+        state.expiredLessonsExists = true
+      } else {
+        state.expiredLessonsExists = false
+      }
       // state.total = action.payload._meta.pagination.total
       state.isLoading = false
     })
