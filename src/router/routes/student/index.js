@@ -10,6 +10,7 @@ import SettingsRoutes from './Settings'
 import PlansRoutes from './Plans'
 import ScheduleRoutes from './Schedule'
 import VocabularyRoutes from './Vocabulary'
+import SubscriptionExpiredRoutes from './SubscriptionExpired'
 
 // ** Layouts
 import BlankLayout from '@layouts/BlankLayout'
@@ -44,7 +45,8 @@ const Routes = [
   ...SettingsRoutes,
   ...PlansRoutes,
   ...ScheduleRoutes,
-  ...VocabularyRoutes
+  ...VocabularyRoutes,
+  ...SubscriptionExpiredRoutes
 ]
 
 const getRouteMeta = route => {
@@ -58,56 +60,92 @@ const getRouteMeta = route => {
 }
 
 // ** Return Filtered Array of Routes & Paths
-const MergeLayoutRoutes = (layout, defaultLayout) => {
+const MergeLayoutRoutes = (layout, defaultLayout, isSubscriptionExpired) => {
   const LayoutRoutes = []
 
   if (Routes) {
     Routes.filter(route => {
       let isBlank = false
-      // ** Checks if Route layout or Default layout matches current layout
-      if (
-        (route.meta && route.meta.layout && route.meta.layout === layout) ||
-        ((route.meta === undefined || route.meta.layout === undefined) && defaultLayout === layout)
-      ) {
-        let RouteTag = PublicRoute
+      if (isSubscriptionExpired) {
+        if (route.path === '/subscription-expired') {
+          // ** Checks if Route layout or Default layout matches current layout
+          if (
+            (route.meta && route.meta.layout && route.meta.layout === layout) ||
+            ((route.meta === undefined || route.meta.layout === undefined) && defaultLayout === layout)
+          ) {
+            let RouteTag = PublicRoute
 
-        // ** Check for public or private route
-        if (route.meta) {
-          route.meta.layout === 'blank' ? (isBlank = true) : (isBlank = false)
-          RouteTag = route.meta.publicRoute ? PublicRoute : PublicRoute
+            // ** Check for public or private route
+            if (route.meta) {
+              route.meta.layout === 'blank' ? (isBlank = true) : (isBlank = false)
+              RouteTag = route.meta.publicRoute ? PublicRoute : PublicRoute
+            }
+            if (route.element) {
+              const Wrapper =
+                // eslint-disable-next-line multiline-ternary
+                isObjEmpty(route.element.props) && isBlank === false
+                  ? // eslint-disable-next-line multiline-ternary
+                    LayoutWrapper
+                  : Fragment
+
+              route.element = (
+                <Wrapper {...(isBlank === false ? getRouteMeta(route) : {})}>
+                  <RouteTag route={route}>{route.element}</RouteTag>
+                </Wrapper>
+              )
+            }
+
+            // Push route to LayoutRoutes
+            LayoutRoutes.push(route)
+          }
         }
-        if (route.element) {
-          const Wrapper =
-            // eslint-disable-next-line multiline-ternary
-            isObjEmpty(route.element.props) && isBlank === false
-              ? // eslint-disable-next-line multiline-ternary
-                LayoutWrapper
-              : Fragment
+      } else {
+        // ** Checks if Route layout or Default layout matches current layout
+        if (
+          (route.meta && route.meta.layout && route.meta.layout === layout) ||
+          ((route.meta === undefined || route.meta.layout === undefined) && defaultLayout === layout)
+        ) {
+          let RouteTag = PublicRoute
 
-          route.element = (
-            <Wrapper {...(isBlank === false ? getRouteMeta(route) : {})}>
-              <RouteTag route={route}>{route.element}</RouteTag>
-            </Wrapper>
-          )
+          // ** Check for public or private route
+          if (route.meta) {
+            route.meta.layout === 'blank' ? (isBlank = true) : (isBlank = false)
+            RouteTag = route.meta.publicRoute ? PublicRoute : PublicRoute
+          }
+          if (route.element) {
+            const Wrapper =
+              // eslint-disable-next-line multiline-ternary
+              isObjEmpty(route.element.props) && isBlank === false
+                ? // eslint-disable-next-line multiline-ternary
+                  LayoutWrapper
+                : Fragment
+
+            route.element = (
+              <Wrapper {...(isBlank === false ? getRouteMeta(route) : {})}>
+                <RouteTag route={route}>{route.element}</RouteTag>
+              </Wrapper>
+            )
+          }
+
+          // Push route to LayoutRoutes
+          LayoutRoutes.push(route)
         }
-
-        // Push route to LayoutRoutes
-        LayoutRoutes.push(route)
       }
+      
       return LayoutRoutes
     })
   }
   return LayoutRoutes
 }
 
-const getStudentRoutes = layout => {
+const getStudentRoutes = (layout, isSubscriptionExpired) => {
   const defaultLayout = layout || 'vertical'
   const layouts = ['vertical', 'horizontal', 'blank']
 
   const AllRoutes = []
 
   layouts.forEach(layoutItem => {
-    const LayoutRoutes = MergeLayoutRoutes(layoutItem, defaultLayout)
+    const LayoutRoutes = MergeLayoutRoutes(layoutItem, defaultLayout, isSubscriptionExpired)
 
     AllRoutes.push({
       path: '/',

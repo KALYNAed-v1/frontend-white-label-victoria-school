@@ -35,16 +35,17 @@ const Router = () => {
   // ** Hooks
   const { layout } = useLayout()
   const user = useSelector(state => state.auth.user)
+  const isSubscriptionExpired = useSelector(state => state.auth.isSubscriptionExpired)
 
   let allRoutes = []
 
   if (user) {
     if (user.role === 'student') {
-      allRoutes = getStudentRoutes(layout)
+      allRoutes = getStudentRoutes(layout, isSubscriptionExpired)
     } else if (user.role === 'teacher') {
-      allRoutes = getTeacherRoutes(layout)
+      allRoutes = getTeacherRoutes(layout, isSubscriptionExpired)
     } else if (user.role === 'schoolAdmin') { 
-      allRoutes = getSchoolAdminRoutes(layout, user)
+      allRoutes = getSchoolAdminRoutes(layout, user, isSubscriptionExpired)
     } else if (user.role === 'admin') {
       allRoutes = getAdminRoutes(layout)
     } else {
@@ -55,10 +56,18 @@ const Router = () => {
   const getHomeRoute = () => {
     if (user) {
       if (user.role === 'student') {
+        if (isSubscriptionExpired) {
+          return '/subscription-expired'
+        }
+
         return '/classes'
       }
 
       if (user.role === 'teacher') {
+        if (isSubscriptionExpired) {
+          return '/subscription-expired'
+        }
+
         return '/analytics'
       }
 
@@ -83,6 +92,10 @@ const Router = () => {
           } else if (userHasSchoolSettingsPermission) {
             url = '/school-settings'
           }
+        }
+
+        if (isSubscriptionExpired) {
+          url = '/school-settings'
         }
 
         return url

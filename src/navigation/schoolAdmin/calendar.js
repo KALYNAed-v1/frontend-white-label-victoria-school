@@ -5,6 +5,7 @@ export default [
     id: 'calendar',
     title: 'Розклад занять',
     icon: <Calendar size={20} />,
-    navLink: '/calendar'
+    navLink: '/calendar',
+    subscriptionExpiredDisable: true
   }
 ]

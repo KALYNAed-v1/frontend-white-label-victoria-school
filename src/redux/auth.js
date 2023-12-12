@@ -2,6 +2,8 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 
 import WS from '../@core/ws'
 
+import moment from 'moment'
+
 // import api from '@src/api'
 
 const initialUser = () => {
@@ -26,7 +28,8 @@ export const authSlice = createSlice({
   initialState: {
     isLoading: false,
     user: initialUser(),
-    school: initialSchool()
+    school: initialSchool(),
+    isSubscriptionExpired: false
   },
   reducers: {
     handleLogin: (state, action) => {
@@ -41,6 +44,17 @@ export const authSlice = createSlice({
 
       if (action.payload.school) {
         state.school = action.payload.school
+
+        if (action.payload.school.platformPlan) {
+          if (moment().isAfter(moment(action.payload.school.platformPlan.expiredAt), 'day')) {
+            state.isSubscriptionExpired = true
+          } else {
+            state.isSubscriptionExpired = false
+          }
+        } else {
+          state.isSubscriptionExpired = true
+        }
+
         localStorage.setItem('schoolData', JSON.stringify(action.payload.school))
       }
 
@@ -58,6 +72,17 @@ export const authSlice = createSlice({
 
       if (action.payload.school) {
         state.school = action.payload.school
+
+        if (action.payload.school.platformPlan) {
+          if (moment().isAfter(moment(action.payload.school.platformPlan.expiredAt), 'day')) {
+            state.isSubscriptionExpired = true
+          } else {
+            state.isSubscriptionExpired = false
+          }
+        } else {
+          state.isSubscriptionExpired = true
+        }
+
         localStorage.setItem('schoolData', JSON.stringify(action.payload.school))
       }
     },
@@ -69,10 +94,13 @@ export const authSlice = createSlice({
       localStorage.removeItem('schoolData')
       localStorage.removeItem('accessToken')
       WS.disconnect()
+    },
+    setExpireSubscription(state, action) {
+      state.isSubscriptionExpired = action.payload
     }
   }
 })
 
-export const { handleLogin, handleLogout, handleSetData } = authSlice.actions
+export const { handleLogin, handleLogout, handleSetData, setExpireSubscription } = authSlice.actions
 
 export default authSlice.reducer

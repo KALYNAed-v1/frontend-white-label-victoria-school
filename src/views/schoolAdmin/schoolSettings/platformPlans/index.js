@@ -83,7 +83,7 @@ const PlatformPlans = ({ store }) => {
                   <h5>Загальна вартість: {studentsCount * plan.platformPlan.price * period} UAH</h5>
                   <span>{studentsCount * plan.platformPlan.price} UAH / місяць</span>
                 </div>
-                <Button color='primary' className='me-1 mt-1' onClick={orderNew(plan.id)}>
+                <Button color='primary' className='me-1 mt-1' onClick={orderOld(plan.platformPlan.id)}>
                   Продовжити дію
                 </Button>
                 <Button color='primary' className='me-1 mt-1' onClick={() => setIsChangeStudentsModalOpened(true)}>
@@ -214,11 +214,49 @@ const PlatformPlans = ({ store }) => {
             }
           })
           .catch((err) => {
-            toast.error(err?.response?.data?.error || err, {
+            toast.error(err?.response?.data?.message || err, {
               duration: 5000
             })
           })
         }
+      })
+    }
+  }
+
+  const orderOld = (planId) => {
+    return () => {
+      useApi.schoolAdminPayPlatformPlan({
+        planId,
+        term: period,
+        count: studentsCount
+      })
+      .then((response) => {
+        if (response.data.success) {
+          toast.success('Тариф успішно замовлено', {
+            duration: 5000
+          })
+
+          setTimeout(() => {
+            window.location.reload()
+          }, 1000)
+        } else {
+          if (response.data.notEnoughMoney) {
+            toast.error('Недостатньо коштів на балансі. Поповніть свій баланс.', {
+              duration: 5000
+            })
+          } else {
+            toast.error('Щось пішло не так... Спробуйте ще раз.', {
+              duration: 5000
+            })
+            
+          }
+        
+        }
+      })
+      .catch((err) => {
+        toast.error(err?.response?.data?.message || err, {
+          duration: 5000
+        })
       })
     }
   }

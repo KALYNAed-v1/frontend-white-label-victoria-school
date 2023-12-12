@@ -6,6 +6,7 @@ export default [
     title: 'Аналітика',
     icon: <PieChart size={20} />,
     navLink: '/analytics',
-    permission: 'schoolAdmin:analytics'
+    permission: 'schoolAdmin:analytics',
+    subscriptionExpiredDisable: true
   }
 ]
