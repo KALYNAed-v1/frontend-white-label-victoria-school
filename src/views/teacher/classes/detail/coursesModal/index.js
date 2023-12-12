@@ -1422,6 +1422,12 @@ const CoursesModal = ({ classId }) => {
         isOpen={store.isModalOpened}
         toggle={() => dispatch(closeModal())}
         className={`modal-dialog-centered modal-fullscreen`}
+        fullscreen={true}
+        scrollable={true}
+        autoFocus={true}
+        returnFocusAfterClose={false}
+        backdrop={'static'}
+        keyboard={false}
       >
         <ModalHeader toggle={() => dispatch(closeModal())}>
           
