@@ -70,13 +70,11 @@ const CreateLessonModal = (props) => {
   } = useForm({ defaultValues })
 
   useEffect(() => {
-    if (store.data && store.data.selectedDate) {
-      setLessonStart(store.data.selectedDate)
-      // setLessonStatus(store.data.status)
+    console.log(lessonStart)
+    if (store.selectedDate) {
+      setLessonStart(store.selectedDate)
     }
-  }, [store.data])
-
-  console.log(store.data)
+  }, [store.selectedDate])
 
   const loadUsers = (q) => {
     return useApi
