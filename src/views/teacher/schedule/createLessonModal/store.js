@@ -30,8 +30,8 @@ export const teacherScheduleCreateLessonModalSlice = createSlice({
       state.data = null
     },
     openModal(state, action) {
-      state.isModalOpened = true
       state.selectedDate = action.payload
+      state.isModalOpened = true
     },
   },
   extraReducers: (builder) => {
