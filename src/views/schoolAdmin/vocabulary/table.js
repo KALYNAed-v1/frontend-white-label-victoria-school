@@ -2,7 +2,7 @@ import DataTable from 'react-data-table-component'
 import { ChevronDown, Play, Volume2, X } from 'react-feather'
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { Badge, Button, Col, Input, Row } from 'reactstrap'
 import ReactPaginate from 'react-paginate'
 import { changeParams, deleteVocabulary, getVocabulary, toggleCreateModal } from './store'
@@ -17,6 +17,7 @@ import '@styles/react/libs/react-select/_react-select.scss'
 
 const Table = ({ data, params, total, isLoading }) => {
   const dispatch = useDispatch()
+  const auth = useSelector(state => state.auth)
 
   const progressComponent = () => {
     return (
@@ -114,9 +115,10 @@ const Table = ({ data, params, total, isLoading }) => {
     return useApi
       .schoolAdminVocabularyUsers({ q })
       .then(res => {
+        console.log(res.data.data)
         return res.data.data.map((item) => {
           item.value = item.id
-          item.label = `${ item.firstName } ${ item.lastName }${parseInt(data.id) === parseInt(auth.user.id) ? ' (мій)' : ''}`
+          item.label = `${ item.firstName } ${ item.lastName } ${parseInt(data.id) === parseInt(auth.user.id) ? ' (мій)' : ''}`
           
           return item;
         })
@@ -134,7 +136,7 @@ const Table = ({ data, params, total, isLoading }) => {
             (<Avatar className='my-0 me-1' size='sm' img={data.avatar.originalUrl} />) :
             (<Avatar className='my-0 me-1' size='sm' initials content={`${data.firstName} ${data.lastName}`} />)
           }
-          <div>{`${data.firstName} ${data.lastName}${parseInt(data.id) === parseInt(auth.user.id) ? ' (мій)' : ''}`}</div>
+          <div>{`${data.firstName} ${data.lastName} ${parseInt(data.id) === parseInt(auth.user.id) ? ' (мій)' : ''}`}</div>
         </div>
       </components.Option>
     )
@@ -212,7 +214,7 @@ const Table = ({ data, params, total, isLoading }) => {
                   }}
                   id='vocabulary-students'
                   name='db-react-select'
-                  className='react-select mr-1'
+                  className='react-select'
                   classNamePrefix='select'
                   onChange={(v) => {
                     dispatch(changeParams({
