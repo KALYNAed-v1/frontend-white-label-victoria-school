@@ -29,17 +29,22 @@ export const teacherVocabularySlice = createSlice({
   initialState: {
     isLoading: false,
     isProcessing: false,
+    isCreateModalOpened: false,
     data: [],
     total: 0,
     params: {
       itemsPerPage: 10,
       currentPage: 1,
-      q: ''
+      q: '',
+      userId: null
     },
   },
   reducers: {
     changeParams(state, action) {
       state.params = {...state.params, ...action.payload }
+    },
+    toggleCreateModal(state, action) {
+      state.isCreateModalOpened = action.payload
     },
   },
   extraReducers: (builder) => {
@@ -68,6 +73,6 @@ export const teacherVocabularySlice = createSlice({
   }
 })
 
-export const { changeParams } = teacherVocabularySlice.actions
+export const { changeParams, toggleCreateModal } = teacherVocabularySlice.actions
 
 export default teacherVocabularySlice.reducer

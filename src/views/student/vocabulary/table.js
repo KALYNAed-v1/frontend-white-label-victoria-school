@@ -5,7 +5,7 @@ import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import { useDispatch } from 'react-redux'
 import { Badge, Button, Col, Input, Row } from 'reactstrap'
 import ReactPaginate from 'react-paginate'
-import { changeParams, deleteVocabulary, getVocabulary } from './store'
+import { changeParams, deleteVocabulary, getVocabulary, toggleCreateModal } from './store'
 
 const Table = ({ data, params, total, isLoading }) => {
   const dispatch = useDispatch()
@@ -177,6 +177,11 @@ const Table = ({ data, params, total, isLoading }) => {
                   dispatch(getVocabulary())
                 }}
               />
+            </div>
+            <div className='d-flex align-items-center table-header-actions'>
+              <Button className='add-new-user' color='primary' onClick={() => dispatch(toggleCreateModal(true))}>
+                Додати
+              </Button>
             </div>
           </Col>
         </Row>

@@ -2,13 +2,23 @@ import DataTable from 'react-data-table-component'
 import { ChevronDown, Play, X } from 'react-feather'
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { Badge, Button, Col, Input, Row } from 'reactstrap'
 import ReactPaginate from 'react-paginate'
-import { changeParams, deleteVocabulary, getVocabulary } from './store'
+import AsyncSelect from 'react-select/async'
+import Avatar from '@components/avatar'
+import { components } from 'react-select' // eslint-disable-line
+import { selectThemeColors } from '@utils'
+
+import useApi from '@src/api'
+
+import '@styles/react/libs/react-select/_react-select.scss'
+
+import { changeParams, deleteVocabulary, getVocabulary, toggleCreateModal } from './store'
 
 const Table = ({ data, params, total, isLoading }) => {
   const dispatch = useDispatch()
+  const auth = useSelector(state => state.auth)
 
   const progressComponent = () => {
     return (
@@ -113,6 +123,36 @@ const Table = ({ data, params, total, isLoading }) => {
     },
   ]
 
+  const loadUsers = (q) => {
+    return useApi
+      .teacherVocabularyUsers({ q })
+      .then(res => {
+        return res.data.data.map((item) => {
+          item.value = item.id
+          item.label = `${ item.firstName } ${ item.lastName }${parseInt(data.id) === parseInt(auth.user.id) ? ' (мій)' : ''}`
+          
+          return item;
+        })
+      })
+      .catch(err => {
+        console.log(err)
+      })
+  }
+
+  const UserComponent = ({ data, ...props }) => {
+    return (
+      <components.Option {...props}>
+        <div className='d-flex flex-wrap align-items-center'>
+          { data.avatar ? 
+            (<Avatar className='my-0 me-1' size='sm' img={data.avatar.originalUrl} />) :
+            (<Avatar className='my-0 me-1' size='sm' initials content={`${data.firstName} ${data.lastName}`} />)
+          }
+          <div>{`${data.firstName} ${data.lastName}${parseInt(data.id) === parseInt(auth.user.id) ? ' (мій)' : ''}`}</div>
+        </div>
+      </components.Option>
+    )
+  }
+
   const pagination = () => {
     const count = Number(Math.ceil(total / params.itemsPerPage))
 
@@ -145,7 +185,7 @@ const Table = ({ data, params, total, isLoading }) => {
     return (
       <div className='invoice-list-table-header w-100 me-1 ms-50 mt-2 mb-75'>
         <Row>
-          <Col xl='6' className='d-flex align-items-center p-0'>
+          <Col xl='2' className='d-flex align-items-center p-0'>
             <div className='d-flex align-items-center w-100'>
               <label htmlFor='rows-per-page'>Показати</label>
               <Input
@@ -165,11 +205,45 @@ const Table = ({ data, params, total, isLoading }) => {
                 <option value='25'>25</option>
                 <option value='50'>50</option>
               </Input>
-              <label htmlFor='rows-per-page'>записів</label>
+            </div>
+          </Col>
+          <Col xl='6' className='d-flex align-items-center p-0 pe-xl-1 p-0 mt-xl-0 mt-1'>
+            <div className='d-flex align-items-center'>
+              <label htmlFor='vocabulary-students'>Студент: </label>
+              <div style={{ marginLeft: '5px', width: '300px'}}>
+                <AsyncSelect
+                  defaultOptions
+                  isClearable={false}
+                  menuPlacement="auto"
+                  menuPosition="fixed"
+                  styles={{
+                    menu: (base) => ({
+                      ...base,
+                      width: "max-content",
+                      minWidth: "100%"
+                    })
+                  }}
+                  id='vocabulary-students'
+                  name='db-react-select'
+                  className='react-select mr-1'
+                  classNamePrefix='select'
+                  onChange={(v) => {
+                    dispatch(changeParams({
+                      userId: v.id
+                    }))
+                    dispatch(getVocabulary())
+                  }}
+                  theme={selectThemeColors}
+                  loadOptions={(q) => loadUsers(q)}
+                  components={{
+                    Option: UserComponent
+                  }}
+                />
+              </div>
             </div>
           </Col>
           <Col
-            xl='6'
+            xl='4'
             className='d-flex align-items-sm-center justify-content-xl-end justify-content-start flex-xl-nowrap flex-wrap flex-sm-row flex-column pe-xl-1 p-0 mt-xl-0 mt-1'
           >
             <div className='d-flex align-items-center mb-sm-0 mb-1 me-1'>
@@ -188,6 +262,11 @@ const Table = ({ data, params, total, isLoading }) => {
                   dispatch(getVocabulary())
                 }}
               />
+            </div>
+            <div className='d-flex align-items-center table-header-actions'>
+              <Button className='add-new-user' color='primary' onClick={() => dispatch(toggleCreateModal(true))}>
+                Додати
+              </Button>
             </div>
           </Col>
         </Row>

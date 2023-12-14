@@ -333,6 +333,12 @@ const EditLessonExerciseModal = (props) => {
         const contentState = ContentState.createFromBlockArray(contentBlocks, entityMap);
         const editorState = EditorState.createWithContent(contentState);
         setNameEditorState(editorState)
+      } else {
+        const nameBlocksFromHtml = htmlToDraft('');
+        const { contentBlocks, entityMap } = nameBlocksFromHtml;
+        const contentState = ContentState.createFromBlockArray(contentBlocks, entityMap);
+        const editorState = EditorState.createWithContent(contentState);
+        setNameEditorState(editorState)
       }
 
       switch(store.editableExercise.type) {

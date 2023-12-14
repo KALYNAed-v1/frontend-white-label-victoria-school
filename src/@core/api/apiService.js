@@ -152,6 +152,14 @@ export default class ApiService {
     return axios.get('/schoolAdmin/vocabulary', { params })
   }
 
+  schoolAdminVocabularyUsers(params) {
+    return axios.get('/schoolAdmin/vocabulary/users', { params })
+  }
+
+  teacherVocabularyUsers(params) {
+    return axios.get('/teacher/vocabulary/users', { params })
+  }
+
   schoolAdminVocabularyCreate(params) {
     return axios.post('/schoolAdmin/vocabulary', params)
   }

@@ -68,11 +68,10 @@ const Table = ({ store, openCreateModal }) => {
               />
             </div>
             <div className='d-flex align-items-center table-header-actions'>
-
-            <Button className='add-new-user' color='primary' onClick={openCreateModal}>
-              Створити групу
-            </Button>
-          </div>
+              <Button className='add-new-user' color='primary' onClick={openCreateModal}>
+                Створити групу
+              </Button>
+            </div>
           </Col>
         </Row>
       </div>
