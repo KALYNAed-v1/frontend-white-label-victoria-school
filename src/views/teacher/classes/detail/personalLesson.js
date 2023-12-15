@@ -1257,7 +1257,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
 
                   const correctAnswer = Array.from(sentence.words.find(w => w.position === currentPosition).words).find(w => w.isCurrect)
 
-                  if (lastAnswerValue) {
+                  if (lastAnswerValue && correctAnswer) {
                     if (correctAnswer.word.trim().toLowerCase() === lastAnswerValue.answer.trim().toLowerCase()) {
                       borderColor = 'green !important;'
                     } else {

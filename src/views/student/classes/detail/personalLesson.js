@@ -1041,7 +1041,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                     }
                   }
 
-                  if (lastAnswerValue) {
+                  if (lastAnswerValue && correctAnswer) {
                     if (correctAnswer.word.trim().toLowerCase() === lastAnswerValue.answer.trim().toLowerCase()) {
                       borderColor = 'green !important;'
                     } else {
@@ -1051,7 +1051,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
 
                   let value = lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null
 
-                  if (isDisabled && correctAnswer.word.trim().toLowerCase() !== lastAnswerValue.answer.trim().toLowerCase()) {
+                  if (isDisabled && correctAnswer && correctAnswer.word.trim().toLowerCase() !== lastAnswerValue.answer.trim().toLowerCase()) {
                     value = randOptions.find((ro) => ro.value === correctAnswer.word)
                     borderColor = 'green !important;'
                   }
