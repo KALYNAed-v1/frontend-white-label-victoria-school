@@ -1746,7 +1746,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                             {exercise.data.video.url.includes('https://drive.google.com/') ? (
                               <iframe src={exercise.data.video.url} width={'100%'} height="480"></iframe>
                             ) : (
-                              <ReactPlayer url={exercise.data.video.url} width={'100%'} />
+                              <ReactPlayer controls={true} url={exercise.data.video.url} width={'100%'} />
                             )}
                             
                             <div className='divider'>
