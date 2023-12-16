@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import Avatar from '@components/avatar'
+import { Badge } from 'reactstrap'
 
 const renderClient = row => {
   return (
@@ -33,5 +34,27 @@ export const columns = [
         </div>
       </div>
     )
+  },
+  {
+    name: 'Журнал заповнений павильно?',
+    sortable: false,
+    minWidth: '300px',
+    sortField: null,
+    selector: row => row.id,
+    cell: row => {
+      if (row.teacherLessons && row.teacherLessons.length === 0) {
+        return (
+          <Badge color={'light-success'} pill>
+            {'Так'}
+          </Badge>
+        )
+      } else {
+        return (
+          <Badge color={'light-danger'} pill>
+            {'Ні'}
+          </Badge>
+        )
+      }
+    }
   },
 ]

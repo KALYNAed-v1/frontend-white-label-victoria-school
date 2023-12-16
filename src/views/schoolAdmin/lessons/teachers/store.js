@@ -17,7 +17,8 @@ export const schoolAdminLessonsTeachersSlice = createSlice({
     params: {
       itemsPerPage: 10,
       currentPage: 1,
-      q: ''
+      q: '',
+      filterByExpired: false
     },
   },
   reducers: {

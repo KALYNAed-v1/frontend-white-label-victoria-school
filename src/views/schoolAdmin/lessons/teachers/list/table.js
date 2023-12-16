@@ -5,7 +5,7 @@ import { columns } from './columns'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import { useDispatch } from 'react-redux'
 import { changeParams, getLessonsTeachers } from '../store'
-import { Col, Input, Row } from 'reactstrap'
+import { Col, Input, Row, Label } from 'reactstrap'
 import ReactPaginate from 'react-paginate'
 
 const Table = ({ store }) => {
@@ -23,7 +23,7 @@ const Table = ({ store }) => {
     return (
       <div className='invoice-list-table-header w-100 me-1 ms-50 mt-2 mb-75'>
         <Row>
-          <Col xl='6' className='d-flex align-items-center p-0'>
+          <Col xl='2' className='d-flex align-items-center p-0'>
             <div className='d-flex align-items-center w-100'>
               <label htmlFor='rows-per-page'>Показати</label>
               <Input
@@ -43,11 +43,32 @@ const Table = ({ store }) => {
                 <option value='25'>25</option>
                 <option value='50'>50</option>
               </Input>
-              <label htmlFor='rows-per-page'>записів</label>
             </div>
           </Col>
+          <Col xl='6' className='d-flex align-items-center p-0 pe-xl-1 p-0 mt-xl-0 mt-1'>
+          <div className='d-flex align-items-center mb-sm-0 mb-1 me-1'>
+            <div className='form-check form-check-inline'>
+              <Label for='with-expired-lessons' className='form-check-label'>
+                Тільки з проблемним журналом
+              </Label>
+              <Input 
+                type='checkbox'
+                id='with-expired-lessons'
+                defaultValue={store.params.filterByExpired}
+                value={store.params.filterByExpired}
+                onChange={e => {
+                  dispatch(changeParams({
+                    filterByExpired: e.target.checked
+                  }))
+                  dispatch(getLessonsTeachers())
+                }}
+              />
+              
+            </div>
+          </div>
+          </Col>
           <Col
-            xl='6'
+            xl='4'
             className='d-flex align-items-sm-center justify-content-xl-end justify-content-start flex-xl-nowrap flex-wrap flex-sm-row flex-column pe-xl-1 p-0 mt-xl-0 mt-1'
           >
             <div className='d-flex align-items-center mb-sm-0 mb-1 me-1'>
