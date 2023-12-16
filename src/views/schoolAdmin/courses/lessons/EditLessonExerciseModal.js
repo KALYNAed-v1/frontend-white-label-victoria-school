@@ -93,22 +93,22 @@ const voiceRecordingDurationOptions = [
 ]
 
 const exerciseTypeOptions = [
-  { value: 'image', label: 'Pictures' },
+  { value: 'image', label: 'Ілюстрація' },
   { value: 'gif', label: 'GIF' },
-  { value: 'video', label: 'Video' },
-  { value: 'audio', label: 'Audio' },
-  { value: 'article', label: 'Article, Text or Writing' },
-  { value: 'fill_in_gaps_from_box', label: 'Fill in gaps from the box' },
-  { value: 'fill_in_gaps', label: 'Fill in the gaps' },
-  { value: 'word_order', label: 'Word order'},
-  { value: 'match_the_words', label: 'Match the words'},
-  { value: 'choose_correct_option', label: 'Choose the correct option'},
-  { value: 'true_false', label: 'True/False' },
-  { value: 'test', label: 'Test' },
-  { value: 'pdf', label: 'PDF from Google Dive' },
-  { value: 'notify', label: 'Підказка' },
-  { value: 'voice_recording', label: 'Voice recording' },
-  { value: 'external_link', label: 'External link' },
+  { value: 'video', label: 'Відео' },
+  { value: 'audio', label: 'Аудіо файл' },
+  { value: 'article', label: 'Стаття, текст або написання' },
+  { value: 'fill_in_gaps_from_box', label: 'Вставити слово зі списку' },
+  { value: 'fill_in_gaps', label: 'Вставити пропущено слово' },
+  { value: 'word_order', label: 'Порядок слів'},
+  { value: 'match_the_words', label: 'Поєднати слова'},
+  { value: 'choose_correct_option', label: 'Обрати правильний варіант'},
+  { value: 'true_false', label: 'Правда або ні?' },
+  { value: 'test', label: 'Тест' },
+  { value: 'pdf', label: 'PDF з Google Drive' },
+  { value: 'notify', label: 'Підказка для вчителя' },
+  { value: 'voice_recording', label: 'Запис аудіо' },
+  { value: 'external_link', label: 'Зовнішнє посилання' },
   { value: 'wordwall_integration', label: 'Wordwall' },
   { value: 'quizlet_integration', label: 'Quizlet' },
   { value: 'miro_integration', label: 'Miro' },
@@ -976,7 +976,7 @@ const EditLessonExerciseModal = (props) => {
                   <CardImg bottom src={imageExerciseImg} alt='card-overlay' />
                   <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
                     <CardTitle className='text-black mb-0' tag='h6'>
-                      Картинка
+                      Ілюстрація
                     </CardTitle>
                   </CardImgOverlay>
                   
@@ -1053,7 +1053,7 @@ const EditLessonExerciseModal = (props) => {
                   <CardImg bottom src={fillInGapsFromBoxExerciseImg} alt='card-overlay' />
                   <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
                     <CardTitle className='text-black mb-0' tag='h6'>
-                      Fill in the gaps from the box
+                      Вставити слово зі списку
                     </CardTitle>
                   </CardImgOverlay>
                 </Card>
@@ -1068,7 +1068,7 @@ const EditLessonExerciseModal = (props) => {
                   <CardImg bottom src={fillInGapsExerciseImg} alt='card-overlay' />
                   <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
                     <CardTitle className='text-black mb-0' tag='h6'>
-                      Fill in the gaps
+                      Вставити пропущено слово
                     </CardTitle>
                   </CardImgOverlay>
                 </Card>
@@ -1098,7 +1098,7 @@ const EditLessonExerciseModal = (props) => {
                   <CardImg bottom src={matchTheWordsExerciseImg} alt='card-overlay' />
                   <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
                     <CardTitle className='text-black mb-0' tag='h6'>
-                      Match the words
+                      Поєднати слова
                     </CardTitle>
                   </CardImgOverlay>
                 </Card>
@@ -1113,7 +1113,7 @@ const EditLessonExerciseModal = (props) => {
                   <CardImg bottom src={chooseCorrectOptionExerciseImg} alt='card-overlay' />
                   <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
                     <CardTitle className='text-black mb-0' tag='h6'>
-                      Choose the correct option
+                      Обрати правильний варіант
                     </CardTitle>
                   </CardImgOverlay>
                 </Card>
@@ -1128,7 +1128,7 @@ const EditLessonExerciseModal = (props) => {
                   <CardImg bottom src={trueFalseExerciseImg} alt='card-overlay' />
                   <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
                     <CardTitle className='text-black mb-0' tag='h6'>
-                      True or False
+                      Правда або ні?
                     </CardTitle>
                   </CardImgOverlay>
                 </Card>

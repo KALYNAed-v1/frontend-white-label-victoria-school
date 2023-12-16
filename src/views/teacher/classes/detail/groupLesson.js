@@ -595,7 +595,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                             className=""
                             tag='span'
                           >
-                            TRUE
+                            ПРАВДА
                           </CardTitle>
                         </CardBody>
                       </Card>
@@ -608,7 +608,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                           <CardTitle
                             tag='span'
                           >
-                            FALSE
+                            НЕПРАВДА
                           </CardTitle>
                         </CardBody>
                       </Card>
