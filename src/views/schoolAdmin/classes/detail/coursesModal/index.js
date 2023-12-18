@@ -858,8 +858,8 @@ const CoursesModal = ({ classId }) => {
                         />
                         <UncontrolledTooltip placement='top' target={randKey}>
                           {
-                            sentence.words[counter].words && sentence.words[counter].words.find(w => w.isCurrect) ? 
-                            sentence.words[counter].words.find(w => w.isCurrect).word : ''
+                            sentence.words[currentPosition].words && sentence.words[currentPosition].words.find(w => w.isCurrect) ? 
+                            sentence.words[currentPosition].words.find(w => w.isCurrect).word : ''
                           }
                         </UncontrolledTooltip>
                         {/* <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
