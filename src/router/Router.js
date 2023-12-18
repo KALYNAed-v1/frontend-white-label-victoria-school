@@ -1,5 +1,6 @@
 // ** Router imports
 import { lazy } from 'react'
+import moment from 'moment'
 
 // ** Router imports
 import { useRoutes, Navigate } from 'react-router-dom'
@@ -20,6 +21,8 @@ import { getTeacherRoutes } from './routes/teacher'
 import { getSchoolAdminRoutes } from './routes/schoolAdmin'
 import { getAdminRoutes } from './routes/admin'
 import { useSelector } from 'react-redux'
+import Maintenance from '../views/errors/maintenance'
+import NotFound from '../views/errors/not-found'
 
 // ** Components
 const Error = lazy(() => import('../views/pages/misc/Error'))
@@ -36,16 +39,19 @@ const Router = () => {
   const { layout } = useLayout()
   const user = useSelector(state => state.auth.user)
   const isSubscriptionExpired = useSelector(state => state.auth.isSubscriptionExpired)
+  const systemStore = useSelector(state => state.system)
+
+  const maintenance = systemStore && systemStore.data && systemStore.data.find(s => s.key === 'maintenance')
 
   let allRoutes = []
 
   if (user) {
     if (user.role === 'student') {
-      allRoutes = getStudentRoutes(layout, isSubscriptionExpired)
+      allRoutes = getStudentRoutes(layout, isSubscriptionExpired, systemStore)
     } else if (user.role === 'teacher') {
-      allRoutes = getTeacherRoutes(layout, isSubscriptionExpired)
+      allRoutes = getTeacherRoutes(layout, isSubscriptionExpired, systemStore)
     } else if (user.role === 'schoolAdmin') { 
-      allRoutes = getSchoolAdminRoutes(layout, user, isSubscriptionExpired)
+      allRoutes = getSchoolAdminRoutes(layout, user, isSubscriptionExpired, systemStore)
     } else if (user.role === 'admin') {
       allRoutes = getAdminRoutes(layout)
     } else {
@@ -98,6 +104,14 @@ const Router = () => {
           url = '/school-settings'
         }
 
+        if (
+          maintenance && maintenance.data.status === 'planned' &&
+          moment().isSameOrAfter(moment(maintenance.data.startAt), 'minutes') &&
+          moment().isSameOrBefore(moment(maintenance.data.endAt), 'minutes')
+        ) {
+          url = '/maintenance'
+        }
+
         return url
       }
 
@@ -141,9 +155,14 @@ const Router = () => {
       children: [{ path: '/auth/signup/school', element: <SignupSchool /> }]
     },
     {
+      path: '/maintenance',
+      element: <BlankLayout />,
+      children: [{ path: '/maintenance', element: <Maintenance /> }]
+    },
+    {
       path: '*',
       element: <BlankLayout />,
-      children: [{ path: '*', element: <Error /> }]
+      children: [{ path: '*', element: <NotFound /> }]
     },
     ...allRoutes
   ])

@@ -1,5 +1,6 @@
 // ** React Imports
 import { Fragment } from 'react'
+import moment from 'moment'
 import { Navigate } from 'react-router-dom'
 
 // ** Routes Imports
@@ -71,10 +72,22 @@ const getRouteMeta = route => {
 }
 
 // ** Return Filtered Array of Routes & Paths
-const MergeLayoutRoutes = (layout, defaultLayout, user, isSubscriptionExpired) => {
+const MergeLayoutRoutes = (layout, defaultLayout, user, isSubscriptionExpired, systemStore) => {
+  const maintenance = systemStore && systemStore.data && systemStore.data.find(s => s.key === 'maintenance')
   const LayoutRoutes = []
+
   if (Routes) {
     Routes.filter(route => {
+      if (
+        maintenance && maintenance.data.status === 'planned' &&
+        moment().isSameOrAfter(moment(maintenance.data.startAt), 'minutes') &&
+        moment().isSameOrBefore(moment(maintenance.data.endAt), 'minutes')
+      ) {
+        console.log(maintenance)
+        return false
+      }
+
+
       let isBlank = false
       let userHasPermisssion = user && (!route.permission || (user.permissions && user.permissions.find(p => p.permission.key === route.permission)))
       const openedPaths = [
@@ -169,55 +182,17 @@ const MergeLayoutRoutes = (layout, defaultLayout, user, isSubscriptionExpired) =
     })
   }
 
-  if (Routes) {
-    Routes.filter(route => {
-      let isBlank = false
-      let userHasPermisssion = user && (!route.permission || (user.permissions && user.permissions.find(p => p.permission.key === route.permission)))
-      // ** Checks if Route layout or Default layout matches current layout
-      if (
-        (route.meta && route.meta.layout && route.meta.layout === layout) ||
-        ((route.meta === undefined || route.meta.layout === undefined) && defaultLayout === layout)
-        && userHasPermisssion
-      ) {
-        let RouteTag = PublicRoute
-
-        // ** Check for public or private route
-        if (route.meta) {
-          route.meta.layout === 'blank' ? (isBlank = true) : (isBlank = false)
-          RouteTag = route.meta.publicRoute ? PublicRoute : PublicRoute
-        }
-        if (route.element) {
-          const Wrapper =
-            // eslint-disable-next-line multiline-ternary
-            isObjEmpty(route.element.props) && isBlank === false
-              ? // eslint-disable-next-line multiline-ternary
-                LayoutWrapper
-              : Fragment
-
-          route.element = (
-            <Wrapper {...(isBlank === false ? getRouteMeta(route) : {})}>
-              <RouteTag route={route}>{route.element}</RouteTag>
-            </Wrapper>
-          )
-        }
-
-        // Push route to LayoutRoutes
-        LayoutRoutes.push(route)
-      }
-      return LayoutRoutes
-    })
-  }
   return LayoutRoutes
 }
 
-const getSchoolAdminRoutes = (layout, user, isSubscriptionExpired) => {
+const getSchoolAdminRoutes = (layout, user, isSubscriptionExpired, systemStore) => {
   const defaultLayout = layout || 'vertical'
   const layouts = ['vertical', 'horizontal', 'blank']
 
   const AllRoutes = []
 
   layouts.forEach(layoutItem => {
-    const LayoutRoutes = MergeLayoutRoutes(layoutItem, defaultLayout, user, isSubscriptionExpired)
+    const LayoutRoutes = MergeLayoutRoutes(layoutItem, defaultLayout, user, isSubscriptionExpired, systemStore)
 
     AllRoutes.push({
       path: '/',

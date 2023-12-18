@@ -1,5 +1,6 @@
 // ** React Imports
 import { Fragment } from 'react'
+import moment from 'moment'
 
 // ** Routes Imports
 import DashboardRoutes from './Dashboard'
@@ -58,11 +59,20 @@ const getRouteMeta = route => {
 }
 
 // ** Return Filtered Array of Routes & Paths
-const MergeLayoutRoutes = (layout, defaultLayout, isSubscriptionExpired) => {
+const MergeLayoutRoutes = (layout, defaultLayout, isSubscriptionExpired, systemStore) => {
   const LayoutRoutes = []
+  const maintenance = systemStore && systemStore.data && systemStore.data.find(s => s.key === 'maintenance')
 
   if (Routes) {
     Routes.filter(route => {
+      if (
+        maintenance && maintenance.data.status === 'planned' &&
+        moment().isSameOrAfter(moment(maintenance.data.startAt), 'minutes') &&
+        moment().isSameOrBefore(moment(maintenance.data.endAt), 'minutes')
+      ) {
+        return false
+      }
+
       let isBlank = false
       if (isSubscriptionExpired) {
         if (route.path === '/subscription-expired') {
@@ -136,14 +146,14 @@ const MergeLayoutRoutes = (layout, defaultLayout, isSubscriptionExpired) => {
   return LayoutRoutes
 }
 
-const getTeacherRoutes = (layout, isSubscriptionExpired) => {
+const getTeacherRoutes = (layout, isSubscriptionExpired, systemStore) => {
   const defaultLayout = layout || 'vertical'
   const layouts = ['vertical', 'horizontal', 'blank']
 
   const AllRoutes = []
 
   layouts.forEach(layoutItem => {
-    const LayoutRoutes = MergeLayoutRoutes(layoutItem, defaultLayout, isSubscriptionExpired)
+    const LayoutRoutes = MergeLayoutRoutes(layoutItem, defaultLayout, isSubscriptionExpired, systemStore)
 
     AllRoutes.push({
       path: '/',

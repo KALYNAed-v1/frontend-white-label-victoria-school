@@ -5,13 +5,18 @@ import moment from 'moment'
 import Router from './router/Router'
 import WS from './@core/ws'
 import { useDispatch, useSelector } from 'react-redux'
+import { Alert } from 'reactstrap'
+
+import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 import useApi from '@src/api'
 import { handleSetData, setExpireSubscription } from './redux/auth'
+import { getSystemInfo } from './redux/system'
 
 const App = () => {
   const dispatch = useDispatch()
   const authStore = useSelector(state => state.auth)
+  const systemStore = useSelector(state => state.system)
 
   setTimeout(() => {
     if (authStore && authStore.school && authStore.school.platformPlan) {
@@ -23,6 +28,10 @@ const App = () => {
 
   useEffect(() => {
     WS.connect()
+  }, [])
+
+  useEffect(() => {
+    dispatch(getSystemInfo())
   }, [])
 
   useEffect(() => {
@@ -39,8 +48,33 @@ const App = () => {
     }
   }, [])
 
+  if (systemStore.isLoading) {
+    return (
+      <Spinner />
+    )
+  }
+
+  const maintenance = systemStore.data.find(d => d.key === 'maintenance')
+
   return (
     <Suspense fallback={null}>
+      {
+        maintenance && maintenance.data.status === 'planned' &&
+        moment().isSameOrBefore(moment(maintenance.data.endAt), 'minutes') && 
+        (
+          <Alert color='primary' style={{
+            position: 'relative',
+            zIndex: 10000
+          }}>
+            <div className='alert-body'>
+              <span className='fw-bold'>Увага! Заплановано технічні роботи.</span>
+              <span>
+                Технічні роботи будуть проводитись з {moment(maintenance.data.startAt).format('YYYY.MM.DD HH:mm')} по {moment(maintenance.data.endAt).format('YYYY.MM.DD HH:mm')}.
+              </span>
+            </div>
+          </Alert>
+        )
+      }
       <Router />
     </Suspense>
   )

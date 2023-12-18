@@ -51,7 +51,7 @@ const LessonsTeacherDetail = () => {
             <NavItem>
               <NavLink active={activeTab === '1'} onClick={() => setActiveTab('1')}>
                 <Calendar size={18} className='me-50' />
-                <span className='fw-bold'>Графік заннять</span>
+                <span className='fw-bold'>Графік занять</span>
               </NavLink>
             </NavItem>
             <NavItem>

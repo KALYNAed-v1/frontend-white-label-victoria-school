@@ -28,6 +28,7 @@ import { Row, Col, Form, Input, Label, Button, CardText, CardTitle } from 'react
 
 // ** Styles
 import '@styles/react/pages/page-authentication.scss'
+import { useState } from 'react'
 
 const defaultValues = {
   email: '',
@@ -40,6 +41,7 @@ const SignupSchool = () => {
   const { skin } = useSkin()
   //const dispatch = useDispatch()
   //const navigate = useNavigate()
+  const [acceptTerms, setAcceptTerms] = useState(false)
 
   const {
     control,
@@ -184,7 +186,13 @@ const SignupSchool = () => {
                   )}
                 />
               </div>
-              <Button type='submit' color='primary' block>
+              <div className='form-check mb-1'>
+                <Input type='checkbox' value={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} />
+                <Label className='form-check-label' for='remember-me'>
+                  Я згоден з правилами користування та політикою конфіденційності
+                </Label>
+              </div>
+              <Button type='submit' color='primary' block disabled={!acceptTerms}>
                 Продовжити
               </Button>
             </Form>
@@ -193,6 +201,16 @@ const SignupSchool = () => {
               <Link to='/auth/login'>
                 <span>Авторизуватись</span>
               </Link>
+            </p>
+            <p className='text-center mt-2'>
+              <a target="_blank" href='https://docs.google.com/document/d/1z4otssLmUennsD9wMFQuSApPcSqzy-Kh5yYtaY-FBEM'>
+                <span>Політика конфіденційності</span>
+              </a>
+            </p>
+            <p className='text-center mt-2'>
+              <a target="_blank" href='https://docs.google.com/document/d/12_jHk0owdy4SDNKFTDEKo0mGfPsVPfN0ikc_1pB9_oA'>
+                <span>Публічна оферта</span>
+              </a>
             </p>
             
           </Col>

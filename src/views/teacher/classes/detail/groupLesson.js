@@ -22,8 +22,31 @@ import ReactPlayer from 'react-player'
 import { selectThemeColors } from '@utils'
 
 // ** Reactstrap Imports
-import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, UncontrolledPopover, PopoverHeader, PopoverBody, CardHeader } from 'reactstrap'
-import { changeClassExerciseSetting, endPersonalLesson, setActiveCourseLessonSection, setSelectedGroupUser } from './store'
+import { 
+  Row, 
+  Col, 
+  Alert, 
+  Button, 
+  Card, 
+  CardBody, 
+  Input, 
+  ListGroup, 
+  ListGroupItem, 
+  Badge, 
+  Label, 
+  UncontrolledTooltip, 
+  CardTitle, 
+  UncontrolledPopover, 
+  PopoverHeader, 
+  PopoverBody, 
+  CardHeader,
+  UncontrolledButtonDropdown,
+  DropdownToggle,
+  DropdownMenu,
+  DropdownItem
+} from 'reactstrap'
+
+import { changeClassExerciseSetting, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, setSelectedGroupUser } from './store'
 
 import '@styles/react/libs/flatpickr/flatpickr.scss'
 import 'react-h5-audio-player/lib/styles.css'
@@ -42,6 +65,8 @@ export const escapedNewLineToLineBreakTag = (string) => {
 const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
   // ** Store Vars
   const dispatch = useDispatch()
+
+  const [homeworkExercises, setHomeworkExercises] = useState([])
 
   const [isTranslateModalOpened, setTranslateModalOpened] = useState(false);
   const [isTranslationLoading, setTranslationLoading] = useState(false)
@@ -79,6 +104,16 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
       }
     }              
   }, [store.selectedSection])
+
+  const addHomeWork = () => {
+    dispatch(createHomework({
+      classId: store.class.id,
+      exercises: homeworkExercises,
+      callback: () => {
+        setHomeworkExercises([])
+      }
+    }))
+  }
 
   const translate = (e) => {
     const selection = window.getSelection()
@@ -225,6 +260,104 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
     )
   }
 
+  const renderExerciseHeader = (exercise, exerciseIndex) => {
+    let content = null
+
+    if (homeworkExercises.length > 0) {
+      
+      content = (
+        <Input
+          type='checkbox' 
+          checked={homeworkExercises.includes(exercise.id)}
+          onChange={(e) => {
+            if (e.target.checked) {
+              setHomeworkExercises([
+                ...homeworkExercises,
+                ...[exercise.id]
+              ])
+            } else {
+              setHomeworkExercises(homeworkExercises.filter(he => he !== exercise.id))
+            }
+          }}
+        />
+      )
+    } else {
+      content = (
+        <UncontrolledButtonDropdown className='dropdown-icon-wrapper'>
+          <DropdownToggle color='primary' className='btn-sm' outline caret={true}>
+            <MoreVertical size={16} />
+          </DropdownToggle>
+          <DropdownMenu>
+          {
+              store.lesesonSettings && 
+              store.lesesonSettings.find((ls) => 
+                parseInt(ls.classId) === parseInt(store.class.id) &&
+                parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                ls.key === 'hidden' && 
+                parseInt(ls.value) === 1
+              ) ? (
+
+                <DropdownItem tag='a' onClick={() => {
+                  dispatch(changeClassExerciseSetting({
+                    lessonId: store.class.courseLesson.id,
+                    exerciseId: exercise.id,
+                    params: {
+                      key: 'hidden',
+                      value: 0
+                    }
+                  }))
+                }}>
+                  Показати вправу 
+                </DropdownItem>
+              ) : (
+                <DropdownItem tag='a' onClick={() => {
+                  dispatch(changeClassExerciseSetting({
+                    lessonId: store.class.courseLesson.id,
+                    exerciseId: exercise.id,
+                    params: {
+                      key: 'hidden',
+                      value: 1
+                    }
+                  }))
+                  
+                }}>
+                  Приховати вправу 
+                </DropdownItem>
+              )
+            }
+            {/* <DropdownItem tag='a' onClick={() => {
+              setHomeworkExercises([
+                ...homeworkExercises,
+                ...[exercise.id]
+              ])
+            }}>
+              Додати до домашнньої роботи
+            </DropdownItem> */}
+          </DropdownMenu>
+        </UncontrolledButtonDropdown> 
+      )
+    }
+
+    return (
+      <Fragment>
+        <Row>
+          <span className='d-block text-end mb-1'>
+            { content }
+          </span>
+        </Row>
+        <Row>
+          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+            <span className='d-block text-start'>
+              <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+            </span>
+          )}
+        </Row>
+        
+      </Fragment>
+    )
+  }
+
   const renderWordOrder = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
     const propositions = exercise.data.word_order.propositions.map((proposition) => {
       return {
@@ -236,47 +369,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
     return (
       <Fragment>
         {selectGroupUserRender()}
-                          <Row className='mt-1'>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
+        <Row className='mt-1'>
+          { renderExerciseHeader(exercise, exerciseIndex)}
         </Row>
         {
           propositions.map((proposition, propositionIndex) => {
@@ -409,48 +503,9 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
     return (
       <Fragment>
         {selectGroupUserRender()}
-                          <Row className='mt-1'>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
-        </Row>
+        <Row className='mt-1'>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
         {
           exercise.data.test.map(question => {
             const isMultipleAnswers = question.answers.filter(qaf => qaf.isCorrect).length > 1;
@@ -523,48 +578,9 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
     return (
       <Fragment>
         {selectGroupUserRender()}
-                          <Row className='mt-1'>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
-        </Row>
+        <Row className='mt-1'>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
         
           <Row>
             {exercise.data.true_false.map((prediction, i) => {
@@ -649,49 +665,9 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
     return (
       <Fragment>
         {selectGroupUserRender()}
-                          <Row className='mt-1'>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
-        
-        </Row>
+        <Row className='mt-1'>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
           <Row>
             {correctAnswers.map((answer, i) => {
               let activeLeftColor = 'success'
@@ -849,47 +825,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
     return (
       <Fragment>
         {selectGroupUserRender()}
-                          <Row className='mt-1'>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
+        <Row className='mt-1'>
+          { renderExerciseHeader(exercise, exerciseIndex)}
         </Row>
         <Row style={{ lineHeight: 1 }}>
           {
@@ -1032,47 +969,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
     return (
       <Fragment>
         {selectGroupUserRender()}
-                          <Row className='mt-1'>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
+        <Row className='mt-1'>
+          { renderExerciseHeader(exercise, exerciseIndex)}
         </Row>
         <Row style={{ lineHeight: 2.5 }}>
           {
@@ -1236,49 +1134,9 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
     return (
       <Fragment>
         {selectGroupUserRender()}
-                          <Row className='mt-1'>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
-        
-        </Row>
+        <Row className='mt-1'>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
         <Row style={{ lineHeight: 2.5 }}>
           {
             exercise.data.choose_correct_option.sentences.map((sentence, sentenceIndex) => {
@@ -1577,46 +1435,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
                           </Row>
                           
                           
@@ -1639,46 +1458,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
                           </Row>
                           <Row>
                             <img src={ exercise.data.gif.url } />
@@ -1698,47 +1478,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
-                         </Row>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
                           <Row>
                             {exercise.data.video.url.includes('https://drive.google.com/') ? (
                               <iframe src={exercise.data.video.url} width={'100%'} height="480"></iframe>
@@ -1761,47 +1502,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
-                         </Row>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
                           <Row>
                             <iframe src={exercise.data.wordwall_integration.url} width={'100%'} height="480" frameborder="0" allowfullscreen></iframe>
                             
@@ -1820,47 +1522,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
-                         </Row>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
                           <Row>
                             <iframe src={exercise.data.quizlet_integration.url} width={'100%'} height="500" scrolling="no" frameborder="0" allowfullscreen></iframe>
                             
@@ -1879,47 +1542,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
-                         </Row>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
                           <Row>
                             <iframe src={exercise.data.learningapps_integration.url} style={{border:'0px', width:'100%', height:'500px'}} allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
                             
@@ -1938,47 +1562,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
-                         </Row>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
                           <Row>
                             <iframe width="768" height="432" src={exercise.data.miro_integration.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
                             
@@ -1997,46 +1582,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
                           </Row>
                           <Row>
                           <ReactPlayer
@@ -2115,46 +1661,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
                           </Row>
                           <Row>
                             <Button color='primary' outline href={exercise.data.external_link.url} target="_blank">
@@ -2263,48 +1770,9 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                         return (
                           <Fragment>
                             {selectGroupUserRender()}
-                          <Row className='mt-1'>
-                            {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
-                            </Row>
+                            <Row className='mt-1'>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
                             <Row>
                               { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
@@ -2329,46 +1797,9 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                       if (exercise.data.article.type === 'plain_text') {
                         return (
                           <Fragment>
-                            {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
+                            <Row className='mt-1'>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
                             <Row>
                               <Col xs={12}>
                                   <h4>{ parse(exercise.data.article.heading) }</h4>
@@ -2391,46 +1822,9 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                       if (exercise.data.article.type === 'custom_text') {
                         return (
                           <Fragment>
-                            {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
+                            <Row className='mt-1'>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
                             <Row>
                               { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
@@ -2465,46 +1859,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
                           </Row>
                           <Row>
                             <iframe src={exercise.data.pdf.url} width="640" height="640" allow="autoplay"></iframe>
@@ -2553,12 +1908,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                          
+                            { renderExerciseHeader(exercise, exerciseIndex)}
                           </Row>
                             <Row>
                             {parse(exercise.data.voice_recording.text)}
@@ -2617,6 +1967,12 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                       
                     </ListGroupItem>
                     <ListGroupItem className='d-flex justify-content-between align-items-center'>
+                        <Button onClick={() => {
+                          dispatch(detachCourseLesson())
+                        }}>Відкріпити курс</Button>
+                      
+                    </ListGroupItem>
+                    <ListGroupItem className='d-flex justify-content-between align-items-center'>
                       
                       <Button onClick={() => dispatch(endPersonalLesson(store.class.id))}>Завершити урок</Button>
                       
@@ -2647,6 +2003,25 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
           </UncontrolledTooltip>
         </div>
       </div>
+
+      {
+        homeworkExercises.length > 0 && (
+          <div class="class-homework-card-open d-block d-flex align-items-center">
+          <Card className='invoice-action-wrapper'>
+            <CardBody>
+                <Button outline color='danger' onClick={() => setHomeworkExercises([])}>Відмінити</Button>
+                <Button
+                  color='primary' 
+                  style={{ marginLeft: 5 }} 
+                  onClick={addHomeWork}
+                >
+                  Додати домашню роботу
+                </Button>
+            </CardBody>
+          </Card>
+        </div>
+        )
+      }
 
     </Fragment>
   )

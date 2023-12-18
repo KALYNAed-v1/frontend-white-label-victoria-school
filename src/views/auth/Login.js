@@ -165,6 +165,16 @@ const Login = () => {
                 <span>Створити обліковий запис</span>
               </Link>
             </p>
+            <p className='text-center mt-2'>
+              <a target="_blank" href='https://docs.google.com/document/d/1z4otssLmUennsD9wMFQuSApPcSqzy-Kh5yYtaY-FBEM'>
+                <span>Політика конфіденційності</span>
+              </a>
+            </p>
+            <p className='text-center mt-2'>
+              <a target="_blank" href='https://docs.google.com/document/d/12_jHk0owdy4SDNKFTDEKo0mGfPsVPfN0ikc_1pB9_oA'>
+                <span>Публічна оферта</span>
+              </a>
+            </p>
             
           </Col>
         </Col>

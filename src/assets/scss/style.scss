@@ -123,6 +123,14 @@ WE WILL RELEASE FUTURE UPDATES SO IN ORDER TO NOT OVERWRITE YOUR STYLES IT'S BET
   z-index: 99;
 }
 
+.class-homework-card-open {
+  position: fixed;
+  bottom: 1%;
+  right: 50%;
+  display: none;
+  z-index: 99;
+}
+
 // .card-img-overlay-shadow:hover {
 // 	opacity: 75%;
 //   transition: opacity 0.2s ease-in-out;

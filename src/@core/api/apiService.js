@@ -44,6 +44,10 @@ export default class ApiService {
     localStorage.setItem('accessToken', token)
   }
 
+  getSystemInfo() {
+    return axios.get('/system/info')
+  }
+
   getAuth() {
     return axios.get('/auth/get')
   }
@@ -224,8 +228,32 @@ export default class ApiService {
     return axios.post(`/teacher/classes/${classId}/shareCourse`, params)
   }
 
+  teacherClassHomeworkList(classId, params) {
+    return axios.get(`/teacher/classes/${classId}/homework`, { params })
+  }
+
+  teacherClassCreateHomework(classId, params) {
+    return axios.post(`/teacher/classes/${classId}/homework`, params)
+  }
+
+  schoolAdminClassHomeworkList(classId, params) {
+    return axios.get(`/schoolAdmin/classes/${classId}/homework`, { params })
+  }
+
+  schoolAdminClassCreateHomework(classId, params) {
+    return axios.post(`/schoolAdmin/classes/${classId}/homework`, params)
+  }
+
   teacherClassAttachCourse(classId, lessonId) {
     return axios.put(`/teacher/classes/${classId}/attachLesson/${lessonId}`)
+  }
+
+  teacherClassDetachCourse(classId) {
+    return axios.delete(`/teacher/classes/${classId}/detachLesson`)
+  }
+
+  schoolAdminClassDetachCourse(classId) {
+    return axios.delete(`/teacher/classes/${classId}/detachLesson`)
   }
 
   teacherClassChangeExerciseSetting(classId, lessonId, exerciseId, params) {
@@ -766,6 +794,14 @@ export default class ApiService {
   }
 
   // ADMIN
+  adminSystemSettingsGet(params = {}) {
+    return axios.get('/admin/system-settings', { params })
+  }
+
+  adminSystemSettingsUpdate(settings = []) {
+    return axios.put('/admin/system-settings', { settings })
+  }
+
   adminGetAdmins(params) {
     return axios.get('/admin/admins', { params })
   }

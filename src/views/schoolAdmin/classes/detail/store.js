@@ -1,6 +1,8 @@
 // ** Redux Imports
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 
+import toast from 'react-hot-toast'
+
 import useApi from '@src/api'
 
 import { closeModal } from './coursesModal/store'
@@ -23,6 +25,19 @@ export const attachCourseLesson = createAsyncThunk('schoolAdmin/classes/attachLe
   dispatch(closeModal())
   return response.data
 })
+
+export const detachCourseLesson = createAsyncThunk('schoolAdmin/classes/detachLesson', async (payload, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminClassDetachCourse(getState().schoolAdminClass.class.id)
+
+  await dispatch(getClass(getState().schoolAdminClass.class.id))
+
+  WS.getConnection().emit('class:courseChanged', {
+    classId: getState().schoolAdminClass.class.id
+  })
+
+  return response.data
+})
+
 
 export const endPersonalLesson = createAsyncThunk('schoolAdmin/classes/endPersonalLesson', async (payload, { dispatch, getState }) => {
   const response = await useApi.schoolAdminClassesEndPersonalLesson(payload)
@@ -67,8 +82,37 @@ export const changeClassExerciseSetting = createAsyncThunk('schoolAdmin/classes/
   return response.data
 })
 
-
-
+export const createHomework = createAsyncThunk('schoolAdmin/classes/homework/create', async (payload, { dispatch, getState }) => {
+  try {
+    const response = await useApi.schoolAdminClassCreateHomework(payload.classId, {
+      exercises: payload.exercises
+    })
+  
+    if (response.data.success) {
+      toast.success('Домашню роботу додано', {
+        duration: 5000
+      })
+  
+      if (typeof payload.callback === 'function') {
+        payload.callback()
+      }
+  
+      await dispatch(getClass(getState().schoolAdminClass.class.id))
+    }
+  } catch (err) {
+    if (err && err.response && err.response.data && err.response.data.message) {
+      toast.error(err.response.data.message, {
+        duration: 5000
+      })
+    } else {
+      toast.error('Сталась помилка. Спробуйте ще раз.', {
+        duration: 5000
+      })
+    }
+  }
+  
+  return null
+})
 
 export const schoolAdminClassSlice = createSlice({
   name: 'schoolAdminClass',
@@ -77,6 +121,7 @@ export const schoolAdminClassSlice = createSlice({
     selectedSection: null,
     isLoading: false,
     isEndGroupLessonModalOpened: false,
+    isHomeWorkCreating: false,
     userAnswers: {},
     allAnswers: {},
     lesesonSettings: [],
@@ -262,6 +307,20 @@ export const schoolAdminClassSlice = createSlice({
       state.vocabulary.isLoading = false
       state.vocabulary.isMorePages = parseInt(action.payload.data._meta.pagination.total) > parseInt(state.vocabulary.params.itemsPerPage) * parseInt(state.vocabulary.params.currentPage)
     })
+
+    builder.addCase(createHomework.pending, (state) => {
+      state.isHomeWorkCreating = true
+    })
+    builder.addCase(createHomework.rejected, (state, action) => {
+      state.isHomeWorkCreating = false
+
+    })
+    builder.addCase(createHomework.fulfilled, (state, action) => {
+      state.isHomeWorkCreating = false
+    })
+
+
+    createHomework
   }
 })
 

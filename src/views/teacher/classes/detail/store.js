@@ -24,6 +24,18 @@ export const attachCourseLesson = createAsyncThunk('teacher/classes/attachLesson
   return response.data
 })
 
+export const detachCourseLesson = createAsyncThunk('teacher/classes/detachLesson', async (payload, { dispatch, getState }) => {
+  const response = await useApi.teacherClassDetachCourse(getState().teacherClass.class.id)
+
+  await dispatch(getClass(getState().teacherClass.class.id))
+
+  WS.getConnection().emit('class:courseChanged', {
+    classId: getState().teacherClass.class.id
+  })
+
+  return response.data
+})
+
 export const endPersonalLesson = createAsyncThunk('teacher/classes/endPersonalLesson', async (payload, { dispatch, getState }) => {
   const response = await useApi.teacherClassesEndPersonalLesson(payload)
 
@@ -67,7 +79,37 @@ export const changeClassExerciseSetting = createAsyncThunk('teacher/classes/chan
   return response.data
 })
 
-
+export const createHomework = createAsyncThunk('teacher/classes/homework/create', async (payload, { dispatch, getState }) => {
+  try {
+    const response = await useApi.teacherClassCreateHomework(payload.classId, {
+      exercises: payload.exercises
+    })
+  
+    if (response.data.success) {
+      toast.success('Домашню роботу додано', {
+        duration: 5000
+      })
+  
+      if (typeof payload.callback === 'function') {
+        payload.callback()
+      }
+  
+      await dispatch(getClass(getState().teacherClass.class.id))
+    }
+  } catch (err) {
+    if (err && err.response && err.response.data && err.response.data.message) {
+      toast.error(err.response.data.message, {
+        duration: 5000
+      })
+    } else {
+      toast.error('Сталась помилка. Спробуйте ще раз.', {
+        duration: 5000
+      })
+    }
+  }
+  
+  return null
+})
 
 
 export const teacherClassSlice = createSlice({
@@ -77,6 +119,7 @@ export const teacherClassSlice = createSlice({
     selectedSection: null,
     isLoading: false,
     isEndGroupLessonModalOpened: false,
+    isHomeWorkCreating: false,
     userAnswers: {},
     allAnswers: {},
     lesesonSettings: [],
@@ -261,6 +304,15 @@ export const teacherClassSlice = createSlice({
 
       state.vocabulary.isLoading = false
       state.vocabulary.isMorePages = parseInt(action.payload.data._meta.pagination.total) > parseInt(state.vocabulary.params.itemsPerPage) * parseInt(state.vocabulary.params.currentPage)
+    })
+    builder.addCase(createHomework.pending, (state) => {
+      state.isHomeWorkCreating = true
+    })
+    builder.addCase(createHomework.rejected, (state, action) => {
+      state.isHomeWorkCreating = false
+    })
+    builder.addCase(createHomework.fulfilled, (state, action) => {
+      state.isHomeWorkCreating = false
     })
   }
 })

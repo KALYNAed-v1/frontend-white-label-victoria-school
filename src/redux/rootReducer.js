@@ -2,6 +2,7 @@
 import navbar from './navbar'
 import layout from './layout'
 import auth from './auth'
+import system from './system'
 import todo from '@src/views/apps/todo/store'
 import chat from '@src/views/apps/chat/store'
 import users from '@src/views/apps/user/store'
@@ -52,6 +53,7 @@ import schoolAdminHandbookView from '@src/views/schoolAdmin/handbook/view/store'
 import schoolAdminClasses from '@src/views/schoolAdmin/classes/list/store'
 import schoolAdminClass from '@src/views/schoolAdmin/classes/detail/store'
 import schoolAdminClassCourses from '@src/views/schoolAdmin/classes/detail/coursesModal/store'
+import schoolAdminClassHomeworkBlock from '@src/views/schoolAdmin/classes/detail/homeworkBlock/store'
 
 import schoolAdminScheduleMy from '@src/views/schoolAdmin/scheduleMy/store'
 import schoolAdminScheduleMyDetailModal from '@src/views/schoolAdmin/scheduleMy/detailModal/store'
@@ -66,6 +68,7 @@ import adminPayments from '@src/views/admin/payments/store'
 import adminSchools from '@src/views/admin/schools/store'
 import adminHandbookList from '@src/views/admin/handbook/list/store'
 import adminHandbookEdit from '@src/views/admin/handbook/edit/store'
+import adminSystemSettings from '@src/views/admin/system-settings/store'
 
 import adminPlansPlatform from '@src/views/admin/plans/platform/store'
 import adminPlansMarathons from '@src/views/admin/plans/marathons/store'
@@ -95,6 +98,7 @@ import teacherAnalyticsUsersActivity from '@src/views/teacher/analytics/usersAct
 import teacherVocabulary from '@src/views/teacher/vocabulary/store'
 
 const rootReducer = {
+  system,
   auth,
   todo,
   chat,
@@ -122,6 +126,7 @@ const rootReducer = {
   adminPlansMarathons,
   adminHandbookList,
   adminHandbookEdit,
+  adminSystemSettings,
   schoolAdminCourses,
   schoolAdminCoursesDetail,
   schoolAdminCoursesLessonDetail,
@@ -158,6 +163,7 @@ const rootReducer = {
   schoolAdminScheduleCreateLessonModal,
   schoolAdminClasses,
   schoolAdminClass,
+  schoolAdminClassHomeworkBlock,
   schoolAdminClassCourses,
   schoolAdminScheduleMy,
   schoolAdminScheduleMyDetailModal,
