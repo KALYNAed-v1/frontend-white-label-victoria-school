@@ -260,6 +260,10 @@ export default class ApiService {
     return axios.put(`/teacher/classes/${classId}/changeExerciseSetting/${lessonId}/${exerciseId}`, params)
   }
 
+  teacherClassClearExerciseAnswers(classId, lessonId, exerciseId, params) {
+    return axios.delete(`/teacher/classes/${classId}/clearExerciseAnswers/${lessonId}/${exerciseId}`, params)
+  }
+
   schoolAdminClassesList(params) {
     return axios.get('/schoolAdmin/classes', { params })
   }
@@ -286,6 +290,10 @@ export default class ApiService {
 
   schoolAdminClassChangeExerciseSetting(classId, lessonId, exerciseId, params) {
     return axios.put(`/schoolAdmin/classes/${classId}/changeExerciseSetting/${lessonId}/${exerciseId}`, params)
+  }
+
+  schoolAdminClassClearExerciseAnswers(classId, lessonId, exerciseId, params) {
+    return axios.delete(`/schoolAdmin/classes/${classId}/clearExerciseAnswers/${lessonId}/${exerciseId}`, params)
   }
 
   teacherAnalytics(params) {

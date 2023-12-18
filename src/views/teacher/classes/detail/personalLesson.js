@@ -46,7 +46,7 @@ import {
   DropdownItem
 } from 'reactstrap'
 
-import { changeClassExerciseSetting, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection } from './store'
+import { changeClassExerciseSetting, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, clearExerciseAnswers } from './store'
 
 import useApi from '@src/api'
 
@@ -184,6 +184,18 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                 </DropdownItem>
               )
             }
+            <DropdownItem tag='a' onClick={() => {
+              dispatch(clearExerciseAnswers({
+                lessonId: store.class.courseLesson.id,
+                exerciseId: exercise.id,
+                params: {
+                  userId: store.class.student.id
+                }
+              }))
+              
+            }}>
+              Скинути відповіді 
+            </DropdownItem>
             {/* <DropdownItem tag='a' onClick={() => {
               setHomeworkExercises([
                 ...homeworkExercises,

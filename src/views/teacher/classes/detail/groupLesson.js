@@ -46,7 +46,7 @@ import {
   DropdownItem
 } from 'reactstrap'
 
-import { changeClassExerciseSetting, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, setSelectedGroupUser } from './store'
+import { changeClassExerciseSetting, clearExerciseAnswers, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, setSelectedGroupUser } from './store'
 
 import '@styles/react/libs/flatpickr/flatpickr.scss'
 import 'react-h5-audio-player/lib/styles.css'
@@ -326,6 +326,18 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
                 </DropdownItem>
               )
             }
+            <DropdownItem tag='a' onClick={() => {
+              dispatch(clearExerciseAnswers({
+                lessonId: store.class.courseLesson.id,
+                exerciseId: exercise.id,
+                params: {
+                  userId: store.selectedGroupUser
+                }
+              }))
+              
+            }}>
+              Скинути відповіді 
+            </DropdownItem>
             {/* <DropdownItem tag='a' onClick={() => {
               setHomeworkExercises([
                 ...homeworkExercises,

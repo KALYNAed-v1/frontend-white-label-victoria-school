@@ -5,7 +5,7 @@ import { Alert, Col, Nav, NavItem, NavLink, Row, TabContent, TabPane } from "rea
 import { Link, useParams, useLocation } from "react-router-dom"
 import { Fragment, useEffect, useState } from "react"
 import WS from '../../../../@core/ws'
-import { changeExerciseSetting, getClass, getClassWithLesson } from "./store"
+import { changeExerciseSetting, clearExerciseAnswersState, getClass, getClassWithLesson } from "./store"
 import PersonalLessonView from "./personalLesson"
 import GroupLessonView from "./groupLesson"
 import CoursesModal from "./coursesModal"
@@ -15,6 +15,7 @@ import ClassVocabularyModal from "./vocabularyModal"
 
 const ClassDetail = () => {
   const dispatch = useDispatch()
+  const user = useSelector((state) => state.auth.user)
   const store = useSelector((state) => state.studentClass)
   const [irregularVerbsModalOpened, setIrregularVerbsModalOpened] = useState(false)
   const [vocabullaryModalOpened, setVocabularyModalOpened] = useState(false)
@@ -43,9 +44,16 @@ const ClassDetail = () => {
       }
     })
 
+    WS.getConnection().on('class:clearExerciseAnswers', (data) => {
+      if (parseInt(id) == parseInt(data.classId) && parseInt(user.id) === parseInt(data.params.userId)) {
+        dispatch(clearExerciseAnswersState(data))
+      }
+    })
+
     return () => {
       WS.getConnection().off('class:courseChanged')
       WS.getConnection().off('class:changeExerciseSetting')
+      WS.getConnection().off('class:clearExerciseAnswers')
     }
   }, [id])
 

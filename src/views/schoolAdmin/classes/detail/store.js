@@ -82,6 +82,32 @@ export const changeClassExerciseSetting = createAsyncThunk('schoolAdmin/classes/
   return response.data
 })
 
+export const clearExerciseAnswers = createAsyncThunk('schoolAdmin/classes/clearExerciseAnswers', async (payload, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminClassClearExerciseAnswers(
+    getState().schoolAdminClass.class.id, 
+    payload.lessonId,
+    payload.exerciseId,
+    payload.params
+  )
+
+  dispatch(clearExerciseAnswersState({
+    classId: getState().schoolAdminClass.class.id,
+    lessonId: payload.lessonId,
+    exerciseId: payload.exerciseId,
+    params: payload.params
+  }))
+
+  WS.getConnection().emit('class:clearExerciseAnswers', {
+    classId: getState().schoolAdminClass.class.id,
+    lessonId: payload.lessonId,
+    exerciseId: payload.exerciseId,
+    params: payload.params
+  })
+  return response.data
+})
+
+
+
 export const createHomework = createAsyncThunk('schoolAdmin/classes/homework/create', async (payload, { dispatch, getState }) => {
   try {
     const response = await useApi.schoolAdminClassCreateHomework(payload.classId, {
@@ -158,6 +184,13 @@ export const schoolAdminClassSlice = createSlice({
     },
     setEndGroupLessonModalOpened(state, action) {
       state.isEndGroupLessonModalOpened = action.payload
+    },
+    clearExerciseAnswersState(state, action) {
+      state.allAnswers[payload.params.userId][action.payload.exerciseId] = undefined
+      
+      if (parseInt(action.payload.params.userId) === parseInt(state.selectedGroupUser)) {
+        state.userAnswers[action.payload.exerciseId] = undefined
+      }
     },
     changeExerciseSetting(state, action) {
       const isExerciseExist = state.lesesonSettings.find(

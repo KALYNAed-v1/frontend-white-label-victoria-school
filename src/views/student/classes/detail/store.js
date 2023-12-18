@@ -70,6 +70,9 @@ export const studentClassSlice = createSlice({
         }
       }
     },
+    clearExerciseAnswersState(state, action) {
+      state.myAnswers[action.payload.exerciseId] = undefined
+    },
     changeExerciseSetting(state, action) {
       const isExerciseExist = state.lesesonSettings.find(
         ls => parseInt(ls.classId) === parseInt(action.payload.classId) &&
@@ -183,6 +186,6 @@ export const studentClassSlice = createSlice({
   }
 })
 
-export const { changeParams, setActiveCourseLessonSection, addAnswer, changeExerciseSetting, changeVocabulary } = studentClassSlice.actions
+export const { changeParams, setActiveCourseLessonSection, addAnswer, changeExerciseSetting, changeVocabulary, clearExerciseAnswersState } = studentClassSlice.actions
 
 export default studentClassSlice.reducer
