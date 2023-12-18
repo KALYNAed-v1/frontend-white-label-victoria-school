@@ -10,7 +10,7 @@ import Avatar from '@components/avatar'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import {  Book, Eye, FileText, Mic, Play, Unlock, Lock, EyeOff } from 'react-feather'
+import {  Book, Eye, FileText, Mic, Play, Unlock, Lock, EyeOff, MoreVertical } from 'react-feather'
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import useApi from '@src/api'

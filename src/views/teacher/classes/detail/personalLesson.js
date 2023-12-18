@@ -9,7 +9,7 @@ import axios from 'axios';
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import {  Book, Eye, EyeOff, FileText, Lock, Mic, Play, Unlock } from 'react-feather'
+import {  Book, Eye, EyeOff, FileText, Lock, Mic, Play, Unlock, MoreVertical } from 'react-feather'
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 

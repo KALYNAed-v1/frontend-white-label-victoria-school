@@ -11,7 +11,7 @@ import axios from 'axios';
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import {  Book, Eye, FileText, Mic, Play, Unlock, Lock, EyeOff } from 'react-feather'
+import {  Book, Eye, FileText, Mic, Play, Unlock, Lock, EyeOff, MoreVertical } from 'react-feather'
 
 
 import Select, {components} from 'react-select'
