@@ -232,12 +232,28 @@ export default class ApiService {
     return axios.get(`/teacher/classes/${classId}/homework`, { params })
   }
 
+  teacherClassHomeworkGet(classId, homeworkId, params) {
+    return axios.get(`/teacher/classes/${classId}/homework/${homeworkId}`, { params })
+  }
+
+  teacherClassHomeworkChangeStatus(classId, homeworkId, params) {
+    return axios.put(`/teacher/classes/${classId}/homework/${homeworkId}/changeStatus`, params)
+  }
+
   teacherClassCreateHomework(classId, params) {
     return axios.post(`/teacher/classes/${classId}/homework`, params)
   }
 
   schoolAdminClassHomeworkList(classId, params) {
     return axios.get(`/schoolAdmin/classes/${classId}/homework`, { params })
+  }
+
+  schoolAdminClassHomeworkGet(classId, homeworkId, params) {
+    return axios.get(`/schoolAdmin/classes/${classId}/homework/${homeworkId}`, { params })
+  }
+
+  schoolAdminClassHomeworkChangeStatus(classId, homeworkId, params) {
+    return axios.put(`/schoolAdmin/classes/${classId}/homework/${homeworkId}/changeStatus`, params)
   }
 
   schoolAdminClassCreateHomework(classId, params) {

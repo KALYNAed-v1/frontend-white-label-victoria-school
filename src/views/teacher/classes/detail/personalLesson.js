@@ -57,6 +57,7 @@ import '@styles/react/libs/react-select/_react-select.scss'
 import { openModal, closeModal, getClassCourses } from './coursesModal/store';
 import { useSpeechSynthesis } from 'react-speech-kit';
 import { usePopper } from 'react-popper';
+import ClassHomeworkBlock from './homeworkBlock';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -64,7 +65,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
+const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
 
@@ -1889,6 +1890,8 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
             </Card>
             
           </Fragment>
+          <ClassHomeworkBlock classId={store.class ? store.class.id : null} openHomeworkModal={openHomeworkModal}/>
+
           {store.class.type === 'personal' && store.class.student && store.class.student.notes && store.class.student.notes !== '' && (
             <Fragment>
               <CardAction title={'Коментар про учня'} actions='collapse'>

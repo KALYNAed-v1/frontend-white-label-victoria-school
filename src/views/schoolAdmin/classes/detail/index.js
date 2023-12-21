@@ -12,12 +12,14 @@ import WS from '../../../../@core/ws'
 import { addAnswer } from "./store"
 import IrregularVerbsModal from "./irregularVerbsModal"
 import ClassVocabularyModal from "./vocabularyModal"
+import HomeWorkModal from "./homeworkModal"
 
 
 const ClassDetail = () => {
   const dispatch = useDispatch()
   const store = useSelector((state) => state.schoolAdminClass)
   const [irregularVerbsModalOpened, setIrregularVerbsModalOpened] = useState(false)
+  const [homeworkModalOpened, setHomeworkModalOpened] = useState(false)
   const [vocabullaryModalOpened, setVocabularyModalOpened] = useState(false)
   const { id } = useParams()
   
@@ -63,9 +65,12 @@ const ClassDetail = () => {
             store={store} 
             openIrregularVerbs={() => setIrregularVerbsModalOpened(true)} 
             openVocabulary={() => setVocabularyModalOpened(true)} 
+            openHomeworkModal={() => setHomeworkModalOpened(true)}
+
           />
           <CoursesModal classId={store.class.id}/>
           <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
+          <HomeWorkModal classId={store.class.id} opened={homeworkModalOpened} close={() => setHomeworkModalOpened(false)} />
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
         </Fragment>
       )
@@ -76,10 +81,12 @@ const ClassDetail = () => {
             store={store}
             openIrregularVerbs={() => setIrregularVerbsModalOpened(true)}
             openVocabulary={() => setVocabularyModalOpened(true)} 
+            openHomeworkModal={() => setHomeworkModalOpened(true)}
           />
           <CoursesModal classId={store.class.id} />
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
           <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
+          <HomeWorkModal classId={store.class.id} opened={homeworkModalOpened} close={() => setHomeworkModalOpened(false)} />
         </Fragment>
       )
     }

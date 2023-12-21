@@ -56,7 +56,6 @@ import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import { openModal, closeModal, getClassCourses } from './coursesModal/store';
 import { usePopper } from 'react-popper';
-import { useSpeechSynthesis } from 'react-speech-kit';
 import ClassHomeworkBlock from './homeworkBlock';
 
 export const escapedNewLineToLineBreakTag = (string) => {
@@ -65,7 +64,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
+const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
 
@@ -88,7 +87,6 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
   // ** Hooks
 
   const popper = usePopper(rangeRect, popperElement);
-  const { speak } = useSpeechSynthesis();
 
   useEffect(() => {
     if (!popper.state && translationSelectedText) {
@@ -1216,14 +1214,14 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
             }}>
               Скинути відповіді 
             </DropdownItem>
-            {/* <DropdownItem tag='a' onClick={() => {
+            <DropdownItem tag='a' onClick={() => {
               setHomeworkExercises([
                 ...homeworkExercises,
                 ...[exercise.id]
               ])
             }}>
               Додати до домашнньої роботи
-            </DropdownItem> */}
+            </DropdownItem>
           </DropdownMenu>
         </UncontrolledButtonDropdown> 
       )
@@ -1901,7 +1899,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary }) => {
             
           </Fragment>
 
-          <ClassHomeworkBlock classId={store.class ? store.class.id : null} />
+          <ClassHomeworkBlock classId={store.class ? store.class.id : null} openHomeworkModal={openHomeworkModal}/>
 
           {store.class.type === 'personal' && store.class.student && store.class.student.notes && store.class.student.notes !== '' && (
             <Fragment>

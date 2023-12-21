@@ -1,20 +1,19 @@
+import moment from 'moment'
+
 import { useEffect, Fragment } from "react"
 import { useDispatch, useSelector } from "react-redux"
 
-import { Badge, Card, CardHeader, CardTitle, CardBody, Button } from 'reactstrap'
+import { Badge, Card, CardHeader, CardTitle, CardBody, CardFooter, Button } from 'reactstrap'
 
-import Avatar from '@components/avatar'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 import { getHomeworkList } from "./store"
-import { Check, Eye } from "react-feather"
+import { Link } from 'react-router-dom'
 
 
-const ClassHomeworkBlock = ({ classId }) => {
+const ClassHomeworkBlock = ({ classId, openHomeworkModal }) => {
   const dispatch = useDispatch()
   const store = useSelector(state => state.schoolAdminClassHomeworkBlock)
-
-  console.log(store)
 
   useEffect(() => {
     if (classId) {
@@ -33,16 +32,33 @@ const ClassHomeworkBlock = ({ classId }) => {
       <Fragment>
         { 
           store.data.map(item => {
+            let status = <Badge color="info">Не виконана</Badge>
+
+            switch(item.status) {
+              case 0:
+                status = <Badge color="info">Не виконана</Badge>
+              break;
+
+              case 1:
+                status = <Badge color="success">Виконана</Badge>
+              break;
+
+              case 2:
+                status = <Badge color="warning">На перевірці</Badge>
+              break;
+            }
+
             return (
               <div key={item.id} className='transaction-item'>
                 <div className='d-flex'>
-                  {/* <Avatar className='rounded' color='success' icon={<Check size={18} />} /> */}
                   <div>
-                    <a><h6 className='transaction-title'>Домашня робота №{item.index}</h6></a>
-                    <smalll>Step 6 / Meeting 2</smalll>
+                    <Link to={`/classes/${classId}/homework/${item.id}`}>
+                      <h6 className='transaction-title'>Домашня робота №{item.index}</h6>
+                    </Link>
+                    <smalll>від {moment(item.createdAt).format('DD.MM.YYYY')}</smalll>
                   </div>
                 </div>
-                <Badge color="info">Не виконана</Badge>
+                { status }
               </div>
             )
           })
@@ -64,6 +80,9 @@ const ClassHomeworkBlock = ({ classId }) => {
         <CardBody>
           { renderHomeworks() }
         </CardBody>
+        <CardFooter className='d-flex'>
+          <Button onClick={openHomeworkModal}>Подивитись всі</Button>
+        </CardFooter>
       </Card>
     </Fragment>
   )
