@@ -168,12 +168,14 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
   useEffect(() => {
     // Translation listener
     // document.addEventListener('selectionchange', translationSelection)
-    // document.addEventListener('ontouchend', translate)
+    document.addEventListener('ontouchend', translate)
+    document.addEventListener('touchend', translate)
     document.addEventListener('mouseup', translate)
 
     return () => {
       // document.removeEventListener('selectionchange', translationSelection)
-      // document.removeEventListener('ontouchend', translate)
+      document.removeEventListener('ontouchend', translate)
+      document.removeEventListener('touchend', translate)
       document.removeEventListener('mouseup', translate)
     }
   }, []);
