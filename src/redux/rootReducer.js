@@ -87,6 +87,7 @@ import studentVocabulary from '@src/views/student/vocabulary/store'
 import studentClassCourses from '@src/views/student/classes/detail/coursesModal/store'
 import studentClassHomeworkBlock from '@src/views/student/classes/detail/homeworkBlock/store'
 import studentClassHomeworkModal from '@src/views/student/classes/detail/homeworkModal/store'
+import studentClassHomework from '@src/views/student/classes/homework/store'
 
 import teacherCalendar from '@src/views/teacher/calendar/store'
 import teacherCourses from '@src/views/teacher/courses/list/store'
@@ -103,6 +104,7 @@ import teacherAnalyticsUsersActivity from '@src/views/teacher/analytics/usersAct
 import teacherVocabulary from '@src/views/teacher/vocabulary/store'
 import teacherClassHomeworkBlock from '@src/views/teacher/classes/detail/homeworkBlock/store'
 import teacherClassHomeworkModal from '@src/views/teacher/classes/detail/homeworkModal/store'
+import teacherClassHomework from '@src/views/teacher/classes/homework/store'
 
 const rootReducer = {
   system,
@@ -126,6 +128,8 @@ const rootReducer = {
   schoolAdminHandbookView,
   teacherClassHomeworkBlock,
   teacherClassHomeworkModal,
+  teacherClassHomework,
+  studentClassHomework,
   adminAdmins,
   adminTeachers,
   adminStudents,

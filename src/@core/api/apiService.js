@@ -240,6 +240,14 @@ export default class ApiService {
     return axios.get(`/teacher/classes/${classId}/homework/${homeworkId}`, { params })
   }
 
+  studentClassHomeworkGet(classId, homeworkId, params) {
+    return axios.get(`/student/classes/${classId}/homework/${homeworkId}`, { params })
+  }
+
+  studentClassHomeworkSendToCheck(classId, homeworkId, params) {
+    return axios.put(`/student/classes/${classId}/homework/${homeworkId}/sendToCheck`, { params })
+  }
+
   teacherClassHomeworkChangeStatus(classId, homeworkId, params) {
     return axios.put(`/teacher/classes/${classId}/homework/${homeworkId}/changeStatus`, params)
   }
