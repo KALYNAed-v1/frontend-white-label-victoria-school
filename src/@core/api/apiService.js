@@ -485,6 +485,13 @@ export default class ApiService {
     return axios.put(`/schoolAdmin/lessons/groups/${id}`, params)
   }
 
+  schoolAdminLessonsGroupsGetVisits(groupId, startDate, endDate) {
+    return axios.post(`/schoolAdmin/lessons/groups/${groupId}/visits`, {
+      startDate,
+      endDate
+    })
+  }
+
   schoolAdminLessonsGroupsDelete(id) {
     return axios.delete(`/schoolAdmin/lessons/groups/${id}`)
   }
