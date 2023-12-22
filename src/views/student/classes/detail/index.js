@@ -11,6 +11,7 @@ import GroupLessonView from "./groupLesson"
 import CoursesModal from "./coursesModal"
 import IrregularVerbsModal from "./irregularVerbsModal"
 import ClassVocabularyModal from "./vocabularyModal"
+import HomeWorkModal from "./homeworkModal"
 
 
 const ClassDetail = () => {
@@ -19,6 +20,7 @@ const ClassDetail = () => {
   const store = useSelector((state) => state.studentClass)
   const [irregularVerbsModalOpened, setIrregularVerbsModalOpened] = useState(false)
   const [vocabullaryModalOpened, setVocabularyModalOpened] = useState(false)
+  const [homeworkModalOpened, setHomeworkModalOpened] = useState(false)
   const { id } = useParams()
   const search = useLocation().search;
   const lessonId = new URLSearchParams(search).get('lesson');
@@ -96,8 +98,10 @@ const ClassDetail = () => {
             lessonId={lessonId} 
             openIrregularVerbs={() => setIrregularVerbsModalOpened(true)} 
             openVocabulary={() => setVocabularyModalOpened(true)} 
+            openHomeworkModal={() => setHomeworkModalOpened(true)}
           />
           <CoursesModal classId={store.class.id} lessonId={lessonId} />
+          <HomeWorkModal classId={store.class.id} opened={homeworkModalOpened} close={() => setHomeworkModalOpened(false)} />
           <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
         </Fragment>
@@ -110,7 +114,9 @@ const ClassDetail = () => {
             lessonId={lessonId} 
             openIrregularVerbs={() => setIrregularVerbsModalOpened(true)} 
             openVocabulary={() => setVocabularyModalOpened(true)} 
+            openHomeworkModal={() => setHomeworkModalOpened(true)}
           />
+          <HomeWorkModal classId={store.class.id} opened={homeworkModalOpened} close={() => setHomeworkModalOpened(false)} />
           <CoursesModal classId={store.class.id} lessonId={lessonId} />
           <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />

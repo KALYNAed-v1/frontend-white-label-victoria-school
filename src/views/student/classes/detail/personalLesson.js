@@ -35,6 +35,7 @@ import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import { getClassCourses, openModal } from './coursesModal/store';
+import ClassHomeworkBlock from './homeworkBlock';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -42,7 +43,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabulary }) => {
+const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabulary, openHomeworkModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -2195,6 +2196,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
             </Card>
             
           </Fragment>
+            <ClassHomeworkBlock classId={store.class ? store.class.id : null} openHomeworkModal={openHomeworkModal}/>
           </Col>
         </Row>
       </div>

@@ -232,6 +232,10 @@ export default class ApiService {
     return axios.get(`/teacher/classes/${classId}/homework`, { params })
   }
 
+  studentClassHomeworkList(classId, params) {
+    return axios.get(`/student/classes/${classId}/homework`, { params })
+  }
+
   teacherClassHomeworkGet(classId, homeworkId, params) {
     return axios.get(`/teacher/classes/${classId}/homework/${homeworkId}`, { params })
   }
