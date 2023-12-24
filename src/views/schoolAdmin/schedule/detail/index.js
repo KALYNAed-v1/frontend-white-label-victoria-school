@@ -27,7 +27,7 @@ const ScheduleDetail = ({
     return (
       <Timeline data={[{
         startDate: moment(lesson.startAt).format('HH:mm'),
-        endDate: moment(lesson.endAt).format('HH:mm'),
+        endDate: moment(lesson.endAt).add(1, 'second').format('HH:mm'),
         customContent: (
           <Fragment>
             <div className='d-flex justify-content-between flex-wrap'>
