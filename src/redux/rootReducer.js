@@ -58,6 +58,10 @@ import schoolAdminClassHomeworkModal from '@src/views/schoolAdmin/classes/detail
 
 import schoolAdminClassHomework from '@src/views/schoolAdmin/classes/homework/store'
 
+import schoolAdminMarathonsList from '@src/views/schoolAdmin/marathons/list/store'
+import schoolAdminMarathonsView from '@src/views/schoolAdmin/marathons/view/store'
+import schoolAdminMarathonsViewMembers from '@src/views/schoolAdmin/marathons/view/UsersTab/store'
+
 import schoolAdminScheduleMy from '@src/views/schoolAdmin/scheduleMy/store'
 import schoolAdminScheduleMyDetailModal from '@src/views/schoolAdmin/scheduleMy/detailModal/store'
 import schoolAdminScheduleMyCreateLessonModal from '@src/views/schoolAdmin/scheduleMy/createLessonModal/store'
@@ -75,6 +79,7 @@ import adminSystemSettings from '@src/views/admin/system-settings/store'
 
 import adminPlansPlatform from '@src/views/admin/plans/platform/store'
 import adminPlansMarathons from '@src/views/admin/plans/marathons/store'
+
 
 
 import studentCalendar from '@src/views/student/calendar/store'
@@ -143,6 +148,9 @@ const rootReducer = {
   schoolAdminCourses,
   schoolAdminCoursesDetail,
   schoolAdminCoursesLessonDetail,
+  schoolAdminMarathonsList,
+  schoolAdminMarathonsView,
+  schoolAdminMarathonsViewMembers,
   schoolAdminSchoolsPlans,
   schoolAdminVocabulary,
   schoolCalendar,

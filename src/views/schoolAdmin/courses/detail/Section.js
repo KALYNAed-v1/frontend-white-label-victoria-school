@@ -1,0 +1,105 @@
+import { useEffect, useState } from "react"
+
+import { useNavigate } from 'react-router-dom'
+import { useDispatch } from 'react-redux'
+
+import { ReactSortable } from 'react-sortablejs'
+import { Button } from 'reactstrap'
+
+import { changeLessonPosition } from "./store"
+import { Edit, Eye, X } from "react-feather"
+
+const Section = (props) => {
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+
+  const [lessons, setLessons] = useState(props.lessons || [])
+
+  useEffect(() => {
+    if (JSON.stringify(props.lessons) !== JSON.stringify(lessons)) {
+      const newPositions = [];
+
+      lessons.forEach((item, i) => {
+        newPositions.push({
+          id: item.id,
+          position: i
+        })
+      })
+      dispatch(changeLessonPosition({
+        courseId: props.selectedCourse.id,
+        courseSectionId: null,
+        data: {
+          positions: newPositions
+        }
+      }))
+    }
+  }, [lessons])
+
+  useEffect(() => {
+    setLessons(props.lessons)
+  }, [props.lessons])
+
+  return (
+    <ReactSortable
+      group={{
+        name: 'lessons',
+        put: false,
+        pull: false
+      }}
+      className='row sortable-row' 
+      list={lessons} 
+      setList={(currentList, sortable, _store) => {
+        if (_store.dragging && _store.dragging.props && JSON.stringify(_store.dragging.props.list) !== JSON.stringify(currentList)) {
+          setLessons(currentList)
+        }
+      }}
+      animation={500}
+      delayOnTouchStart={true}
+      delay={2}
+    >
+      {
+        lessons.map((lesson, index2) => {
+          return (
+            <div className='draggable'>
+              <div key={index2} className='d-flex mt-2 draggable-cards'>
+                <div className='flex-shrink-0'>
+                  <img className='me-1' src={lesson.cover.originalUrl} alt={lesson.name} height='38' width='38' />
+                </div>
+                <div className='d-flex align-item-center justify-content-between flex-grow-1'>
+                  <div className='me-1'>
+                    <p className='fw-bolder mb-0'>{lesson.name}</p>
+                    <span>{lesson.description || ''}</span>
+                  </div>
+                  <div className='mt-50 mt-sm-0'>
+                    <Button outline className='btn-icon me-1' onClick={() => {
+                      navigate(`/courses/${props.selectedCourse.id}/lessons/${lesson.id}`)
+                    }}>
+                      <Eye className='font-medium-3' />
+                    </Button>
+                    <Button outline className='btn-icon me-1' onClick={() => {
+                      props.setSelectedLesson(lesson.id)
+                      props.setShowEditLessonModal(true)
+                    }}>
+                      <Edit className='font-medium-3' />
+                    </Button>
+                    <Button outline color="danger" className='btn-icon' onClick={() => {
+                      props.handleDeleteLessonClick(props.selectedCourse.id, lesson.id)
+                    }}>
+                      <X className='font-medium-3' />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )
+        })
+      }
+    </ReactSortable>
+  )
+  
+  
+  
+  
+}
+
+export default Section

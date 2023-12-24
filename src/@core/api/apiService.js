@@ -656,8 +656,12 @@ export default class ApiService {
     return axios.delete(`/schoolAdmin/courses/${courseId}/lessons/${courseLessonId}`)
   }
 
-  schoolAdminGetCourseLesson(courseId, courseLessonId) {
-    return axios.get(`/schoolAdmin/courses/${courseId}/lessons/${courseLessonId}`)
+  schoolAdminCourseSectionChangePosition(courseId, courseLessonId, data) {
+    return axios.post(`/schoolAdmin/courses/${courseId}/sections/change-position`, data)
+  }
+
+  schoolAdminCourseLessonChangePosition(courseId, courseLessonId, data) {
+    return axios.post(`/schoolAdmin/courses/${courseId}/lessons/change-position`, data)
   }
 
   teacherGetCourseLesson(courseId, courseLessonId) {
@@ -991,5 +995,45 @@ export default class ApiService {
 
   adminHandbookDelete(id) {
     return axios.delete(`/admin/handbook/${id}`)
+  }
+
+  schoolAdminMarathonsList(params) {
+    return axios.get('/schoolAdmin/marathons', { params })
+  }
+
+  schoolAdminMarathonsPlans(params) {
+    return axios.get('/schoolAdmin/marathons/plans', { params })
+  }
+
+  schoolAdminMarathonsGet(id) {
+    return axios.get(`/schoolAdmin/marathons/${id}`)
+  }
+
+  schoolAdminMarathonsCreate(params) {
+    return axios.post('/schoolAdmin/marathons', params)
+  }
+
+  schoolAdminMarathonsInvite(id, params) {
+    return axios.post(`/schoolAdmin/marathons/${id}/invite`, params)
+  }
+
+  schoolAdminMarathonsEdit(id, params) {
+    return axios.put(`/schoolAdmin/marathons/${id}`, params)
+  }
+
+  schoolAdminMarathonsDelete(id) {
+    return axios.delete(`/schoolAdmin/marathons/${id}`)
+  }
+
+  schoolAdminMarathonsMembers(id, params) {
+    return axios.get(`/schoolAdmin/marathons/${id}/members`, { params })
+  }
+
+  schoolAdminMarathonsMembersDelete(id, userId, params) {
+    return axios.delete(`/schoolAdmin/marathons/${id}/members/${userId}`, { params })
+  }
+
+  schoolAdminMarathonsMembersMakePayment(id, userId, params) {
+    return axios.post(`/schoolAdmin/marathons/${id}/members/${userId}/makePayment`, { params })
   }
 }

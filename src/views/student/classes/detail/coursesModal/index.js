@@ -73,7 +73,7 @@ const CoursesModal = ({ classId }) => {
     return selectedCourse.courseSections
         .slice()
         .sort((a, b) => {
-          return parseInt(a.id) - parseInt(b.id);
+          return parseInt(a.position) - parseInt(b.position);
         })
         .map((item) => {
           return (
@@ -89,7 +89,7 @@ const CoursesModal = ({ classId }) => {
                       </Col>
                     </Row>
                     <hr />
-                    {item.courseLessons.slice().sort((a, b) => { return parseInt(a.id) - parseInt(b.id); }).map((lesson, index2) => {
+                    {item.courseLessons.slice().sort((a, b) => { return parseInt(a.position) - parseInt(b.position); }).map((lesson, index2) => {
                       return (
                         <div key={index2} className='d-flex mt-2'>
                           <div className='flex-shrink-0'>
