@@ -794,7 +794,7 @@ const GroupHomeworkView = ({ store }) => {
                       valid = undefined
                       invalid = undefined
                     } else {
-                      if (correctAnswer.words[0].toLowerCase().trim() === lastAnswerValue.answer.toLowerCase().trim()) {
+                      if (correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'") === lastAnswerValue.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")) {
                         valid = true
                       } else {
                         invalid = true

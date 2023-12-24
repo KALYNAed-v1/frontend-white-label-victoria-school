@@ -723,7 +723,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
 
                   if (lastAnswerValue) {
                     if (correctAnswer.words[0].toLowerCase().trim() !== '') {
-                      if (correctAnswer.words[0].toLowerCase().trim() === lastAnswerValue.answer.toLowerCase().trim()) {
+                      if (correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'") === lastAnswerValue.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")) {
                         valid = true
                       } else {
                         invalid = true
@@ -765,7 +765,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                         <PopoverBody>
                           <ListGroup>
                           {answers && answers.length > 0 && answers.map((answer) => {
-                            const isCorrect = answer.answer.toLowerCase().trim() === correctAnswer.words[0].toLowerCase().trim()
+                            const isCorrect = answer.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'") === correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
 
                             if (isCorrect) {
                               return (
