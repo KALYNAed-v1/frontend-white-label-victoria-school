@@ -207,8 +207,13 @@ const AddLessonExerciseModal = (props) => {
   ])
 
   const [fillInGapsFromBoxText, setFillInGapsFromBoxText] = useState('')
+  const [fillInGapsTextFromTheBoxEditorState, setFillInGapsTextFromTheBoxEditorState] = useState(EditorState.createEmpty())
+
   const [fillInGapsText, setFillInGapsText] = useState('')
+  const [fillInGapsTextEditorState, setFillInGapsTextEditorState] = useState(EditorState.createEmpty())
+
   const [chooseCorrectOptionText, setChooseCorrectOptionText] = useState('')
+  const [chooseCorrectOptionTextEditorState, setChooseCorrectOptionTextEditorState] = useState(EditorState.createEmpty())
 
   const [voiceRecordingText, setVoiceRecordingText] = useState('')
   const [voiceRecordingDuration, setVoiceRecordingDuration] = useState('30')
@@ -639,19 +644,19 @@ const AddLessonExerciseModal = (props) => {
 
       case 'fill_in_gaps_from_box':
         dataForCreate.data = {
-          text: fillInGapsFromBoxText
+          text: draftToHtml(convertToRaw(fillInGapsTextFromTheBoxEditorState.getCurrentContent())).toString()
         }
       break
 
       case 'fill_in_gaps':
         dataForCreate.data = {
-          text: fillInGapsText
+          text: draftToHtml(convertToRaw(fillInGapsTextEditorState.getCurrentContent())).toString()
         }
       break
 
       case 'choose_correct_option':
         dataForCreate.data = {
-          text: chooseCorrectOptionText
+          text: draftToHtml(convertToRaw(chooseCorrectOptionTextEditorState.getCurrentContent())).toString()
         }
       break
 
@@ -1561,16 +1566,16 @@ const AddLessonExerciseModal = (props) => {
                     I like [walking] in the park in the morning
                   </UncontrolledTooltip>
                 </Label>
-                <Controller
-                  name='fillInGapsFromBox'
-                  control={control}
-                  render={({ field }) => (
-                    <Input {...field} id='fillInGapsFromBox' type="textarea" onChange={(e) => {
-                      setFillInGapsFromBoxText(e.target.value)
-                    }} invalid={errors.fillInGapsFromBox && true} />
-                  )}
+                <Editor
+                  editorState={fillInGapsTextFromTheBoxEditorState}
+                  onEditorStateChange={data => setFillInGapsTextFromTheBoxEditorState(data)}
+                  toolbar={{
+                    options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                    inline: {
+                      options: ['bold', 'italic', 'underline', 'strikethrough'],
+                    }
+                  }}
                 />
-                {errors.fillInGapsFromBox && <FormFeedback>Поле заповнено невірно</FormFeedback>}
               </Col>
             )}
 
@@ -1587,16 +1592,16 @@ const AddLessonExerciseModal = (props) => {
                     I like [walking] in the park in the morning
                   </UncontrolledTooltip>
                 </Label>
-                <Controller
-                  name='fillInGaps'
-                  control={control}
-                  render={({ field }) => (
-                    <Input {...field} id='fillInGaps' type="textarea" onChange={(e) => {
-                      setFillInGapsText(e.target.value)
-                    }} invalid={errors.fillInGaps && true} />
-                  )}
+                <Editor
+                  editorState={fillInGapsTextEditorState}
+                  onEditorStateChange={data => setFillInGapsTextEditorState(data)}
+                  toolbar={{
+                    options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                    inline: {
+                      options: ['bold', 'italic', 'underline', 'strikethrough'],
+                    }
+                  }}
                 />
-                {errors.fillInGaps && <FormFeedback>Поле заповнено невірно</FormFeedback>}
               </Col>
             )}
 
@@ -1613,16 +1618,16 @@ const AddLessonExerciseModal = (props) => {
                     They [is/are/was/were*] on holiday yesterday.
                   </UncontrolledTooltip>
                 </Label>
-                <Controller
-                  name='chooseOption'
-                  control={control}
-                  render={({ field }) => (
-                    <Input {...field} id='chooseOption' type="textarea" onChange={(e) => {
-                      setChooseCorrectOptionText(e.target.value)
-                    }} invalid={errors.chooseOption && true} />
-                  )}
+                <Editor
+                  editorState={chooseCorrectOptionTextEditorState}
+                  onEditorStateChange={data => setChooseCorrectOptionTextEditorState(data)}
+                  toolbar={{
+                    options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                    inline: {
+                      options: ['bold', 'italic', 'underline', 'strikethrough'],
+                    }
+                  }}
                 />
-                {errors.chooseOption && <FormFeedback>Поле заповнено невірно</FormFeedback>}
               </Col>
             )}
 

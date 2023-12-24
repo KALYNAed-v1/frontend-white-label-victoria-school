@@ -694,7 +694,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                   if (part.includes('[end]')) {
                     return (
                       <Fragment>
-                        {part.replace('[end]', '')}
+                        {parse(part.replace('[end]', ''))}
                       </Fragment>
                     );
                   }
@@ -737,7 +737,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                   return (
                     <Fragment>
                       <span>
-                        {part}
+                        {parse(part)}
                       </span>
                       
                       <Input
@@ -836,7 +836,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                   if (part.includes('[end]')) {
                     return (
                       <Fragment>
-                        {part.replace('[end]', '')}
+                        {parse(part.replace('[end]', ''))}
                       </Fragment>
                     );
                   }
@@ -885,7 +885,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                   return (
                     <Fragment>
                       <span>
-                        {part}
+                        {parse(part)}
                       </span>
                       
                       <Select
@@ -1007,7 +1007,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                   if (part.includes('[end]')) {
                     return (
                       <Fragment>
-                        {part.replace('[end]', '')}
+                        {parse(part.replace('[end]', ''))}
                       </Fragment>
                     );
                   }
@@ -1057,7 +1057,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                   return (
                     <Fragment>
                       <span>
-                        {part}
+                        {parse(part)}
                       </span>
                       <span style={{ whiteSpace: 'nowrap'}}>
                       <Select

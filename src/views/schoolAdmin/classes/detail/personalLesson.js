@@ -680,7 +680,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                   if (part.includes('[end]')) {
                     return (
                       <Fragment>
-                        {part.replace('[end]', '')}
+                        {parse(part.replace('[end]', ''))}
                       </Fragment>
                     );
                   }
@@ -722,7 +722,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                   return (
                     <Fragment>
                       <span>
-                        {part}
+                        {parse(part)}
                       </span>
                       
                       <Input
@@ -821,7 +821,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                   if (part.includes('[end]')) {
                     return (
                       <Fragment>
-                        {part.replace('[end]', '')}
+                        {parse(part.replace('[end]', ''))}
                       </Fragment>
                     );
                   }
@@ -862,7 +862,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                   return (
                     <Fragment>
                       <span>
-                        {part}
+                        {parse(part)}
                       </span>
                       <span style={{ whiteSpace: 'nowrap'}}>
                         <Select
@@ -985,7 +985,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                   if (part.includes('[end]')) {
                     return (
                       <Fragment>
-                        {part.replace('[end]', '')}
+                        {parse(part.replace('[end]', ''))}
                       </Fragment>
                     );
                   }
@@ -1028,7 +1028,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                   return (
                     <Fragment>
                       <span>
-                        {part}
+                        {parse(part)}
                       </span>
 
                       <span style={{ whiteSpace: 'nowrap'}}>

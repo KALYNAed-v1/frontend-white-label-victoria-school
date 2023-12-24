@@ -216,8 +216,13 @@ const EditLessonExerciseModal = (props) => {
   ])
 
   const [fillInGapsFromBoxText, setFillInGapsFromBoxText] = useState('')
+  const [fillInGapsTextFromTheBoxEditorState, setFillInGapsTextFromTheBoxEditorState] = useState(EditorState.createEmpty())
+
   const [fillInGapsText, setFillInGapsText] = useState('')
+  const [fillInGapsTextEditorState, setFillInGapsTextEditorState] = useState(EditorState.createEmpty())
+
   const [chooseCorrectOptionText, setChooseCorrectOptionText] = useState('')
+  const [chooseCorrectOptionTextEditorState, setChooseCorrectOptionTextEditorState] = useState(EditorState.createEmpty())
 
   const [voiceRecordingText, setVoiceRecordingText] = useState('')
   const [voiceRecordingDuration, setVoiceRecordingDuration] = useState('30')
@@ -417,12 +422,33 @@ const EditLessonExerciseModal = (props) => {
         }
         break;
 
-        case 'fill_in_gaps_from_box':
-          setFillInGapsFromBoxText(store.editableExercise.data.fill_in_gaps_from_box.originalText)
+        case 'fill_in_gaps_from_box': {
+            setFillInGapsFromBoxText(store.editableExercise.data.fill_in_gaps_from_box.originalText)
+            const articleTextBlocksFromHtml = htmlToDraft(store.editableExercise.data.fill_in_gaps_from_box.originalText);
+            const editorState = EditorState.createWithContent(
+              ContentState.createFromBlockArray(
+                articleTextBlocksFromHtml.contentBlocks,
+                articleTextBlocksFromHtml.entityMap
+              )
+            );
+
+            setFillInGapsTextFromTheBoxEditorState(editorState)
+          }
         break;
 
-        case 'fill_in_gaps':
+        case 'fill_in_gaps': {
           setFillInGapsText(store.editableExercise.data.fill_in_gaps.originalText)
+
+          const articleTextBlocksFromHtml = htmlToDraft(store.editableExercise.data.fill_in_gaps.originalText);
+          const editorState = EditorState.createWithContent(
+            ContentState.createFromBlockArray(
+              articleTextBlocksFromHtml.contentBlocks,
+              articleTextBlocksFromHtml.entityMap
+            )
+          );
+            
+          setFillInGapsTextEditorState(editorState)
+        }
         break;
 
         case 'word_order':
@@ -436,8 +462,19 @@ const EditLessonExerciseModal = (props) => {
           setMatchTheWords(store.editableExercise.data.match_the_words)
         break;
 
-        case 'choose_correct_option':
-          setChooseCorrectOptionText(store.editableExercise.data.choose_correct_option.originalText)
+        case 'choose_correct_option': {
+            setChooseCorrectOptionText(store.editableExercise.data.choose_correct_option.originalText)
+
+            const articleTextBlocksFromHtml = htmlToDraft(store.editableExercise.data.fill_in_gaps_from_box.originalText);
+            const editorState = EditorState.createWithContent(
+              ContentState.createFromBlockArray(
+                articleTextBlocksFromHtml.contentBlocks,
+                articleTextBlocksFromHtml.entityMap
+              )
+            );
+
+            setChooseCorrectOptionTextEditorState(editorState)
+          }
         break;
 
         case 'true_false':
@@ -819,19 +856,19 @@ const EditLessonExerciseModal = (props) => {
 
       case 'fill_in_gaps_from_box':
         dataForCreate.data = {
-          text: fillInGapsFromBoxText
+          text: draftToHtml(convertToRaw(fillInGapsTextFromTheBoxEditorState.getCurrentContent())).toString()
         }
       break
 
       case 'fill_in_gaps':
         dataForCreate.data = {
-          text: fillInGapsText
+          text: draftToHtml(convertToRaw(fillInGapsTextEditorState.getCurrentContent())).toString()
         }
       break
 
       case 'choose_correct_option':
         dataForCreate.data = {
-          text: chooseCorrectOptionText
+          text: draftToHtml(convertToRaw(chooseCorrectOptionTextEditorState.getCurrentContent())).toString()
         }
       break
 
@@ -934,6 +971,8 @@ const EditLessonExerciseModal = (props) => {
         }
       break
     }
+
+    console.log(dataForCreate)
 
     dispatch(editLessonExercise({
       courseId: props.lesson.courseId,
@@ -1714,15 +1753,16 @@ const EditLessonExerciseModal = (props) => {
                     I like [walking] in the park in the morning
                   </UncontrolledTooltip>
                 </Label>
-                <Input
-                  id='fillInGapsFromBox'
-                  type="textarea"
-                  name='fillInGapsFromBox'
-                  defaultValue={fillInGapsFromBoxText}
-                  value={fillInGapsFromBoxText}
-                  onChange={(e) => {
-                    setFillInGapsFromBoxText(e.target.value)
-                  }} />
+                <Editor
+                  editorState={fillInGapsTextFromTheBoxEditorState}
+                  onEditorStateChange={data => setFillInGapsTextFromTheBoxEditorState(data)}
+                  toolbar={{
+                    options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                    inline: {
+                      options: ['bold', 'italic', 'underline', 'strikethrough'],
+                    }
+                  }}
+                />
               </Col>
             )}
 
@@ -1739,15 +1779,16 @@ const EditLessonExerciseModal = (props) => {
                     I like [walking] in the park in the morning
                   </UncontrolledTooltip>
                 </Label>
-                <Input
-                  id='fillInGaps'
-                  type="textarea"
-                  name='fillInGaps'
-                  defaultValue={fillInGapsText}
-                  value={fillInGapsText}
-                  onChange={(e) => {
-                    setFillInGapsText(e.target.value)
-                  }} />
+                <Editor
+                  editorState={fillInGapsTextEditorState}
+                  onEditorStateChange={data => setFillInGapsTextEditorState(data)}
+                  toolbar={{
+                    options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                    inline: {
+                      options: ['bold', 'italic', 'underline', 'strikethrough'],
+                    }
+                  }}
+                />
                 
               </Col>
             )}
@@ -1765,17 +1806,16 @@ const EditLessonExerciseModal = (props) => {
                     They [is/are/was/were*] on holiday yesterday.
                   </UncontrolledTooltip>
                 </Label>
-                <Controller
-                  name='chooseOption'
-                  control={control}
-                  defaultValue={chooseCorrectOptionText}
-                  render={({ field }) => (
-                    <Input {...field} id='chooseOption' type="textarea" onChange={(e) => {
-                      setChooseCorrectOptionText(e.target.value)
-                    }} invalid={errors.chooseOption && true} />
-                  )}
+                <Editor
+                  editorState={chooseCorrectOptionTextEditorState}
+                  onEditorStateChange={data => setChooseCorrectOptionTextEditorState(data)}
+                  toolbar={{
+                    options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                    inline: {
+                      options: ['bold', 'italic', 'underline', 'strikethrough'],
+                    }
+                  }}
                 />
-                {errors.chooseOption && <FormFeedback>Поле заповнено невірно</FormFeedback>}
               </Col>
             )}
 

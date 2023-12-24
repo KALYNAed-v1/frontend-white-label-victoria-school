@@ -230,7 +230,7 @@ const CourseLessonView = () => {
       if (part.includes('[end]')) {
         return (
           <Fragment>
-            {part.replace('[end]', '')}
+            {parse(part.replace('[end]', ''))}
           </Fragment>
         );
       }
@@ -240,7 +240,7 @@ const CourseLessonView = () => {
 
       return (
         <Fragment>
-          {part}
+          {parse(part)}
           <Input
             type='text'
             size={'sm'}
@@ -638,7 +638,7 @@ const CourseLessonView = () => {
       if (part.includes('[end]')) {
         return (
           <Fragment>
-            {part.replace('[end]', '')}
+            {parse(part.replace('[end]', ''))}
           </Fragment>
         );
       }
@@ -647,7 +647,7 @@ const CourseLessonView = () => {
 
       return (
         <Fragment>
-          {part}
+          {parse(part)}
           <div style={{ width: 150, display: 'inline-block', marginLeft: 5,
                 marginRight: 5}}>                     
             <Select
@@ -825,7 +825,7 @@ const CourseLessonView = () => {
       if (part.includes('[end]')) {
         return (
           <Fragment>
-            {part.replace('[end]', '')}
+            {parse(part.replace('[end]', ''))}
           </Fragment>
         );
       }
@@ -837,7 +837,7 @@ const CourseLessonView = () => {
 
       return (
         <Fragment>
-          {part}
+          {parse(part)}
           <div style={{ width: 150, display: 'inline-block', marginLeft: 5,
                 marginRight: 5}}>                     
             <Select

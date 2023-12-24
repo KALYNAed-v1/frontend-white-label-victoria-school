@@ -655,7 +655,7 @@ const PersonalHomeworkView = ({ store }) => {
                   if (part.includes('[end]')) {
                     return (
                       <Fragment>
-                        {part.replace('[end]', '')}
+                        {parse(part.replace('[end]', ''))}
                       </Fragment>
                     );
                   }
@@ -697,7 +697,7 @@ const PersonalHomeworkView = ({ store }) => {
                   return (
                     <Fragment>
                       <span>
-                        {part}
+                        {parse(part)}
                       </span>
                       
                       <Input
@@ -796,7 +796,7 @@ const PersonalHomeworkView = ({ store }) => {
                   if (part.includes('[end]')) {
                     return (
                       <Fragment>
-                        {part.replace('[end]', '')}
+                        {parse(part.replace('[end]', ''))}
                       </Fragment>
                     );
                   }
@@ -837,7 +837,7 @@ const PersonalHomeworkView = ({ store }) => {
                   return (
                     <Fragment>
                       <span>
-                        {part}
+                        {parse(part)}
                       </span>
                       <span style={{ whiteSpace: 'nowrap'}}>
                         <Select
@@ -960,7 +960,7 @@ const PersonalHomeworkView = ({ store }) => {
                   if (part.includes('[end]')) {
                     return (
                       <Fragment>
-                        {part.replace('[end]', '')}
+                        {parse(part.replace('[end]', ''))}
                       </Fragment>
                     );
                   }
@@ -1003,7 +1003,7 @@ const PersonalHomeworkView = ({ store }) => {
                   return (
                     <Fragment>
                       <span>
-                        {part}
+                        {parse(part)}
                       </span>
 
                       <span style={{ whiteSpace: 'nowrap'}}>

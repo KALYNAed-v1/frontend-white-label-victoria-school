@@ -856,7 +856,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                   if (part.includes('[end]')) {
                     return (
                       <Fragment>
-                        {part.replace('[end]', '')}
+                        {parse(part.replace('[end]', ''))}
                       </Fragment>
                     );
                   }
@@ -898,7 +898,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                   return (
                     <Fragment>
                       <span>
-                        {part}
+                        {parse(part)}
                       </span>
                       
                       <Input
@@ -999,7 +999,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                   if (part.includes('[end]')) {
                     return (
                       <Fragment>
-                        {part.replace('[end]', '')}
+                        {parse(part.replace('[end]', ''))}
                       </Fragment>
                     );
                   }
@@ -1040,7 +1040,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                   return (
                     <Fragment>
                       <span>
-                        {part}
+                        {parse(part)}
                       </span>
                       <span style={{ whiteSpace: 'nowrap'}}>
                         <Select
@@ -1165,7 +1165,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                   if (part.includes('[end]')) {
                     return (
                       <Fragment>
-                        {part.replace('[end]', '')}
+                        {parse(part.replace('[end]', ''))}
                       </Fragment>
                     );
                   }
@@ -1208,7 +1208,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                   return (
                     <Fragment>
                       <span>
-                        {part}
+                        {parse(part)}
                       </span>
 
                       <span style={{ whiteSpace: 'nowrap'}}>
