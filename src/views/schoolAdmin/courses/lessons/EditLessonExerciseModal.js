@@ -588,7 +588,7 @@ const EditLessonExerciseModal = (props) => {
   }
 
   const changeMatchTheWords = (index, type, value) => {
-    setMatchTheWords(matchTheWords.map((mtw) => {
+    setMatchTheWords(JSON.parse(JSON.stringify(matchTheWords)).map((mtw) => {
       if (parseInt(mtw.index) === parseInt(index)) {
         mtw.words[type] = value;
       }
