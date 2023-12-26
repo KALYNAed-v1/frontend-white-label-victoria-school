@@ -6,6 +6,7 @@ import toast from 'react-hot-toast'
 import useApi from '@src/api'
 
 export const getCourseLesson = createAsyncThunk('schoolAdmin/courses/getLesson', async payload => {
+  console.log(payload)
   const response = await useApi.schoolAdminGetCourseLesson(payload.courseId, payload.lessonId)
   return response.data.data
 })
@@ -104,6 +105,8 @@ export const adminSchoolCourseLessonSlice = createSlice({
       .addCase(getCourseLesson.fulfilled, (state, action) => {
         state.isLoading = false
         state.selectedLesson = action.payload
+
+        console.log(action.payload)
         state.selectedLesson.lesson.sections = state.selectedLesson.lesson.sections.sort((a, b) => parseInt(a.position) - parseInt(b.position))
         
         if (!state.selectedSection) {

@@ -80,6 +80,10 @@ const InfoCard = ({ marathon }) => {
                   <span>{ (marathon.price / 100).toFixed(2) } UAH</span>
                 </li>
                 <li className='mb-75'>
+                  <span className='fw-bolder me-25'>Квота:</span>
+                  <span>{marathon.membersLimit } учасників</span>
+                </li>
+                <li className='mb-75'>
                   <span className='fw-bolder me-25'>Початок продажу:</span>
                   <span>{ moment(marathon.startBuyAt).format('DD.MM.YYYY HH:mm') }</span>
                 </li>

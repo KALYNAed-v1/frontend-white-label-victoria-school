@@ -12,7 +12,8 @@ import '@styles/react/apps/app-users.scss'
 import { getMarathons } from "./store";
 import InfoCard from "./InfoCard"
 import UsersTab from "./UsersTab"
-import { Users } from "react-feather"
+import { UserCheck, Users } from "react-feather"
+import TeachersTab from "./TeachersTab"
 
 const SchoolAdminViewMarathons = () => {
   const dispatch = useDispatch()
@@ -58,10 +59,17 @@ const SchoolAdminViewMarathons = () => {
                 <Users size={18} className='me-50' />
                 <span className='fw-bold'>Учасники</span>
               </NavLink>
+              <NavLink active={activeTab === 'teachers'} onClick={() => setActiveTab('teachers')}>
+                <UserCheck size={18} className='me-50' />
+                <span className='fw-bold'>Вчителі</span>
+              </NavLink>
             </Nav>
             <TabContent activeTab={activeTab}>
               <TabPane tabId='members'>
                 <UsersTab marathonId={store.data ? store.data.id : null} />
+              </TabPane>
+              <TabPane tabId='teachers'>
+                <TeachersTab marathonId={store.data ? store.data.id : null} />
               </TabPane>
             </TabContent>
           </Col>

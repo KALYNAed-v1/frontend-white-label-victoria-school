@@ -64,11 +64,12 @@ const CourseLessonView = () => {
 
   // ** Get suer on mount
   useEffect(() => {
+    console.log(courseId, id)
     dispatch(getCourseLesson({
       courseId,
       lessonId: id
     }))
-  }, [dispatch])
+  }, [courseId, id])
 
   useEffect(() => {
     if (store.selectedLesson && store.selectedLesson.lesson) {

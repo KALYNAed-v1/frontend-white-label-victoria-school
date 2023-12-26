@@ -644,6 +644,10 @@ export default class ApiService {
     return axios.delete(`/schoolAdmin/courses/${courseId}/sections/${courseSectionId}`)
   }
 
+  schoolAdminGetCourseLesson(courseId, courseLessonId, params) {
+    return axios.get(`/schoolAdmin/courses/${courseId}/lessons/${courseLessonId}`, params)
+  }
+
   schoolAdminCreateCourseLesson(courseId, params) {
     return axios.post(`/schoolAdmin/courses/${courseId}/lessons`, params)
   }
@@ -662,10 +666,6 @@ export default class ApiService {
 
   schoolAdminCourseLessonChangePosition(courseId, courseLessonId, data) {
     return axios.post(`/schoolAdmin/courses/${courseId}/lessons/change-position`, data)
-  }
-
-  teacherGetCourseLesson(courseId, courseLessonId) {
-    return axios.get(`/teacher/courses/${courseId}/lessons/${courseLessonId}`)
   }
 
   schoolAdminCreateLessonSection(courseId, lessonId, params) {
@@ -1035,5 +1035,17 @@ export default class ApiService {
 
   schoolAdminMarathonsMembersMakePayment(id, userId, params) {
     return axios.post(`/schoolAdmin/marathons/${id}/members/${userId}/makePayment`, { params })
+  }
+
+  schoolAdminMarathonsTeachersInvite(id, params) {
+    return axios.post(`/schoolAdmin/marathons/${id}/teachers/invite`, params)
+  }
+
+  schoolAdminMarathonsTeachers(id, params) {
+    return axios.get(`/schoolAdmin/marathons/${id}/teachers`, { params })
+  }
+
+  schoolAdminMarathonsTeachersDelete(id, userId, params) {
+    return axios.delete(`/schoolAdmin/marathons/${id}/teachers/${userId}`, { params })
   }
 }
