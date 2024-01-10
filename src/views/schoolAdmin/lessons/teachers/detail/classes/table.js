@@ -92,7 +92,7 @@ const Table = ({ teacherId, store, openModal }) => {
           dispatch(changeParams({
             currentPage: page.selected + 1
           }))
-          dispatch(getLessonsTeacherDetailClasses(groupId))
+          dispatch(getLessonsTeacherDetailClasses(teacherId))
         }}
         pageClassName={'page-item'}
         nextLinkClassName={'page-link'}
