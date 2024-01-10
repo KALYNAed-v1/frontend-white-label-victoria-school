@@ -1021,6 +1021,10 @@ export default class ApiService {
     return axios.put(`/schoolAdmin/marathons/${id}`, params)
   }
 
+  schoolAdminMarathonsPay(id, params) {
+    return axios.post(`/schoolAdmin/marathons/${id}/pay`, params)
+  }
+
   schoolAdminMarathonsDelete(id) {
     return axios.delete(`/schoolAdmin/marathons/${id}`)
   }

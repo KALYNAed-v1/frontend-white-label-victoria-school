@@ -14,6 +14,7 @@ import InfoCard from "./InfoCard"
 import UsersTab from "./UsersTab"
 import { UserCheck, Users } from "react-feather"
 import TeachersTab from "./TeachersTab"
+import UpdateModal from "./UpdateModal"
 
 const SchoolAdminViewMarathons = () => {
   const dispatch = useDispatch()
@@ -22,6 +23,7 @@ const SchoolAdminViewMarathons = () => {
   const { id } = useParams()
 
   const [activeTab, setActiveTab] = useState('members')
+  const [isUpdateModalOpened, setIsUpdateModalOpened] = useState(false)
 
   // ** Get suer on mount
   useEffect(() => {
@@ -51,7 +53,7 @@ const SchoolAdminViewMarathons = () => {
       <div className='app-user-view'>
         <Row>
           <Col xl='4' lg='5' xs={{ order: 1 }} md={{ order: 0, size: 5 }}>
-            <InfoCard marathon={store.data} />
+            <InfoCard marathon={store.data} openUpdateModal={() => setIsUpdateModalOpened(true) }/>
           </Col>
           <Col xl='8' lg='7' xs={{ order: 0 }} md={{ order: 1, size: 7 }}>
             <Nav pills className='mb-2'>
@@ -75,6 +77,7 @@ const SchoolAdminViewMarathons = () => {
           </Col>
         </Row>
       </div>
+      <UpdateModal store={store} show={isUpdateModalOpened} closeModal={() => setIsUpdateModalOpened(false) } />
     </Fragment>
     
   ) : (

@@ -53,30 +53,34 @@ const ProductCards = props => {
             {
               courses.map((item) => {
                 return (
-                  <Col md='3' className='draggable' key={`${item.id}${Date.now()}`}>
+                  <Col md='2' className='draggable' key={`${item.id}${Date.now()}`}>
                     <Card className={`draggable-cards`}>
                       <img
                         className='img-fluid card-img-top' 
                         onClick={() => navigate(`/courses/${item.id}`)} 
                         src={item.cover.originalUrl} alt='Card cap'
-                        style={{ maxHeight: '325px', height: '325px' }}
+                        style={{
+                          //maxHeight: '325px', height: '325px'
+                          objectFit: 'cover' 
+                        }}
                         key={Date.now()}
+                        
                       />
                       <CardBody>
                         <CardTitle onClick={() => navigate(`/courses/${item.id}`)} tag='h6'>{item.name}</CardTitle>
-                        <hr/>
+                        {/* <hr/>
                         <CardLink href='/' onClick={(e) => {
                           e.preventDefault()
                           navigate(`/courses/${item.id}`) 
                         }}>
                           Перейти
-                        </CardLink>
-                        <CardLink href='/' onClick={e => {
+                        </CardLink> */}
+                        {/* <CardLink href='/' onClick={e => {
                           e.preventDefault()
                           deleteCourse(item.id)
                         }}>
                           Видалити
-                        </CardLink>
+                        </CardLink> */}
                       </CardBody>
                     </Card>
                   </Col>

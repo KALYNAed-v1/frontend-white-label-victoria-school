@@ -23,7 +23,7 @@ import toast from 'react-hot-toast'
 
 const MySwal = withReactContent(Swal)
 
-const InfoCard = ({ marathon }) => {
+const InfoCard = ({ marathon, openUpdateModal }) => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
@@ -111,7 +111,7 @@ const InfoCard = ({ marathon }) => {
             ) : null}
           </div>
           <div className='d-flex justify-content-center pt-2'>
-            <Button color='primary' onClick={() => {}}>
+            <Button color='primary' onClick={() => openUpdateModal()}>
               Редагувати
             </Button>
             <Button className='ms-1' color='danger' outline onClick={() => {}}>

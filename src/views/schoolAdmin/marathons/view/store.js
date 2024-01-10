@@ -9,10 +9,32 @@ export const getMarathons = createAsyncThunk('schoolAdmin/marathons/get', async 
   return response.data
 })
 
+export const updateMarathons = createAsyncThunk('schoolAdmin/marathons/edit', async (payload, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminMarathonsEdit(payload.marathonId, payload)
+
+  if (payload.callback && typeof payload.callback === 'function') {
+    payload.callback()
+  }
+  
+  await dispatch(getMarathons(payload.marathonId))
+
+  return response.data
+})
+
+export const payMarathons = createAsyncThunk('schoolAdmin/marathons/pay', async (payload, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminMarathonsPay(payload.marathonId)
+  
+  await dispatch(getMarathons(payload.marathonId))
+
+  return response.data
+})
+
+
 export const schoolAdminMarathonsSlice = createSlice({
   name: 'schoolAdminMarathonsView',
   initialState: {
     isLoading: false,
+    isUpdating: false,
     data: null,
   },
   reducers: {},
@@ -23,6 +45,15 @@ export const schoolAdminMarathonsSlice = createSlice({
     builder.addCase(getMarathons.fulfilled, (state, action) => {
       state.data = action.payload.data
       state.isLoading = false
+    })
+    builder.addCase(updateMarathons.pending, (state) => {
+      state.isUpdating = true
+    })
+    builder.addCase(updateMarathons.fulfilled, (state, action) => {
+      state.isUpdating = false
+    })
+    builder.addCase(updateMarathons.rejected, (state, action) => {
+      state.isUpdating = false
     })
   }
 })
