@@ -339,14 +339,14 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
             }}>
               Скинути відповіді 
             </DropdownItem>
-            {/* <DropdownItem tag='a' onClick={() => {
+            <DropdownItem tag='a' onClick={() => {
               setHomeworkExercises([
                 ...homeworkExercises,
                 ...[exercise.id]
               ])
             }}>
               Додати до домашнньої роботи
-            </DropdownItem> */}
+            </DropdownItem>
           </DropdownMenu>
         </UncontrolledButtonDropdown> 
       )
