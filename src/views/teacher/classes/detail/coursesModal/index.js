@@ -48,7 +48,7 @@ const CoursesModal = ({ classId }) => {
                     className='img-fluid card-img-top' 
                     //onClick={() => navigate(`/courses/${item.id}`)} 
                     src={item.cover.originalUrl} alt='Card cap'
-                    style={{ maxHeight: '325px', height: '325px' }}
+                    style={{ objectFit: 'cover'  }}
                   />
                   <CardBody>
                     <CardTitle tag='h6'>{item.name}</CardTitle>

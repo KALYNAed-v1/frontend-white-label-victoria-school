@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom'
 
 const Table = ({ store }) => {
   const dispatch = useDispatch()
-  const navitate = useNavigate()
+  const navigate = useNavigate()
 
   const progressComponent = () => {
     return (
@@ -71,7 +71,7 @@ const Table = ({ store }) => {
       sortField: null,
       selector: row => row.id,
       cell: row => (
-        <div className='d-flex justify-content-left align-items-center'>
+        <div className='d-flex justify-content-left align-items-center' onClick={() => { navigate(`/classes/${row.id}`) }}>
           {renderLogo(row)}
           <div className='d-flex flex-column'>
             <span className='fw-bolder'>{row.name}</span>
@@ -90,7 +90,7 @@ const Table = ({ store }) => {
       sortField: null,
       selector: row => row.id,
       cell: row => (
-        <div className='d-flex justify-content-left align-items-center'>
+        <div className='d-flex justify-content-left align-items-center' onClick={() => { navigate(`/classes/${row.id}`) }}>
           <div className='d-flex flex-column'>
             {row.type === 'personal' ? 
               (<span className='fw-bolder'>{row.student ? `${row.student.firstName} ${row.student.lastName}` : 'Unknown' }</span>):
@@ -107,7 +107,7 @@ const Table = ({ store }) => {
       sortField: null,
       selector: row => row.id,
       cell: row => (
-        <div className='d-flex justify-content-left align-items-center'>
+        <div className='d-flex justify-content-left align-items-center' onClick={() => { navigate(`/classes/${row.id}`) }}>
           <div className='d-flex flex-column'>
             {
               row.nextLesson ? 
@@ -128,7 +128,7 @@ const Table = ({ store }) => {
         <div className='d-flex justify-content-left align-items-center'>
           <div className='d-flex flex-column'>
           <Button onClick={() => {
-            navitate(`/classes/${row.id}`)
+            navigate(`/classes/${row.id}`)
           }} className='me-1' color='primary'>
             Увійти в клас
           </Button>

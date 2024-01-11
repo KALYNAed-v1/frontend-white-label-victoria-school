@@ -94,7 +94,7 @@ const Table = ({ store }) => {
       sortField: null,
       selector: row => row.id,
       cell: row => (
-        <div className='d-flex justify-content-left align-items-center'>
+        <div className='d-flex justify-content-left align-items-center' onClick={() => { navigate(`/classes/${row.id}`) }}>
           {renderLogo(row)}
           <div className='d-flex flex-column'>
             <span className='fw-bolder'>{row.name}</span>
@@ -113,7 +113,7 @@ const Table = ({ store }) => {
       sortField: null,
       selector: row => row.id,
       cell: row => (
-        <div className='d-flex justify-content-left align-items-center'>
+        <div className='d-flex justify-content-left align-items-center' onClick={() => { navigate(`/classes/${row.id}`) }}>
           <div className='d-flex flex-column'>
             <span className='fw-bolder'>{row.teacher ? row.teacher.firstName : ''} {row.teacher ? row.teacher.lastName : ''}</span>
             <small className='text-truncate text-muted mb-0'>{row.teacher ? row.teacher.email : ''}</small>
@@ -128,7 +128,7 @@ const Table = ({ store }) => {
       sortField: null,
       selector: row => row.id,
       cell: row => (
-        <div className='d-flex justify-content-left align-items-center'>
+        <div className='d-flex justify-content-left align-items-center' onClick={() => { navigate(`/classes/${row.id}`) }}>
           <div className='d-flex flex-column'>
             {
               row.nextLesson ? 
