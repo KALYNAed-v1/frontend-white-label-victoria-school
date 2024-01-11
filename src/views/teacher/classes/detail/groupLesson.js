@@ -46,7 +46,7 @@ import {
   DropdownItem
 } from 'reactstrap'
 
-import { changeClassExerciseSetting, clearExerciseAnswers, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, setSelectedGroupUser } from './store'
+import { changeClassExerciseSetting, clearExerciseAnswers, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, setSelectedGroupUser } from './store'
 
 import '@styles/react/libs/flatpickr/flatpickr.scss'
 import 'react-h5-audio-player/lib/styles.css'

@@ -1,6 +1,8 @@
 // ** Redux Imports
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 
+import toast from 'react-hot-toast'
+
 import useApi from '@src/api'
 
 import { closeModal } from './coursesModal/store'
@@ -108,6 +110,8 @@ export const createHomework = createAsyncThunk('teacher/classes/homework/create'
     const response = await useApi.teacherClassCreateHomework(payload.classId, {
       exercises: payload.exercises
     })
+
+    console.log('FIRED')
   
     if (response.data.success) {
       toast.success('Домашню роботу додано', {
