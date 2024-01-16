@@ -465,7 +465,7 @@ const EditLessonExerciseModal = (props) => {
         case 'choose_correct_option': {
             setChooseCorrectOptionText(store.editableExercise.data.choose_correct_option.originalText)
 
-            const articleTextBlocksFromHtml = htmlToDraft(store.editableExercise.data.fill_in_gaps_from_box.originalText);
+            const articleTextBlocksFromHtml = htmlToDraft(store.editableExercise.data.choose_correct_option.originalText);
             const editorState = EditorState.createWithContent(
               ContentState.createFromBlockArray(
                 articleTextBlocksFromHtml.contentBlocks,
