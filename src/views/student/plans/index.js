@@ -1,7 +1,26 @@
 import moment from 'moment'
 import classnames from 'classnames'
-import React, { Fragment, useEffect } from 'react'
-import { Nav, NavItem, NavLink, Card, CardBody, CardHeader, CardTitle, Row, Col, Badge, Alert, Progress, Button, CardText, ListGroup, ListGroupItem } from 'reactstrap'
+import React, { Fragment, useEffect, useState } from 'react'
+import {
+  Nav, 
+  NavItem, 
+  NavLink, 
+  Card, 
+  CardBody, 
+  CardHeader, 
+  CardTitle, 
+  Row, 
+  Col, 
+  Badge, 
+  Alert, 
+  Progress, 
+  Button, 
+  CardText, 
+  ListGroup, 
+  ListGroupItem,
+  TabContent,
+  TabPane
+} from 'reactstrap'
 
 import '@styles/react/apps/app-users.scss'
 import '@styles/base/pages/page-pricing.scss'
@@ -21,6 +40,7 @@ const StudentPlans = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const store = useSelector((state) => state.studentPlans)
+  const [activeTab, setActiveTab] = useState('1')
 
   useEffect(() => {
     dispatch(getStudentPlans())
@@ -38,9 +58,7 @@ const StudentPlans = () => {
         </div>
 
         <Row className='pricing-card'>
-          <Col {...defaultCols} className={classnames({ 'mx-auto': false })}>
-            <Row>{renderPricingCards()}</Row>
-          </Col>
+          <Row>{renderPricingCards()}</Row>
         </Row>
       </div>
     )
@@ -159,8 +177,27 @@ const StudentPlans = () => {
 
   return (
     <div className='app-user-list'>
-      {store.data.map((plan) => renderPlan(plan))}
-      {renderOtherPlans()}
+      <Nav pills className='mb-2'>
+        <NavItem>
+          <NavLink active={activeTab === '1'} onClick={() => setActiveTab('1')}>
+            <span className='fw-bold'>Мої тарифи</span>
+          </NavLink>
+        </NavItem>
+        <NavItem>
+          <NavLink active={activeTab === '2'} onClick={() => setActiveTab('2')}>
+            <span className='fw-bold'>Інші тарифи</span>
+          </NavLink>
+        </NavItem>
+      </Nav>
+      <TabContent activeTab={activeTab}>
+        <TabPane tabId='1'>
+          {store.data.map((plan) => renderPlan(plan))}
+        </TabPane>
+        <TabPane tabId='2'>
+          {renderOtherPlans()}
+        </TabPane>
+      </TabContent>
+
       <PaymentModal
         opened={store.isPaymentModalOpened} 
         schoolPackId={store.selectedPlanToPay}

@@ -1,3 +1,5 @@
+import * as uuid from 'uuid'
+
 import React, { Fragment, useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from "react-redux"
 
@@ -487,6 +489,63 @@ const CoursesModal = ({ classId }) => {
     )
   }
 
+  const renderFillInGapsInline = (content) => {
+    return (
+      <span style={{ display: 'inline-block', marginTop: 8 }}>
+        {content}
+      </span>
+    )
+  }
+
+  const renderFillInGapsSentence = (sentence) => {
+    if (sentence.text === '') {
+      return <br/>;
+    }
+
+    let counter = -1;
+    let parts = (sentence.text + '[end]').split('$input');
+
+    parts = parts.map((part) => part.trim()).map((part) => {
+      if (part.includes('[end]')) {
+        return (
+          <Fragment>
+            {parse(part.replace('[end]', ''))}
+          </Fragment>
+        );
+      }
+
+      const randKey = `fill-in-gaps-${uuid.v4()}`
+      counter++;
+
+      return (
+        <Fragment>
+          {parse(part)}
+          <Input
+            type='text'
+            size={'sm'}
+            style={{
+              width: 100,
+              display: 'inline-block',
+              marginLeft: 8,
+              marginRight: 8
+            }}
+            id={randKey}
+          />
+          <UncontrolledTooltip placement='top' target={randKey}>
+            {
+              sentence.words[counter].hint !== '' ? 
+                sentence.words[counter].hint :
+                sentence.words[counter].words[0]
+            }
+          </UncontrolledTooltip>
+
+        </Fragment>
+      );
+    })
+
+    return (parts)
+  }
+
   const renderFillInGaps = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
@@ -496,102 +555,9 @@ const CoursesModal = ({ classId }) => {
                               </span>
                             )}
         
-        <Row style={{ lineHeight: 1 }}>
-          {
-            exercise.data.fill_in_gaps.sentences.map((sentence, sentenceIndex) => {
-              let content = null
-              let currentPosition = -1
-              
-              if (sentence.text === '') {
-                content = (<br/>)
-              } else {
-                let parts = (sentence.text + '[end]').split('$input');
-
-                content = parts.map((part) => part.trim()).map((part) => {
-                  if (part.includes('[end]')) {
-                    return (
-                      <Fragment>
-                        {part.replace('[end]', '')}
-                      </Fragment>
-                    );
-                  }
-            
-                  currentPosition++
-                  const randKey = `fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
-
-                  // const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
-                  let lastAnswerValue = null
-                  let isDisabled = false
-                  let valid = undefined
-                  let invalid = undefined
-
-                  // if (answers) {
-                  //   if (answers.length > 0) {
-                  //     lastAnswerValue = answers[answers.length-1]
-                  //   }
-
-                  //   if (answers.length > 2) {
-                  //     isDisabled = true
-                  //   }
-                  // }
-
-                  //const correctAnswer = sentence.words.find(sw => sw.position === currentPosition)
-
-                  // if (lastAnswerValue) {
-                  //   if (correctAnswer.words[0].toLowerCase().trim() === '' || correctAnswer.words[0].toLowerCase().trim() === ' ') {
-                  //     valid = undefined
-                  //     invalid = undefined
-                  //   } else {
-                  //     if (correctAnswer.words[0].toLowerCase().trim() === lastAnswerValue.answer.toLowerCase().trim()) {
-                  //       valid = true
-                  //     } else {
-                  //       invalid = true
-                  //     }
-                  //   }
-                  // }
-
-                  return (
-                    <Fragment>
-                      <span>
-                        {part}
-                      </span>
-                      
-                      <Input
-                        type='text'
-                        size={'sm'}
-                        // valid={valid}
-                        // invalid={invalid}
-                        isDisabled={true}
-                        // value={lastAnswerValue ? lastAnswerValue.answer : ''}
-                        style={{
-                          width: 100,
-                          display: 'inline-block',
-                          marginLeft: 8,
-                          marginRight: 8
-                        }}
-                        id={randKey}
-                      />
-                      <UncontrolledTooltip placement='top' target={randKey}>
-                        {
-                          sentence.words[currentPosition].hint !== '' ? 
-                          sentence.words[currentPosition].hint :
-                          sentence.words[currentPosition].words[0]
-                        }
-                      </UncontrolledTooltip>
-                      
-                    </Fragment>
-                  );
-                })
-              }
-
-              return (
-                <div style={{ display: 'inline-block' }}>
-                  {content}
-                </div>
-              )
-            })
-          }
-        </Row>
+          <Row>
+            {exercise.data.fill_in_gaps.sentences.map(sentence => renderFillInGapsInline(renderFillInGapsSentence(sentence)))}
+          </Row>
           
         <div className='divider'>
           <div className='divider-text'></div>
