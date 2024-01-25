@@ -1151,7 +1151,11 @@ const AddLessonExerciseModal = (props) => {
                   options: ['inline', 'history', 'colorPicker'],
                   inline: {
                     options: ['bold', 'italic', 'underline', 'strikethrough'],
-                  }
+                  },
+                  blockType: {
+                    inDropdown: false,
+                    options: ['Normal'],
+                  },
                 }}
               />
 
@@ -1537,7 +1541,11 @@ const AddLessonExerciseModal = (props) => {
                       options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                       inline: {
                         options: ['bold', 'italic', 'underline', 'strikethrough'],
-                      }
+                      },
+                      blockType: {
+                        inDropdown: false,
+                        options: ['Normal'],
+                      },
                     }}
                   />
                   {/* <Controller
@@ -1573,7 +1581,11 @@ const AddLessonExerciseModal = (props) => {
                     options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                     inline: {
                       options: ['bold', 'italic', 'underline', 'strikethrough'],
-                    }
+                    },
+                    blockType: {
+                      inDropdown: false,
+                      options: ['Normal'],
+                    },
                   }}
                 />
               </Col>
@@ -1599,7 +1611,11 @@ const AddLessonExerciseModal = (props) => {
                     options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                     inline: {
                       options: ['bold', 'italic', 'underline', 'strikethrough'],
-                    }
+                    },
+                    blockType: {
+                      inDropdown: false,
+                      options: ['Normal'],
+                    },
                   }}
                 />
               </Col>
@@ -1625,7 +1641,11 @@ const AddLessonExerciseModal = (props) => {
                     options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                     inline: {
                       options: ['bold', 'italic', 'underline', 'strikethrough'],
-                    }
+                    },
+                    blockType: {
+                      inDropdown: false,
+                      options: ['Normal'],
+                    },
                   }}
                 />
               </Col>
@@ -1879,7 +1899,11 @@ const AddLessonExerciseModal = (props) => {
                           options: ['inline', 'history'],
                           inline: {
                             options: ['bold', 'italic', 'underline', 'strikethrough'],
-                          }
+                          },
+                          blockType: {
+                            inDropdown: false,
+                            options: ['Normal'],
+                          },
                         }}
                       />
                       {/* <Controller
@@ -1904,7 +1928,11 @@ const AddLessonExerciseModal = (props) => {
                             options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                             inline: {
                               options: ['bold', 'italic', 'underline', 'strikethrough'],
-                            }
+                            },
+                            blockType: {
+                              inDropdown: false,
+                              options: ['Normal'],
+                            },
                           }}
                         />
                         {/* <Controller
@@ -1932,7 +1960,11 @@ const AddLessonExerciseModal = (props) => {
                           options: ['inline', 'history'],
                           inline: {
                             options: ['bold', 'italic', 'underline', 'strikethrough'],
-                          }
+                          },
+                          blockType: {
+                            inDropdown: false,
+                            options: ['Normal'],
+                          },
                         }}
                       />
                       </Col>
@@ -1947,7 +1979,11 @@ const AddLessonExerciseModal = (props) => {
                             options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                             inline: {
                               options: ['bold', 'italic', 'underline', 'strikethrough'],
-                            }
+                            },
+                            blockType: {
+                              inDropdown: false,
+                              options: ['Normal'],
+                            },
                           }}
                         />
                       </Col>
@@ -2017,7 +2053,11 @@ const AddLessonExerciseModal = (props) => {
                       options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                       inline: {
                         options: ['bold', 'italic', 'underline', 'strikethrough'],
-                      }
+                      },
+                      blockType: {
+                        inDropdown: false,
+                        options: ['Normal'],
+                      },
                     }}
                   />
                   {/* <Controller

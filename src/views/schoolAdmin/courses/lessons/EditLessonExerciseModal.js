@@ -1344,7 +1344,11 @@ const EditLessonExerciseModal = (props) => {
                   options: ['inline', 'history', 'colorPicker'],
                   inline: {
                     options: ['bold', 'italic', 'underline', 'strikethrough'],
-                  }
+                  },
+                  blockType: {
+                    inDropdown: false,
+                    options: ['Normal'],
+                  },
                 }}
               />
             </Col>
@@ -1731,7 +1735,11 @@ const EditLessonExerciseModal = (props) => {
                       options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                       inline: {
                         options: ['bold', 'italic', 'underline', 'strikethrough'],
-                      }
+                      },
+                      blockType: {
+                        inDropdown: false,
+                        options: ['Normal'],
+                      },
                     }}
                   />
                   {errors.gifFile && <FormFeedback>Поле заповнено невірно</FormFeedback>}
@@ -1760,7 +1768,11 @@ const EditLessonExerciseModal = (props) => {
                     options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                     inline: {
                       options: ['bold', 'italic', 'underline', 'strikethrough'],
-                    }
+                    },
+                    blockType: {
+                      inDropdown: false,
+                      options: ['Normal'],
+                    },
                   }}
                 />
               </Col>
@@ -1786,7 +1798,11 @@ const EditLessonExerciseModal = (props) => {
                     options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                     inline: {
                       options: ['bold', 'italic', 'underline', 'strikethrough'],
-                    }
+                    },
+                    blockType: {
+                      inDropdown: false,
+                      options: ['Normal'],
+                    },
                   }}
                 />
                 
@@ -1813,7 +1829,11 @@ const EditLessonExerciseModal = (props) => {
                     options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                     inline: {
                       options: ['bold', 'italic', 'underline', 'strikethrough'],
-                    }
+                    },
+                    blockType: {
+                      inDropdown: false,
+                      options: ['Normal'],
+                    },
                   }}
                 />
               </Col>
@@ -2077,7 +2097,11 @@ const EditLessonExerciseModal = (props) => {
                           options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                           inline: {
                             options: ['bold', 'italic', 'underline', 'strikethrough'],
-                          }
+                          },
+                          blockType: {
+                            inDropdown: false,
+                            options: ['Normal'],
+                          },
                         }}
                       />
                       </Col>
@@ -2092,7 +2116,11 @@ const EditLessonExerciseModal = (props) => {
                             options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                             inline: {
                               options: ['bold', 'italic', 'underline', 'strikethrough'],
-                            }
+                            },
+                            blockType: {
+                              inDropdown: false,
+                              options: ['Normal'],
+                            },
                           }}
                         />
                       </Col>
@@ -2112,7 +2140,11 @@ const EditLessonExerciseModal = (props) => {
                           options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                           inline: {
                             options: ['bold', 'italic', 'underline', 'strikethrough'],
-                          }
+                          },
+                          blockType: {
+                            inDropdown: false,
+                            options: ['Normal'],
+                          },
                         }}
                       />
                       </Col>
@@ -2127,7 +2159,11 @@ const EditLessonExerciseModal = (props) => {
                             options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                             inline: {
                               options: ['bold', 'italic', 'underline', 'strikethrough'],
-                            }
+                            },
+                            blockType: {
+                              inDropdown: false,
+                              options: ['Normal'],
+                            },
                           }}
                         />
                       </Col>
@@ -2202,7 +2238,11 @@ const EditLessonExerciseModal = (props) => {
                       options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                       inline: {
                         options: ['bold', 'italic', 'underline', 'strikethrough'],
-                      }
+                      },
+                      blockType: {
+                        inDropdown: false,
+                        options: ['Normal'],
+                      },
                     }}
                   />
                   
@@ -2223,7 +2263,11 @@ const EditLessonExerciseModal = (props) => {
                       options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                       inline: {
                         options: ['bold', 'italic', 'underline', 'strikethrough'],
-                      }
+                      },
+                      blockType: {
+                        inDropdown: false,
+                        options: ['Normal'],
+                      },
                     }}
                   />
                 </Col>
