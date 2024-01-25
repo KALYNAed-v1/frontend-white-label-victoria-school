@@ -114,6 +114,13 @@ const Table = ({ store }) => {
               (<span className='fw-bolder'>{moment(row.nextLesson.startAt).format('DD.MM.YYYY HH:mm')}</span>) :
               (' - ')
             }
+            {
+              row.student && row.student.plans && row.student.plans.find(p => p.schoolPlanDurationId === row.schoolPlanId) && (
+                <small className='text-truncate text-muted mb-0'>
+                  {`${row.student.plans.find(p => p.schoolPlanDurationId === row.schoolPlanId).count} уроків`}
+                </small>
+              )
+            }
           </div>
         </div>
       )

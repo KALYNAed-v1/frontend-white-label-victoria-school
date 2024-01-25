@@ -121,7 +121,6 @@ const Table = ({ store }) => {
                 </small>
               )
             }
-            
           </div>
         </div>
       )
