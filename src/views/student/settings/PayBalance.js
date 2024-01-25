@@ -63,7 +63,7 @@ const PayBalance = ({ store, selectedPaymentMethod }) => {
     <Fragment>
       <Card>
         <CardHeader className='border-bottom'>
-          <CardTitle tag='h4'>Керування балансом</CardTitle>
+          <CardTitle tag='h4'>Керування моїм балансом</CardTitle>
         </CardHeader>
         <CardBody className='my-1 py-25'>
           <Row className='gx-4'>
