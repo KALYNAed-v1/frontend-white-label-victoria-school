@@ -1875,7 +1875,7 @@ const GroupHomeworkView = ({ store }) => {
                             status: 1
                           }))
                         }}
-                      >Відмітии як виконану</Button>
+                      >Відмітити як виконану</Button>
                     
                   </ListGroupItem>
                 </ListGroup>

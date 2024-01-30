@@ -5,11 +5,23 @@ import { columns } from './columns'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import { useDispatch } from 'react-redux'
 import { changeParams, getLessonsTeachers } from '../store'
-import { Col, Input, Row, Label } from 'reactstrap'
+import { Col, Input, Row, Label, Button } from 'reactstrap'
 import ReactPaginate from 'react-paginate'
+import { Fragment, useState } from 'react'
+
+import Sidebar from './Sidebar'
+import SidebarInviteAdmin from './SidebarInviteAdmin'
 
 const Table = ({ store }) => {
   const dispatch = useDispatch()
+
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarInviteAdminOpen, setSidebarInviteAdminOpen] = useState(false)
+
+  // ** Function to toggle sidebar
+  const toggleSidebar = () => setSidebarOpen(!sidebarOpen)
+
+  const toggleSidebarInviteAdmin = () => setSidebarInviteAdminOpen(!sidebarInviteAdminOpen)
 
   const progressComponent = () => {
     return (
@@ -88,6 +100,15 @@ const Table = ({ store }) => {
                 }}
               />
             </div>
+            <div className='d-flex align-items-center table-header-actions'>
+              <Button className='me-1' color='primary' onClick={toggleSidebarInviteAdmin}>
+                Запросити
+              </Button>
+
+              <Button className='add-new-user' color='primary' onClick={toggleSidebar}>
+                Створити
+              </Button>
+            </div>
           </Col>
         </Row>
       </div>
@@ -123,26 +144,30 @@ const Table = ({ store }) => {
 
 
   return (
-    <div className='react-dataTable'>
-      <DataTable
-        noHeader
-        subHeader
-        sortServer
-        pagination
-        responsive
-        paginationServer
-        columns={columns}
-        sortIcon={<ChevronDown />}
-        className='react-dataTable'
-        paginationComponent={pagination}
-        data={store.data}
-        progressPending={store.isLoading}
-        progressComponent={progressComponent()}
-        subHeaderComponent={
-          header()
-        }
-      />
-    </div>
+    <Fragment>
+      <div className='react-dataTable'>
+        <DataTable
+          noHeader
+          subHeader
+          sortServer
+          pagination
+          responsive
+          paginationServer
+          columns={columns}
+          sortIcon={<ChevronDown />}
+          className='react-dataTable'
+          paginationComponent={pagination}
+          data={store.data}
+          progressPending={store.isLoading}
+          progressComponent={progressComponent()}
+          subHeaderComponent={
+            header()
+          }
+        />
+      </div>
+      <Sidebar open={sidebarOpen} toggleSidebar={toggleSidebar} />
+      <SidebarInviteAdmin open={sidebarInviteAdminOpen} toggleSidebar={toggleSidebarInviteAdmin} />
+    </Fragment>
   )
 }
 

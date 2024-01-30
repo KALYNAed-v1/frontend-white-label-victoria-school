@@ -2,6 +2,28 @@ import Avatar from '@components/avatar'
 import { Fragment } from 'react'
 import { Badge, Button, Card, CardBody } from 'reactstrap'
 
+import Swal from 'sweetalert2'
+import withReactContent from 'sweetalert2-react-content'
+
+import useApi from '@src/api'
+
+// ** Styles
+import '@styles/react/libs/react-select/_react-select.scss'
+import { useDispatch } from 'react-redux'
+
+const statusColors = {
+  active: 'light-success',
+  pending: 'light-warning',
+  not_active: 'light-secondary'
+}
+
+const statusOptions = [
+  { value: 'active', label: 'Активний' },
+  { value: 'not_active', label: 'Неактивний' }
+]
+
+const MySwal = withReactContent(Swal)
+
 const TeacherInfoCard = ({ teacher }) => {
 
   const renderTeacherImg = () => {
@@ -37,6 +59,44 @@ const TeacherInfoCard = ({ teacher }) => {
     }
   }
 
+  const handleDeleteClick = () => {
+    return MySwal.fire({
+      title: 'Ви впевнені, що хочете видалити?',
+      text: "Дану операцію не можна буде відмінити!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Так, видалити користувача!',
+      cancelButtonText: 'Відміна',
+      customClass: {
+        confirmButton: 'btn btn-primary',
+        cancelButton: 'btn btn-outline-danger ms-1'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        useApi
+          .schoolAdminDeleteTeacher(teacher.id)
+          .then(() => {
+            MySwal.fire({
+              icon: 'success',
+              title: 'Успіх!',
+              text: 'Користувача було успішно видалено.',
+              customClass: {
+                confirmButton: 'btn btn-success'
+              }
+            }).then(() => {
+              navigate('/lessons/teachers')
+            })
+          })
+          .catch(err => {
+            toast.error(err.response.data.message || err, {
+              duration: 5000
+            })
+          })
+      }
+    })
+  }
+
   return (
     <Fragment>
       <Card>
@@ -70,7 +130,7 @@ const TeacherInfoCard = ({ teacher }) => {
             <Button color='primary' onClick={() => {}}>
               Редагувати
             </Button>
-            <Button className='ms-1' color='danger' outline onClick={() => {}}>
+            <Button className='ms-1' color='danger' outline onClick={handleDeleteClick}>
               Видалити
             </Button>
           </div>
