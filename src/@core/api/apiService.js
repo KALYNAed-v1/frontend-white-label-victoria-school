@@ -289,7 +289,7 @@ export default class ApiService {
   }
 
   teacherClassClearExerciseAnswers(classId, lessonId, exerciseId, params) {
-    return axios.delete(`/teacher/classes/${classId}/clearExerciseAnswers/${lessonId}/${exerciseId}`, params)
+    return axios.post(`/teacher/classes/${classId}/clearExerciseAnswers/${lessonId}/${exerciseId}`, params)
   }
 
   schoolAdminClassesList(params) {
@@ -321,7 +321,7 @@ export default class ApiService {
   }
 
   schoolAdminClassClearExerciseAnswers(classId, lessonId, exerciseId, params) {
-    return axios.delete(`/schoolAdmin/classes/${classId}/clearExerciseAnswers/${lessonId}/${exerciseId}`, params)
+    return axios.post(`/schoolAdmin/classes/${classId}/clearExerciseAnswers/${lessonId}/${exerciseId}`, params)
   }
 
   teacherAnalytics(params) {

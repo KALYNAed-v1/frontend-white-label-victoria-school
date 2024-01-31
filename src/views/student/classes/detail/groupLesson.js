@@ -1658,30 +1658,49 @@ const GroupLessonView = ({ store, lessonId }) => {
                     }
 
                     if (exercise.type === 'notify') {
-                      return (
-                        <Fragment>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                          
-                          <Row>
-                            <Alert color={exercise.data.notify.color}>
-                              <div className='alert-body'>
-                                {parse(exercise.data.notify.text)}
-                              </div>
-                              
-                            </Alert>
+                      if (
+                        store.lesesonSettings && 
+                        store.lesesonSettings.find((ls) => 
+                          parseInt(ls.classId) === parseInt(store.class.id) &&
+                          parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                          parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                          ls.key === 'hidden' && 
+                          parseInt(ls.value) === 1
+                        )
+                      ) {
+                        return renderExerciseHidden()
+                      }
 
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
+                      if (
+                        store.lesesonSettings && 
+                        store.lesesonSettings.find((ls) => 
+                          parseInt(ls.classId) === parseInt(store.class.id) &&
+                          parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                          parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                          ls.key === 'notifyVisiblle' && 
+                          parseInt(ls.value) === 1)
+                      ) {
+                        return (
+                          <Fragment>
+                            <Row>
+                              <Alert color={exercise.data.notify.color}>
+                                <div className='alert-body'>
+                                  {parse(exercise.data.notify.text)}
+                                </div>
+                                
+                              </Alert>
+  
+                              <div className='divider'>
+                                <div className='divider-text'>
+                                
+                                </div>
                               </div>
-                            </div>
-                          </Row>
-                        </Fragment>
-                      )
+                            </Row>
+                          </Fragment>
+                        )
+                      }
+
+                      return null
                     }
 
                     if (exercise.type === 'article') {

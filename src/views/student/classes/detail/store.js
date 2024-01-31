@@ -74,6 +74,7 @@ export const studentClassSlice = createSlice({
       state.myAnswers[action.payload.exerciseId] = undefined
     },
     changeExerciseSetting(state, action) {
+      
       const isExerciseExist = state.lesesonSettings.find(
         ls => parseInt(ls.classId) === parseInt(action.payload.classId) &&
           parseInt(ls.lessonId) === parseInt(action.payload.lessonId) &&

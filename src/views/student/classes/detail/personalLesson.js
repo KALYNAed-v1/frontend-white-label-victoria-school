@@ -1883,7 +1883,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                           parseInt(ls.classId) === parseInt(store.class.id) &&
                           parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
                           parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                          ls.key === 'audioScriptVisible' && 
+                          ls.key === 'notifyVisiblle' && 
                           parseInt(ls.value) === 1)
                       ) {
                         return (

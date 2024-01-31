@@ -186,10 +186,14 @@ export const schoolAdminClassSlice = createSlice({
       state.isEndGroupLessonModalOpened = action.payload
     },
     clearExerciseAnswersState(state, action) {
-      state.allAnswers[payload.params.userId][action.payload.exerciseId] = undefined
-      
-      if (parseInt(action.payload.params.userId) === parseInt(state.selectedGroupUser)) {
+      if (state.class.type === 'personal') {
         state.userAnswers[action.payload.exerciseId] = undefined
+      } else {
+        state.allAnswers[payload.params.userId][action.payload.exerciseId] = undefined
+
+        if (parseInt(action.payload.params.userId) === parseInt(state.selectedGroupUser)) {
+          state.userAnswers[action.payload.exerciseId] = undefined
+        }
       }
     },
     changeExerciseSetting(state, action) {
@@ -357,6 +361,6 @@ export const schoolAdminClassSlice = createSlice({
   }
 })
 
-export const { changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened, addAnswer, changeExerciseSetting, changeVocabulary } = schoolAdminClassSlice.actions
+export const { changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened, addAnswer, changeExerciseSetting, changeVocabulary, clearExerciseAnswersState } = schoolAdminClassSlice.actions
 
 export default schoolAdminClassSlice.reducer
