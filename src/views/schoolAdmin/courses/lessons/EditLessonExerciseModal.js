@@ -548,18 +548,19 @@ const EditLessonExerciseModal = (props) => {
   }
 
   const removeTrueFalse = (index) => {
-    setTrueFalse(trueFalse.filter((wp) => {
+    setTrueFalse([...trueFalse].filter((wp) => {
       return parseInt(wp.index) !== parseInt(index)
     }))
   }
 
   const changeTrueFalse = (index, type, value) => {
-    setTrueFalse(trueFalse.map((tf) => {
-      if (parseInt(tf.index) === parseInt(index)) {
-        tf[type] = value;
+    setTrueFalse([...trueFalse].map((tf) => {
+      const newValue = {...tf}
+      if (parseInt(newValue.index) === parseInt(index)) {
+        newValue[type] = value;
       }
 
-      return tf;
+      return newValue;
     }))
   }
 

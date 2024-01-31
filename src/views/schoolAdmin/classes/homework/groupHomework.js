@@ -794,7 +794,34 @@ const GroupHomeworkView = ({ store }) => {
                       valid = undefined
                       invalid = undefined
                     } else {
-                      if (correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'") === lastAnswerValue.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")) {
+                      let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+                      let cleanLastAnswer = lastAnswerValue.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+
+                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {
+                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+                      }
+
+                      if (cleanLastAnswer[cleanLastAnswer.length-1] === ".") {
+                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+                      }
+
+                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "?") {
+                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+                      }
+
+                      if (cleanLastAnswer[cleanLastAnswer.length-1] === "?") {
+                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+                      }
+
+                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "!") {
+                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+                      }
+
+                      if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
+                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+                      }
+
+                      if (cleanLastAnswer === cleanCorrectAnswer) {
                         valid = true
                       } else {
                         invalid = true

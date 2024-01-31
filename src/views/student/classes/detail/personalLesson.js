@@ -714,6 +714,8 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                   let valid = undefined
                   let invalid = undefined
 
+                  const correctAnswer = sentence.words.find(sw => sw.position === currentPosition)
+
                   if (answers) {
                     if (answers.length > 0) {
                       lastAnswerValue = answers[answers.length-1]
@@ -724,11 +726,36 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                     }
                   }
 
-                  const correctAnswer = sentence.words.find(sw => sw.position === currentPosition)
-
                   if (lastAnswerValue) {
                     if (correctAnswer.words[0].toLowerCase().trim() !== '') {
-                      if (correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'") === lastAnswerValue.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")) {
+                      let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+                      let cleanLastAnswer = lastAnswerValue.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+
+                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {
+                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+                      }
+
+                      if (cleanLastAnswer[cleanLastAnswer.length-1] === ".") {
+                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+                      }
+
+                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "?") {
+                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+                      }
+
+                      if (cleanLastAnswer[cleanLastAnswer.length-1] === "?") {
+                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+                      }
+
+                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "!") {
+                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+                      }
+
+                      if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
+                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+                      }
+
+                      if (cleanLastAnswer === cleanCorrectAnswer) {
                         valid = true
                       } else {
                         invalid = true
@@ -744,24 +771,47 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                       <span>
                         {parse(part)}
                       </span>
+
+                      {
+                        isDisabled ? (
+                          <Input
+                            type='text'
+                            size={'sm'}
+                            valid={valid}
+                            invalid={invalid}
+                            disabled={isDisabled}
+                            value={correctAnswer ? correctAnswer.words[0] : ''}
+                            style={{
+                              width: 100,
+                              display: 'inline-block',
+                              marginLeft: 8,
+                              marginRight: 8,
+                              //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
+                            }}
+                            id={randKey}
+                            onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
+                          />
+                        ) : (
+                          <Input
+                            type='text'
+                            size={'sm'}
+                            valid={valid}
+                            invalid={invalid}
+                            isDisabled={isDisabled}
+                            defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
+                            style={{
+                              width: 100,
+                              display: 'inline-block',
+                              marginLeft: 8,
+                              marginRight: 8,
+                              //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
+                            }}
+                            id={randKey}
+                            onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
+                          />
+                        )
+                      }
                       
-                      <Input
-                        type='text'
-                        size={'sm'}
-                        valid={valid}
-                        invalid={invalid}
-                        isDisabled={isDisabled}
-                        defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
-                        style={{
-                          width: 100,
-                          display: 'inline-block',
-                          marginLeft: 8,
-                          marginRight: 8,
-                          //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
-                        }}
-                        id={randKey}
-                        onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
-                      />
                       <span id={`${randKey}-answers`}>
                         <Eye size={14} />
                       </span>{' '}
@@ -770,7 +820,35 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                         <PopoverBody>
                           <ListGroup>
                           {answers && answers.length > 0 && answers.map((answer) => {
-                            const isCorrect = answer.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'") === correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+                            let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+                            let cleanLastAnswer = answer.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+      
+                            if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {
+                              cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+                            }
+      
+                            if (cleanLastAnswer[cleanLastAnswer.length-1] === ".") {
+                              cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+                            }
+      
+                            if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "?") {
+                              cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+                            }
+      
+                            if (cleanLastAnswer[cleanLastAnswer.length-1] === "?") {
+                              cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+                            }
+      
+                            if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "!") {
+                              cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+                            }
+      
+                            if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
+                              cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+                            }
+      
+                            const isCorrect = cleanLastAnswer === cleanCorrectAnswer
+
 
                             if (isCorrect) {
                               return (

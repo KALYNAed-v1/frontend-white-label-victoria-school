@@ -37,7 +37,7 @@ const ClassDetail = () => {
   }, [lessonId, id])
 
   useEffect(() => {
-    WS.getConnection().on('class:courseChanged', () => {
+    WS.getConnection().on('class:courseChanged', (data) => {
       if (parseInt(id) == parseInt(data.classId)) {
         dispatch(getClass(parseInt(id)))
       }
