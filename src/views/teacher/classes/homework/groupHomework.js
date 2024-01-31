@@ -50,7 +50,7 @@ import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import { usePopper } from 'react-popper';
-import { changeHomeworkStatus } from './store';
+import { changeHomeworkStatus, setSelectedGroupUser } from './store';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {

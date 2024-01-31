@@ -67,6 +67,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
   // ** Store Vars
   const dispatch = useDispatch()
 
+  console.log(store.selectedGroupUser)
+
   const [homeworkExercises, setHomeworkExercises] = useState([])
 
   const [isTranslateModalOpened, setTranslateModalOpened] = useState(false);

@@ -1,4 +1,5 @@
 import DataTable from 'react-data-table-component'
+import { Link } from 'react-router-dom'
 import { ChevronDown, Trash } from 'react-feather'
 
 import Avatar from '@components/avatar'
