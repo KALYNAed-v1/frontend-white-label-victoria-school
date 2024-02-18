@@ -19,17 +19,26 @@ import {
   ListGroup, 
   ListGroupItem,
   TabContent,
-  TabPane
+  TabPane,
+  Label
 } from 'reactstrap'
 
 import '@styles/react/apps/app-users.scss'
 import '@styles/base/pages/page-pricing.scss'
+import '@styles/react/libs/react-select/_react-select.scss'
+
 import { useNavigate } from 'react-router-dom'
 
 import { useDispatch, useSelector } from 'react-redux'
+import Select, { components } from 'react-select' // eslint-disable-line
+
+import { selectThemeColors } from '@utils'
+
 import { getStudentPlans, payStudentPlan, togglePaymentModal } from './store'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import PaymentModal from './paymentModal'
+
+
 
 const defaultCols = {
   sm: { offset: 2, size: 10 },
@@ -41,10 +50,30 @@ const StudentPlans = () => {
   const dispatch = useDispatch()
   const store = useSelector((state) => state.studentPlans)
   const [activeTab, setActiveTab] = useState('1')
+  const [plansSelectState, setPlansSelectState] = useState(null)
 
   useEffect(() => {
     dispatch(getStudentPlans())
   }, [])
+
+  useEffect(() => {
+    if (store.otherPlans.length > 0) {
+      const newPlansSelectState = {}
+
+      store.otherPlans.forEach((plan) => {
+        const minDuration = plan.durations.reduce((prev, curr) => prev.duration < curr.duration ? prev : curr)
+        const minPack = minDuration.packs.reduce((prev, curr) => prev.count < curr.count ? prev : curr)
+        newPlansSelectState[plan.id] = {
+          duration: minDuration,
+          pack: minPack
+        }
+      })
+
+      setPlansSelectState(newPlansSelectState)
+    }
+  }, [store.otherPlans])
+  
+  console.log(plansSelectState)
 
   const renderOtherPlans = () => {
     if (!store.otherPlans || store.otherPlans.length < 1) {
@@ -64,7 +93,128 @@ const StudentPlans = () => {
     )
   }
 
+  const DurationComponent = ({ data, ...props }) => {
+    return (
+      <components.Option {...props}>
+        <span className={`bullet bullet-${data.color} bullet-sm me-50`}></span>
+        {data.label}
+      </components.Option>
+    )
+  }
+
+  const PackComponent = ({ data, ...props }) => {
+    return (
+      <components.Option {...props}>
+        <span className={`bullet bullet-${data.color} bullet-sm me-50`}></span>
+        {data.label}
+      </components.Option>
+    )
+  }
+
   const renderPricingCards = () => {
+    if (!plansSelectState) {
+      return null
+    }
+
+    return store.otherPlans.map((item, index) => {
+      return (
+        <Col key={index} {...{ md: 4, xs: 12 }}>
+          <Card
+            className={classnames('text-center', {
+              border: false,
+              'shadow-none': false,
+              popular: false,
+              'border-primary': false,
+              [`${item.name.toLowerCase()}-pricing`]: item.name
+            })}
+          >
+            <CardBody>
+              <h3>{item.name}</h3>
+              <CardText>{item.description}</CardText>
+              <div className='annual-plan'>
+                <div className='plan-price mt-2'>
+                  
+                  <span className={`pricing-${item.name.toLowerCase()}-value fw-bolder text-primary`} style={{
+                    fontSize: '2.5rem',
+                    lineHeight: 'initial'
+                  }}>
+                    {plansSelectState[item.id]?.pack?.amount || 0} UAH
+                  </span>
+                 
+                </div>
+              </div>
+              <Col xs={12}>
+                <Label className='form-label' for='label'>
+                  Тривалість уроку
+                </Label>
+                <Select
+                  id='label'
+                  value={item.durations.map(d => ({ label: `${d.duration} хв`, value: d.id})).find(x => parseInt(x.value) === parseInt(plansSelectState[item.id]?.duration?.id))}
+                  options={item.durations.map(d => ({ label: `${d.duration} хв`, value: d.id}))}
+                  theme={selectThemeColors}
+                  className='react-select'
+                  classNamePrefix='select'
+                  isClearable={false}
+                  isSearchable={false}
+                  onChange={data => {
+                    const newPlansSelectState = {...plansSelectState}
+                    newPlansSelectState[item.id].duration = item.durations.find(d => parseInt(d.id) === parseInt(data.value))
+                    newPlansSelectState[item.id].pack = newPlansSelectState[item.id].duration.packs.reduce((prev, curr) => prev.count < curr.count ? prev : curr)
+
+                    setPlansSelectState(newPlansSelectState)
+                  }}
+                  components={{
+                    Option: DurationComponent
+                  }}
+                />
+             </Col>
+             <Col xs={12} className='mt-1'>
+                <Label className='form-label' for='label'>
+                  Кількість уроків
+                </Label>
+                <Select
+                  id='label'
+                  value={
+                    item.durations
+                      .find(x => parseInt(x.id) === parseInt(plansSelectState[item.id]?.duration?.id)).packs
+                      .map(p => ({ label: `${p.count} уроків`, value: p.id }))
+                      .find(x => parseInt(x.value) === parseInt(plansSelectState[item.id]?.pack?.id))
+                  }
+                  options={item.durations
+                    .find(x => parseInt(x.id) === parseInt(plansSelectState[item.id]?.duration?.id)).packs
+                    .map(p => ({ label: `${p.count} уроків`, value: p.id }))}
+                  theme={selectThemeColors}
+                  className='react-select'
+                  classNamePrefix='select'
+                  isClearable={false}
+                  isSearchable={false}
+                  onChange={data => {
+                    const newPlansSelectState = {...plansSelectState}
+                    newPlansSelectState[item.id].pack = newPlansSelectState[item.id].duration.packs.find(p => parseInt(p.id) === parseInt(data.value))
+
+                    setPlansSelectState(newPlansSelectState)
+                  }}
+                  components={{
+                    Option: PackComponent
+                  }}
+                />
+             </Col>
+              <Button className='mt-1' block outline={false} color={'primary'} onClick={() => {
+                dispatch(payStudentPlan({
+                  planPackId: plansSelectState[item.id].pack.id
+                }))
+              }}>
+                Замовити
+              </Button>
+            </CardBody>
+          </Card>
+        </Col>
+      )
+    })
+
+
+    return null;
+
     return store.otherPlans.map((item, index) => {
       return (
         <Col key={index} {...{ md: 4, xs: 12 }}>
