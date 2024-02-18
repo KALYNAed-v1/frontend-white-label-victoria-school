@@ -285,73 +285,173 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
         />
       )
     } else {
-      content = (
-        <UncontrolledButtonDropdown className='dropdown-icon-wrapper'>
-          <DropdownToggle color='primary' className='btn-sm' outline caret={true}>
-            <MoreVertical size={16} />
-          </DropdownToggle>
-          <DropdownMenu>
-          {
-              store.lesesonSettings && 
-              store.lesesonSettings.find((ls) => 
-                parseInt(ls.classId) === parseInt(store.class.id) &&
-                parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                ls.key === 'hidden' && 
-                parseInt(ls.value) === 1
-              ) ? (
-
-                <DropdownItem tag='a' onClick={() => {
-                  dispatch(changeClassExerciseSetting({
+      if (exercise.type === 'audio') {
+        content = (
+          <UncontrolledButtonDropdown className='dropdown-icon-wrapper'>
+            <DropdownToggle color='primary' className='btn-sm' outline caret={true}>
+              <MoreVertical size={16} />
+            </DropdownToggle>
+            <DropdownMenu>
+              {
+                store.lesesonSettings && 
+                store.lesesonSettings.find((ls) => 
+                  parseInt(ls.classId) === parseInt(store.class.id) &&
+                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                  ls.key === 'audioScriptVisible' && 
+                  parseInt(ls.value) === 1
+                ) ? (
+                  <DropdownItem tag='a' onClick={() => dispatch(changeClassExerciseSetting({
                     lessonId: store.class.courseLesson.id,
                     exerciseId: exercise.id,
                     params: {
-                      key: 'hidden',
+                      key: 'audioScriptVisible',
                       value: 0
                     }
-                  }))
-                }}>
-                  Показати вправу 
-                </DropdownItem>
-              ) : (
-                <DropdownItem tag='a' onClick={() => {
-                  dispatch(changeClassExerciseSetting({
+                    
+                  }))}>Приховати скрипт</DropdownItem>
+                ) : (
+                  <DropdownItem tag='a' onClick={() => dispatch(changeClassExerciseSetting({
                     lessonId: store.class.courseLesson.id,
                     exerciseId: exercise.id,
                     params: {
-                      key: 'hidden',
+                      key: 'audioScriptVisible',
                       value: 1
                     }
-                  }))
-                  
-                }}>
-                  Приховати вправу 
-                </DropdownItem>
-              )
-            }
-            <DropdownItem tag='a' onClick={() => {
-              dispatch(clearExerciseAnswers({
-                lessonId: store.class.courseLesson.id,
-                exerciseId: exercise.id,
-                params: {
-                  userId: store.selectedGroupUser
-                }
-              }))
+                  }))}>Відкрити скрипт</DropdownItem>
+                )
+              }
+              {
+                store.lesesonSettings && 
+                store.lesesonSettings.find((ls) => 
+                  parseInt(ls.classId) === parseInt(store.class.id) &&
+                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                  ls.key === 'hidden' && 
+                  parseInt(ls.value) === 1
+                ) ? (
+                  <DropdownItem tag='a' onClick={() => {
+                    dispatch(changeClassExerciseSetting({
+                      lessonId: store.class.courseLesson.id,
+                      exerciseId: exercise.id,
+                      params: {
+                        key: 'hidden',
+                        value: 0
+                      }
+                    }))
+                  }}>
+                    Показати вправу 
+                  </DropdownItem>
+                ) : (
+                  <DropdownItem tag='a' onClick={() => {
+                    dispatch(changeClassExerciseSetting({
+                      lessonId: store.class.courseLesson.id,
+                      exerciseId: exercise.id,
+                      params: {
+                        key: 'hidden',
+                        value: 1
+                      }
+                    }))
+                    
+                  }}>
+                    Приховати вправу 
+                  </DropdownItem>
+                )
+              }
+              <DropdownItem tag='a' onClick={() => {
+                dispatch(clearExerciseAnswers({
+                  lessonId: store.class.courseLesson.id,
+                  exerciseId: exercise.id,
+                  params: {
+                    userId: store.class.student.id
+                  }
+                }))
+                
+              }}>
+                Скинути відповіді 
+              </DropdownItem>
+              <DropdownItem tag='a' onClick={() => {
+                setHomeworkExercises([
+                  ...homeworkExercises,
+                  ...[exercise.id]
+                ])
+              }}>
+                Додати до домашньої роботи
+              </DropdownItem>
               
-            }}>
-              Скинути відповіді 
-            </DropdownItem>
-            <DropdownItem tag='a' onClick={() => {
-              setHomeworkExercises([
-                ...homeworkExercises,
-                ...[exercise.id]
-              ])
-            }}>
-              Додати до домашньої роботи
-            </DropdownItem>
-          </DropdownMenu>
-        </UncontrolledButtonDropdown> 
-      )
+            </DropdownMenu>
+          </UncontrolledButtonDropdown> 
+        )
+      } else {
+        content = (
+          <UncontrolledButtonDropdown className='dropdown-icon-wrapper'>
+            <DropdownToggle color='primary' className='btn-sm' outline caret={true}>
+              <MoreVertical size={16} />
+            </DropdownToggle>
+            <DropdownMenu>
+            {
+                store.lesesonSettings && 
+                store.lesesonSettings.find((ls) => 
+                  parseInt(ls.classId) === parseInt(store.class.id) &&
+                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                  ls.key === 'hidden' && 
+                  parseInt(ls.value) === 1
+                ) ? (
+  
+                  <DropdownItem tag='a' onClick={() => {
+                    dispatch(changeClassExerciseSetting({
+                      lessonId: store.class.courseLesson.id,
+                      exerciseId: exercise.id,
+                      params: {
+                        key: 'hidden',
+                        value: 0
+                      }
+                    }))
+                  }}>
+                    Показати вправу 
+                  </DropdownItem>
+                ) : (
+                  <DropdownItem tag='a' onClick={() => {
+                    dispatch(changeClassExerciseSetting({
+                      lessonId: store.class.courseLesson.id,
+                      exerciseId: exercise.id,
+                      params: {
+                        key: 'hidden',
+                        value: 1
+                      }
+                    }))
+                    
+                  }}>
+                    Приховати вправу 
+                  </DropdownItem>
+                )
+              }
+              <DropdownItem tag='a' onClick={() => {
+                dispatch(clearExerciseAnswers({
+                  lessonId: store.class.courseLesson.id,
+                  exerciseId: exercise.id,
+                  params: {
+                    userId: store.class.student.id
+                  }
+                }))
+                
+              }}>
+                Скинути відповіді 
+              </DropdownItem>
+              <DropdownItem tag='a' onClick={() => {
+                setHomeworkExercises([
+                  ...homeworkExercises,
+                  ...[exercise.id]
+                ])
+              }}>
+                Додати до домашньої роботи
+              </DropdownItem>
+              
+            </DropdownMenu>
+          </UncontrolledButtonDropdown> 
+        )
+      }
     }
 
     return (
@@ -1672,48 +1772,13 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                             }}
                             onError={e => console.error('onError', e)}
                           />
-                          <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'audioScriptVisible' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Button color='primary' onClick={() => dispatch(changeClassExerciseSetting({
-                                    lessonId: store.class.courseLesson.id,
-                                    exerciseId: exercise.id,
-                                    params: {
-                                      key: 'audioScriptVisible',
-                                      value: 0
-                                    }
-                                    
-                                  }))}>Приховати скрипт</Button>
-                                ) : (
-                                  <Button color='primary' onClick={() => dispatch(changeClassExerciseSetting({
-                                    lessonId: store.class.courseLesson.id,
-                                    exerciseId: exercise.id,
-                                    params: {
-                                      key: 'audioScriptVisible',
-                                      value: 1
-                                    }
-                                  }))}>Відкрити скрипт</Button>
-                                )
-
-                              }
-                            </span>
-                            <br/>
-                          {
-                            exercise.data.audio.script && exercise.data.audio.script.trim() !== '' && exercise.data.audio.script.trim() !== '<p></p>' && (
-                              <div className='d-flex p-1 border'>
-                                <span>
-                                  {exercise.data.audio.script && parse(exercise.data.audio.script)}
-                                </span>
-                              </div>
-                            )
-                          }
+                          <Row>
+                            <CardAction title={'Аудіо скрипт'} actions='collapse' className={`draggable-cards`}>
+                              <CardBody className='pt-0'>
+                                {exercise.data.audio.script && parse(exercise.data.audio.script)}
+                              </CardBody>
+                            </CardAction>
+                          </Row>
                           <div className='divider'>
                             <div className='divider-text'>
                             

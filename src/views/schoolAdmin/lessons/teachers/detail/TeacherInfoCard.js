@@ -1,15 +1,22 @@
 import Avatar from '@components/avatar'
-import { Fragment } from 'react'
-import { Badge, Button, Card, CardBody } from 'reactstrap'
+import { Fragment, useEffect, useState } from 'react'
+import { Row, Col, Card, Form, CardBody, Button, Badge, Modal, Input, Label, ModalBody, ModalHeader } from 'reactstrap'
+import { useNavigate } from 'react-router-dom'
 
 import Swal from 'sweetalert2'
 import withReactContent from 'sweetalert2-react-content'
+import toast from 'react-hot-toast'
+import Select from 'react-select'
+import { useForm, Controller } from 'react-hook-form'
 
 import useApi from '@src/api'
 
 // ** Styles
 import '@styles/react/libs/react-select/_react-select.scss'
 import { useDispatch } from 'react-redux'
+
+import { selectThemeColors } from '@utils'
+import { getLessonsTeacher } from './store'
 
 const statusColors = {
   active: 'light-success',
@@ -25,6 +32,29 @@ const statusOptions = [
 const MySwal = withReactContent(Swal)
 
 const TeacherInfoCard = ({ teacher }) => {
+  const navigate = useNavigate()
+  const [show, setShow] = useState(false)
+  const dispatch = useDispatch()
+
+  const {
+    reset,
+    control,
+    setError,
+    handleSubmit,
+    formState: { errors }
+  } = useForm({
+    defaultValues: {
+      email: teacher.email,
+      role: teacher.role,
+      lastName: teacher.lastName,
+      firstName: teacher.firstName,
+      balance: 0
+    }
+  })
+
+  useEffect(() => {
+    handleReset()
+  }, [teacher])
 
   const renderTeacherImg = () => {
     if (teacher !== null && teacher.avatar) {
@@ -57,6 +87,34 @@ const TeacherInfoCard = ({ teacher }) => {
         />
       )
     }
+  }
+
+  const onSubmit = data => {
+   
+    useApi
+      .schoolAdminUpdateTeacher(teacher.id, data)
+      .then(() => {
+        dispatch(getLessonsTeacher(teacher.id))
+        setShow(false)
+        toast.success('Успішно оновлено', {
+          duration: 5000
+        })
+      })
+      .catch(err => {
+        toast.error(err.response.data.message || err, {
+          duration: 5000
+        })
+      })
+  }
+
+  const handleReset = () => {
+    reset({
+      email: teacher.email,
+      role: teacher.role,
+      lastName: teacher.lastName,
+      firstName: teacher.firstName,
+      balance: 0
+    })
   }
 
   const handleDeleteClick = () => {
@@ -122,12 +180,21 @@ const TeacherInfoCard = ({ teacher }) => {
                   <span className='fw-bolder me-25'>Повне ім'я:</span>
                   <span>{teacher.firstName} {teacher.lastName}</span>
                 </li>
-                
+                <li className='mb-75'>
+                  <span className='fw-bolder me-25'>Email:</span>
+                  <span>{teacher.email}</span>
+                </li>
+                <li className='mb-75'>
+                  <span className='fw-bolder me-25'>Статус:</span>
+                  <Badge className='text-capitalize' color={statusColors[teacher.status]}>
+                    {teacher.status}
+                  </Badge>
+                </li>
               </ul>
             ) : null}
           </div>
           <div className='d-flex justify-content-center pt-2'>
-            <Button color='primary' onClick={() => {}}>
+            <Button color='primary' onClick={() => setShow(true)}>
               Редагувати
             </Button>
             <Button className='ms-1' color='danger' outline onClick={handleDeleteClick}>
@@ -136,6 +203,105 @@ const TeacherInfoCard = ({ teacher }) => {
           </div>
         </CardBody>
       </Card>
+      <Modal isOpen={show} toggle={() => setShow(!show)} className='modal-dialog-centered modal-lg'>
+        <ModalHeader className='bg-transparent' toggle={() => setShow(!show)}></ModalHeader>
+        <ModalBody className='px-sm-5 pt-50 pb-5'>
+          <div className='text-center mb-2'>
+            <h1 className='mb-1'>Редагування користувача</h1>
+            <p></p>
+          </div>
+          <Form onSubmit={handleSubmit(onSubmit)}>
+            <Row className='gy-1 pt-75'>
+              <Col md={6} xs={12}>
+                <Label className='form-label' for='firstName'>
+                  Ім'я
+                </Label>
+                <Controller
+                  defaultValue=''
+                  control={control}
+                  id='firstName'
+                  name='firstName'
+                  render={({ field }) => (
+                    <Input {...field} id='firstName' placeholder='John' invalid={errors.firstName && true} />
+                  )}
+                />
+              </Col>
+              <Col md={6} xs={12}>
+                <Label className='form-label' for='lastName'>
+                  Прізвище
+                </Label>
+                <Controller
+                  defaultValue=''
+                  control={control}
+                  id='lastName'
+                  name='lastName'
+                  render={({ field }) => (
+                    <Input {...field} id='lastName' placeholder='Doe' invalid={errors.lastName && true} />
+                  )}
+                />
+              </Col>
+              <Col xs={12}>
+                <Label className='form-label' for='email'>
+                  Email
+                </Label>
+                <Controller
+                  defaultValue=''
+                  control={control}
+                  id='email'
+                  name='email'
+                  render={({ field }) => (
+                    <Input {...field} id='email' placeholder='doe@school.ua' invalid={errors.email && true} />
+                  )}
+                />
+              </Col>
+              <Col md={6} xs={12}>
+                <Label className='form-label' for='status'>
+                  Статус
+                </Label>
+                <Select
+                  id='status'
+                  isClearable={false}
+                  className='react-select'
+                  classNamePrefix='select'
+                  options={statusOptions}
+                  theme={selectThemeColors}
+                  defaultValue={statusOptions[statusOptions.findIndex(i => i.value === teacher.status)]}
+                />
+              </Col>
+              <Col md={6} xs={12} style={{ visibility: 'hidden'}}>
+                <Label className='form-label' for='balance'>
+                  Баланс
+                </Label>
+                <Controller
+                  defaultValue=''
+                  control={control}
+                  id='balance'
+                  name='balance'
+                  render={({ field }) => (
+                    <Input {...field} id='balance' type='number' placeholder='0' invalid={errors.balance && true} />
+                  )}
+                />
+              </Col>
+              <Col xs={12} className='text-center mt-2 pt-50'>
+                <Button type='submit' className='me-1' color='primary'>
+                  Зберегти
+                </Button>
+                <Button
+                  type='reset'
+                  color='secondary'
+                  outline
+                  onClick={() => {
+                    handleReset()
+                    setShow(false)
+                  }}
+                >
+                  Відмінити
+                </Button>
+              </Col>
+            </Row>
+          </Form>
+        </ModalBody>
+      </Modal>
     </Fragment>
   )
 }

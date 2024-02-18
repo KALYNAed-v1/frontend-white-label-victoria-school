@@ -88,11 +88,7 @@ const CourseLessonView = () => {
 
     parts = parts.map((part) => part.trim()).map((part) => {
       if (part.includes('[end]')) {
-        return (
-          <Fragment>
-            {part.replace('[end]', '')}
-          </Fragment>
-        );
+        return parse(part.replace('[end]', ''));
       }
 
       const randKey = `fill-in-gaps-${uuid.v4()}`
@@ -100,7 +96,7 @@ const CourseLessonView = () => {
 
       return (
         <Fragment>
-          {part}
+          {parse(part)}
           <Input
             type='text'
             size={'sm'}

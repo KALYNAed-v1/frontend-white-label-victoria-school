@@ -1,19 +1,28 @@
+import moment from 'moment'
 import { useDispatch, useSelector } from "react-redux"
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
-import { Alert, Col, Nav, NavItem, NavLink, Row, TabContent, TabPane } from "reactstrap"
+import { Alert, Col, Nav, NavItem, NavLink, Row, TabContent, TabPane, Button, Card, CardBody, Progress } from "reactstrap"
 import StudentInfoCard from "./StudentInfoCard"
 import { Link, useParams } from "react-router-dom"
+import toast from 'react-hot-toast'
 import { Fragment, useEffect, useState } from "react"
 import { getLessonsStudent } from "./store"
 import StudentsClasses from './classes'
+
+import SetSchoolPlanModal from './setSchoolPlanModal'
+import ChargeOffSchoolPlanModal from './chargeOffSchoolPlanModal'
+
+import useApi from '@src/api'
 
 const LessonsStudentsDetail = () => {
   const dispatch = useDispatch()
   const store = useSelector((state) => state.schoolAdminLessonsStudentsDetail)
   const { id } = useParams()
-  const [activeTab, setActiveTab] = useState('1')
+  const [activeTab, setActiveTab] = useState('classes')
   const [isEditModalOpened, setEditModalOpened] = useState(false)
+  const [isSetPlanModalOpened, setIsSetPlanModalOpened] = useState(false)
+  const [chargeOffPlan, setChargeOffPlan] = useState(null)
 
   // ** Get suer on mount
   useEffect(() => {
@@ -37,6 +46,74 @@ const LessonsStudentsDetail = () => {
     )
   }
 
+  const renderPlan = (plan) => {
+    return (
+      <Fragment>
+        <Card>
+          <CardBody className='my-2 py-25'>
+            <Row>
+              <Col md='6'>
+                <div className='mb-2 pb-50'>
+                  <h5>
+                    {plan.plan.name || ''}
+                  </h5>
+                  <span>{plan.plan.description || ''}</span>
+                </div>
+                <div className='mb-2 pb-50'>
+                  <h5>Активний до {moment(plan.expiredAt).format('DD.MM.YYYY')}</h5>
+                  <span></span>
+                </div>
+                <div className='mb-2 mb-md-1'>
+                  <h5>
+                  {plan.pack.amount} {'UAH '}
+                  </h5>
+                  <span>В пакет входить {plan.pack.count} уроків</span>
+                </div>
+              </Col>
+              <Col md='6'>
+                <div className='plan-statistics pt-1'>
+                  <div className='d-flex justify-content-between'>
+                    <h5 className='fw-bolder'>Залишилось уроків</h5>
+                    <h5 className='fw-bolder'>{plan.count || ''} із {plan.pack.count}</h5>
+                  </div>
+                  <Progress className='mb-50' value={plan.count / plan.pack.count * 100} />
+                </div>
+              </Col>
+              <Col xs={12}>
+                <Button
+                  color='primary'
+                  outline
+                  onClick={() => {
+                    useApi
+                      .schoolAdminStudentSetSchoolPlan(id, plan.pack.id)
+                      .then(res => {
+                        dispatch(getLessonsStudent(id))
+                      })
+                      .catch(err => {
+                        toast.error(err.response.data.message || err, {
+                          duration: 5000
+                        })
+                      })
+                  }}
+                  style={{ marginBottom: '20px' }}
+                >Продовжити тариф</Button>
+
+                <Button
+                  color='primary'
+                  outline
+                  onClick={() => {
+                    setChargeOffPlan(plan.pack.id)
+                  }}
+                  style={{ marginBottom: '20px', marginLeft: '10px' }}
+                >Списати урок</Button>
+              </Col>
+            </Row>
+          </CardBody>
+        </Card>
+      </Fragment>
+    )
+  }
+
   console.log(store.student)
 
   if (!store.isLoading && store.student) {
@@ -48,15 +125,38 @@ const LessonsStudentsDetail = () => {
               <StudentInfoCard student={store.student} openEditModal={() => setEditModalOpened(true)} />
             </Col>
             <Col xl='9' lg='8' xs={{ order: 0 }} md={{ order: 1, size: 8 }}>
-              <StudentsClasses studentId={store.student.id} />
+            <Nav pills className='mb-2'>
+              <NavItem>
+                <NavLink active={activeTab === 'classes'} onClick={() => setActiveTab('classes')}>Класи</NavLink>
+              </NavItem>
+              <NavItem>
+                <NavLink active={activeTab === 'plans'} onClick={() => setActiveTab('plans')}>Пакети уроків</NavLink>
+              </NavItem>
+            </Nav>
+            <TabContent activeTab={activeTab}>
+              <TabPane tabId='classes'>
+                <StudentsClasses studentId={store.student.id} />
+              </TabPane>
+              <TabPane tabId='plans'>
+                <Button color='primary' outline onClick={() => setIsSetPlanModalOpened(true)} style={{ marginBottom: '20px' }}>Додати тариф</Button>
+                {store.student.plans.map(plan => renderPlan(plan))}
+              </TabPane>
+            </TabContent>
+              
             </Col>
           </Row>
         </div>
-        {/* <EditGroupModal
-          show={isEditModalOpened}
-          closeModal={() => setEditModalOpened(false)}
-          store={store}
-        /> */}
+        <SetSchoolPlanModal
+          show={isSetPlanModalOpened}
+          closeModal={() => { setIsSetPlanModalOpened(false) }}
+          studentId={store.student ? store.student.id : null }
+        />
+        <ChargeOffSchoolPlanModal
+          show={chargeOffPlan !== null}
+          closeModal={() => { setChargeOffPlan(null) }}
+          studentId={store.student ? store.student.id : null }
+          chargeOffPlan={chargeOffPlan}
+        />
       </Fragment>
     )
   }

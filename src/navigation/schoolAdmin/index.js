@@ -8,4 +8,4 @@ import handbook from './handbook'
 import teacher from './teacher'
 import marathons from './marathons'
 
-export default [...analytics, ...schedule, ...lessons, ...marathons, ...admins, ...courses, ...handbook, ...settings, ...teacher]
+export default [...analytics, ...schedule, ...lessons, ...marathons, ...courses, ...admins, ...handbook, ...settings, ...teacher]
