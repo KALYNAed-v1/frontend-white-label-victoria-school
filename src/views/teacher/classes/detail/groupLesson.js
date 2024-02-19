@@ -43,8 +43,10 @@ import {
   UncontrolledButtonDropdown,
   DropdownToggle,
   DropdownMenu,
-  DropdownItem
+  DropdownItem,
 } from 'reactstrap'
+
+import CardAction from '@components/card-actions'
 
 import { changeClassExerciseSetting, clearExerciseAnswers, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, setSelectedGroupUser } from './store'
 
