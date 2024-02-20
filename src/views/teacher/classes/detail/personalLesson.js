@@ -1186,13 +1186,13 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                             if (isCorrect) {
                               return (
                                 <ListGroupItem color='success'>
-                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                  {randOptions.find(ro => ro.value === answer.answer)?.label}
                                 </ListGroupItem>
                               )
                             } else {
                               return (
                                 <ListGroupItem color='danger'>
-                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                  {randOptions.find(ro => ro.value === answer.answer)?.label}
                                 </ListGroupItem>
                               )
                             }
@@ -1354,13 +1354,13 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                             if (isCorrect) {
                               return (
                                 <ListGroupItem color='success'>
-                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                  {randOptions.find(ro => ro.value === answer.answer)?.label}
                                 </ListGroupItem>
                               )
                             } else {
                               return (
                                 <ListGroupItem color='danger'>
-                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                  {randOptions.find(ro => ro.value === answer.answer)?.label}
                                 </ListGroupItem>
                               )
                             }

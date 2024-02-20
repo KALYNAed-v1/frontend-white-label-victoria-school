@@ -1259,13 +1259,13 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                             if (isCorrect) {
                               return (
                                 <ListGroupItem color='success'>
-                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                  {randOptions.find(ro => ro.value === answer.answer)?.label}
                                 </ListGroupItem>
                               )
                             } else {
                               return (
                                 <ListGroupItem color='danger'>
-                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                  {randOptions.find(ro => ro.value === answer.answer)?.label}
                                 </ListGroupItem>
                               )
                             }
@@ -1430,13 +1430,13 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                             if (isCorrect) {
                               return (
                                 <ListGroupItem color='success'>
-                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                  {randOptions.find(ro => ro.value === answer.answer)?.label}
                                 </ListGroupItem>
                               )
                             } else {
                               return (
                                 <ListGroupItem color='danger'>
-                                  {randOptions.find(ro => ro.value === answer.answer).label}
+                                  {randOptions.find(ro => ro.value === answer.answer)?.label}
                                 </ListGroupItem>
                               )
                             }
