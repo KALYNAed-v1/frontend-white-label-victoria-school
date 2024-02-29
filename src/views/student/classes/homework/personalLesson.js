@@ -1184,7 +1184,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                         <PopoverBody>
                           <ListGroup>
                           {answers && answers.length > 0 && answers.map((answer) => {
-                            const isCorrect = correctAnswer.word.trim().toLowerCase() === answer.answer.trim().toLowerCase()
+                            const isCorrect = correctAnswer && correctAnswer.word ? correctAnswer.word.trim().toLowerCase() === answer.answer.trim().toLowerCase() : false
 
                             if (isCorrect) {
                               return (
