@@ -104,7 +104,7 @@ const UserInfoCard = ({ selectedUser }) => {
   }
 
   const onSubmit = data => {
-    
+    if (Object.values(data).every(field => field.length > 0)) {
       useApi
         .schoolAdminUpdateTeacher(selectedUser.id, data)
         .then(() => {
@@ -119,7 +119,15 @@ const UserInfoCard = ({ selectedUser }) => {
             duration: 5000
           })
         })
-    
+    } else {
+      for (const key in data) {
+        if (data[key].length === 0) {
+          setError(key, {
+            type: 'manual'
+          })
+        }
+      }
+    }
   }
 
   const handleReset = () => {
