@@ -127,6 +127,10 @@ const InviteFinish = () => {
           
           navigate('/')
 
+          setTimeout(() => {
+            window.location.href = '/'
+          }, 50)
+
           // toast.success('Пароль успішно змінено.', {
           //   duration: 5000
           // })
