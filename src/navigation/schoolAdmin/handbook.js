@@ -5,6 +5,7 @@ export default [
     id: 'handbook',
     title: 'База знань',
     icon: <Book size={20} />,
-    navLink: '/handbook'
+    navLink: '/handbook',
+    disabled: true
   }
 ]
