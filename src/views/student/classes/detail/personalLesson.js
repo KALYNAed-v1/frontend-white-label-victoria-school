@@ -980,7 +980,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                         isDisabled={isDisabled}
                         menuPlacement='auto'
                         className='react-select--inline'
-                        // inputProps={{ ...inputProps, autoComplete: 'off', autoCorrect: 'off', spellCheck: 'off' }}
+                        inputProps={{ autoComplete: 'off', autoCorrect: 'off', spellCheck: 'off' }}
                         classNamePrefix='select'
                         options={randOptions}
                         placeholder={''}
@@ -1158,7 +1158,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                         placeholder={''}
                         value={value}
                         theme={selectThemeColors}
-                        // inputProps={{ ...inputProps, autoComplete: 'off', autoCorrect: 'off', spellCheck: 'off' }}
+                        inputProps={{ autoComplete: 'off', autoCorrect: 'off', spellCheck: 'off' }}
                         styles={{
                           borderColor: borderColor,
                           boxShadow: 'none',
