@@ -46,16 +46,57 @@ const Calendar = props => {
   const calendarOptions = {
     locales: allLocales,
     locale: 'uk', // the initial locale
+    eventContent: function( info ) {
+      return {html: info.event.title};
+    },
     events: store.data.length ? store.data.map(ev => {
       let name = 'Unknown'
 
       if (ev) {
         if (ev.class && ev.class.type === 'personal' && ev.class.student) {
           if (ev.class.student.firstName || ev.class.student.lastName) {
-            name = `${ev.class.student.firstName} ${ev.class.student.lastName}`
+            name = `<b>${ev.class.student.firstName} ${ev.class.student.lastName}</b>`
+
+            switch(ev.status) {
+              case 0: {
+                name += '<br> Неявка учня (не списувати урок)'
+              }
+              break;
+              case 1: {
+                name += '<br> Урок проведено'
+              }
+              break;
+              case 2: {
+                name += '<br> Урок заплановано'
+              }
+              break;
+              case 3: {
+                name += '<br> Неявка учня (списати урок)'
+              }
+              break;
+            }
           }
         } else if (ev.class && ev.class.type === 'group' && ev.class.group) {
-          name = ev.class.group.name
+          name = `<b>${ev.class.group.name}</b>`
+
+          switch(ev.status) {
+            case 0: {
+              name += '<br> Неявка учня (не списувати урок)'
+            }
+            break;
+            case 1: {
+              name += '<br> Урок проведено'
+            }
+            break;
+            case 2: {
+              name += '<br> Урок заплановано'
+            }
+            break;
+            case 3: {
+              name += '<br> Неявка учня (списати урок)'
+            }
+            break;
+          }
         }
       }
 
@@ -64,7 +105,8 @@ const Calendar = props => {
         start: ev.startAt,
         status: ev.status,
         end: ev.endAt,
-        title: name
+        title: name,
+        textColor: 'black'
         //display: 'background'
       }
     }) : [],

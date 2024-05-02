@@ -91,7 +91,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
   const translate = (e) => {
     const selection = window.getSelection()
 
-    if (e && e.target && typeof e.target.className?.includes === 'function' && !e.target.className?.includes('add-to-vocabulary-btn') && selection && selection.focusNode && selection.focusNode.parentElement.closest(".translation-area") && !isSelectedAddingToVocabulary) {
+    if (e && e.target && typeof e.target.className?.includes === 'function' && !e.target.className?.includes('add-to-vocabulary-btn') && !e.target.className?.includes('disable-translate') && selection && selection.focusNode && selection.focusNode.parentElement.closest(".translation-area") && !isSelectedAddingToVocabulary) {
       if (selection.toString().trim().length > 0 && !translationText) {
         selection.getRangeAt(0).expand('word')
         setRangeRect(selection.getRangeAt(0))
@@ -777,6 +777,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                           <Input
                             type='text'
                             size={'sm'}
+                            className="disable-translate"
                             valid={valid}
                             invalid={invalid}
                             disabled={isDisabled}
@@ -798,6 +799,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                             valid={valid}
                             invalid={invalid}
                             isDisabled={isDisabled}
+                            className="disable-translate"
                             defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
                             style={{
                               width: 100,
@@ -978,6 +980,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                         isDisabled={isDisabled}
                         menuPlacement='auto'
                         className='react-select--inline'
+                        inputProps={{ ...inputProps, autoComplete: 'off', autoCorrect: 'off', spellCheck: 'off' }}
                         classNamePrefix='select'
                         options={randOptions}
                         placeholder={''}
@@ -1155,6 +1158,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                         placeholder={''}
                         value={value}
                         theme={selectThemeColors}
+                        inputProps={{ ...inputProps, autoComplete: 'off', autoCorrect: 'off', spellCheck: 'off' }}
                         styles={{
                           borderColor: borderColor,
                           boxShadow: 'none',
@@ -2002,6 +2006,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                               <Input
                                 type='textarea'
                                 id='articleText'
+                                className='disable-translate'
                                 rows='5'
                                 placeholder='Введіть текст статті'
                                 defaultValue={store.myAnswers[exercise.id] ? store.myAnswers[exercise.id] : '' }

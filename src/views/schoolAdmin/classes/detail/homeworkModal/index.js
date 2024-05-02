@@ -22,6 +22,7 @@ import { getHomeworkList } from "./store"
 
 // ** Custom Components
 import Sidebar from '@components/sidebar'
+import { Link } from 'react-router-dom';
 
 
 const HomeWorkModal = ({ opened, close, classId }) => {
@@ -67,7 +68,9 @@ const HomeWorkModal = ({ opened, close, classId }) => {
                   <div key={item.id} className='transaction-item'>
                     <div className='d-flex'>
                       <div>
-                        <a><h6 className='transaction-title'>Домашня робота №{item.index}</h6></a>
+                        <Link to={`/classes/${classId}/homework/${item.id}`}>
+                          <h6 className='transaction-title'>Домашня робота №{item.index}</h6>
+                        </Link>
                         <smalll>від {moment(item.createdAt).format('DD.MM.YYYY')}</smalll>
                       </div>
                     </div>

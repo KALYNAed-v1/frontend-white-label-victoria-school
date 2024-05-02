@@ -5,6 +5,7 @@ export default [
     id: 'marathons',
     title: 'Марафони',
     icon: <Map size={20} />,
-    navLink: '/marathons'
+    navLink: '/marathons',
+    disabled: true
   }
 ]

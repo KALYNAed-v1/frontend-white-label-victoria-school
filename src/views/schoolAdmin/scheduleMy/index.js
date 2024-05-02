@@ -21,8 +21,9 @@ import CreateLessonModal from './createLessonModal'
 const calendarsColor = {
   Business: 'primary',
   '1': 'success',
-  '0': 'danger',
+  '0': 'info',
   '2': 'warning',
+  '3': 'danger',
   ETC: 'info'
 }
 

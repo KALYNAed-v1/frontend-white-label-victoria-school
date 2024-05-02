@@ -725,6 +725,7 @@ const GroupLessonView = ({ store, lessonId }) => {
                             valid={valid}
                             invalid={invalid}
                             disabled={isDisabled}
+                            className='disable-translate'
                             value={correctAnswer ? correctAnswer.words[0] : ''}
                             style={{
                               width: 100,
@@ -743,6 +744,7 @@ const GroupLessonView = ({ store, lessonId }) => {
                             valid={valid}
                             invalid={invalid}
                             isDisabled={isDisabled}
+                            className='disable-translate'
                             defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
                             style={{
                               width: 100,
@@ -1783,6 +1785,7 @@ const GroupLessonView = ({ store, lessonId }) => {
                               <Input
                                 type='textarea'
                                 id='articleText'
+                                className='disable-translate'
                                 rows='5'
                                 placeholder='Введіть текст статті'
                                 defaultValue={store.myAnswers[exercise.id] ? store.myAnswers[exercise.id] : '' }
