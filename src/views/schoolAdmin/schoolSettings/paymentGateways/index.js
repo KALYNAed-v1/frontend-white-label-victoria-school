@@ -143,6 +143,7 @@ const SchoolPaymentGateway = ({ data }) => {
                           merchantId: e.target.value
                         })
                       }}
+                      disabled={true}
                     />
                   </Col>
                   <Col sm='12' className='mb-1'>
@@ -162,11 +163,12 @@ const SchoolPaymentGateway = ({ data }) => {
                           secretKey: e.target.value
                         })
                       }}
+                      disabled={true}
                     />
                   </Col>
                   <Col sm='12'>
                     <div className='d-flex'>
-                      <Button className='me-1' color='primary' type='submit' onClick={() => {
+                      <Button className='me-1' color='primary' type='submit' disabled onClick={() => {
                         onSubmit('fondy')
                       }}>
                         Зберегти

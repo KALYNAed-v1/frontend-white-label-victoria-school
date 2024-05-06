@@ -24,7 +24,7 @@ const PayBalance = ({ store, selectedPaymentMethod }) => {
   const fondy = store.school.paymentGateways.find(pg => pg.paymentGateway.gateway === 'fondy')
 
   // ** States
-  const [paymentMethod, setPaymentMethod] = useState(fondy ? 'fondy' : 'bank-account')
+  const [paymentMethod, setPaymentMethod] = useState('bank-account')
   const [amount, setAmount] = useState(1000)
   const [loadingFondyLink, setLoadingFondyLink] = useState(false)
 
@@ -77,7 +77,7 @@ const PayBalance = ({ store, selectedPaymentMethod }) => {
                       id='card-radio'
                       name='payment-method-radio'
                       checked={paymentMethod === 'fondy'}
-                      disabled={!fondy}
+                      disabled={true}
                       onChange={() => setPaymentMethod('fondy')}
                     />
                     <Label className='form-check-label' for='card-radio'>

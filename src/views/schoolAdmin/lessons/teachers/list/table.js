@@ -57,11 +57,11 @@ const Table = ({ store }) => {
               </Input>
             </div>
           </Col>
-          <Col xl='6' className='d-flex align-items-center p-0 pe-xl-1 p-0 mt-xl-0 mt-1'>
+          <Col xl='3' className='d-flex align-items-center p-0 pe-xl-1 p-0 mt-xl-0 mt-1'>
           <div className='d-flex align-items-center mb-sm-0 mb-1 me-1'>
             <div className='form-check form-check-inline'>
               <Label for='with-expired-lessons' className='form-check-label'>
-                Тільки з проблемним журналом
+                З проблемним журналом
               </Label>
               <Input 
                 type='checkbox'
@@ -80,7 +80,7 @@ const Table = ({ store }) => {
           </div>
           </Col>
           <Col
-            xl='4'
+            xl='7'
             className='d-flex align-items-sm-center justify-content-xl-end justify-content-start flex-xl-nowrap flex-wrap flex-sm-row flex-column pe-xl-1 p-0 mt-xl-0 mt-1'
           >
             <div className='d-flex align-items-center mb-sm-0 mb-1 me-1'>

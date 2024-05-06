@@ -55,7 +55,7 @@ const PaymentModal = ({ opened, schoolPackId, toggleModal, amountToPay }) => {
           Поповніть свій баланс зручним для вас способом, використовуючи кнопки нижче.
         </ModalBody>
         <ModalFooter className={'modal-dialog-centered'}  >
-          <Button color='primary' disabled={loadingFondyLink} onClick={() => {
+          <Button color='primary' disabled={true} onClick={() => {
             getFondyLink()
           }} outline>
             Оплата онлайн

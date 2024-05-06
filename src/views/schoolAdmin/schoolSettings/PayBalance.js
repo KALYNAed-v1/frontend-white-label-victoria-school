@@ -21,7 +21,7 @@ import useApi from '@src/api'
 
 const PayBalance = ({ store, selectedPaymentMethod }) => {
   // ** States
-  const [paymentMethod, setPaymentMethod] = useState('fondy')
+  const [paymentMethod, setPaymentMethod] = useState('bank-account')
   const [amount, setAmount] = useState(1000)
   const [loadingFondyLink, setLoadingFondyLink] = useState(false)
 
@@ -75,6 +75,7 @@ const PayBalance = ({ store, selectedPaymentMethod }) => {
                       name='payment-method-radio'
                       checked={paymentMethod === 'fondy'}
                       onChange={() => setPaymentMethod('fondy')}
+                      disabled={true}
                     />
                     <Label className='form-check-label' for='card-radio'>
                       Онлайн платіж
