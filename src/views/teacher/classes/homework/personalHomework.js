@@ -54,7 +54,7 @@ import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import { usePopper } from 'react-popper';
-import { changeHomeworkStatus } from './store';
+import { changeHomeworkStatus, deleteExerciseFromHomework } from './store';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -62,7 +62,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalHomeworkView = ({ store }) => {
+const PersonalHomeworkView = ({ store, homeworkId }) => {
   // ** Store Vars
   const dispatch = useDispatch()
 
@@ -1167,6 +1167,28 @@ const PersonalHomeworkView = ({ store }) => {
 
   const renderExerciseHeader = (exercise, exerciseIndex) => {
     let content = null
+
+    content = (
+      <UncontrolledButtonDropdown className='dropdown-icon-wrapper'>
+        <DropdownToggle color='primary' className='btn-sm' outline caret={true}>
+          <MoreVertical size={16} />
+        </DropdownToggle>
+        <DropdownMenu>
+          <DropdownItem tag='a' onClick={() => {
+            dispatch(deleteExerciseFromHomework({
+              classId: store.class.id,
+              exerciseId: exercise.id,
+              homeworkId
+            }))
+            
+          }}>
+            Видалити вправу
+          </DropdownItem>
+          
+          
+        </DropdownMenu>
+      </UncontrolledButtonDropdown> 
+    )
 
     return (
       <Fragment>

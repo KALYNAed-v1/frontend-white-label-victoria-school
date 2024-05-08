@@ -10,6 +10,22 @@ export const getHomework = createAsyncThunk('schoolAdmin/classes/homework/get', 
   return response.data
 })
 
+export const deleteExerciseFromHomework = createAsyncThunk('schoolAdmin/classes/homework/exercises/delete', async (payload, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminClassHomeworkDelete(
+    payload.classId,
+    payload.homeworkId,
+    payload.exerciseId,
+    {}
+  )
+
+  await dispatch(getHomework({
+    classId: payload.classId,
+    homeworkId: payload.homeworkId
+  }))
+  
+  return response.data
+})
+
 export const changeHomeworkStatus = createAsyncThunk('schoolAdmin/classes/homework/changeStatus', async (payload, { dispatch, getState }) => {
   const response = await useApi.schoolAdminClassHomeworkChangeStatus(payload.classId, payload.homeworkId, {
     userId: payload.userId,
@@ -39,6 +55,7 @@ export const schoolAdminClassHomeworkSlice = createSlice({
     
     setSelectedGroupUser(state, action) {
       state.selectedGroupUser = action.payload
+      state.userAnswers =  state.allAnswers[action.payload]
     },
     
     clearExerciseAnswersState(state, action) {

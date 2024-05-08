@@ -181,6 +181,7 @@ export const schoolAdminClassSlice = createSlice({
     },
     setSelectedGroupUser(state, action) {
       state.selectedGroupUser = action.payload
+      state.userAnswers =  state.allAnswers[action.payload]
     },
     setEndGroupLessonModalOpened(state, action) {
       state.isEndGroupLessonModalOpened = action.payload

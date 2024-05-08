@@ -240,6 +240,10 @@ export default class ApiService {
     return axios.get(`/teacher/classes/${classId}/homework/${homeworkId}`, { params })
   }
 
+  teacherClassHomeworkDelete(classId, homeworkId, exerciseId, params) {
+    return axios.delete(`/teacher/classes/${classId}/homework/${homeworkId}/exercises/${exerciseId}`, { params })
+  }
+
   studentClassHomeworkGet(classId, homeworkId, params) {
     return axios.get(`/student/classes/${classId}/homework/${homeworkId}`, { params })
   }
@@ -262,6 +266,10 @@ export default class ApiService {
 
   schoolAdminClassHomeworkGet(classId, homeworkId, params) {
     return axios.get(`/schoolAdmin/classes/${classId}/homework/${homeworkId}`, { params })
+  }
+
+  schoolAdminClassHomeworkDelete(classId, homeworkId, exerciseId, params) {
+    return axios.delete(`/schoolAdmin/classes/${classId}/homework/${homeworkId}/exercises/${exerciseId}`, { params })
   }
 
   schoolAdminClassHomeworkChangeStatus(classId, homeworkId, params) {

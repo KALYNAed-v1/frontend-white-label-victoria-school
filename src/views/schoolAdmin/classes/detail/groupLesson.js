@@ -1595,6 +1595,23 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                       exerciseIndex++;
                     }
 
+                    if (store.lesesonSettings && 
+                      store.lesesonSettings.find((ls) => 
+                        parseInt(ls.classId) === parseInt(store.class.id) &&
+                        parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                        parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                        ls.key === 'hidden' && 
+                        parseInt(ls.value) === 1
+                    )) {
+                      return (
+                        <Fragment>
+                          { renderExerciseHeader(exercise, exerciseIndex) }
+                          <Row className="col-xs-1 text-center">
+                            <h2>Вправу приховано</h2>
+                          </Row>
+                        </Fragment>
+                      )
+                    }
                     
                     
                     if (exercise.type === 'image') {

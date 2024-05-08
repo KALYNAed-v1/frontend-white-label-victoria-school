@@ -71,7 +71,7 @@ const HomeworkDetail = () => {
               </Button.Ripple>
             </Col>
           </Row>
-          <PersonalHomeworkView store={store} />
+          <PersonalHomeworkView store={store} homeworkId={homeworkId} />
         </Fragment>
       )
     } else {
@@ -86,7 +86,7 @@ const HomeworkDetail = () => {
               </Button.Ripple>
             </Col>
           </Row>
-          <GroupHomeworkView store={store} />
+          <GroupHomeworkView store={store} homeworkId={homeworkId} />
         </Fragment>
       )
     }
