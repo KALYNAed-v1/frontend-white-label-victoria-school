@@ -980,11 +980,7 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
 
                 content = parts.map((part) => part.trim()).map((part) => {
                   if (part.includes('[end]')) {
-                    return (
-                      <Fragment>
-                        {part.replace('[end]', '')}
-                      </Fragment>
-                    );
+                    return part.replace('[end]', '');
                   }
 
                   currentPosition++
@@ -1023,7 +1019,7 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
                   return (
                     <Fragment>
                       <span>
-                        {part}
+                        {parse(part)}
                       </span>
                       <span style={{ whiteSpace: 'nowrap'}}>
                         <Select
@@ -1146,11 +1142,7 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
 
                 content = parts.map((part) => part.trim()).map((part) => {
                   if (part.includes('[end]')) {
-                    return (
-                      <Fragment>
-                        {part.replace('[end]', '')}
-                      </Fragment>
-                    );
+                    return part.replace('[end]', '');
                   }
 
                   currentPosition++
@@ -1191,7 +1183,7 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
                   return (
                     <Fragment>
                       <span>
-                        {part}
+                        {parse(part)}
                       </span>
 
                       <span style={{ whiteSpace: 'nowrap'}}>
