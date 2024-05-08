@@ -47,9 +47,9 @@ const Router = () => {
 
   if (user) {
     if (user.role === 'student') {
-      allRoutes = getStudentRoutes(layout, isSubscriptionExpired, systemStore)
+      allRoutes = getStudentRoutes(layout, isSubscriptionExpired, systemStore, user)
     } else if (user.role === 'teacher') {
-      allRoutes = getTeacherRoutes(layout, isSubscriptionExpired, systemStore)
+      allRoutes = getTeacherRoutes(layout, isSubscriptionExpired, systemStore, user)
     } else if (user.role === 'schoolAdmin') { 
       allRoutes = getSchoolAdminRoutes(layout, user, isSubscriptionExpired, systemStore)
     } else if (user.role === 'admin') {
@@ -66,12 +66,20 @@ const Router = () => {
           return '/subscription-expired'
         }
 
+        if (user.status === 'not_active') {
+          return '/inactive'
+        }
+
         return '/classes'
       }
 
       if (user.role === 'teacher') {
         if (isSubscriptionExpired) {
           return '/subscription-expired'
+        }
+
+        if (user.status === 'not_active') {
+          return '/inactive'
         }
 
         return '/analytics'
@@ -102,6 +110,10 @@ const Router = () => {
 
         if (isSubscriptionExpired) {
           url = '/school-settings'
+        }
+
+        if (user.status === 'not_active') {
+          url = '/inactive'
         }
 
         if (

@@ -48,7 +48,8 @@ const TeacherInfoCard = ({ teacher }) => {
       role: teacher.role,
       lastName: teacher.lastName,
       firstName: teacher.firstName,
-      balance: 0
+      balance: 0,
+      status: teacher.status
     }
   })
 
@@ -113,7 +114,8 @@ const TeacherInfoCard = ({ teacher }) => {
       role: teacher.role,
       lastName: teacher.lastName,
       firstName: teacher.firstName,
-      balance: 0
+      balance: 0,
+      status: teacher.status
     })
   }
 
@@ -187,7 +189,7 @@ const TeacherInfoCard = ({ teacher }) => {
                 <li className='mb-75'>
                   <span className='fw-bolder me-25'>Статус:</span>
                   <Badge className='text-capitalize' color={statusColors[teacher.status]}>
-                    {teacher.status}
+                  {statusOptions.find(so => so.value === teacher.status)?.label}
                   </Badge>
                 </li>
               </ul>
@@ -266,6 +268,9 @@ const TeacherInfoCard = ({ teacher }) => {
                   options={statusOptions}
                   theme={selectThemeColors}
                   defaultValue={statusOptions[statusOptions.findIndex(i => i.value === teacher.status)]}
+                  onChange={(e) => {
+                    setValue('status', e.value)
+                  }}
                 />
               </Col>
               <Col md={6} xs={12} style={{ visibility: 'hidden'}}>

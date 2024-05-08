@@ -106,6 +106,23 @@ const LessonsStudentsDetail = () => {
                   }}
                   style={{ marginBottom: '20px', marginLeft: '10px' }}
                 >Списати урок</Button>
+
+                <Button
+                  color='danger'
+                  onClick={() => {
+                    useApi
+                      .schoolAdminStudentDeleteSchoolPlan(id, plan.pack.id)
+                      .then(res => {
+                        dispatch(getLessonsStudent(id))
+                      })
+                      .catch(err => {
+                        toast.error(err.response.data.message || err, {
+                          duration: 5000
+                        })
+                      })
+                  }}
+                  style={{ marginBottom: '20px', marginLeft: '10px' }}
+                >Видалити</Button>
               </Col>
             </Row>
           </CardBody>

@@ -12,6 +12,7 @@ import PlansRoutes from './Plans'
 import ScheduleRoutes from './Schedule'
 import VocabularyRoutes from './Vocabulary'
 import SubscriptionExpiredRoutes from './SubscriptionExpired'
+import InactiveRoutes from './Inactive'
 
 // ** Layouts
 import BlankLayout from '@layouts/BlankLayout'
@@ -47,7 +48,8 @@ const Routes = [
   ...PlansRoutes,
   ...ScheduleRoutes,
   ...VocabularyRoutes,
-  ...SubscriptionExpiredRoutes
+  ...SubscriptionExpiredRoutes,
+  ...InactiveRoutes
 ]
 
 const getRouteMeta = route => {
@@ -61,7 +63,7 @@ const getRouteMeta = route => {
 }
 
 // ** Return Filtered Array of Routes & Paths
-const MergeLayoutRoutes = (layout, defaultLayout, isSubscriptionExpired, systemStore) => {
+const MergeLayoutRoutes = (layout, defaultLayout, isSubscriptionExpired, systemStore, user) => {
   const LayoutRoutes = []
   const maintenance = systemStore && systemStore.data && systemStore.data.find(s => s.key === 'maintenance')
 
@@ -76,8 +78,8 @@ const MergeLayoutRoutes = (layout, defaultLayout, isSubscriptionExpired, systemS
       }
 
       let isBlank = false
-      if (isSubscriptionExpired) {
-        if (route.path === '/subscription-expired') {
+      if (isSubscriptionExpired || user.status === 'not_active') {
+        if (route.path === '/subscription-expired' || route.path === '/inactive') {
           // ** Checks if Route layout or Default layout matches current layout
           if (
             (route.meta && route.meta.layout && route.meta.layout === layout) ||
@@ -148,14 +150,14 @@ const MergeLayoutRoutes = (layout, defaultLayout, isSubscriptionExpired, systemS
   return LayoutRoutes
 }
 
-const getStudentRoutes = (layout, isSubscriptionExpired, systemStore) => {
+const getStudentRoutes = (layout, isSubscriptionExpired, systemStore, user) => {
   const defaultLayout = layout || 'vertical'
   const layouts = ['vertical', 'horizontal', 'blank']
 
   const AllRoutes = []
 
   layouts.forEach(layoutItem => {
-    const LayoutRoutes = MergeLayoutRoutes(layoutItem, defaultLayout, isSubscriptionExpired, systemStore)
+    const LayoutRoutes = MergeLayoutRoutes(layoutItem, defaultLayout, isSubscriptionExpired, systemStore, user)
 
     AllRoutes.push({
       path: '/',

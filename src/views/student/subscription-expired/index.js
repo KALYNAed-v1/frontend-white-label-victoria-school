@@ -27,7 +27,7 @@ const Error = () => {
       <div className='misc-inner p-2 p-sm-3'>
         <div className='w-100 text-center'>
           <h2 className='mb-1'>Доступ обмежено 🕵🏻‍♀️</h2>
-          <p className='mb-2'>Упс! 😖 Термін дії тарифннного плану закіннчився. Зв'яжіться з адміністратором вашої школи.</p>
+          <p className='mb-2'>Упс! 😖 Термін дії тарифннного плану закінчився. Зв'яжіться з адміністратором вашої школи.</p>
           <Button tag={Link} to='/' color='primary' className='btn-sm-block mb-2'>
             Оновити сторінку
           </Button>

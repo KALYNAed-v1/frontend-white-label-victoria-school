@@ -45,7 +45,8 @@ const StudentInfoCard = ({ student, openEditModal }) => {
     control,
     setError,
     handleSubmit,
-    formState: { errors }
+    formState: { errors },
+    setValue,
   } = useForm({
     defaultValues: {
       email: student.email,
@@ -53,6 +54,7 @@ const StudentInfoCard = ({ student, openEditModal }) => {
       lastName: student.lastName,
       firstName: student.firstName,
       notes: student.notes,
+      status: student.status,
       balance: (student.balance / 100).toFixed(2)
     }
   })
@@ -95,9 +97,8 @@ const StudentInfoCard = ({ student, openEditModal }) => {
     }
   }
 
-  const onSubmit = data => {
-    if (Object.values(data).every(field => field.length > 0)) {
-      useApi
+  const onSubmit = data => {      
+    useApi
         .schoolAdminUpdateStudent(student.id, data)
         .then(() => {
           dispatch(getLessonsStudent(student.id))
@@ -111,15 +112,6 @@ const StudentInfoCard = ({ student, openEditModal }) => {
             duration: 5000
           })
         })
-    } else {
-      for (const key in data) {
-        if (data[key].length === 0) {
-          setError(key, {
-            type: 'manual'
-          })
-        }
-      }
-    }
   }
 
   const handleReset = () => {
@@ -128,7 +120,9 @@ const StudentInfoCard = ({ student, openEditModal }) => {
       role: student.role,
       lastName: student.lastName,
       firstName: student.firstName,
-      notes: student.notes
+      balance: (student.balance / 100).toFixed(2),
+      notes: student.notes,
+      status: student.status,
     })
   }
 
@@ -206,7 +200,7 @@ const StudentInfoCard = ({ student, openEditModal }) => {
                 <li className='mb-75'>
                   <span className='fw-bolder me-25'>Статус:</span>
                   <Badge className='text-capitalize' color={statusColors[student.status]}>
-                    {student.status}
+                    {statusOptions.find(so => so.value === student.status)?.label}
                   </Badge>
                 </li>
                 {student.notes && student.notes !== '' && (
@@ -292,6 +286,9 @@ const StudentInfoCard = ({ student, openEditModal }) => {
                   options={statusOptions}
                   theme={selectThemeColors}
                   defaultValue={statusOptions[statusOptions.findIndex(i => i.value === student.status)]}
+                  onChange={(e) => {
+                    setValue('status', e.value)
+                  }}
                 />
               </Col>
               <Col md={6} xs={12}>
@@ -299,7 +296,6 @@ const StudentInfoCard = ({ student, openEditModal }) => {
                   Баланс
                 </Label>
                 <Controller
-                  defaultValue=''
                   control={control}
                   id='balance'
                   name='balance'

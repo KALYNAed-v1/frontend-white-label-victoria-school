@@ -19,6 +19,7 @@ import HandbookRoutes from './Handbook'
 import ClassesRoutes from './Classes'
 import VocabularyRoutes from './Vocabulary'
 import MarathonsRoutes from './Marathons'
+import InactiveRoutes from './Inactive'
 
 // ** Layouts
 import BlankLayout from '@layouts/BlankLayout'
@@ -60,7 +61,8 @@ const Routes = [
   ...LessonsRoutes,
   ...HandbookRoutes,
   ...VocabularyRoutes,
-  ...MarathonsRoutes
+  ...MarathonsRoutes,
+  ...InactiveRoutes
 ]
 
 const getRouteMeta = route => {
@@ -105,8 +107,6 @@ const MergeLayoutRoutes = (layout, defaultLayout, user, isSubscriptionExpired, s
         '/users/teachers',
         '/users/teachers/:id'
       ]
-
-      console.log("expired", isSubscriptionExpired)
 
       if (isSubscriptionExpired) {
         
