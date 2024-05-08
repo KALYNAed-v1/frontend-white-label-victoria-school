@@ -1,4 +1,5 @@
 // ** React Import
+import moment from 'moment'
 import { useEffect, useRef, memo } from 'react'
 
 // ** Full Calendar & it's Plugins
@@ -37,8 +38,6 @@ const Calendar = props => {
     }
   }, [calendarApi])
 
-  console.log(store.data)
-
   // ** calendarOptions(Props)
   const calendarOptions = {
     locales: allLocales,
@@ -71,6 +70,8 @@ const Calendar = props => {
           break;
         }
       }
+
+      name += `<br> (${moment(ev.startAt).format('HH:mm')}-${moment(ev.endAt).format('HH:mm')})`
 
       return {
         lessonId: ev.id,

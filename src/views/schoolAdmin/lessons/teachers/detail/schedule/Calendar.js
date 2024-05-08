@@ -1,5 +1,6 @@
 // ** React Import
 import { useEffect, useRef, memo } from 'react'
+import moment from 'moment'
 
 // ** Full Calendar & it's Plugins
 import '@fullcalendar/react/dist/vdom'
@@ -48,22 +49,67 @@ const Calendar = props => {
       if (ev) {
         if (ev.class && ev.class.type === 'personal' && ev.class.student) {
           if (ev.class.student.firstName || ev.class.student.lastName) {
-            name = `${ev.class.student.firstName} ${ev.class.student.lastName}`
+            name = `<b>${ev.class.student.firstName} ${ev.class.student.lastName}</b>`
+
+            switch(ev.status) {
+              case 0: {
+                name += '<br> Неявка учня (не списувати урок)'
+              }
+              break;
+              case 1: {
+                name += '<br> Урок проведено'
+              }
+              break;
+              case 2: {
+                name += '<br> Урок заплановано'
+              }
+              break;
+              case 3: {
+                name += '<br> Неявка учня (списати урок)'
+              }
+              break;
+            }
           }
         } else if (ev.class && ev.class.type === 'group' && ev.class.group) {
-          name = ev.class.group.name
+          name = `<b>${ev.class.group.name}</b>`
+
+          switch(ev.status) {
+            case 0: {
+              name += '<br> Неявка учня (не списувати урок)'
+            }
+            break;
+            case 1: {
+              name += '<br> Урок проведено'
+            }
+            break;
+            case 2: {
+              name += '<br> Урок заплановано'
+            }
+            break;
+            case 3: {
+              name += '<br> Неявка учня (списати урок)'
+            }
+            break;
+          }
         }
       }
+
+      name += `<br> (${moment(ev.startAt).format('HH:mm')}-${moment(ev.endAt).format('HH:mm')})`
 
       return {
         lessonId: ev.id,
         start: ev.startAt,
         status: ev.status,
         end: ev.endAt,
-        title: name
+        title: name,
+        textColor: 'black'
+
         //display: 'background'
       }
     }) : [],
+    eventContent: function( info ) {
+      return {html: info.event.title};
+    },
     plugins: [interactionPlugin, dayGridPlugin, timeGridPlugin, listPlugin],
     initialView: 'timeGridWeek',
     headerToolbar: {
