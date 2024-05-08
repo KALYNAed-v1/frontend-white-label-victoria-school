@@ -41,7 +41,8 @@ const TeacherInfoCard = ({ teacher }) => {
     control,
     setError,
     handleSubmit,
-    formState: { errors }
+    formState: { errors },
+    setValue
   } = useForm({
     defaultValues: {
       email: teacher.email,
