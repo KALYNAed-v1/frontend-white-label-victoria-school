@@ -449,6 +449,10 @@ export default class ApiService {
     return axios.get(`/schoolAdmin/lessons/students/${userId}/classes/${id}/schedule`, { params })
   }
 
+  schoolAdminLessonsGroupsDetailClassesScheduleGet(groupId, params) {
+    return axios.get(`/schoolAdmin/lessons/groups/${groupId}/schedule`, { params })
+  }
+
   schoolAdminLessonsStudentsClassesChangeTeacher(userId, id, data) {
     return axios.post(`/schoolAdmin/lessons/students/${userId}/classes/${id}/changeTeacher`, data)
   }

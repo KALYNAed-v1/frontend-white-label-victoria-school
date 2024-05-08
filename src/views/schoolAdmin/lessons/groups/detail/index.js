@@ -74,7 +74,7 @@ const LessonsGroupsDetail = () => {
               </Nav>
               <TabContent activeTab={activeTab}>
                 <TabPane tabId='1'>
-                  <CalendarComponent group={store.group} />
+                  <CalendarComponent groupId={store.group?.id} />
                 </TabPane>
                 <TabPane tabId='2'>
                   <GroupsStudents groupId={store.group.id} />

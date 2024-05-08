@@ -43,15 +43,48 @@ const Calendar = props => {
   const calendarOptions = {
     locales: allLocales,
     locale: 'uk', // the initial locale
+    // eventContent: function( info ) {
+    //   return {html: info.event.title};
+    // },
     events: store.data[props.classId] && store.data[props.classId].length ? store.data[props.classId].map(ev => {
-      console.log(store.data[props.classId])
+      let name = 'Unknown'
+
+      if (ev) {
+        name = `<b>${ev.teacher?.firstName} ${ev.teacher?.lastName}</b>`
+
+        switch(ev.status) {
+          case 0: {
+            name += '<br> Неявка учня (не списувати урок)'
+          }
+          break;
+          case 1: {
+            name += '<br> Урок проведено'
+          }
+          break;
+          case 2: {
+            name += '<br> Урок заплановано'
+          }
+          break;
+          case 3: {
+            name += '<br> Неявка учня (списати урок)'
+          }
+          break;
+        }
+      }
+
       return {
+        lessonId: ev.id,
         start: ev.startAt,
+        status: ev.status,
         end: ev.endAt,
-        status: ev.status
+        title: name,
+        textColor: 'black'
         //display: 'background'
       }
     }) : [],
+    eventContent: function( info ) {
+      return {html: info.event.title};
+    },
     plugins: [interactionPlugin, dayGridPlugin, timeGridPlugin, listPlugin],
     initialView: 'timeGridWeek',
     headerToolbar: {

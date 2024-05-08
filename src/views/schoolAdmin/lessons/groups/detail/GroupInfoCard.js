@@ -71,7 +71,7 @@ const GroupInfoCard = ({ group, openEditModal }) => {
                   group.class && group.class.teacher && (
                     <li className='mb-75'>
                       <span className='fw-bolder me-25'>Вчитель:</span>
-                      <Link to={`/users/teachers/${group.class.teacher.id}`}>
+                      <Link to={`/lessons/teachers/${group.class.teacher.id}`}>
                         <span>{group.class.teacher.firstName} {group.class.teacher.lastName}</span>
                       </Link>
                     </li>

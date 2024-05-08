@@ -1,5 +1,6 @@
 // ** React Import
 import { useEffect, useRef, memo } from 'react'
+import moment from 'moment'
 
 // ** Full Calendar & it's Plugins
 import '@fullcalendar/react/dist/vdom'
@@ -27,11 +28,7 @@ const Calendar = props => {
     calendarsColor,
     calendarApi,
     setCalendarApi,
-    handleAddEventSidebar,
     blankEvent,
-    toggleSidebar,
-    selectEvent,
-    updateEvent
   } = props
 
   // ** UseEffect checks for CalendarAPI Update
@@ -45,7 +42,50 @@ const Calendar = props => {
   const calendarOptions = {
     locales: allLocales,
     locale: 'uk', // the initial locale
-    events: store.events.length ? store.events : [],
+    // eventContent: function( info ) {
+    //   return {html: info.event.title};
+    // },
+    events: store.data && store.data.length ? store.data.map(ev => {
+      let name = 'Unknown'
+
+      if (ev) {
+        name = `<b>${ev.teacher?.firstName} ${ev.teacher?.lastName}</b>`
+
+        switch(ev.status) {
+          case 0: {
+            name += '<br> Неявка учня (не списувати урок)'
+          }
+          break;
+          case 1: {
+            name += '<br> Урок проведено'
+          }
+          break;
+          case 2: {
+            name += '<br> Урок заплановано'
+          }
+          break;
+          case 3: {
+            name += '<br> Неявка учня (списати урок)'
+          }
+          break;
+        }
+      }
+
+      name += `<br> (${moment(ev.startAt).format('HH:mm')}-${moment(ev.endAt).format('HH:mm')})`
+
+      return {
+        lessonId: ev.id,
+        start: ev.startAt,
+        status: ev.status,
+        end: ev.endAt,
+        title: name,
+        textColor: 'black'
+        //display: 'background'
+      }
+    }) : [],
+    eventContent: function( info ) {
+      return {html: info.event.title};
+    },
     plugins: [interactionPlugin, dayGridPlugin, timeGridPlugin, listPlugin],
     initialView: 'timeGridWeek',
     headerToolbar: {
@@ -57,7 +97,7 @@ const Calendar = props => {
       Enable dragging and resizing event
       ? Docs: https://fullcalendar.io/docs/editable
     */
-    editable: true,
+    editable: false,
 
     allDaySlot: false,
 
@@ -86,8 +126,9 @@ const Calendar = props => {
     navLinks: false,
 
     eventClassNames({ event: calendarEvent }) {
+      console.log("HERE ", calendarEvent._def)
       // eslint-disable-next-line no-underscore-dangle
-      const colorName = calendarsColor[calendarEvent._def.extendedProps.calendar]
+      const colorName = calendarsColor[calendarEvent._def.extendedProps.status]
 
       return [
         // Background Color
@@ -96,8 +137,8 @@ const Calendar = props => {
     },
 
     eventClick({ event: clickedEvent }) {
-      dispatch(selectEvent(clickedEvent))
-      handleAddEventSidebar()
+      // dispatch(selectEvent(clickedEvent))
+      // handleAddEventSidebar()
 
       // * Only grab required field otherwise it goes in infinity loop
       // ! Always grab all fields rendered by form (even if it get `undefined`) otherwise due to Vue3/Composition API you might get: "object is not extensible"
@@ -111,7 +152,7 @@ const Calendar = props => {
       sidebarToggle: {
         text: <Menu className='d-xl-none d-block' />,
         click() {
-          toggleSidebar(true)
+          // toggleSidebar(true)
         }
       }
     },
@@ -120,27 +161,19 @@ const Calendar = props => {
       const ev = blankEvent
       ev.start = info.date
       ev.end = info.date
-      dispatch(selectEvent(ev))
-      handleAddEventSidebar()
+      
+      console.log(info)
     },
 
-    /*
-      Handle event drop (Also include dragged event)
-      ? Docs: https://fullcalendar.io/docs/eventDrop
-      ? We can use `eventDragStop` but it doesn't return updated event so we have to use `eventDrop` which returns updated event
-    */
-    eventDrop({ event: droppedEvent }) {
-      dispatch(updateEvent(droppedEvent))
-      toast.success('Event Updated')
-    },
+    
 
     /*
       Handle event resize
       ? Docs: https://fullcalendar.io/docs/eventResize
     */
     eventResize({ event: resizedEvent }) {
-      dispatch(updateEvent(resizedEvent))
-      toast.success('Event Updated')
+      // dispatch(updateEvent(resizedEvent))
+      // toast.success('Event Updated')
     },
 
     ref: calendarRef,
@@ -155,7 +188,10 @@ const Calendar = props => {
       endTime: '22:00', // an end time (6pm in this example)
     },
     slotMinTime: '07:00:00',
-    slotMaxTime: '22:00:00'
+    slotMaxTime: '22:00:00',
+    dateIncrement(di) {
+      console.log(di)
+    }
   }
 
   return (
