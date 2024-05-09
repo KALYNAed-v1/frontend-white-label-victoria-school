@@ -19,8 +19,10 @@ const ScheduleTabContent = ({ data }) => {
   const [addLessonDurationFieldText, setAddLessonDurationFieldText] = useState('')
 
   const addLessonDurationSubmit = () => {
-    dispatch(addLessonDuration(parseInt(addLessonDurationFieldText)))
-    setAddLessonDurationFieldText(addLessonDurationFieldText)
+    if (Number.isSafeInteger(parseInt(addLessonDurationFieldText))) {
+      dispatch(addLessonDuration(parseInt(addLessonDurationFieldText)))
+      setAddLessonDurationFieldText(addLessonDurationFieldText)
+    }
   }
 
   const removeLessonDurationHandle = (value) => {
