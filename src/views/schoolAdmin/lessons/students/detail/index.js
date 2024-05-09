@@ -131,8 +131,6 @@ const LessonsStudentsDetail = () => {
     )
   }
 
-  console.log(store.student)
-
   if (!store.isLoading && store.student) {
     return (
       <Fragment>

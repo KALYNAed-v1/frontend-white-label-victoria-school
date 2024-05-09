@@ -10,6 +10,7 @@ import Calendar from "./schedule"
 import CreateClassModal from "./CreateClassModal"
 import ChangeTeacherModal from "./ChangeTeacherModal"
 import ChangeClassNameModal from "./ChangeClassNameModal"
+import ChangePlanModal from "./ChangePlanModal"
 
 
 const StudentsClasses = ({ studentId }) => {
@@ -20,6 +21,7 @@ const StudentsClasses = ({ studentId }) => {
   const [isCreateModalOpened, setIsCreateModalOpened] = useState(false)
   const [selectedClassToChangeTeacher, setSelectedClassTochangeTeacher] = useState(null)
   const [selectedClassToChangeName, setSelectedClassToChangeName] = useState(null)
+  const [selectedClassToChangePlan, setSelectedClassToChangePlan] = useState(null)
 
   useEffect(() => {
     dispatch(getLessonsStudentsDetailClasses(studentId))
@@ -165,6 +167,14 @@ const StudentsClasses = ({ studentId }) => {
                           <DropdownItem
                             tag='a'
                             onClick={() => {
+                              setSelectedClassToChangePlan(schoolClass)
+                            }}
+                          >
+                            Змінити тариф
+                          </DropdownItem>
+                          <DropdownItem
+                            tag='a'
+                            onClick={() => {
                               setSelectedClassToChangeName(schoolClass)
                             }}
                           >
@@ -241,6 +251,7 @@ const StudentsClasses = ({ studentId }) => {
       <CreateClassModal studentId={studentId} show={isCreateModalOpened} closeCreateModal={() => setIsCreateModalOpened(false)} />
       <ChangeTeacherModal store={store} studentId={studentId} selectedClass={selectedClassToChangeTeacher} show={selectedClassToChangeTeacher !== null} closeModal={() => setSelectedClassTochangeTeacher(null)} />
       <ChangeClassNameModal studentId={studentId} selectedClass={selectedClassToChangeName} show={selectedClassToChangeName !== null} closeModal={() => setSelectedClassToChangeName(null)} />
+      <ChangePlanModal store={store} studentId={studentId} selectedClass={selectedClassToChangePlan} show={selectedClassToChangePlan !== null} closeModal={() => setSelectedClassToChangePlan(null)} />
     </Fragment>
     
   )

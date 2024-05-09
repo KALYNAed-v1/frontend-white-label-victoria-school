@@ -465,6 +465,10 @@ export default class ApiService {
     return axios.post(`/schoolAdmin/lessons/students/${userId}/classes/${id}/changeTeacher`, data)
   }
 
+  schoolAdminLessonsStudentsClassesChangePlan(classId, data) {
+    return axios.post(`/schoolAdmin/lessons/students/classes/${classId}/changeClassPlan`, data)
+  }
+
   schoolAdminLessonsTeachersList(params) {
     return axios.get('/schoolAdmin/lessons/teachers', { params })
   }
@@ -530,6 +534,10 @@ export default class ApiService {
 
   schoolAdminLessonsGroupsPlansToAttach(params) {
     return axios.get(`/schoolAdmin/lessons/groups/plans`, { params })
+  }
+
+  schoolAdminLessonsStudentsPlansToAttach(params) {
+    return axios.get(`/schoolAdmin/lessons/students/plans`, { params })
   }
 
   schoolAdminInviteAdmin(email) {
