@@ -237,6 +237,102 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
             </DropdownMenu>
           </UncontrolledButtonDropdown> 
         )
+      } else if (exercise.type === 'notify') {
+        content = (
+          <UncontrolledButtonDropdown className='dropdown-icon-wrapper'>
+            <DropdownToggle color='primary' className='btn-sm' outline caret={true}>
+              <MoreVertical size={16} />
+            </DropdownToggle>
+            <DropdownMenu>
+              {
+                store.lesesonSettings && 
+                store.lesesonSettings.find((ls) => 
+                  parseInt(ls.classId) === parseInt(store.class.id) &&
+                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                  ls.key === 'notifyVisiblle' && 
+                  parseInt(ls.value) === 1
+                ) ? (
+                  <DropdownItem tag='a' onClick={() => {
+                    dispatch(changeClassExerciseSetting({
+                      lessonId: store.class.courseLesson.id,
+                      exerciseId: exercise.id,
+                      params: {
+                        key: 'notifyVisiblle',
+                        value: 0
+                      }
+                    }))
+                    
+                  }}>
+                    Приховати підказку 
+                  </DropdownItem>
+                  
+                ) : (
+                  <DropdownItem tag='a' onClick={() => {
+                    dispatch(changeClassExerciseSetting({
+                      lessonId: store.class.courseLesson.id,
+                      exerciseId: exercise.id,
+                      params: {
+                        key: 'notifyVisiblle',
+                        value: 1
+                      }
+                    }))
+                    
+                  }}>
+                    Показати підказку 
+                  </DropdownItem>
+                )
+              }
+              {
+                store.lesesonSettings && 
+                store.lesesonSettings.find((ls) => 
+                  parseInt(ls.classId) === parseInt(store.class.id) &&
+                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                  ls.key === 'hidden' && 
+                  parseInt(ls.value) === 1
+                ) ? (
+                  <DropdownItem tag='a' onClick={() => {
+                    dispatch(changeClassExerciseSetting({
+                      lessonId: store.class.courseLesson.id,
+                      exerciseId: exercise.id,
+                      params: {
+                        key: 'hidden',
+                        value: 0
+                      }
+                    }))
+                  }}>
+                    Показати вправу 
+                  </DropdownItem>
+                ) : (
+                  <DropdownItem tag='a' onClick={() => {
+                    dispatch(changeClassExerciseSetting({
+                      lessonId: store.class.courseLesson.id,
+                      exerciseId: exercise.id,
+                      params: {
+                        key: 'hidden',
+                        value: 1
+                      }
+                    }))
+                    
+                  }}>
+                    Приховати вправу 
+                  </DropdownItem>
+                )
+              }
+              
+              <DropdownItem tag='a' onClick={() => {
+                setHomeworkExercises([
+                  ...homeworkExercises,
+                  ...[exercise.id]
+                ])
+              }}>
+                Додати до домашньої роботи
+              </DropdownItem>
+              
+            </DropdownMenu>
+          </UncontrolledButtonDropdown> 
+        )
       } else {
         content = (
           <UncontrolledButtonDropdown className='dropdown-icon-wrapper'>
@@ -1732,75 +1828,8 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                     if (exercise.type === 'notify') {
                       return (
                         <Fragment>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'notifyVisiblle' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <EyeOff size={16} onClick={() => dispatch(changeClassExerciseSetting({
-                                    lessonId: store.class.courseLesson.id,
-                                    exerciseId: exercise.id,
-                                    params: {
-                                      key: 'notifyVisiblle',
-                                      value: 0
-                                    }
-                                    
-                                  }))} />
-                                ) : (
-                                  <Eye size={16} onClick={() => dispatch(changeClassExerciseSetting({
-                                    lessonId: store.class.courseLesson.id,
-                                    exerciseId: exercise.id,
-                                    params: {
-                                      key: 'notifyVisiblle',
-                                      value: 1
-                                    }
-                                  }))} />
-                                )
+                          { renderExerciseHeader(exercise, exerciseIndex) }
 
-                              }
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Unlock style={{ marginLeft: 5 }} size={16} onClick={() => dispatch(changeClassExerciseSetting({
-                                    lessonId: store.class.courseLesson.id,
-                                    exerciseId: exercise.id,
-                                    params: {
-                                      key: 'hidden',
-                                      value: 0
-                                    }
-                                    
-                                  }))} />
-                                ) : (
-                                  <Lock style={{ marginLeft: 5 }} size={16} onClick={() => dispatch(changeClassExerciseSetting({
-                                    lessonId: store.class.courseLesson.id,
-                                    exerciseId: exercise.id,
-                                    params: {
-                                      key: 'hidden',
-                                      value: 1
-                                    }
-                                  }))} />
-                                )
-
-                              }
-                              
-                            </span>
-                          
                           <Row>
                             <Alert color={exercise.data.notify.color}>
                               <div className='alert-body'>
