@@ -673,7 +673,7 @@ const EditLessonExerciseModal = (props) => {
 
   const changeTestQuestionText = (questionIndex, text) => {
     setTestQuestions(
-      testQuestions.map((q) => {
+      JSON.parse(JSON.stringify(testQuestions)).map((q) => {
         if (q.index === questionIndex) {
           q.text = text;
         }
@@ -685,7 +685,7 @@ const EditLessonExerciseModal = (props) => {
 
   const changeTestQuestionAnswerText = (questionIndex, answerIndex, text) => {
     setTestQuestions(
-      testQuestions.map((q) => {
+      JSON.parse(JSON.stringify(testQuestions)).map((q) => {
         if (q.index === questionIndex) {
           q.answers = q.answers.map(qa => {
             if (qa.index === answerIndex) {
@@ -703,7 +703,7 @@ const EditLessonExerciseModal = (props) => {
 
   const changeTestQuestionAnswerCorrect = (questionIndex, answerIndex, isCorrect) => {
     setTestQuestions(
-      testQuestions.map((q) => {
+      JSON.parse(JSON.stringify(testQuestions)).map((q) => {
         if (q.index === questionIndex) {
           q.answers = q.answers.map(qa => {
             if (qa.index === answerIndex) {
@@ -1453,6 +1453,7 @@ const EditLessonExerciseModal = (props) => {
                                     <Input
                                       type='checkbox'
                                       id={`test-question-answer-is-correct-${answer.index}`}
+                                      checked={answer.isCorrect}
                                       onChange={(e) => {
                                         changeTestQuestionAnswerCorrect(tq.index, answer.index, e.target.checked)
                                       }}
