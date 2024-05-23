@@ -693,7 +693,7 @@ const CoursesModal = ({ classId }) => {
               return (
                 
                   <div style={{ display: 'inline-block' }}>
-                    {content}
+                    {parse(content)}
                   </div>
                 
               )
@@ -736,7 +736,7 @@ const CoursesModal = ({ classId }) => {
                   if (part.includes('[end]')) {
                     return (
                       <Fragment>
-                        {part.replace('[end]', '')}
+                        {parse(part.replace('[end]', ''))}
                       </Fragment>
                     );
                   }
@@ -779,7 +779,7 @@ const CoursesModal = ({ classId }) => {
                   return (
                     <Fragment>
                       <span>
-                        {part}
+                        {parse(part)}
                       </span>
 
                       <span style={{ whiteSpace: 'nowrap'}}>

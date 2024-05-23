@@ -1267,8 +1267,28 @@ const GroupLessonView = ({ store, lessonId }) => {
       break;
 
       case 'fill_in_gaps_from_box':
+        if (parseInt(data.answer.answer) !== parseInt(data.answer.position)) {
+          const correctAnswer = exercise.data.fill_in_gaps_from_box.words.length > 0 ? 
+            exercise.data.fill_in_gaps_from_box.words.find(w => parseInt(w.position) === parseInt(data.answer.position)) :
+            null;
+
+          const currentAnswer = exercise.data.fill_in_gaps_from_box.words.length > 0 ? 
+            exercise.data.fill_in_gaps_from_box.words.find(w => parseInt(w.position) === parseInt(data.answer.answer)) :
+            null;
+
+          if (correctAnswer && currentAnswer && correctAnswer.word.trim().toLowerCase() === currentAnswer.word.trim().toLowerCase()) {
+            payload.answer = {
+              answer: correctAnswer.position,
+              position: correctAnswer.position
+            }
+          } else {
+            payload.answer = data.answer
+          }
+        } else {
+          payload.answer = data.answer
+        }
+
         payload.isMultipleAnswers = true
-        payload.answer = data.answer
       break;
 
       case 'true_false':
