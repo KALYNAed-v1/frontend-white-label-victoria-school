@@ -55,6 +55,7 @@ const CreateGroupModal = (props) => {
   const [selectedPlan, setSelectedPlan] = useState(null)
   const [selectedPlanDuration, setSelectedPlanDuration] = useState(null)
   const store = useSelector(store => store.teacherScheduleDetailModal)
+  const { school } = useSelector(store => store.auth)
 
   const [lessonStart, setLessonStart] = useState(null)
   const [lessonStatus, setLessonStatus] = useState(null)
@@ -149,7 +150,10 @@ const CreateGroupModal = (props) => {
                 value={lessonStart}
                 options={{
                   enableTime: true,
-                  dateFormat: 'Y-m-d H:i'
+                  dateFormat: 'Y-m-d H:i',
+                  time_24hr: true,
+                  minTime: Object.keys(school.workSchedule).length > 0 ? Object.keys(school.workSchedule)[0] : '00:00:00',
+                  maxTime: Object.keys(school.workSchedule).length > 0 ? Object.keys(school.workSchedule)[Object.keys(school.workSchedule).length-2] : '23:59:59',
                 }}
               />
             </Col>
