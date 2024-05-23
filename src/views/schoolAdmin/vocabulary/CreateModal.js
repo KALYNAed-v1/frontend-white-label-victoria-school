@@ -39,7 +39,8 @@ const VocabularyCreateModal = ({ store }) => {
     useApi.schoolAdminVocabularyCreate({
       phrase,
       translation,
-      customTranslation
+      customTranslation,
+      userId: store.params.userId
     })
       .then((res) => {
         toast.success('Успішно додано до словника.', {
