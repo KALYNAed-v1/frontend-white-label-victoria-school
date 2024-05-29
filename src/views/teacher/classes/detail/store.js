@@ -105,6 +105,11 @@ export const clearExerciseAnswers = createAsyncThunk('teacher/classes/clearExerc
   return response.data
 })
 
+export const addAnswerApi = createAsyncThunk('teacher/classes/addAnswer', async (payload, { dispatch, getState }) => {
+  const response = await useApi.teacherClassAddAnswer(payload.classId, payload.exerciseId, payload.isMultipleAnswers, payload.answer)
+  return response.data
+})
+
 export const createHomework = createAsyncThunk('teacher/classes/homework/create', async (payload, { dispatch, getState }) => {
   try {
     const response = await useApi.teacherClassCreateHomework(payload.classId, {
@@ -229,6 +234,37 @@ export const teacherClassSlice = createSlice({
             value: action.payload.params.value
           }
         ]
+      }
+    },
+    addTeacherAnswer(state, action) {
+      if (!action.payload.isMultipleAnswers) {
+        state.userAnswers[action.payload.exerciseId] = action.payload.answer
+      } else {
+        if (state.userAnswers[action.payload.exerciseId]) {
+          state.userAnswers[action.payload.exerciseId].push(action.payload.answer)
+        } else {
+          state.userAnswers[action.payload.exerciseId] = [action.payload.answer]
+        }
+      }
+
+      if (state.class.type === 'group') {
+        // Update all answers
+        for (let studentId of Object.keys(state.allAnswers)) {
+          // Add to all answers
+          if (!state.allAnswers[studentId]) {
+            state.allAnswers[studentId] = {}
+          }
+
+          if (!action.payload.isMultipleAnswers) {
+            state.allAnswers[studentId][action.payload.exerciseId] = action.payload.answer
+          } else {
+            if (state.allAnswers[studentId][action.payload.exerciseId]) {
+              state.allAnswers[studentId][action.payload.exerciseId].push(action.payload.answer)
+            } else {
+              state.allAnswers[studentId][action.payload.exerciseId] = [action.payload.answer]
+            }
+          }
+        }
       }
     },
     addAnswer(state, action) {
@@ -357,6 +393,6 @@ export const teacherClassSlice = createSlice({
   }
 })
 
-export const { changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened, addAnswer, changeExerciseSetting, changeVocabulary, clearExerciseAnswersState } = teacherClassSlice.actions
+export const { changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened, addAnswer, addTeacherAnswer, changeExerciseSetting, changeVocabulary, clearExerciseAnswersState } = teacherClassSlice.actions
 
 export default teacherClassSlice.reducer

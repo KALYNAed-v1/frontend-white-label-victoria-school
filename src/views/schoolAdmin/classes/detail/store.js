@@ -106,7 +106,10 @@ export const clearExerciseAnswers = createAsyncThunk('schoolAdmin/classes/clearE
   return response.data
 })
 
-
+export const addAnswerApi = createAsyncThunk('schoolAdmin/classes/addAnswer', async (payload, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminClassAddAnswer(payload.classId, payload.exerciseId, payload.isMultipleAnswers, payload.answer)
+  return response.data
+})
 
 export const createHomework = createAsyncThunk('schoolAdmin/classes/homework/create', async (payload, { dispatch, getState }) => {
   try {
@@ -229,6 +232,35 @@ export const schoolAdminClassSlice = createSlice({
             value: action.payload.params.value
           }
         ]
+      }
+    },
+    addTeacherAnswer(state, action) {
+      // Update all answers
+      for (let studentId of Object.keys(state.allAnswers)) {
+        if (!action.payload.isMultipleAnswers) {
+          state.userAnswers[action.payload.exerciseId] = action.payload.answer
+        } else {
+          if (state.userAnswers[action.payload.exerciseId]) {
+            state.userAnswers[action.payload.exerciseId].push(action.payload.answer)
+          } else {
+            state.userAnswers[action.payload.exerciseId] = [action.payload.answer]
+          }
+        }
+
+        // Add to all answers
+        if (!state.allAnswers[studentId]) {
+          state.allAnswers[studentId] = {}
+        }
+
+        if (!action.payload.isMultipleAnswers) {
+          state.allAnswers[studentId][action.payload.exerciseId] = action.payload.answer
+        } else {
+          if (state.allAnswers[studentId][action.payload.exerciseId]) {
+            state.allAnswers[studentId][action.payload.exerciseId].push(action.payload.answer)
+          } else {
+            state.allAnswers[studentId][action.payload.exerciseId] = [action.payload.answer]
+          }
+        }
       }
     },
     addAnswer(state, action) {

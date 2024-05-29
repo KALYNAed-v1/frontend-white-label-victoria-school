@@ -188,6 +188,22 @@ export default class ApiService {
     })
   }
 
+  teacherClassAddAnswer(classId, exerciseId, isMultipleAnswers, answer) {
+    return axios.post(`/teacher/classes/${classId}/answer`, {
+      exerciseId,
+      isMultipleAnswers,
+      answer
+    })
+  }
+
+  schoolAdminClassAddAnswer(classId, exerciseId, isMultipleAnswers, answer) {
+    return axios.post(`/schoolAdmin/classes/${classId}/answer`, {
+      exerciseId,
+      isMultipleAnswers,
+      answer
+    })
+  }
+
   teacherSettingsSetInfo(firstName, lastName, email, phone, zoomLink) {
     return axios.put('/teacher/settings/info', { firstName, lastName, email, phone, zoomLink })
   }
@@ -230,6 +246,14 @@ export default class ApiService {
 
   teacherClassHomeworkList(classId, params) {
     return axios.get(`/teacher/classes/${classId}/homework`, { params })
+  }
+
+  teacherClassLearnedLessonsList(classId, params) {
+    return axios.get(`/teacher/classes/${classId}/learnedCourses`, { params })
+  }
+
+  schoolAdminClassLearnedLessonsList(classId, params) {
+    return axios.get(`/schoolAdmin/classes/${classId}/learnedCourses`, { params })
   }
 
   studentClassHomeworkList(classId, params) {

@@ -13,6 +13,7 @@ import { addAnswer } from "./store"
 import IrregularVerbsModal from "./irregularVerbsModal"
 import ClassVocabularyModal from "./vocabularyModal"
 import HomeWorkModal from "./homeworkModal"
+import LearnedLessonsModal from "./learnedLessonsModal"
 
 
 const ClassDetail = () => {
@@ -21,6 +22,7 @@ const ClassDetail = () => {
   const [irregularVerbsModalOpened, setIrregularVerbsModalOpened] = useState(false)
   const [homeworkModalOpened, setHomeworkModalOpened] = useState(false)
   const [vocabullaryModalOpened, setVocabularyModalOpened] = useState(false)
+  const [learnedLessonsModalOpened, setLearnedLessonsModalOpened] = useState(false)
   const { id } = useParams()
   
   useEffect(() => {
@@ -72,6 +74,7 @@ const ClassDetail = () => {
           <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
           <HomeWorkModal classId={store.class.id} opened={homeworkModalOpened} close={() => setHomeworkModalOpened(false)} />
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
+          <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
         </Fragment>
       )
     } else {
@@ -87,6 +90,7 @@ const ClassDetail = () => {
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
           <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
           <HomeWorkModal classId={store.class.id} opened={homeworkModalOpened} close={() => setHomeworkModalOpened(false)} />
+          <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
         </Fragment>
       )
     }

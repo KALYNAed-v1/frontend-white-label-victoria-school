@@ -57,6 +57,7 @@ import '@styles/react/libs/react-select/_react-select.scss'
 import { openModal, closeModal, getClassCourses } from './coursesModal/store';
 import { usePopper } from 'react-popper';
 import ClassHomeworkBlock from './homeworkBlock';
+import ClassLearnedLessonsBlock from './learnedLessonsBlock';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -64,7 +65,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal }) => {
+const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
 
@@ -2095,6 +2096,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
           </Fragment>
 
           <ClassHomeworkBlock classId={store.class ? store.class.id : null} openHomeworkModal={openHomeworkModal}/>
+          <ClassLearnedLessonsBlock classId={store.class ? store.class.id : null} openLearnedLessonsModal={openLearnedLessonsModal}/>
 
           {store.class.type === 'personal' && store.class.student && store.class.student.notes && store.class.student.notes !== '' && (
             <Fragment>

@@ -48,7 +48,7 @@ import {
 
 import CardAction from '@components/card-actions'
 
-import { changeClassExerciseSetting, clearExerciseAnswers, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, setSelectedGroupUser } from './store'
+import { addAnswerApi, addTeacherAnswer, changeClassExerciseSetting, clearExerciseAnswers, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, setSelectedGroupUser } from './store'
 
 import '@styles/react/libs/flatpickr/flatpickr.scss'
 import 'react-h5-audio-player/lib/styles.css'
@@ -58,6 +58,8 @@ import { openModal, closeModal, getClassCourses } from './coursesModal/store';
 import { usePopper } from 'react-popper';
 import { useSpeechSynthesis } from 'react-speech-kit';
 import ClassHomeworkBlock from './homeworkBlock';
+import WS from '../../../../@core/ws';
+import ClassLearnedLessonsBlock from './learnedLessonsBlock';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -65,7 +67,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal }) => {
+const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
 
@@ -85,6 +87,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
   const [isAddingToVocabulary, setIsAddingToVocabulary] = useState(false)
   const [isSelectedAddingToVocabulary, setIsSelectedAddingToVocabulary] = useState(false)
   const [sectionPosition, setSectionPoosition] = useState(1)
+  const [selectedMatchTheWord, setSelectedMatchTheWord] = useState(null)
+  const [wordOrderSelections, setWordOrderSelections] = useState({})
 
   // ** Hooks
   const popper = usePopper(rangeRect, popperElement);
@@ -118,6 +122,160 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
         setHomeworkExercises([])
       }
     }))
+  }
+
+  const setAnswer = (exercise, data) => {
+    let payload = {
+      exerciseId: exercise.id,
+    }
+
+    switch(exercise.type) {
+      case 'article':
+        payload.isMultipleAnswers = false
+        payload.answer = data.answer
+      break;
+
+      case 'fill_in_gaps_from_box':
+        if (parseInt(data.answer.answer) !== parseInt(data.answer.position)) {
+          const correctAnswer = exercise.data.fill_in_gaps_from_box.words.length > 0 ? 
+            exercise.data.fill_in_gaps_from_box.words.find(w => parseInt(w.position) === parseInt(data.answer.position)) :
+            null;
+
+          const currentAnswer = exercise.data.fill_in_gaps_from_box.words.length > 0 ? 
+            exercise.data.fill_in_gaps_from_box.words.find(w => parseInt(w.position) === parseInt(data.answer.answer)) :
+            null;
+
+          if (correctAnswer && currentAnswer && correctAnswer.word.trim().toLowerCase() === currentAnswer.word.trim().toLowerCase()) {
+            payload.answer = {
+              answer: correctAnswer.position,
+              position: correctAnswer.position
+            }
+          } else {
+            payload.answer = data.answer
+          }
+        } else {
+          payload.answer = data.answer
+        }
+
+        payload.isMultipleAnswers = true
+        
+      break;
+
+      case 'true_false':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'choose_correct_option':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'fill_in_gaps':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'match_the_words':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'word_order':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'test':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+    }
+
+    dispatch(addTeacherAnswer(payload))
+    dispatch(addAnswerApi({
+      classId: store.class.id,
+      exerciseId: exercise.id,
+      isMultipleAnswers: payload.isMultipleAnswers,
+      answer: payload.answer
+    }))
+    WS.getConnection().emit('class:newTeacherAnswer', {
+      classId: store.class.id,
+      exerciseId: exercise.id,
+      isMultipleAnswers: payload.isMultipleAnswers,
+      answer: payload.answer
+    })
+  }
+
+  const answerTest = (exercise, questionIndex, answerIndex) => {
+    return (e) => {
+      if (e.target.checked) {
+        setAnswer(exercise, {
+          answer: {
+            questionIndex,
+            answer: answerIndex
+          }
+        })
+      }
+    }
+  }
+
+  const answerFillInGapsFromBox = (exercise, position) => {
+    return (e) => {
+      setAnswer(exercise, {
+        answer: {
+          position,
+          answer: e.value
+        }
+      })
+    }
+  }
+
+  const answerFillInGaps = (exercise, sentenceIndex, position) => {
+    return (e) => {
+      if (e.target.value !== '') {
+        setAnswer(exercise, {
+          answer: {
+            position,
+            sentenceIndex,
+            answer: e.target.value
+          }
+        })
+      }
+    }
+  }
+
+  const answerChooseCorrectOption = (exercise, sentenceIndex, position) => {
+    return (e) => {
+      setAnswer(exercise, {
+        answer: {
+          position,
+          sentenceIndex,
+          answer: e.value
+        }
+      })
+    }
+  }
+
+  const answerMatchTheWords = (exercise, index) => {
+    return (type, word) => {
+      if (!selectedMatchTheWord) {
+        setSelectedMatchTheWord({
+          index, type, word
+        })
+      } else {
+        if (type !== selectedMatchTheWord.type) {
+          setAnswer(exercise, {
+            answer: {
+              left: selectedMatchTheWord.type === 'left' ? selectedMatchTheWord : { index, type, word },
+              right: selectedMatchTheWord.type === 'right' ? selectedMatchTheWord : { index, type, word },
+            }
+          })
+        }
+
+        setSelectedMatchTheWord(null)
+      }
+    }
   }
 
   const translate = (e) => {
@@ -602,7 +760,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                             id='type'
                             menuPlacement='auto'
                             isClearable={false}
-                            isDisabled={isDisabled}
+                            isDisabled={false}
                             className='react-select--inline'
                             classNamePrefix='select'
                             options={proposition.wordsRandom.map(option => ({
@@ -637,7 +795,52 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                                 }
                               })
                             }}
-                            //defaultValue={lastAnswerPropositionValue}
+                            onChange={(e) => {
+                              if (isOneOptionSetted) {
+                                const isThisOptionSetted = isOneOptionSetted.find(
+                                  settedOption => settedOption.propositionIndex === propositionIndex && settedOption.wordPosition === wordPosition
+                                )
+
+                                if (isThisOptionSetted) {
+                                  const newValues = isOneOptionSetted.map((settedOption) => {
+                                    if (settedOption.propositionIndex === propositionIndex && settedOption.wordPosition === wordPosition) {
+                                      settedOption.answer = e.value
+                                    }
+  
+                                    return settedOption
+                                  })
+  
+                                  const newWordOrderSelections = Object.assign({}, wordOrderSelections, {
+                                    [exercise.id]: newValues
+                                  })
+  
+                                  setWordOrderSelections(newWordOrderSelections)
+                                } else {
+                                  const newValues = Array.from(isOneOptionSetted)
+                                  newValues.push({
+                                    propositionIndex,
+                                    wordPosition,
+                                    answer: e.value
+                                  })
+
+                                  const newWordOrderSelections = Object.assign({}, wordOrderSelections, {
+                                    [exercise.id]: newValues
+                                  })
+  
+                                  setWordOrderSelections(newWordOrderSelections)
+                                }
+                              } else {
+                                const newWordOrderSelections = Object.assign({}, wordOrderSelections, {
+                                  [exercise.id]: [{
+                                    propositionIndex,
+                                    wordPosition,
+                                    answer: e.value
+                                  }]
+                                })
+
+                                setWordOrderSelections(newWordOrderSelections)
+                              }
+                            }}
                             
                             
                               
@@ -747,7 +950,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                           <Input
                             type='radio'
                             value={qa.index}
-                            //onChange={answerTest(exercise, question.index, qa.index)}
+                            onChange={answerTest(exercise, question.index, qa.index)}
                             disabled={!!isQuestionAnswerExist}
                             checked={!!myAnswer}
                           />
@@ -818,6 +1021,15 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                     <Col md={4}>
                       <Card
                         className={`bg-transparent justify-content-center ${userAnswer && userAnswer.answer === 1 ? 'border-' + border : 'border-secondary'} shadow-none`}
+                        onClick={() => {
+                          setAnswer(exercise, {
+                            answer: {
+                              index: prediction.index,
+                              state: prediction.state,
+                              answer: 1
+                            }
+                          })
+                        }}
                       >
                         <CardBody>
                           <CardTitle
@@ -832,6 +1044,17 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                     <Col md={4}>
                       <Card
                         className={`bg-transparent ${userAnswer && userAnswer.answer === 0 ? 'border-' + border : 'border-secondary'} shadow-none`}
+                        onClick={() => {
+                          if (!userAnswer) {
+                            setAnswer(exercise, {
+                              answer: {
+                                index: prediction.index,
+                                state: prediction.state,
+                                answer: 0
+                              }
+                            })
+                          }
+                        }}
                       >
                         <CardBody>
                           <CardTitle
@@ -1134,7 +1357,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                         valid={valid}
                         invalid={invalid}
                         isDisabled={false}
-                        value={lastAnswerValue ? lastAnswerValue.answer : ''}
+                        defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
                         style={{
                           width: 100,
                           display: 'inline-block',
@@ -1142,6 +1365,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                           marginRight: 8
                         }}
                         id={randKey}
+                        onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
                       />
                       <UncontrolledTooltip placement='top' target={randKey}>
                         {
@@ -1334,7 +1558,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                           }}
 
                           //defaultValue={exerciseTypeOptions[0]}
-                          //onChange={answerFillInGapsFromBox(exercise, currentPosition)}
+                          onChange={answerFillInGapsFromBox(exercise, currentPosition)}
                         />
                         <UncontrolledTooltip placement='top' target={randKey}>
                           {
@@ -1503,7 +1727,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                           }}
 
                           //defaultValue={exerciseTypeOptions[0]}
-                          //onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
+                          onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
                         />
                         <UncontrolledTooltip placement='top' target={randKey}>
                           {
@@ -2173,6 +2397,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
             
           </Fragment>
             <ClassHomeworkBlock classId={store.class ? store.class.id : null} openHomeworkModal={openHomeworkModal}/>
+            <ClassLearnedLessonsBlock classId={store.class ? store.class.id : null} openLearnedLessonsModal={openLearnedLessonsModal}/>
           </Col>
         </Row>
       </div>

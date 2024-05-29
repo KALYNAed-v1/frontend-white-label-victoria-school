@@ -69,6 +69,8 @@ import schoolAdminScheduleMyCreateLessonModal from '@src/views/schoolAdmin/sched
 import schoolAdminLessonsGroupsDetailClassesSchedule from '@src/views/schoolAdmin/lessons/groups/detail/schedule/store'
 
 import schoolAdminVocabulary from '@src/views/schoolAdmin/vocabulary/store'
+import schoolAdminClassLearnedLessonsBlock from '@src/views/schoolAdmin/classes/detail/learnedLessonsBlock/store'
+import schoolAdminClassLearnedLessonsModal from '@src/views/schoolAdmin/classes/detail/learnedLessonsModal/store'
 
 import adminAdmins from '@src/views/admin/admins/store'
 import adminTeachers from '@src/views/admin/teachers/store'
@@ -112,6 +114,8 @@ import teacherVocabulary from '@src/views/teacher/vocabulary/store'
 import teacherClassHomeworkBlock from '@src/views/teacher/classes/detail/homeworkBlock/store'
 import teacherClassHomeworkModal from '@src/views/teacher/classes/detail/homeworkModal/store'
 import teacherClassHomework from '@src/views/teacher/classes/homework/store'
+import teacherClassLearnedLessonsBlock from '@src/views/teacher/classes/detail/learnedLessonsBlock/store'
+import teacherClassLearnedLessonsModal from '@src/views/teacher/classes/detail/learnedLessonsModal/store'
 
 const rootReducer = {
   system,
@@ -134,7 +138,9 @@ const rootReducer = {
   schoolAdminHandbookList,
   schoolAdminHandbookView,
   teacherClassHomeworkBlock,
+  teacherClassLearnedLessonsBlock,
   teacherClassHomeworkModal,
+  teacherClassLearnedLessonsModal,
   teacherClassHomework,
   studentClassHomework,
   adminAdmins,
@@ -154,6 +160,8 @@ const rootReducer = {
   schoolAdminMarathonsView,
   schoolAdminMarathonsViewMembers,
   schoolAdminMarathonsViewTeachers,
+  schoolAdminClassLearnedLessonsBlock,
+  schoolAdminClassLearnedLessonsModal,
   schoolAdminSchoolsPlans,
   schoolAdminVocabulary,
   schoolCalendar,

@@ -64,7 +64,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal }) => {
+const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
 
@@ -2164,6 +2164,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
               </CardBody>
             </Card>
             <ClassHomeworkBlock classId={store.class ? store.class.id : null} openHomeworkModal={openHomeworkModal}/>
+            <ClassLearnedLessonsBlock classId={store.class ? store.class.id : null} openLearnedLessonsModal={openLearnedLessonsModal}/>
           </Fragment>
           </Col>
         </Row>

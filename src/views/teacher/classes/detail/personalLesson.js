@@ -46,7 +46,7 @@ import {
   DropdownItem
 } from 'reactstrap'
 
-import { changeClassExerciseSetting, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, clearExerciseAnswers } from './store'
+import { changeClassExerciseSetting, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, clearExerciseAnswers, addTeacherAnswer, addAnswerApi } from './store'
 
 import useApi from '@src/api'
 
@@ -58,6 +58,8 @@ import { openModal, closeModal, getClassCourses } from './coursesModal/store';
 import { useSpeechSynthesis } from 'react-speech-kit';
 import { usePopper } from 'react-popper';
 import ClassHomeworkBlock from './homeworkBlock';
+import WS from '../../../../@core/ws';
+import ClassLearnedLessonsBlock from './learnedLessonsBlock';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -65,7 +67,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal }) => {
+const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
 
@@ -82,7 +84,9 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
   const [translateOwnVariant, setTranslateOwnVariant] = useState('')
   const [isAddingToVocabulary, setIsAddingToVocabulary] = useState(false)
   const [isSelectedAddingToVocabulary, setIsSelectedAddingToVocabulary] = useState(false)
+  const [selectedMatchTheWord, setSelectedMatchTheWord] = useState(null)
   const [sectionPosition, setSectionPoosition] = useState(1)
+  const [wordOrderSelections, setWordOrderSelections] = useState({})
 
   // ** Hooks
 
@@ -117,6 +121,160 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
         setHomeworkExercises([])
       }
     }))
+  }
+
+  const setAnswer = (exercise, data) => {
+    let payload = {
+      exerciseId: exercise.id,
+    }
+
+    switch(exercise.type) {
+      case 'article':
+        payload.isMultipleAnswers = false
+        payload.answer = data.answer
+      break;
+
+      case 'fill_in_gaps_from_box':
+        if (parseInt(data.answer.answer) !== parseInt(data.answer.position)) {
+          const correctAnswer = exercise.data.fill_in_gaps_from_box.words.length > 0 ? 
+            exercise.data.fill_in_gaps_from_box.words.find(w => parseInt(w.position) === parseInt(data.answer.position)) :
+            null;
+
+          const currentAnswer = exercise.data.fill_in_gaps_from_box.words.length > 0 ? 
+            exercise.data.fill_in_gaps_from_box.words.find(w => parseInt(w.position) === parseInt(data.answer.answer)) :
+            null;
+
+          if (correctAnswer && currentAnswer && correctAnswer.word.trim().toLowerCase() === currentAnswer.word.trim().toLowerCase()) {
+            payload.answer = {
+              answer: correctAnswer.position,
+              position: correctAnswer.position
+            }
+          } else {
+            payload.answer = data.answer
+          }
+        } else {
+          payload.answer = data.answer
+        }
+
+        payload.isMultipleAnswers = true
+        
+      break;
+
+      case 'true_false':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'choose_correct_option':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'fill_in_gaps':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'match_the_words':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'word_order':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'test':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+    }
+
+    dispatch(addTeacherAnswer(payload))
+    dispatch(addAnswerApi({
+      classId: store.class.id,
+      exerciseId: exercise.id,
+      isMultipleAnswers: payload.isMultipleAnswers,
+      answer: payload.answer
+    }))
+    WS.getConnection().emit('class:newTeacherAnswer', {
+      classId: store.class.id,
+      exerciseId: exercise.id,
+      isMultipleAnswers: payload.isMultipleAnswers,
+      answer: payload.answer
+    })
+  }
+
+  const answerTest = (exercise, questionIndex, answerIndex) => {
+    return (e) => {
+      if (e.target.checked) {
+        setAnswer(exercise, {
+          answer: {
+            questionIndex,
+            answer: answerIndex
+          }
+        })
+      }
+    }
+  }
+
+  const answerFillInGapsFromBox = (exercise, position) => {
+    return (e) => {
+      setAnswer(exercise, {
+        answer: {
+          position,
+          answer: e.value
+        }
+      })
+    }
+  }
+
+  const answerFillInGaps = (exercise, sentenceIndex, position) => {
+    return (e) => {
+      if (e.target.value !== '') {
+        setAnswer(exercise, {
+          answer: {
+            position,
+            sentenceIndex,
+            answer: e.target.value
+          }
+        })
+      }
+    }
+  }
+
+  const answerChooseCorrectOption = (exercise, sentenceIndex, position) => {
+    return (e) => {
+      setAnswer(exercise, {
+        answer: {
+          position,
+          sentenceIndex,
+          answer: e.value
+        }
+      })
+    }
+  }
+
+  const answerMatchTheWords = (exercise, index) => {
+    return (type, word) => {
+      if (!selectedMatchTheWord) {
+        setSelectedMatchTheWord({
+          index, type, word
+        })
+      } else {
+        if (type !== selectedMatchTheWord.type) {
+          setAnswer(exercise, {
+            answer: {
+              left: selectedMatchTheWord.type === 'left' ? selectedMatchTheWord : { index, type, word },
+              right: selectedMatchTheWord.type === 'right' ? selectedMatchTheWord : { index, type, word },
+            }
+          })
+        }
+
+        setSelectedMatchTheWord(null)
+      }
+    }
   }
 
   const renderExerciseHeader = (exercise, exerciseIndex) => {
@@ -543,7 +701,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                             id='type'
                             menuPlacement='auto'
                             isClearable={false}
-                            isDisabled={isDisabled}
+                            isDisabled={false}
                             className='react-select--inline'
                             classNamePrefix='select'
                             options={proposition.wordsRandom.map(option => ({
@@ -578,7 +736,52 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                                 }
                               })
                             }}
-                            //defaultValue={lastAnswerPropositionValue}
+                            onChange={(e) => {
+                              if (isOneOptionSetted) {
+                                const isThisOptionSetted = isOneOptionSetted.find(
+                                  settedOption => settedOption.propositionIndex === propositionIndex && settedOption.wordPosition === wordPosition
+                                )
+
+                                if (isThisOptionSetted) {
+                                  const newValues = isOneOptionSetted.map((settedOption) => {
+                                    if (settedOption.propositionIndex === propositionIndex && settedOption.wordPosition === wordPosition) {
+                                      settedOption.answer = e.value
+                                    }
+  
+                                    return settedOption
+                                  })
+  
+                                  const newWordOrderSelections = Object.assign({}, wordOrderSelections, {
+                                    [exercise.id]: newValues
+                                  })
+  
+                                  setWordOrderSelections(newWordOrderSelections)
+                                } else {
+                                  const newValues = Array.from(isOneOptionSetted)
+                                  newValues.push({
+                                    propositionIndex,
+                                    wordPosition,
+                                    answer: e.value
+                                  })
+
+                                  const newWordOrderSelections = Object.assign({}, wordOrderSelections, {
+                                    [exercise.id]: newValues
+                                  })
+  
+                                  setWordOrderSelections(newWordOrderSelections)
+                                }
+                              } else {
+                                const newWordOrderSelections = Object.assign({}, wordOrderSelections, {
+                                  [exercise.id]: [{
+                                    propositionIndex,
+                                    wordPosition,
+                                    answer: e.value
+                                  }]
+                                })
+
+                                setWordOrderSelections(newWordOrderSelections)
+                              }
+                            }}
                             
                             
                               
@@ -590,7 +793,18 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                   <Row>
                     <Col sm={11} md={11} lg={11}>
                       <Button outline color='primary' className='mt-1' disabled={true} onClick={() => {
-                        
+                        if (wordOrderSelections[exercise.id]) {
+                          const answers = wordOrderSelections[exercise.id].filter((wos) => {
+                            return wos.propositionIndex === propositionIndex
+                          })
+
+                          setAnswer(exercise, {
+                            answer: {
+                              propositionIndex,
+                              answers
+                            }
+                          })
+                        }
                       }}>
                         Перевірити
                       </Button>
@@ -686,8 +900,8 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                           <Input
                             type='radio'
                             value={qa.index}
-                            //onChange={answerTest(exercise, question.index, qa.index)}
-                            disabled={!!isQuestionAnswerExist}
+                            onChange={answerTest(exercise, question.index, qa.index)}
+                            disabled={false}
                             checked={!!myAnswer}
                           />
                           <Label className='form-check-label'>
@@ -753,6 +967,15 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                     <Col md={4}>
                       <Card
                         className={`bg-transparent justify-content-center ${userAnswer && userAnswer.answer === 1 ? 'border-' + border : 'border-secondary'} shadow-none`}
+                        onClick={() => {
+                          setAnswer(exercise, {
+                            answer: {
+                              index: prediction.index,
+                              state: prediction.state,
+                              answer: 1
+                            }
+                          })
+                        }}
                       >
                         <CardBody>
                           <CardTitle
@@ -767,6 +990,17 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                     <Col md={4}>
                       <Card
                         className={`bg-transparent ${userAnswer && userAnswer.answer === 0 ? 'border-' + border : 'border-secondary'} shadow-none`}
+                        onClick={() => {
+                          if (!userAnswer) {
+                            setAnswer(exercise, {
+                              answer: {
+                                index: prediction.index,
+                                state: prediction.state,
+                                answer: 0
+                              }
+                            })
+                          }
+                        }}
                       >
                         <CardBody>
                           <CardTitle
@@ -1064,7 +1298,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                         valid={valid}
                         invalid={invalid}
                         isDisabled={false}
-                        value={lastAnswerValue ? lastAnswerValue.answer : ''}
+                        defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
                         style={{
                           width: 100,
                           display: 'inline-block',
@@ -1072,6 +1306,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                           marginRight: 8
                         }}
                         id={randKey}
+                        onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
                       />
                       <UncontrolledTooltip placement='top' target={randKey}>
                         {
@@ -1261,7 +1496,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                           }}
 
                           //defaultValue={exerciseTypeOptions[0]}
-                          //onChange={answerFillInGapsFromBox(exercise, currentPosition)}
+                          onChange={answerFillInGapsFromBox(exercise, currentPosition)}
                         />
                         <UncontrolledTooltip placement='top' target={randKey}>
                           {
@@ -1427,7 +1662,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                           }}
 
                           //defaultValue={exerciseTypeOptions[0]}
-                          //onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
+                          onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
                         />
                         <UncontrolledTooltip placement='top' target={randKey}>
                           {
@@ -2056,6 +2291,8 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
             
           </Fragment>
           <ClassHomeworkBlock classId={store.class ? store.class.id : null} openHomeworkModal={openHomeworkModal}/>
+
+          <ClassLearnedLessonsBlock classId={store.class ? store.class.id : null} openLearnedLessonsModal={openLearnedLessonsModal}/>
 
           {store.class.type === 'personal' && store.class.student && store.class.student.notes && store.class.student.notes !== '' && (
             <Fragment>
