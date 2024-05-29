@@ -15,7 +15,7 @@ export const schoolAdminClassLearnedLessonsModalSlice = createSlice({
     data: [],
     total: 0,
     params: {
-      itemsPerPage: 10,
+      itemsPerPage: 1000,
       currentPage: 1
     },
   },
