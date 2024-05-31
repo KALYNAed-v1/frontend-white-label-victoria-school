@@ -116,6 +116,8 @@ import teacherClassHomeworkModal from '@src/views/teacher/classes/detail/homewor
 import teacherClassHomework from '@src/views/teacher/classes/homework/store'
 import teacherClassLearnedLessonsBlock from '@src/views/teacher/classes/detail/learnedLessonsBlock/store'
 import teacherClassLearnedLessonsModal from '@src/views/teacher/classes/detail/learnedLessonsModal/store'
+import studentClassLearnedLessonsBlock from '@src/views/student/classes/detail/learnedLessonsBlock/store'
+import studentClassLearnedLessonsModal from '@src/views/student/classes/detail/learnedLessonsModal/store'
 
 const rootReducer = {
   system,
@@ -141,6 +143,8 @@ const rootReducer = {
   teacherClassLearnedLessonsBlock,
   teacherClassHomeworkModal,
   teacherClassLearnedLessonsModal,
+  studentClassLearnedLessonsModal,
+  studentClassLearnedLessonsBlock,
   teacherClassHomework,
   studentClassHomework,
   adminAdmins,

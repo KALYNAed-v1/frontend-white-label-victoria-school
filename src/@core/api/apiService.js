@@ -2,7 +2,7 @@ import axios from 'axios'
 
 export default class ApiService {
   constructor () {
-    axios.defaults.baseURL = 'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
+    axios.defaults.baseURL = 'http://localhost:3001' //'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
     axios.defaults.headers['Content-Type'] = 'application/json'
     // ** Request Interceptor
     axios.interceptors.request.use(
@@ -250,6 +250,10 @@ export default class ApiService {
 
   teacherClassLearnedLessonsList(classId, params) {
     return axios.get(`/teacher/classes/${classId}/learnedCourses`, { params })
+  }
+
+  studentClassLearnedLessonsList(classId, params) {
+    return axios.get(`/student/classes/${classId}/learnedCourses`, { params })
   }
 
   schoolAdminClassLearnedLessonsList(classId, params) {

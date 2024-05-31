@@ -1020,154 +1020,151 @@ const GroupLessonView = ({ store, lessonId }) => {
                             )}
         
         
-        <Row style={{ lineHeight: 2.5 }}>
+        <Row style={{
+          lineHeight: '30px',
+          textAlign: 'justify'
+        }}>
           {
             exercise.data.choose_correct_option.sentences.map((sentence, sentenceIndex) => {
-              let content = null
-              let currentPosition = -1
-              
-              if (sentence.text === '') {
-                content = (<br/>)
-              } else {
-                let parts = (sentence.text + '[end]').split('$select');
-
-                content = parts.map((part) => part.trim()).map((part) => {
-                  if (part.includes('[end]')) {
-                    return (
-                      <Fragment>
-                        {part.replace('[end]', '')}
-                      </Fragment>
-                    );
-                  }
-
-                  currentPosition++
-            
-                  const randKey = `choose-correct-option-${exercise.id}-${sentenceIndex}-${currentPosition}`
-
-                  const randOptions = Array.from(sentence.words.find(w => w.position === currentPosition).words).sort(() => Math.random() - 0.5).map(option => ({
-                    value: option.word,
-                    label: option.word,
-                    color: 'red'
-                  }))
-                  
-                  const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
-                  let lastAnswerValue = null
-                  let isDisabled = false
-                  let borderColor = '#ededed'
-
-                  const correctAnswer = Array.from(sentence.words.find(w => w.position === currentPosition).words).find(w => w.isCurrect)
-
-                  if (answers) {
-                    if (answers.length > 0) {
-                      lastAnswerValue = answers[answers.length-1]
-                    }
-
-                    if (answers.length > 2) {
-                      isDisabled = true
-                    }
-                  }
-
-                  if (lastAnswerValue) {
-                    if (correctAnswer.word.trim().toLowerCase() === lastAnswerValue.answer.trim().toLowerCase()) {
-                      borderColor = 'green !important;'
-                    } else {
-                      borderColor = 'red !important;'
-                    }
-                  }
-
-                  let value = lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null
-
-                  if (isDisabled && correctAnswer.word.trim().toLowerCase() !== lastAnswerValue.answer.trim().toLowerCase()) {
-                    value = randOptions.find((ro) => ro.value === correctAnswer.word)
-                    borderColor = 'green !important;'
-                  }
-
-                  return (
-                    <Fragment>
-                      <span>
-                        {part}
-                      </span>
-                      <span style={{ whiteSpace: 'nowrap'}}>
-                      <Select
-                        id={randKey}
-                        isClearable={false}
-                        isSearchable={false}
-                        isDisabled={isDisabled}
-                        menuPlacement='auto'
-                        className='react-select--inline'
-                        classNamePrefix='select'
-                        options={randOptions}
-                        placeholder={''}
-                        value={value}
-                        theme={selectThemeColors}
-                        styles={{
-                          borderColor: borderColor,
-                          boxShadow: 'none',
-                          menu: styles => ({ ...styles,                 
-                            width: "max-content",
-                            minWidth: "100%",
-                            borderColor,
-                            boxShadow: 'none',
-                          }),
-                          control: styles => ({
-                            ...styles,
-                            borderColor,
-                            boxShadow: 'none',
-                            "&:hover": {
-                              borderColor,
-                              boxShadow: 'none',
-                            },
-                            "&:focus": {
-                              borderColor,
-                              boxShadow: 'none',
-                            }
-                          })
-                        }}
-
-                        //defaultValue={exerciseTypeOptions[0]}
-                        onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
-                      />
-                      <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
-                        <Eye size={14} />
-                      </span>
-                    </span>
-                      <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
-                        <PopoverHeader>Історія відповідей</PopoverHeader>
-                        <PopoverBody>
-                          <ListGroup>
-                          {answers && answers.length > 0 && answers.map((answer) => {
-                            const isCorrect = correctAnswer ? correctAnswer.word.trim().toLowerCase() === answer.answer.trim().toLowerCase() : false
-
-                            if (isCorrect) {
-                              return (
-                                <ListGroupItem color='success'>
-                                  {randOptions.find(ro => ro.value === answer.answer).label}
-                                </ListGroupItem>
-                              )
-                            } else {
-                              return (
-                                <ListGroupItem color='danger'>
-                                  {randOptions.find(ro => ro.value === answer.answer).label}
-                                </ListGroupItem>
-                              )
-                            }
-                          })}
-                          {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
-                          </ListGroup>
-
-                        </PopoverBody>
-                      </UncontrolledPopover>
-                    </Fragment>
-                  );
-                })
-              }
+              let currentPosition = -1;
 
               return (
-                
-                  <div style={{ display: 'inline-block' }}>
-                    {content}
-                  </div>
-                
+                <p style={{ lineHeight: '40px' }}>
+                  { parse(
+                    sentence.text, 
+                    { 
+                      replace: (node) => {
+                        if (node.type === 'text' && node.data.includes('$select')) {
+                          
+
+                          const elem = reactStringReplace(node.data, "$select", (match, i) => {
+                            currentPosition ++
+                            
+                            const randKey = `choose-correct-option-${exercise.id}-${sentenceIndex}-${currentPosition}`
+
+                            const randOptions = Array.from(sentence.words.find(w => w.position === currentPosition).words).sort(() => Math.random() - 0.5).map(option => ({
+                              value: option.word,
+                              label: option.word,
+                              color: 'red'
+                            }))
+                            
+                            const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
+                            let lastAnswerValue = null
+                            let isDisabled = false
+                            let borderColor = '#ededed'
+
+                            const correctAnswer = Array.from(sentence.words.find(w => w.position === currentPosition).words).find(w => w.isCurrect)
+
+                            if (answers) {
+                              if (answers.length > 0) {
+                                lastAnswerValue = answers[answers.length-1]
+                              }
+
+                              if (answers.length > 2) {
+                                isDisabled = true
+                              }
+                            }
+
+                            if (lastAnswerValue && correctAnswer) {
+                              if (correctAnswer.word.trim().toLowerCase() === lastAnswerValue.answer.trim().toLowerCase()) {
+                                borderColor = 'green !important;'
+                              } else {
+                                borderColor = 'red !important;'
+                              }
+                            }
+
+                            let value = lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null
+
+                            if (isDisabled && correctAnswer && correctAnswer.word.trim().toLowerCase() !== lastAnswerValue.answer.trim().toLowerCase()) {
+                              value = randOptions.find((ro) => ro.value === correctAnswer.word)
+                              borderColor = 'green !important;'
+                            }
+                      
+                            return (
+                              <>
+                                <Select
+                                  id={randKey}
+                                  isClearable={false}
+                                  isSearchable={false}
+                                  isDisabled={isDisabled}
+                                  menuPlacement='auto'
+                                  className='react-select--inline'
+                                  classNamePrefix='select'
+                                  options={randOptions}
+                                  placeholder={''}
+                                  value={value}
+                                  theme={selectThemeColors}
+                                  inputProps={{ autoComplete: 'off', autoCorrect: 'off', spellCheck: 'off' }}
+                                  styles={{
+                                    borderColor: borderColor,
+                                    boxShadow: 'none',
+                                    menu: styles => ({ ...styles,                 
+                                      width: "max-content",
+                                      minWidth: "100%",
+                                      borderColor,
+                                      boxShadow: 'none',
+                                    }),
+                                    control: styles => ({
+                                      ...styles,
+                                      borderColor,
+                                      boxShadow: 'none',
+                                      "&:hover": {
+                                        borderColor,
+                                        boxShadow: 'none',
+                                      },
+                                      "&:focus": {
+                                        borderColor,
+                                        boxShadow: 'none',
+                                      }
+                                    })
+                                  }}
+
+                                  //defaultValue={exerciseTypeOptions[0]}
+                                  onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
+                                />
+                                <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
+                                  <Eye size={14} />
+                                </span>
+                              
+                                <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+                                  <PopoverHeader>Історія відповідей</PopoverHeader>
+                                  <PopoverBody>
+                                    <ListGroup>
+                                    {answers && answers.length > 0 && answers.map((answer) => {
+                                      const isCorrect = correctAnswer && correctAnswer.word ? correctAnswer.word.trim().toLowerCase() === answer.answer.trim().toLowerCase() : false
+
+                                      if (isCorrect) {
+                                        return (
+                                          <ListGroupItem color='success'>
+                                            {randOptions.find(ro => ro.value === answer.answer).label}
+                                          </ListGroupItem>
+                                        )
+                                      } else {
+                                        return (
+                                          <ListGroupItem color='danger'>
+                                            {randOptions.find(ro => ro.value === answer.answer).label}
+                                          </ListGroupItem>
+                                        )
+                                      }
+                                    })}
+                                    {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+                                    </ListGroup>
+
+                                  </PopoverBody>
+                                </UncontrolledPopover>
+                              </>
+                            );
+                          })
+
+                          return <span>{elem.map(el => (<span>{el}</span>))}</span>
+                        }
+
+                        return node
+                      }
+                    }
+                    )
+                  }
+                </p>
               )
             })
           }
