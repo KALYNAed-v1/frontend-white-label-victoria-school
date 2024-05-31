@@ -467,6 +467,10 @@ const CourseLessonView = () => {
   }
 
   const renderFillInGapsFromBox = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    let currentPosition = -1;
+    const data = exercise.data.fill_in_gaps_from_box
+    let sentences = data.text.replace(/<br\s*\/?>/mg,"\n").split('\n')
+    
     return (
       <Fragment>
         {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
@@ -478,9 +482,120 @@ const CourseLessonView = () => {
           
         </span>
         
-          <Row>
-            {renderFillInGapsFromBoxInline(renderFillInGapsFromBoxSentences(exercise.data.fill_in_gaps_from_box))}
-          </Row>
+        <Row style={{
+          lineHeight: '30px',
+          textAlign: 'justify'
+        }}>
+          {
+            sentences.map((sentence, sentenceIndex) => {
+              //let currentPosition = -1;
+
+              return (
+                <p style={{ lineHeight: '40px' }}>
+                  { parse(
+                    sentence, 
+                    { 
+                      replace: (node) => {
+                        if (node.type === 'text' && node.data.includes('$select')) {
+                          
+
+                          const elem = reactStringReplace(node.data, "$select", (match, i) => {
+                            currentPosition ++
+                            
+                            const randKey = `fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
+
+                            const randOptions = Array.from(data.words).sort(() => Math.random() - 0.5).map(option => ({
+                              value: option.position,
+                              label: option.word,
+                              color: 'red'
+                            }))
+                            
+                            // const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer.position === currentPosition) : []
+                            let lastAnswerValue = null
+                            let isDisabled = false
+                            let borderColor = '#ededed'
+
+                            // if (answers) {
+                            //   if (answers.length > 0) {
+                            //     lastAnswerValue = answers[answers.length-1]
+                            //   }
+
+                            //   if (answers.length > 2) {
+                            //     isDisabled = true
+                            //   }
+                            // }
+
+                            // if (lastAnswerValue) {
+                            //   if (lastAnswerValue.position === lastAnswerValue.answer) {
+                            //     borderColor = 'green !important;'
+                            //   } else {
+                            //     borderColor = 'red !important;'
+                            //   }
+                            // }
+                      
+                            return (
+                              <>
+                                <Select
+                                  id={randKey}
+                                  isClearable={false}
+                                  isSearchable={false}
+                                  isDisabled={false}
+                                  menuPlacement='auto'
+                                  className='react-select--inline'
+                                  classNamePrefix='select'
+                                  options={randOptions}
+                                  placeholder={''}
+                                  // value={lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null}
+                                  theme={selectThemeColors}
+                                  styles={{
+                                    borderColor: borderColor,
+                                    boxShadow: 'none',
+                                    menu: styles => ({ ...styles,                 
+                                      width: "max-content",
+                                      minWidth: "100%",
+                                      borderColor,
+                                      boxShadow: 'none',
+                                    }),
+                                    control: styles => ({
+                                      ...styles,
+                                      borderColor,
+                                      boxShadow: 'none',
+                                      "&:hover": {
+                                        borderColor,
+                                        boxShadow: 'none',
+                                      },
+                                      "&:focus": {
+                                        borderColor,
+                                        boxShadow: 'none',
+                                      }
+                                    })
+                                  }}
+
+                                  //defaultValue={exerciseTypeOptions[0]}
+                                  //onChange={answerFillInGapsFromBox(exercise, currentPosition)}
+                                />
+                                <UncontrolledTooltip placement='top' target={randKey}>
+                                  {
+                                    randOptions.find((ro) => ro.value === currentPosition).label
+                                  }
+                                </UncontrolledTooltip>
+                              </>
+                            );
+                          })
+
+                          return <span>{elem.map(el => (<span>{el}</span>))}</span>
+                        }
+
+                        return node
+                      }
+                    }
+                    )
+                  }
+                </p>
+              )
+            })
+          }
+        </Row>
           
           <div className='divider'>
             
