@@ -4991,6 +4991,14 @@ cosmiconfig@^8.0.0:
     parse-json "^5.2.0"
     path-type "^4.0.0"
 
+craco-plugin-env@^1.0.5:
+  version "1.0.5"
+  resolved "https://registry.yarnpkg.com/craco-plugin-env/-/craco-plugin-env-1.0.5.tgz#4367a1dcf207e9443a2cf19b8a770f73a302cf26"
+  integrity sha512-Y6wgOHrWZy0y3yI0Mgi+6Xd14QYhTq6TLucnyossVmYgMgQBikh3GETiO7s2qKzJGVYhM7OkF9AFmkWN9PTEfA==
+  dependencies:
+    dotenv "^10.0.0"
+    dotenv-expand "^5.1.0"
+
 crc-32@~1.2.0, crc-32@~1.2.1:
   version "1.2.2"
   resolved "https://registry.yarnpkg.com/crc-32/-/crc-32-1.2.2.tgz#3cad35a934b8bf71f25ca524b6da51fb7eace2ff"
@@ -5816,6 +5824,14 @@ dot-prop@^5.2.0:
   dependencies:
     is-obj "^2.0.0"
 
+dotenv-cra@^3.0.3:
+  version "3.0.3"
+  resolved "https://registry.yarnpkg.com/dotenv-cra/-/dotenv-cra-3.0.3.tgz#edcc1bd810a55b55f7deac2f350ea6cace46b2ea"
+  integrity sha512-p/EaxmpLem27Oy/z776GdYnWcHuwWJAzq1XJZvjhqqPPKAoFSn8/PuLradZIiGbX8P2Z5GY7PtswvLH1BYJibQ==
+  dependencies:
+    dotenv "^10.0.0"
+    dotenv-expand "^5.1.0"
+
 dotenv-expand@5.1.0, dotenv-expand@^5.1.0:
   version "5.1.0"
   resolved "https://registry.yarnpkg.com/dotenv-expand/-/dotenv-expand-5.1.0.tgz#3fbaf020bfd794884072ea26b1e9791d45a629f0"
@@ -5825,6 +5841,11 @@ dotenv@8.2.0:
   version "8.2.0"
   resolved "https://registry.yarnpkg.com/dotenv/-/dotenv-8.2.0.tgz#97e619259ada750eea3e4ea3e26bceea5424b16a"
   integrity sha512-8sJ78ElpbDJBHNeBzUbUVLsqKdccaa/BXF1uPTw3GrvQTBgrQrtObr2mUrE38vzYd8cEv+m/JBfDLioYcfXoaw==
+
+dotenv@^10.0.0:
+  version "10.0.0"
+  resolved "https://registry.yarnpkg.com/dotenv/-/dotenv-10.0.0.tgz#3d4227b8fb95f81096cdd2b66653fb2c7085ba81"
+  integrity sha512-rlBi9d8jpv9Sf1klPjNfFAuWDjKLwTIJJ/VxtoTwIR6hnZxcEOQCZg2oIL3MWBYw5GpUDKOEnND7LXTbIpQ03Q==
 
 dotenv@^7.0.0:
   version "7.0.0"

@@ -1,4 +1,5 @@
 const path = require('path')
+const CracoEnvPlugin = require('craco-plugin-env')
 
 module.exports = {
   reactScriptsVersion: 'react-scripts',
@@ -14,6 +15,14 @@ module.exports = {
       plugins: [require('postcss-rtl')()]
     }
   },
+  plugins: [
+    {
+      plugin: CracoEnvPlugin,
+      options: {
+        variables: {}
+      }
+    }
+  ],
   webpack: {
     configure: (webpackConfig, { env, paths }) => {
       // Add a rule to handle .mjs files
