@@ -20,16 +20,28 @@ const SchoolPaymentGateway = ({ data }) => {
     secretKey: ''
   })
 
+  const [wayforpay, setWayforpay] = useState(
+    paymentGateways && paymentGateways.find(pg => pg.paymentGateway.gateway === 'wayforpay') ? paymentGateways.find(pg => pg.paymentGateway.gateway === 'wayforpay').settings : {
+    merchantAccount: '',
+    merchantSecretKey: '',
+    merchantDomainName: ''
+  })
+
   const onSubmit = (type) => {
     if (type === 'bank-account') {
       dispatch(updatePaymentSettings({
         gateway: 'bank-account',
         settings: bankAccount
       }))
-    } else {
+    } else if (type === 'fondy') {
       dispatch(updatePaymentSettings({
         gateway: 'fondy',
         settings: fondy
+      }))
+    } else if (type === 'wayforpay') {
+      dispatch(updatePaymentSettings({
+        gateway: 'wayforpay',
+        settings: wayforpay
       }))
     }
   }
@@ -120,6 +132,90 @@ const SchoolPaymentGateway = ({ data }) => {
         <Col lg='6' md='6' sm='12'>
           <Card>
             <CardHeader>
+              <CardTitle tag='h4'>Платіжні система WayForPay</CardTitle>
+            </CardHeader>
+
+            <CardBody>
+              
+                <Row>
+                  <Col sm='12' className='mb-1'>
+                    <Label className='form-label' for='merchantAccount'>
+                      merchantAccount
+                    </Label>
+                    <Input
+                      type='text'
+                      name='merchantAccount'
+                      id='merchantAccount'
+                      placeholder=''
+                      defaultValue={wayforpay.merchantAccount}
+                      value={wayforpay.merchantAccount} 
+                      onChange={(e) => {
+                        setWayforpay({
+                          ...wayforpay,
+                          merchantAccount: e.target.value
+                        })
+                      }}
+                      disabled={false}
+                    />
+                  </Col>
+                  <Col sm='12' className='mb-1'>
+                    <Label className='form-label' for='merchantSecretKey'>
+                      merchantSecretKey
+                    </Label>
+                    <Input
+                      type='text'
+                      name='merchantSecretKey'
+                      id='merchantSecretKey'
+                      placeholder=''
+                      defaultValue={fondy.merchantSecretKey}
+                      value={fondy.merchantSecretKey} 
+                      onChange={(e) => {
+                        setWayforpay({
+                          ...wayforpay,
+                          merchantSecretKey: e.target.value
+                        })
+                      }}
+                      disabled={false}
+                    />
+                  </Col>
+                  <Col sm='12' className='mb-1'>
+                    <Label className='form-label' for='merchantDomainName'>
+                      merchantDomainName
+                    </Label>
+                    <Input
+                      type='text'
+                      name='merchantDomainName'
+                      id='merchantDomainName'
+                      placeholder='' 
+                      defaultValue={wayforpay.merchantDomainName}
+                      value={wayforpay.merchantDomainName} 
+                      onChange={(e) => {
+                        setWayforpay({
+                          ...wayforpay,
+                          merchantDomainName: e.target.value
+                        })
+                      }}
+                      disabled={false}
+                    />
+                  </Col>
+                  <Col sm='12'>
+                    <div className='d-flex'>
+                      <Button className='me-1' color='primary' type='submit' disabled onClick={() => {
+                        onSubmit('wayforpay')
+                      }}>
+                        Зберегти
+                      </Button>
+                      
+                    </div>
+                  </Col>
+                </Row>
+              
+            </CardBody>
+          </Card>
+        </Col>
+        {/* <Col lg='6' md='6' sm='12'>
+          <Card>
+            <CardHeader>
               <CardTitle tag='h4'>Платіжні система Fondy</CardTitle>
             </CardHeader>
 
@@ -180,7 +276,7 @@ const SchoolPaymentGateway = ({ data }) => {
               
             </CardBody>
           </Card>
-        </Col>
+        </Col> */}
       </Row>
     </Fragment>
   )

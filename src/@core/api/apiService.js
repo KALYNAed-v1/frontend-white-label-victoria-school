@@ -100,8 +100,16 @@ export default class ApiService {
     return axios.post('/student/settings/pay/fondy', { amount, userPlanPackId  })
   }
 
+  studentGetWayforpayLink(amount, userPlanPackId = null) {
+    return axios.post('/student/settings/pay/wayforpay', { amount, userPlanPackId  })
+  }
+
   studentGetFondyOrderStatus(orderId) {
     return axios.get(`/student/settings/pay/fondy/check/${orderId}`)
+  }
+
+  studentGetWayforpayOrderStatus(orderId) {
+    return axios.get(`/student/settings/pay/wayforpay/check/${orderId}`)
   }
 
   schoolAdminGetFondyLink(amount) {
