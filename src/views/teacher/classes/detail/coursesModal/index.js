@@ -693,7 +693,8 @@ const CoursesModal = ({ classId }) => {
               return (
                 
                   <div style={{ display: 'inline-block' }}>
-                    {parse(content)}
+                    
+                    { typeof content === 'string' ? parse(content) : content }
                   </div>
                 
               )
