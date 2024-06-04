@@ -12,6 +12,36 @@ const PaymentModal = ({ opened, schoolPackId, toggleModal, amountToPay }) => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const [loadingFondyLink, setLoadingFondyLink] = useState(false)
+  const [loadingWayforpayLink, setLoadingWayforpayLink] = useState(false)
+
+  const getWayforpayLink = () => {
+    setLoadingWayforpayLink(true)
+
+    useApi.studentGetWayforpayLink(amountToPay, schoolPackId)
+      .then((response) => {
+        if (response.data.success) {
+          dispatch(setAmountToPay(null))
+          dispatch(setSelectedPlanToPay(null))
+          dispatch(togglePaymentModal(false))
+
+          setTimeout(() => {
+            window.location.href = response.data.data.url
+          }, 50)
+        } else {
+          toast.error(response.data.error || 'Щось пішло не так... Спробуйте ще раз.', {
+            duration: 5000
+          })
+        }
+      })
+      .catch((e) => {
+        toast.error('Щось пішло не так... Спробуйте ще раз.', {
+          duration: 5000
+        })
+      })
+      .finally(() => {
+        setLoadingWayforpayLink(false)
+      })
+  }
 
   const getFondyLink = () => {
     setLoadingFondyLink(true)
@@ -55,12 +85,12 @@ const PaymentModal = ({ opened, schoolPackId, toggleModal, amountToPay }) => {
           Поповніть свій баланс зручним для вас способом, використовуючи кнопки нижче.
         </ModalBody>
         <ModalFooter className={'modal-dialog-centered'}  >
-          <Button color='primary' disabled={true} onClick={() => {
-            getFondyLink()
+          <Button color='primary' disabled={loadingWayforpayLink} onClick={() => {
+            getWayforpayLink()
           }} outline>
             Оплата онлайн
           </Button>
-          <Button color='primary' disabled={loadingFondyLink} onClick={() => {
+          <Button color='primary' onClick={() => {
             toggleModal(false)
             navigate('/settings?tab=3&paymentMethod=bank-account')
           }} outline>
