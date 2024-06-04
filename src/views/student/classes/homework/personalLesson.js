@@ -32,6 +32,7 @@ import '@styles/react/libs/flatpickr/flatpickr.scss'
 import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
+import reactStringReplace from 'react-string-replace';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -679,201 +680,202 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
           </span>
         )}
         
-        <Row style={{ lineHeight: 1 }}>
+        <Row style={{
+          lineHeight: '30px',
+          textAlign: 'justify'
+        }}>
           {
             exercise.data.fill_in_gaps.sentences.map((sentence, sentenceIndex) => {
-              let content = null
-              let currentPosition = -1
-              
-              if (sentence.text === '') {
-                content = (<br/>)
-              } else {
-                let parts = (sentence.text + '[end]').split('$input');
-
-                content = parts.map((part) => part.trim()).map((part) => {
-                  if (part.includes('[end]')) {
-                    return (
-                      <Fragment>
-                        {parse(part.replace('[end]', ''))}
-                      </Fragment>
-                    );
-                  }
-            
-                  
-                  currentPosition++
-                  const randKey = `fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
-
-                  const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
-                  let lastAnswerValue = null
-                  let isDisabled = false
-                  let valid = undefined
-                  let invalid = undefined
-
-                  if (answers) {
-                    if (answers.length > 0) {
-                      lastAnswerValue = answers[answers.length-1]
-                    }
-
-                    if (answers.length > 2) {
-                      isDisabled = true
-                    }
-                  }
-
-                  const correctAnswer = sentence.words.find(sw => sw.position === currentPosition)
-
-                  if (lastAnswerValue) {
-                    if (correctAnswer.words[0].toLowerCase().trim() !== '') {
-                      let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
-                      let cleanLastAnswer = lastAnswerValue.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
-
-                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {
-                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                      }
-
-                      if (cleanLastAnswer[cleanLastAnswer.length-1] === ".") {
-                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                      }
-
-                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "?") {
-                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                      }
-
-                      if (cleanLastAnswer[cleanLastAnswer.length-1] === "?") {
-                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                      }
-
-                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "!") {
-                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                      }
-
-                      if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
-                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                      }
-
-                      if (cleanLastAnswer === cleanCorrectAnswer) {
-                        valid = true
-                      } else {
-                        invalid = true
-                      }
-                    } else {
-                      valid = false
-                      invalid = false
-                    }
-                  }
-
-                  return (
-                    <Fragment>
-                      <span>
-                        {parse(part)}
-                      </span>
-                      
-                      {
-                        isDisabled ? (
-                          <Input
-                            type='text'
-                            size={'sm'}
-                            valid={valid}
-                            invalid={invalid}
-                            disabled={isDisabled}
-                            className='disable-translate'
-                            value={correctAnswer ? correctAnswer.words[0] : ''}
-                            style={{
-                              width: 100,
-                              display: 'inline-block',
-                              marginLeft: 8,
-                              marginRight: 8,
-                              //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
-                            }}
-                            id={randKey}
-                            onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
-                          />
-                        ) : (
-                          <Input
-                            type='text'
-                            size={'sm'}
-                            valid={valid}
-                            invalid={invalid}
-                            isDisabled={isDisabled}
-                            className='disable-translate'
-                            defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
-                            style={{
-                              width: 100,
-                              display: 'inline-block',
-                              marginLeft: 8,
-                              marginRight: 8,
-                              //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
-                            }}
-                            id={randKey}
-                            onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
-                          />
-                        )
-                      }
-                      <span id={`${randKey}-answers`}>
-                        <Eye size={14} />
-                      </span>{' '}
-                      <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
-                        <PopoverHeader>Історія відповідей</PopoverHeader>
-                        <PopoverBody>
-                          <ListGroup>
-                          {answers && answers.length > 0 && answers.map((answer) => {
-                            let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
-                            let cleanLastAnswer = answer.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
-      
-                            if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {
-                              cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                            }
-      
-                            if (cleanLastAnswer[cleanLastAnswer.length-1] === ".") {
-                              cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                            }
-      
-                            if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "?") {
-                              cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                            }
-      
-                            if (cleanLastAnswer[cleanLastAnswer.length-1] === "?") {
-                              cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                            }
-      
-                            if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "!") {
-                              cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                            }
-      
-                            if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
-                              cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                            }
-      
-                            const isCorrect = cleanLastAnswer === cleanCorrectAnswer
-
-                            if (isCorrect) {
-                              return (
-                                <ListGroupItem color='success'>
-                                  {answer.answer}
-                                </ListGroupItem>
-                              )
-                            } else {
-                              return (
-                                <ListGroupItem color='danger'>
-                                  {answer.answer}
-                                </ListGroupItem>
-                              )
-                            }
-                          })}
-                          {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
-                          </ListGroup>
-
-                        </PopoverBody>
-                      </UncontrolledPopover>
-                    </Fragment>
-
-                  );
-                })
-              }
+              let currentPosition = -1;
 
               return (
-                <div style={{ display: 'inline-block', marginTop: 8 }}>
-                  {content}
-                </div>
+                <p style={{ lineHeight: '40px' }}>
+                  { parse(
+                    sentence.text, 
+                    { 
+                      replace: (node) => {
+                        if (node.type === 'text' && node.data.includes('$input')) {
+                          
+
+                          const elem = reactStringReplace(node.data, "$input", (match, i) => {
+                            currentPosition ++
+                            
+                            const randKey = `fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
+                      
+                            const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
+                            let lastAnswerValue = null
+                            let isDisabled = false
+                            let valid = undefined
+                            let invalid = undefined
+                      
+                            if (answers) {
+                              if (answers.length > 0) {
+                                lastAnswerValue = answers[answers.length-1]
+                              }
+                      
+                              if (answers.length > 2) {
+                                isDisabled = true
+                              }
+                            }
+                      
+                            const correctAnswer = sentence.words.find(sw => sw.position === currentPosition)
+                      
+                            if (lastAnswerValue) {
+                              if (correctAnswer.words[0].toLowerCase().trim() === '' || correctAnswer.words[0].toLowerCase().trim() === ' ') {
+                                valid = undefined
+                                invalid = undefined
+                              } else {
+                                let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+                                let cleanLastAnswer = lastAnswerValue.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+                      
+                                if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {
+                                  cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+                                }
+                      
+                                if (cleanLastAnswer[cleanLastAnswer.length-1] === ".") {
+                                  cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+                                }
+                      
+                                if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "?") {
+                                  cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+                                }
+                      
+                                if (cleanLastAnswer[cleanLastAnswer.length-1] === "?") {
+                                  cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+                                }
+                      
+                                if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "!") {
+                                  cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+                                }
+                      
+                                if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
+                                  cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+                                }
+                      
+                                if (cleanLastAnswer === cleanCorrectAnswer) {
+                                  valid = true
+                                } else {
+                                  invalid = true
+                                }
+                              }
+                            }
+                      
+                            return (
+                              <>
+                                {
+                                  isDisabled ? (
+                                    <Input
+                                      type='text'
+                                      size={'sm'}
+                                      className="disable-translate"
+                                      valid={true}
+                                      invalid={false}
+                                      disabled={isDisabled}
+                                      value={correctAnswer ? correctAnswer.words[0] : ''}
+                                      style={{
+                                        width: 100,
+                                        display: 'inline-block',
+                                        marginLeft: 8,
+                                        marginRight: 8,
+                                        //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
+                                      }}
+                                      id={randKey}
+                                      onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
+                                    />
+                                  ) : (
+                                    <Input
+                                      type='text'
+                                      size={'sm'}
+                                      valid={valid}
+                                      invalid={invalid}
+                                      isDisabled={isDisabled}
+                                      className="disable-translate"
+                                      defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
+                                      style={{
+                                        width: 100,
+                                        display: 'inline-block',
+                                        marginLeft: 8,
+                                        marginRight: 8,
+                                        //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
+                                      }}
+                                      id={randKey}
+                                      onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
+                                    />
+                                  )
+                                }
+                                
+                                <span id={`${randKey}-answers`}>
+                                  <Eye size={14} />
+                                </span>{' '}
+                                <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+                                  <PopoverHeader>Історія відповідей</PopoverHeader>
+                                  <PopoverBody>
+                                    <ListGroup>
+                                    {answers && answers.length > 0 && answers.map((answer) => {
+                                      let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+                                      let cleanLastAnswer = answer.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+                
+                                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {
+                                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+                                      }
+                
+                                      if (cleanLastAnswer[cleanLastAnswer.length-1] === ".") {
+                                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+                                      }
+                
+                                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "?") {
+                                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+                                      }
+                
+                                      if (cleanLastAnswer[cleanLastAnswer.length-1] === "?") {
+                                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+                                      }
+                
+                                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "!") {
+                                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+                                      }
+                
+                                      if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
+                                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+                                      }
+                
+                                      const isCorrect = cleanLastAnswer === cleanCorrectAnswer
+
+
+                                      if (isCorrect) {
+                                        return (
+                                          <ListGroupItem color='success'>
+                                            {answer.answer}
+                                          </ListGroupItem>
+                                        )
+                                      } else {
+                                        return (
+                                          <ListGroupItem color='danger'>
+                                            {answer.answer}
+                                          </ListGroupItem>
+                                        )
+                                      }
+                                    })}
+                                    {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+                                    </ListGroup>
+
+                                  </PopoverBody>
+                                </UncontrolledPopover>
+                              </>
+                            );
+                          })
+
+                          console.log(elem)
+
+                          return <span>{elem.map(el => (<span>{el}</span>))}</span>
+                        }
+
+                        return node
+                      }
+                    }
+                    )
+                  }
+                </p>
               )
             })
           }
@@ -890,7 +892,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
   const renderFillInGapsFromBox = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     let currentPosition = -1;
     const data = exercise.data.fill_in_gaps_from_box
-    let sentences = data.text.split('\n')
+    let sentences = data.text.replace(/<br\s*\/?>/mg,"\n").split('\n')
 
     return (
       <Fragment>
@@ -899,153 +901,150 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
             <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
           </span>
         )}
-        
-        <Row style={{ lineHeight: 2.5 }}>
+
+        <Row style={{
+          lineHeight: '30px',
+          textAlign: 'justify'
+        }}>
           {
             sentences.map((sentence, sentenceIndex) => {
-              let content = null
-              
-              if (sentence === '') {
-                content = (<br/>)
-              } else {
-                let parts = (sentence + '[end]').split('$select');
-
-                content = parts.map((part) => part.trim()).map((part) => {
-                  if (part.includes('[end]')) {
-                    return (
-                      <Fragment>
-                        {parse(part.replace('[end]', ''))}
-                      </Fragment>
-                    );
-                  }
-
-                  currentPosition++
-            
-                  const randKey = `fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
-
-                  const randOptions = Array.from(data.words).sort(() => Math.random() - 0.5).map(option => ({
-                    value: option.position,
-                    label: option.word,
-                    color: 'red'
-                  }))
-                  
-
-                  const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition) : []
-                  let lastAnswerValue = null
-                  let isDisabled = false
-                  let borderColor = '#ededed'
-
-                  if (answers) {
-                    if (answers.length > 0) {
-                      lastAnswerValue = answers[answers.length-1]
-                    }
-
-                    if (answers.length > 2) {
-                      isDisabled = true
-                    }
-                  }
-
-                  if (lastAnswerValue) {
-                    if (lastAnswerValue.position === lastAnswerValue.answer) {
-                      borderColor = 'green !important;'
-                    } else {
-                      borderColor = 'red !important;'
-                    }
-                  }
-
-                  let value = lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null
-
-                  if (isDisabled && lastAnswerValue.position !== lastAnswerValue.answer) {
-                    borderColor = 'green !important;'
-                    value = randOptions.find((ro) => ro.value === currentPosition)
-                  }
-
-                  return (
-                    <Fragment>
-                      <span>
-                        {parse(part)}
-                      </span>
-                      
-                      <Select
-                        id={randKey}
-                        isClearable={false}
-                        isSearchable={false}
-                        isDisabled={isDisabled}
-                        menuPlacement='auto'
-                        className='react-select--inline'
-                        inputProps={{ autoComplete: 'off', autoCorrect: 'off', spellCheck: 'off' }}
-                        classNamePrefix='select'
-                        options={randOptions}
-                        placeholder={''}
-                        value={value}
-                        theme={selectThemeColors}
-                        styles={{
-                          borderColor: borderColor,
-                          boxShadow: 'none',
-                          menu: styles => ({ ...styles,                 
-                            width: "max-content",
-                            minWidth: "100%",
-                            borderColor,
-                            boxShadow: 'none',
-                          }),
-                          control: styles => ({
-                            ...styles,
-                            borderColor,
-                            boxShadow: 'none',
-                            "&:hover": {
-                              borderColor,
-                              boxShadow: 'none',
-                            },
-                            "&:focus": {
-                              borderColor,
-                              boxShadow: 'none',
-                            }
-                          })
-                        }}
-
-                        //defaultValue={exerciseTypeOptions[0]}
-                        onChange={answerFillInGapsFromBox(exercise, currentPosition)}
-                      />
-                      <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
-                        <Eye size={14} />
-                      </span>
-                      <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
-                        <PopoverHeader>Історія відповідей</PopoverHeader>
-                        <PopoverBody>
-                          <ListGroup>
-                          {answers && answers.length > 0 && answers.map((answer) => {
-                            const isCorrect = answer.position === answer.answer
-
-                            if (isCorrect) {
-                              return (
-                                <ListGroupItem color='success'>
-                                  {randOptions.find(ro => ro.value === answer.answer).label}
-                                </ListGroupItem>
-                              )
-                            } else {
-                              return (
-                                <ListGroupItem color='danger'>
-                                  {randOptions.find(ro => ro.value === answer.answer).label}
-                                </ListGroupItem>
-                              )
-                            }
-                          })}
-                          {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
-                          </ListGroup>
-
-                        </PopoverBody>
-                      </UncontrolledPopover>
-                    </Fragment>
-                  );
-                })
-              }
+              //let currentPosition = -1;
 
               return (
-                
-                  <div style={{ display: 'inline-block' }}>
-                    {content}
-                  </div>
-                
+                <p style={{ lineHeight: '40px' }}>
+                  { parse(
+                    sentence, 
+                    { 
+                      replace: (node) => {
+                        if (node.type === 'text' && node.data.includes('$select')) {
+                          
+
+                          const elem = reactStringReplace(node.data, "$select", (match, i) => {
+                            currentPosition ++
+                            
+                            const randKey = `fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
+
+                            const randOptions = Array.from(data.words).sort(() => Math.random() - 0.5).map(option => ({
+                              value: option.position,
+                              label: option.word,
+                              color: 'red'
+                            }))
+                            
+
+                            const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition) : []
+                            let lastAnswerValue = null
+                            let isDisabled = false
+                            let borderColor = '#ededed'
+
+                            if (answers) {
+                              if (answers.length > 0) {
+                                lastAnswerValue = answers[answers.length-1]
+                              }
+
+                              if (answers.length > 2) {
+                                isDisabled = true
+                              }
+                            }
+
+                            if (lastAnswerValue) {
+                              if (lastAnswerValue.position === lastAnswerValue.answer) {
+                                borderColor = 'green !important;'
+                              } else {
+                                borderColor = 'red !important;'
+                              }
+                            }
+
+                            let value = lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null
+
+                            if (isDisabled && lastAnswerValue.position !== lastAnswerValue.answer) {
+                              borderColor = 'green !important;'
+                              value = randOptions.find((ro) => ro.value === currentPosition)
+                            }
+                      
+                            return (
+                              <>
+                                <Select
+                                  id={randKey}
+                                  isClearable={false}
+                                  isSearchable={false}
+                                  isDisabled={isDisabled}
+                                  menuPlacement='auto'
+                                  className='react-select--inline'
+                                  inputProps={{ autoComplete: 'off', autoCorrect: 'off', spellCheck: 'off' }}
+                                  classNamePrefix='select'
+                                  options={randOptions}
+                                  placeholder={''}
+                                  value={value}
+                                  theme={selectThemeColors}
+                                  styles={{
+                                    borderColor: borderColor,
+                                    boxShadow: 'none',
+                                    menu: styles => ({ ...styles,                 
+                                      width: "max-content",
+                                      minWidth: "100%",
+                                      borderColor,
+                                      boxShadow: 'none',
+                                    }),
+                                    control: styles => ({
+                                      ...styles,
+                                      borderColor,
+                                      boxShadow: 'none',
+                                      "&:hover": {
+                                        borderColor,
+                                        boxShadow: 'none',
+                                      },
+                                      "&:focus": {
+                                        borderColor,
+                                        boxShadow: 'none',
+                                      }
+                                    })
+                                  }}
+
+                                  //defaultValue={exerciseTypeOptions[0]}
+                                  onChange={answerFillInGapsFromBox(exercise, currentPosition)}
+                                />
+                                <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
+                                  <Eye size={14} />
+                                </span>
+                                <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+                                  <PopoverHeader>Історія відповідей</PopoverHeader>
+                                  <PopoverBody>
+                                    <ListGroup>
+                                    {answers && answers.length > 0 && answers.map((answer) => {
+                                      const isCorrect = answer.position === answer.answer
+
+                                      if (isCorrect) {
+                                        return (
+                                          <ListGroupItem color='success'>
+                                            {randOptions.find(ro => ro.value === answer.answer)?.label}
+                                          </ListGroupItem>
+                                        )
+                                      } else {
+                                        return (
+                                          <ListGroupItem color='danger'>
+                                            {randOptions.find(ro => ro.value === answer.answer)?.label}
+                                          </ListGroupItem>
+                                        )
+                                      }
+                                    })}
+                                    {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+                                    </ListGroup>
+
+                                  </PopoverBody>
+                                </UncontrolledPopover>
+                              </>
+                            );
+                          })
+
+                          return <span>{elem.map(el => (<span>{el}</span>))}</span>
+                        }
+
+                        return node
+                      }
+                    }
+                    )
+                  }
+                </p>
               )
             })
           }
@@ -1071,155 +1070,151 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                             )}
         
         
-        <Row style={{ lineHeight: 2.5 }}>
+        <Row style={{
+          lineHeight: '30px',
+          textAlign: 'justify'
+        }}>
           {
             exercise.data.choose_correct_option.sentences.map((sentence, sentenceIndex) => {
-              let content = null
-              let currentPosition = -1
-              
-              if (sentence.text === '') {
-                content = (<br/>)
-              } else {
-                let parts = (sentence.text + '[end]').split('$select');
-
-                content = parts.map((part) => part.trim()).map((part) => {
-                  if (part.includes('[end]')) {
-                    return (
-                      <Fragment>
-                        {parse(part.replace('[end]', ''))}
-                      </Fragment>
-                    );
-                  }
-
-                  currentPosition++
-            
-                  const randKey = `choose-correct-option-${exercise.id}-${sentenceIndex}-${currentPosition}`
-
-                  const randOptions = Array.from(sentence.words.find(w => w.position === currentPosition).words).sort(() => Math.random() - 0.5).map(option => ({
-                    value: option.word,
-                    label: option.word,
-                    color: 'red'
-                  }))
-                  
-                  const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
-                  let lastAnswerValue = null
-                  let isDisabled = false
-                  let borderColor = '#ededed'
-
-                  const correctAnswer = Array.from(sentence.words.find(w => w.position === currentPosition).words).find(w => w.isCurrect)
-
-                  if (answers) {
-                    if (answers.length > 0) {
-                      lastAnswerValue = answers[answers.length-1]
-                    }
-
-                    if (answers.length > 2) {
-                      isDisabled = true
-                    }
-                  }
-
-                  if (lastAnswerValue && correctAnswer) {
-                    if (correctAnswer.word.trim().toLowerCase() === lastAnswerValue.answer.trim().toLowerCase()) {
-                      borderColor = 'green !important;'
-                    } else {
-                      borderColor = 'red !important;'
-                    }
-                  }
-
-                  let value = lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null
-
-                  if (isDisabled && correctAnswer && correctAnswer.word.trim().toLowerCase() !== lastAnswerValue.answer.trim().toLowerCase()) {
-                    value = randOptions.find((ro) => ro.value === correctAnswer.word)
-                    borderColor = 'green !important;'
-                  }
-
-                  return (
-                    <Fragment>
-                      <span>
-                        {parse(part)}
-                      </span>
-                      <span style={{ whiteSpace: 'nowrap'}}>
-                      <Select
-                        id={randKey}
-                        isClearable={false}
-                        isSearchable={false}
-                        isDisabled={isDisabled}
-                        menuPlacement='auto'
-                        className='react-select--inline'
-                        classNamePrefix='select'
-                        options={randOptions}
-                        placeholder={''}
-                        value={value}
-                        theme={selectThemeColors}
-                        inputProps={{ autoComplete: 'off', autoCorrect: 'off', spellCheck: 'off' }}
-                        styles={{
-                          borderColor: borderColor,
-                          boxShadow: 'none',
-                          menu: styles => ({ ...styles,                 
-                            width: "max-content",
-                            minWidth: "100%",
-                            borderColor,
-                            boxShadow: 'none',
-                          }),
-                          control: styles => ({
-                            ...styles,
-                            borderColor,
-                            boxShadow: 'none',
-                            "&:hover": {
-                              borderColor,
-                              boxShadow: 'none',
-                            },
-                            "&:focus": {
-                              borderColor,
-                              boxShadow: 'none',
-                            }
-                          })
-                        }}
-
-                        //defaultValue={exerciseTypeOptions[0]}
-                        onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
-                      />
-                      <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
-                        <Eye size={14} />
-                      </span>
-                    </span>
-                      <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
-                        <PopoverHeader>Історія відповідей</PopoverHeader>
-                        <PopoverBody>
-                          <ListGroup>
-                          {answers && answers.length > 0 && answers.map((answer) => {
-                            const isCorrect = correctAnswer && correctAnswer.word ? correctAnswer.word.trim().toLowerCase() === answer.answer.trim().toLowerCase() : false
-
-                            if (isCorrect) {
-                              return (
-                                <ListGroupItem color='success'>
-                                  {randOptions.find(ro => ro.value === answer.answer).label}
-                                </ListGroupItem>
-                              )
-                            } else {
-                              return (
-                                <ListGroupItem color='danger'>
-                                  {randOptions.find(ro => ro.value === answer.answer).label}
-                                </ListGroupItem>
-                              )
-                            }
-                          })}
-                          {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
-                          </ListGroup>
-
-                        </PopoverBody>
-                      </UncontrolledPopover>
-                    </Fragment>
-                  );
-                })
-              }
+              let currentPosition = -1;
 
               return (
-                
-                  <div style={{ display: 'inline-block' }}>
-                    {content}
-                  </div>
-                
+                <p style={{ lineHeight: '40px' }}>
+                  { parse(
+                    sentence.text, 
+                    { 
+                      replace: (node) => {
+                        if (node.type === 'text' && node.data.includes('$select')) {
+                          
+
+                          const elem = reactStringReplace(node.data, "$select", (match, i) => {
+                            currentPosition ++
+                            
+                            const randKey = `choose-correct-option-${exercise.id}-${sentenceIndex}-${currentPosition}`
+
+                            const randOptions = Array.from(sentence.words.find(w => w.position === currentPosition).words).sort(() => Math.random() - 0.5).map(option => ({
+                              value: option.word,
+                              label: option.word,
+                              color: 'red'
+                            }))
+                            
+                            const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
+                            let lastAnswerValue = null
+                            let isDisabled = false
+                            let borderColor = '#ededed'
+
+                            const correctAnswer = Array.from(sentence.words.find(w => w.position === currentPosition).words).find(w => w.isCurrect)
+
+                            if (answers) {
+                              if (answers.length > 0) {
+                                lastAnswerValue = answers[answers.length-1]
+                              }
+
+                              if (answers.length > 2) {
+                                isDisabled = true
+                              }
+                            }
+
+                            if (lastAnswerValue && correctAnswer) {
+                              if (correctAnswer.word.trim().toLowerCase() === lastAnswerValue.answer.trim().toLowerCase()) {
+                                borderColor = 'green !important;'
+                              } else {
+                                borderColor = 'red !important;'
+                              }
+                            }
+
+                            let value = lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null
+
+                            if (isDisabled && correctAnswer && correctAnswer.word.trim().toLowerCase() !== lastAnswerValue.answer.trim().toLowerCase()) {
+                              value = randOptions.find((ro) => ro.value === correctAnswer.word)
+                              borderColor = 'green !important;'
+                            }
+                      
+                            return (
+                              <>
+                                <Select
+                                  id={randKey}
+                                  isClearable={false}
+                                  isSearchable={false}
+                                  isDisabled={isDisabled}
+                                  menuPlacement='auto'
+                                  className='react-select--inline'
+                                  classNamePrefix='select'
+                                  options={randOptions}
+                                  placeholder={''}
+                                  value={value}
+                                  theme={selectThemeColors}
+                                  inputProps={{ autoComplete: 'off', autoCorrect: 'off', spellCheck: 'off' }}
+                                  styles={{
+                                    borderColor: borderColor,
+                                    boxShadow: 'none',
+                                    menu: styles => ({ ...styles,                 
+                                      width: "max-content",
+                                      minWidth: "100%",
+                                      borderColor,
+                                      boxShadow: 'none',
+                                    }),
+                                    control: styles => ({
+                                      ...styles,
+                                      borderColor,
+                                      boxShadow: 'none',
+                                      "&:hover": {
+                                        borderColor,
+                                        boxShadow: 'none',
+                                      },
+                                      "&:focus": {
+                                        borderColor,
+                                        boxShadow: 'none',
+                                      }
+                                    })
+                                  }}
+
+                                  //defaultValue={exerciseTypeOptions[0]}
+                                  onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
+                                />
+                                <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
+                                  <Eye size={14} />
+                                </span>
+                              
+                                <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+                                  <PopoverHeader>Історія відповідей</PopoverHeader>
+                                  <PopoverBody>
+                                    <ListGroup>
+                                    {answers && answers.length > 0 && answers.map((answer) => {
+                                      const isCorrect = correctAnswer && correctAnswer.word ? correctAnswer.word.trim().toLowerCase() === answer.answer.trim().toLowerCase() : false
+
+                                      if (isCorrect) {
+                                        return (
+                                          <ListGroupItem color='success'>
+                                            {randOptions.find(ro => ro.value === answer.answer).label}
+                                          </ListGroupItem>
+                                        )
+                                      } else {
+                                        return (
+                                          <ListGroupItem color='danger'>
+                                            {randOptions.find(ro => ro.value === answer.answer).label}
+                                          </ListGroupItem>
+                                        )
+                                      }
+                                    })}
+                                    {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+                                    </ListGroup>
+
+                                  </PopoverBody>
+                                </UncontrolledPopover>
+                              </>
+                            );
+                          })
+
+                          return <span>{elem.map(el => (<span>{el}</span>))}</span>
+                        }
+
+                        return node
+                      }
+                    }
+                    )
+                  }
+                </p>
               )
             })
           }

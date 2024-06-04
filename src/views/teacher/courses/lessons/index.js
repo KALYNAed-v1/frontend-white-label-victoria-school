@@ -24,6 +24,7 @@ import '@styles/react/libs/flatpickr/flatpickr.scss'
 import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
+import reactStringReplace from 'react-string-replace';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   if (!string) {
@@ -321,9 +322,65 @@ const CourseLessonView = () => {
           
         </span>
         
-          <Row>
-            {exercise.data.fill_in_gaps.sentences.map(sentence => renderFillInGapsInline(renderFillInGapsSentence(sentence)))}
-          </Row>
+        <Row style={{
+          lineHeight: '30px',
+          textAlign: 'justify'
+        }}>
+          {
+            exercise.data.fill_in_gaps.sentences.map((sentence, sentenceIndex) => {
+              let currentPosition = -1;
+
+              return (
+                <p style={{ lineHeight: '40px' }}>
+                  { parse(
+                    sentence.text, 
+                    { 
+                      replace: (node) => {
+                        if (node.type === 'text' && node.data.includes('$input')) {
+                          const elem = reactStringReplace(node.data, "$input", (match, i) => {
+                            currentPosition ++
+                            const randKey = `fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
+
+                            return (
+                              <>
+                                <Input
+                                  type='text'
+                                  size={'sm'}
+                                  isDisabled={false}
+                                  style={{
+                                    width: 100,
+                                    display: 'inline-block',
+                                    marginLeft: 8,
+                                    marginRight: 8
+                                  }}
+                                  id={randKey}
+                                />
+                                
+                                <UncontrolledTooltip placement='top' target={randKey}>
+                                  {
+                                    sentence.words[currentPosition].hint !== '' ? 
+                                    sentence.words[currentPosition].hint :
+                                    sentence.words[currentPosition].words[0]
+                                  }
+                                </UncontrolledTooltip>
+                                
+                              </>
+                            );
+                          })
+
+                          return <span>{elem.map(el => (<span>{el}</span>))}</span>
+                        }
+
+                        return node
+                      }
+                    }
+                    )
+                  }
+                </p>
+              )
+            })
+          }
+        </Row>
           
           <div className='divider'>
             
@@ -410,6 +467,10 @@ const CourseLessonView = () => {
   }
 
   const renderFillInGapsFromBox = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    let currentPosition = -1;
+    const data = exercise.data.fill_in_gaps_from_box
+    let sentences = data.text.replace(/<br\s*\/?>/mg,"\n").split('\n')
+    
     return (
       <Fragment>
         {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
@@ -421,9 +482,120 @@ const CourseLessonView = () => {
           
         </span>
         
-          <Row>
-            {renderFillInGapsFromBoxInline(renderFillInGapsFromBoxSentences(exercise.data.fill_in_gaps_from_box))}
-          </Row>
+        <Row style={{
+          lineHeight: '30px',
+          textAlign: 'justify'
+        }}>
+          {
+            sentences.map((sentence, sentenceIndex) => {
+              //let currentPosition = -1;
+
+              return (
+                <p style={{ lineHeight: '40px' }}>
+                  { parse(
+                    sentence, 
+                    { 
+                      replace: (node) => {
+                        if (node.type === 'text' && node.data.includes('$select')) {
+                          
+
+                          const elem = reactStringReplace(node.data, "$select", (match, i) => {
+                            currentPosition ++
+                            
+                            const randKey = `fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
+
+                            const randOptions = Array.from(data.words).sort(() => Math.random() - 0.5).map(option => ({
+                              value: option.position,
+                              label: option.word,
+                              color: 'red'
+                            }))
+                            
+                            // const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer.position === currentPosition) : []
+                            let lastAnswerValue = null
+                            let isDisabled = false
+                            let borderColor = '#ededed'
+
+                            // if (answers) {
+                            //   if (answers.length > 0) {
+                            //     lastAnswerValue = answers[answers.length-1]
+                            //   }
+
+                            //   if (answers.length > 2) {
+                            //     isDisabled = true
+                            //   }
+                            // }
+
+                            // if (lastAnswerValue) {
+                            //   if (lastAnswerValue.position === lastAnswerValue.answer) {
+                            //     borderColor = 'green !important;'
+                            //   } else {
+                            //     borderColor = 'red !important;'
+                            //   }
+                            // }
+                      
+                            return (
+                              <>
+                                <Select
+                                  id={randKey}
+                                  isClearable={false}
+                                  isSearchable={false}
+                                  isDisabled={false}
+                                  menuPlacement='auto'
+                                  className='react-select--inline'
+                                  classNamePrefix='select'
+                                  options={randOptions}
+                                  placeholder={''}
+                                  // value={lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null}
+                                  theme={selectThemeColors}
+                                  styles={{
+                                    borderColor: borderColor,
+                                    boxShadow: 'none',
+                                    menu: styles => ({ ...styles,                 
+                                      width: "max-content",
+                                      minWidth: "100%",
+                                      borderColor,
+                                      boxShadow: 'none',
+                                    }),
+                                    control: styles => ({
+                                      ...styles,
+                                      borderColor,
+                                      boxShadow: 'none',
+                                      "&:hover": {
+                                        borderColor,
+                                        boxShadow: 'none',
+                                      },
+                                      "&:focus": {
+                                        borderColor,
+                                        boxShadow: 'none',
+                                      }
+                                    })
+                                  }}
+
+                                  //defaultValue={exerciseTypeOptions[0]}
+                                  //onChange={answerFillInGapsFromBox(exercise, currentPosition)}
+                                />
+                                <UncontrolledTooltip placement='top' target={randKey}>
+                                  {
+                                    randOptions.find((ro) => ro.value === currentPosition).label
+                                  }
+                                </UncontrolledTooltip>
+                              </>
+                            );
+                          })
+
+                          return <span>{elem.map(el => (<span>{el}</span>))}</span>
+                        }
+
+                        return node
+                      }
+                    }
+                    )
+                  }
+                </p>
+              )
+            })
+          }
+        </Row>
           
           <div className='divider'>
             
@@ -445,9 +617,99 @@ const CourseLessonView = () => {
           
         </span>
         
-          <Row>
-            {exercise.data.choose_correct_option.sentences.map(sentence => renderChooseCorrectOptionInline(renderChooseCorrectOptionSentence(sentence)))}
-          </Row>
+        <Row style={{
+          lineHeight: '30px',
+          textAlign: 'justify'
+        }}>
+          {
+            exercise.data.choose_correct_option.sentences.map((sentence, sentenceIndex) => {
+              let currentPosition = -1;
+
+              return (
+                <p style={{ lineHeight: '40px' }}>
+                  { parse(
+                    sentence.text, 
+                    { 
+                      replace: (node) => {
+                        if (node.type === 'text' && node.data.includes('$select')) {
+                          const elem = reactStringReplace(node.data, "$select", (match, i) => {
+                            currentPosition ++
+                            
+                            const randKey = `choose-correct-option-${exercise.id}-${sentenceIndex}-${currentPosition}`
+
+                            const randOptions = Array.from(sentence.words.find(w => w.position === currentPosition).words).sort(() => Math.random() - 0.5).map(option => ({
+                              value: option.word,
+                              label: option.word,
+                              color: 'red'
+                            }))
+                            
+                            let borderColor = '#ededed'
+
+                            return (
+                              <>
+                                <Select
+                                  id={randKey}
+                                  isClearable={false}
+                                  isSearchable={false}
+                                  isDisabled={false}
+                                  menuPlacement='auto'
+                                  className='react-select--inline'
+                                  classNamePrefix='select'
+                                  options={randOptions}
+                                  placeholder={''}
+                                  //value={lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null}
+                                  theme={selectThemeColors}
+                                  styles={{
+                                    borderColor: borderColor,
+                                    boxShadow: 'none',
+                                    menu: styles => ({ ...styles,                 
+                                      width: "max-content",
+                                      minWidth: "100%",
+                                      borderColor,
+                                      boxShadow: 'none',
+                                    }),
+                                    control: styles => ({
+                                      ...styles,
+                                      borderColor,
+                                      boxShadow: 'none',
+                                      "&:hover": {
+                                        borderColor,
+                                        boxShadow: 'none',
+                                      },
+                                      "&:focus": {
+                                        borderColor,
+                                        boxShadow: 'none',
+                                      }
+                                    })
+                                  }}
+
+                                  //defaultValue={exerciseTypeOptions[0]}
+                                  //onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
+                                />
+                                <UncontrolledTooltip placement='top' target={randKey}>
+                                  {
+                                    sentence.words[currentPosition].words && sentence.words[currentPosition].words.find(w => w.isCurrect) ? 
+                                    sentence.words[currentPosition].words.find(w => w.isCurrect).word : ''
+                                  }
+                                </UncontrolledTooltip>
+                                
+                              </>
+                            );
+                          })
+
+                          return <span>{elem.map(el => (<span>{el}</span>))}</span>
+                        }
+
+                        return node
+                      }
+                    }
+                    )
+                  }
+                </p>
+              )
+            })
+          }
+        </Row>
           
           <div className='divider'>
             

@@ -2,7 +2,7 @@ import axios from 'axios'
 
 export default class ApiService {
   constructor () {
-    axios.defaults.baseURL = 'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
+    axios.defaults.baseURL = 'https://my.kalynaed.com/api' //'https://my.kalynaed.com/api' // 'https://kalynaed-prod-s5483.ondigitalocean.app/api'
     axios.defaults.headers['Content-Type'] = 'application/json'
     // ** Request Interceptor
     axios.interceptors.request.use(
@@ -100,8 +100,16 @@ export default class ApiService {
     return axios.post('/student/settings/pay/fondy', { amount, userPlanPackId  })
   }
 
+  studentGetWayforpayLink(amount, userPlanPackId = null) {
+    return axios.post('/student/settings/pay/wayforpay', { amount, userPlanPackId  })
+  }
+
   studentGetFondyOrderStatus(orderId) {
     return axios.get(`/student/settings/pay/fondy/check/${orderId}`)
+  }
+
+  studentGetWayforpayOrderStatus(orderId) {
+    return axios.get(`/student/settings/pay/wayforpay/check/${orderId}`)
   }
 
   schoolAdminGetFondyLink(amount) {
@@ -250,6 +258,10 @@ export default class ApiService {
 
   teacherClassLearnedLessonsList(classId, params) {
     return axios.get(`/teacher/classes/${classId}/learnedCourses`, { params })
+  }
+
+  studentClassLearnedLessonsList(classId, params) {
+    return axios.get(`/student/classes/${classId}/learnedCourses`, { params })
   }
 
   schoolAdminClassLearnedLessonsList(classId, params) {
