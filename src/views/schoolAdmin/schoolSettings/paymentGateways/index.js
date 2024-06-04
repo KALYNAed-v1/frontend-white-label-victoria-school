@@ -167,8 +167,8 @@ const SchoolPaymentGateway = ({ data }) => {
                       name='merchantSecretKey'
                       id='merchantSecretKey'
                       placeholder=''
-                      defaultValue={fondy.merchantSecretKey}
-                      value={fondy.merchantSecretKey} 
+                      defaultValue={wayforpay.merchantSecretKey}
+                      value={wayforpay.merchantSecretKey} 
                       onChange={(e) => {
                         setWayforpay({
                           ...wayforpay,
@@ -200,7 +200,7 @@ const SchoolPaymentGateway = ({ data }) => {
                   </Col>
                   <Col sm='12'>
                     <div className='d-flex'>
-                      <Button className='me-1' color='primary' type='submit' disabled onClick={() => {
+                      <Button className='me-1' color='primary' type='submit' onClick={() => {
                         onSubmit('wayforpay')
                       }}>
                         Зберегти
