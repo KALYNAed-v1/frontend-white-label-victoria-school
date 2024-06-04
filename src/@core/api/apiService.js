@@ -120,6 +120,14 @@ export default class ApiService {
     return axios.get(`/schoolAdmin/schoolSettings/pay/fondy/check/${orderId}`)
   }
 
+  schoolAdminGetWayforpayLink(amount) {
+    return axios.post('/schoolAdmin/schoolSettings/pay/wayforpay', { amount  })
+  }
+
+  schoolAdminGetWayforpayOrderStatus(orderId) {
+    return axios.get(`/schoolAdmin/schoolSettings/pay/wayforpay/check/${orderId}`)
+  }
+
   schoolAdminPayPlatformPlan(params) {
     return axios.post('/schoolAdmin/schoolSettings/payPlatformPlan', params)
   }

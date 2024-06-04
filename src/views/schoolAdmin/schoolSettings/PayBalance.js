@@ -21,9 +21,10 @@ import useApi from '@src/api'
 
 const PayBalance = ({ store, selectedPaymentMethod }) => {
   // ** States
-  const [paymentMethod, setPaymentMethod] = useState('bank-account')
+  const [paymentMethod, setPaymentMethod] = useState('wayforpay')
   const [amount, setAmount] = useState(1000)
   const [loadingFondyLink, setLoadingFondyLink] = useState(false)
+  const [loadingWayforpayLink, setLoadingWayforpayLink] = useState(false)
 
   useEffect(() => {
     if (selectedPaymentMethod && selectedPaymentMethod === 'bank-account') {
@@ -56,6 +57,31 @@ const PayBalance = ({ store, selectedPaymentMethod }) => {
       })
   }
 
+  const getWayforpayLink = () => {
+    setLoadingWayforpayLink(true)
+
+    useApi.schoolAdminGetWayforpayLink(amount)
+      .then((response) => {
+        if (response.data.success) {
+          setTimeout(() => {
+            window.location.href = response.data.data.url
+          }, 50)
+        } else {
+          toast.error(response.data.error || 'Щось пішло не так... Спробуйте ще раз.', {
+            duration: 5000
+          })
+        }
+      })
+      .catch((e) => {
+        toast.error('Щось пішло не так... Спробуйте ще раз.', {
+          duration: 5000
+        })
+      })
+      .finally(() => {
+        setLoadingWayforpayLink(false)
+      })
+  }
+
   return (
     <Fragment>
       <Card>
@@ -67,7 +93,7 @@ const PayBalance = ({ store, selectedPaymentMethod }) => {
             <Col lg='6'>
               <Row className='gx-2 gy-1'>
                 <Col xs={12}>
-                  <div className='form-check mb-1'>
+                  {/* <div className='form-check mb-1'>
                     <Input
                       type='radio'
                       value='card'
@@ -79,6 +105,20 @@ const PayBalance = ({ store, selectedPaymentMethod }) => {
                     />
                     <Label className='form-check-label' for='card-radio'>
                       Онлайн платіж
+                    </Label>
+                  </div> */}
+                  <div className='form-check mb-1'>
+                    <Input
+                      type='radio'
+                      value='card'
+                      id='card-radio'
+                      name='payment-method-radio'
+                      checked={paymentMethod === 'wayforpay'}
+                      onChange={() => setPaymentMethod('wayforpay')}
+                      disabled={false}
+                    />
+                    <Label className='form-check-label' for='card-radio'>
+                      Онлайн платіж (WayForPay)
                     </Label>
                   </div>
                   <div className='form-check mb-1'>
@@ -118,6 +158,33 @@ const PayBalance = ({ store, selectedPaymentMethod }) => {
                     
                     <Col className='mt-2 pt-1' xs={12}>
                       <Button type='submit' className='me-1' color='primary' onClick={getFondyLink} disabled={loadingFondyLink}>
+                        Перейти до оплати
+                      </Button>
+                    </Col>
+                  </Fragment>
+                )}
+                {paymentMethod === 'wayforpay' && (
+                  <Fragment>
+                    <Col xs={12}>
+                      <Label className='form-label' for='credit-card'>
+                        Введіть суму (грн.)
+                      </Label>
+                      <InputGroup>
+                        <Input 
+                          name='amount'
+                          id='amount'
+                          placeholder='1000.00'
+                          type='number'
+                          defaultValue={amount}
+                          onChange={(e) => {
+                            setAmount(e.target.value)
+                          }}
+                        />
+                      </InputGroup>
+                    </Col>
+                    
+                    <Col className='mt-2 pt-1' xs={12}>
+                      <Button type='submit' className='me-1' color='primary' onClick={getWayforpayLink} disabled={loadingWayforpayLink}>
                         Перейти до оплати
                       </Button>
                     </Col>
