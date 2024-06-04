@@ -768,8 +768,8 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                                       type='text'
                                       size={'sm'}
                                       className="disable-translate"
-                                      valid={valid}
-                                      invalid={invalid}
+                                      valid={true}
+                                      invalid={false}
                                       disabled={isDisabled}
                                       value={correctAnswer ? correctAnswer.words[0] : ''}
                                       style={{
