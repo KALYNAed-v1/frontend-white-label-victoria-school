@@ -25,7 +25,7 @@ const PayBalance = ({ store, selectedPaymentMethod }) => {
   const wayforpay = store.school.paymentGateways.find(pg => pg.paymentGateway.gateway === 'wayforpay')
 
   // ** States
-  const [paymentMethod, setPaymentMethod] = useState('bank-account')
+  const [paymentMethod, setPaymentMethod] = useState('wayforpay')
   const [amount, setAmount] = useState(1000)
   const [loadingFondyLink, setLoadingFondyLink] = useState(false)
   const [loadingWayforpayLink, setLoadingWayforpayLink] = useState(false)
