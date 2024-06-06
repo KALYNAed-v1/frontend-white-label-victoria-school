@@ -5,7 +5,7 @@ class WS {
 
   static connect() {
     const token = localStorage.getItem('accessToken')
-    const wsHost = 'https://ws.kalynalab.com' //'https://kalynaed-prod-ws-mgqng.ondigitalocean.app'
+    const wsHost = 'https://kalynaed-prod-ws-mgqng.ondigitalocean.app'
 
     if (token) {
       const userData = JSON.parse(localStorage.getItem('userData'))
