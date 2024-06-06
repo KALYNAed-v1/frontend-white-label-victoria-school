@@ -1062,7 +1062,7 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
                                   }}
 
                                   //defaultValue={exerciseTypeOptions[0]}
-                                  onChange={answerFillInGapsFromBox(exercise, currentPosition)}
+                                  //onChange={answerFillInGapsFromBox(exercise, currentPosition)}
                                 />
                                 <UncontrolledTooltip placement='top' target={randKey}>
                                   {
@@ -1226,7 +1226,7 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
                                   }}
 
                                   //defaultValue={exerciseTypeOptions[0]}
-                                  onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
+                                  //onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
                                 />
                                 <UncontrolledTooltip placement='top' target={randKey}>
                                   {
