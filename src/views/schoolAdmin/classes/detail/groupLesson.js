@@ -5,21 +5,21 @@ import * as uuid from 'uuid'
 import toast from 'react-hot-toast'
 import LineTo, { SteppedLineTo } from 'react-lineto';
 import parse from 'html-react-parser'
-import Avatar from '@components/avatar'
-
 import axios from 'axios';
+import Avatar from '@components/avatar'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
 import {  Book, Eye, FileText, Mic, Play, Unlock, Lock, EyeOff, MoreVertical } from 'react-feather'
 
+import Spinner from '@src/@core/components/spinner/Loading-spinner'
+import useApi from '@src/api'
 
 import Select, {components} from 'react-select'
 
 import ReactPlayer from 'react-player'
 
 import { selectThemeColors } from '@utils'
-import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 // ** Reactstrap Imports
 import { 
@@ -43,11 +43,12 @@ import {
   UncontrolledButtonDropdown,
   DropdownToggle,
   DropdownMenu,
-  DropdownItem
+  DropdownItem,
 } from 'reactstrap'
+
 import CardAction from '@components/card-actions'
 
-import { changeClassExerciseSetting, clearExerciseAnswers, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, setSelectedGroupUser } from './store'
+import { addAnswerApi, addTeacherAnswer, changeClassExerciseSetting, clearExerciseAnswers, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, setSelectedGroupUser } from './store'
 
 import '@styles/react/libs/flatpickr/flatpickr.scss'
 import 'react-h5-audio-player/lib/styles.css'
@@ -57,6 +58,8 @@ import { openModal, closeModal, getClassCourses } from './coursesModal/store';
 import { usePopper } from 'react-popper';
 import { useSpeechSynthesis } from 'react-speech-kit';
 import ClassHomeworkBlock from './homeworkBlock';
+import WS from '../../../../@core/ws';
+import ClassLearnedLessonsBlock from './learnedLessonsBlock';
 import reactStringReplace from 'react-string-replace';
 
 export const escapedNewLineToLineBreakTag = (string) => {
@@ -68,6 +71,8 @@ export const escapedNewLineToLineBreakTag = (string) => {
 const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
+
+  console.log(store.selectedGroupUser, store.userAnswers)
 
   const [homeworkExercises, setHomeworkExercises] = useState([])
 
@@ -83,9 +88,10 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
   const [isAddingToVocabulary, setIsAddingToVocabulary] = useState(false)
   const [isSelectedAddingToVocabulary, setIsSelectedAddingToVocabulary] = useState(false)
   const [sectionPosition, setSectionPoosition] = useState(1)
+  const [selectedMatchTheWord, setSelectedMatchTheWord] = useState(null)
+  const [wordOrderSelections, setWordOrderSelections] = useState({})
 
   // ** Hooks
-
   const popper = usePopper(rangeRect, popperElement);
   const { speak } = useSpeechSynthesis();
 
@@ -117,6 +123,160 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
         setHomeworkExercises([])
       }
     }))
+  }
+
+  const setAnswer = (exercise, data) => {
+    let payload = {
+      exerciseId: exercise.id,
+    }
+
+    switch(exercise.type) {
+      case 'article':
+        payload.isMultipleAnswers = false
+        payload.answer = data.answer
+      break;
+
+      case 'fill_in_gaps_from_box':
+        if (parseInt(data.answer.answer) !== parseInt(data.answer.position)) {
+          const correctAnswer = exercise.data.fill_in_gaps_from_box.words.length > 0 ? 
+            exercise.data.fill_in_gaps_from_box.words.find(w => parseInt(w.position) === parseInt(data.answer.position)) :
+            null;
+
+          const currentAnswer = exercise.data.fill_in_gaps_from_box.words.length > 0 ? 
+            exercise.data.fill_in_gaps_from_box.words.find(w => parseInt(w.position) === parseInt(data.answer.answer)) :
+            null;
+
+          if (correctAnswer && currentAnswer && correctAnswer.word.trim().toLowerCase() === currentAnswer.word.trim().toLowerCase()) {
+            payload.answer = {
+              answer: correctAnswer.position,
+              position: correctAnswer.position
+            }
+          } else {
+            payload.answer = data.answer
+          }
+        } else {
+          payload.answer = data.answer
+        }
+
+        payload.isMultipleAnswers = true
+        
+      break;
+
+      case 'true_false':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'choose_correct_option':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'fill_in_gaps':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'match_the_words':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'word_order':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'test':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+    }
+
+    dispatch(addTeacherAnswer(payload))
+    dispatch(addAnswerApi({
+      classId: store.class.id,
+      exerciseId: exercise.id,
+      isMultipleAnswers: payload.isMultipleAnswers,
+      answer: payload.answer
+    }))
+    WS.getConnection().emit('class:newTeacherAnswer', {
+      classId: store.class.id,
+      exerciseId: exercise.id,
+      isMultipleAnswers: payload.isMultipleAnswers,
+      answer: payload.answer
+    })
+  }
+
+  const answerTest = (exercise, questionIndex, answerIndex) => {
+    return (e) => {
+      if (e.target.checked) {
+        setAnswer(exercise, {
+          answer: {
+            questionIndex,
+            answer: answerIndex
+          }
+        })
+      }
+    }
+  }
+
+  const answerFillInGapsFromBox = (exercise, position) => {
+    return (e) => {
+      setAnswer(exercise, {
+        answer: {
+          position,
+          answer: e.value
+        }
+      })
+    }
+  }
+
+  const answerFillInGaps = (exercise, sentenceIndex, position) => {
+    return (e) => {
+      if (e.target.value !== '') {
+        setAnswer(exercise, {
+          answer: {
+            position,
+            sentenceIndex,
+            answer: e.target.value
+          }
+        })
+      }
+    }
+  }
+
+  const answerChooseCorrectOption = (exercise, sentenceIndex, position) => {
+    return (e) => {
+      setAnswer(exercise, {
+        answer: {
+          position,
+          sentenceIndex,
+          answer: e.value
+        }
+      })
+    }
+  }
+
+  const answerMatchTheWords = (exercise, index) => {
+    return (type, word) => {
+      if (!selectedMatchTheWord) {
+        setSelectedMatchTheWord({
+          index, type, word
+        })
+      } else {
+        if (type !== selectedMatchTheWord.type) {
+          setAnswer(exercise, {
+            answer: {
+              left: selectedMatchTheWord.type === 'left' ? selectedMatchTheWord : { index, type, word },
+              right: selectedMatchTheWord.type === 'right' ? selectedMatchTheWord : { index, type, word },
+            }
+          })
+        }
+
+        setSelectedMatchTheWord(null)
+      }
+    }
   }
 
   const translate = (e) => {
@@ -174,7 +334,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
   const addWordToVocabulary = () => {
     setIsAddingToVocabulary(true)
 
-    useApi.schoolAdminVocabularyCreate({
+    useApi.teacherVocabularyCreate({
       phrase: translationSelectedText,
       translation: translationText,
       customTranslation: translateOwnVariant
@@ -210,7 +370,6 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
     }
   }, []);
 
-
   const GroupUserComponent = ({ data, ...props }) => {
     return (
       <components.Option {...props}>
@@ -225,10 +384,51 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
     )
   }
 
+  const selectGroupUserRender = () => {
+    let selectedGroupUser = store.class.group.groupUsers.find(gu => parseInt(gu.userId) === parseInt(store.selectedGroupUser))
+    
+    if (selectedGroupUser) {
+      selectedGroupUser = {
+        ...selectedGroupUser.user,
+        label: `${selectedGroupUser.user.firstName} ${selectedGroupUser.user.lastName}`,
+        value: `${selectedGroupUser.user.id}`
+      }
+    }
+    
+    return (
+      <Row>
+        <Col xs={12}>
+          <Label className='form-label' for='username'>
+            Оберіть студента
+          </Label>
+          <Select
+            isSearchable={false}
+            className='react-select'
+            classNamePrefix='select'
+            value={selectedGroupUser}
+            onChange={(v) => { dispatch(setSelectedGroupUser(v.id)) }}
+            theme={selectThemeColors}
+            options={
+              store.class.group.groupUsers.map((groupUser) => ({
+                ...groupUser.user,
+                label: `${groupUser.user.firstName} ${groupUser.user.lastName}`,
+                value: `${groupUser.user.id}`
+              }))
+            }
+            components={{
+              Option: GroupUserComponent
+            }}
+          />
+        </Col>
+      </Row>
+    )
+  }
+
   const renderExerciseHeader = (exercise, exerciseIndex) => {
     let content = null
 
     if (homeworkExercises.length > 0) {
+      
       content = (
         <Input
           type='checkbox' 
@@ -530,46 +730,6 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
     )
   }
 
-  const selectGroupUserRender = () => {
-    let selectedGroupUser = store.class.group.groupUsers.find(gu => parseInt(gu.userId) === parseInt(store.selectedGroupUser))
-    
-    if (selectedGroupUser) {
-      selectedGroupUser = {
-        ...selectedGroupUser.user,
-        label: `${selectedGroupUser.user.firstName} ${selectedGroupUser.user.lastName}`,
-        value: `${selectedGroupUser.user.id}`
-      }
-    }
-    
-    return (
-      <Row>
-        <Col xs={12}>
-          <Label className='form-label' for='username'>
-            Оберіть студента
-          </Label>
-          <Select
-            isSearchable={false}
-            className='react-select'
-            classNamePrefix='select'
-            value={selectedGroupUser}
-            onChange={(v) => { dispatch(setSelectedGroupUser(v.id)) }}
-            theme={selectThemeColors}
-            options={
-              store.class.group.groupUsers.map((groupUser) => ({
-                ...groupUser.user,
-                label: `${groupUser.user.firstName} ${groupUser.user.lastName}`,
-                value: `${groupUser.user.id}`
-              }))
-            }
-            components={{
-              Option: GroupUserComponent
-            }}
-          />
-        </Col>
-      </Row>
-    )
-  }
-
   const renderWordOrder = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
     const propositions = exercise.data.word_order.propositions.map((proposition) => {
       return {
@@ -581,8 +741,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
     return (
       <Fragment>
         {selectGroupUserRender()}
-                          <Row className='mt-1'>
-        { renderExerciseHeader(exercise, exerciseIndex)}
+        <Row className='mt-1'>
+          { renderExerciseHeader(exercise, exerciseIndex)}
         </Row>
         {
           propositions.map((proposition, propositionIndex) => {
@@ -601,7 +761,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                             id='type'
                             menuPlacement='auto'
                             isClearable={false}
-                            isDisabled={isDisabled}
+                            isDisabled={false}
                             className='react-select--inline'
                             classNamePrefix='select'
                             options={proposition.wordsRandom.map(option => ({
@@ -636,7 +796,52 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                                 }
                               })
                             }}
-                            //defaultValue={lastAnswerPropositionValue}
+                            onChange={(e) => {
+                              if (isOneOptionSetted) {
+                                const isThisOptionSetted = isOneOptionSetted.find(
+                                  settedOption => settedOption.propositionIndex === propositionIndex && settedOption.wordPosition === wordPosition
+                                )
+
+                                if (isThisOptionSetted) {
+                                  const newValues = isOneOptionSetted.map((settedOption) => {
+                                    if (settedOption.propositionIndex === propositionIndex && settedOption.wordPosition === wordPosition) {
+                                      settedOption.answer = e.value
+                                    }
+  
+                                    return settedOption
+                                  })
+  
+                                  const newWordOrderSelections = Object.assign({}, wordOrderSelections, {
+                                    [exercise.id]: newValues
+                                  })
+  
+                                  setWordOrderSelections(newWordOrderSelections)
+                                } else {
+                                  const newValues = Array.from(isOneOptionSetted)
+                                  newValues.push({
+                                    propositionIndex,
+                                    wordPosition,
+                                    answer: e.value
+                                  })
+
+                                  const newWordOrderSelections = Object.assign({}, wordOrderSelections, {
+                                    [exercise.id]: newValues
+                                  })
+  
+                                  setWordOrderSelections(newWordOrderSelections)
+                                }
+                              } else {
+                                const newWordOrderSelections = Object.assign({}, wordOrderSelections, {
+                                  [exercise.id]: [{
+                                    propositionIndex,
+                                    wordPosition,
+                                    answer: e.value
+                                  }]
+                                })
+
+                                setWordOrderSelections(newWordOrderSelections)
+                              }
+                            }}
                             
                             
                               
@@ -715,9 +920,9 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
     return (
       <Fragment>
         {selectGroupUserRender()}
-                          <Row className='mt-1'>
-        { renderExerciseHeader(exercise, exerciseIndex)}
-        </Row>
+        <Row className='mt-1'>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
         {
           exercise.data.test.map(question => {
             const isMultipleAnswers = question.answers.filter(qaf => qaf.isCorrect).length > 1;
@@ -746,7 +951,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                           <Input
                             type='radio'
                             value={qa.index}
-                            //onChange={answerTest(exercise, question.index, qa.index)}
+                            onChange={answerTest(exercise, question.index, qa.index)}
                             disabled={!!isQuestionAnswerExist}
                             checked={!!myAnswer}
                           />
@@ -790,7 +995,10 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
     return (
       <Fragment>
         {selectGroupUserRender()}
-        { renderExerciseHeader(exercise, exerciseIndex) }
+        <Row className='mt-1'>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
+        
           <Row>
             {exercise.data.true_false.map((prediction, i) => {
               const userAnswer = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.index === prediction.index) : null
@@ -814,6 +1022,15 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                     <Col md={4}>
                       <Card
                         className={`bg-transparent justify-content-center ${userAnswer && userAnswer.answer === 1 ? 'border-' + border : 'border-secondary'} shadow-none`}
+                        onClick={() => {
+                          setAnswer(exercise, {
+                            answer: {
+                              index: prediction.index,
+                              state: prediction.state,
+                              answer: 1
+                            }
+                          })
+                        }}
                       >
                         <CardBody>
                           <CardTitle
@@ -828,6 +1045,17 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                     <Col md={4}>
                       <Card
                         className={`bg-transparent ${userAnswer && userAnswer.answer === 0 ? 'border-' + border : 'border-secondary'} shadow-none`}
+                        onClick={() => {
+                          if (!userAnswer) {
+                            setAnswer(exercise, {
+                              answer: {
+                                index: prediction.index,
+                                state: prediction.state,
+                                answer: 0
+                              }
+                            })
+                          }
+                        }}
                       >
                         <CardBody>
                           <CardTitle
@@ -871,14 +1099,12 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
 
       return !isCorrect
     })
-
     return (
       <Fragment>
         {selectGroupUserRender()}
-                          <Row className='mt-1'>
-        { renderExerciseHeader(exercise, exerciseIndex)}
-        
-        </Row>
+        <Row className='mt-1'>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
           <Row>
             {correctAnswers.map((answer, i) => {
               let activeLeftColor = 'success'
@@ -1036,8 +1262,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
     return (
       <Fragment>
         {selectGroupUserRender()}
-                          <Row className='mt-1'>
-        { renderExerciseHeader(exercise, exerciseIndex)}
+        <Row className='mt-1'>
+          { renderExerciseHeader(exercise, exerciseIndex)}
         </Row>
         <Row style={{
           lineHeight: '30px',
@@ -1135,7 +1361,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                                     marginRight: 8
                                   }}
                                   id={randKey}
-                                  // onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
+                                  onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
                                 />
                                 
                                 <UncontrolledTooltip placement='top' target={randKey}>
@@ -1204,6 +1430,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                               </>
                             );
                           })
+
+                          console.log(elem)
 
                           return <span>{elem.map(el => (<span>{el}</span>))}</span>
                         }
@@ -1328,7 +1556,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                                   }}
 
                                   //defaultValue={exerciseTypeOptions[0]}
-                                  //onChange={answerFillInGapsFromBox(exercise, currentPosition)}
+                                  onChange={answerFillInGapsFromBox(exercise, currentPosition)}
                                 />
                                 <UncontrolledTooltip placement='top' target={randKey}>
                                   {
@@ -1398,9 +1626,9 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
       <Fragment>
         {selectGroupUserRender()}
         <Row className='mt-1'>
-          { renderExerciseHeader(exercise, exerciseIndex)}
-        </Row>
-        <Row style={{
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
+                          <Row style={{
           lineHeight: '30px',
           textAlign: 'justify'
         }}>
@@ -1492,7 +1720,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                                   }}
 
                                   //defaultValue={exerciseTypeOptions[0]}
-                                  //onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
+                                  onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
                                 />
                                 <UncontrolledTooltip placement='top' target={randKey}>
                                   {
@@ -1577,6 +1805,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
     window.speechSynthesis.speak(utterThis);
   };
 
+
   let exerciseIndex = 0;
 
   return (
@@ -1586,7 +1815,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
           <Col xl={8} md={8} sm={12}>
             <Fragment>
               <Card className='invoice-preview-card'>
-              {
+                  {
                     isTranslateModalOpened && (
                       <div id="translate-popover-el" ref={setPopperElement} style={{...popper.styles.popper, zIndex: 1000, width: '300px'}} {...popper.attributes.popper}>
                         <Card style={{border: '1px'}}>
@@ -1699,6 +1928,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                         </Fragment>
                       )
                     }
+
                     
                     
                     if (exercise.type === 'image') {
@@ -1706,9 +1936,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          { renderExerciseHeader(exercise, exerciseIndex)}
+                            { renderExerciseHeader(exercise, exerciseIndex)}
                           </Row>
-                          
                           
                           
                           <Row>
@@ -1730,7 +1959,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          { renderExerciseHeader(exercise, exerciseIndex)}
+                            { renderExerciseHeader(exercise, exerciseIndex)}
                           </Row>
                           <Row>
                             <img src={ exercise.data.gif.url } />
@@ -1750,8 +1979,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          { renderExerciseHeader(exercise, exerciseIndex)}
-                         </Row>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
                           <Row>
                             {exercise.data.video.url.includes('https://drive.google.com/') ? (
                               <iframe src={exercise.data.video.url} width={'100%'} height="480"></iframe>
@@ -1774,8 +2003,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          { renderExerciseHeader(exercise, exerciseIndex)}
-                         </Row>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
                           <Row>
                             <iframe src={exercise.data.wordwall_integration.url} width={'100%'} height="480" frameborder="0" allowfullscreen></iframe>
                             
@@ -1794,8 +2023,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          { renderExerciseHeader(exercise, exerciseIndex)}
-                         </Row>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
                           <Row>
                             <iframe src={exercise.data.quizlet_integration.url} width={'100%'} height="500" scrolling="no" frameborder="0" allowfullscreen></iframe>
                             
@@ -1814,8 +2043,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          { renderExerciseHeader(exercise, exerciseIndex)}
-                         </Row>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
                           <Row>
                             <iframe src={exercise.data.learningapps_integration.url} style={{border:'0px', width:'100%', height:'500px'}} allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
                             
@@ -1834,8 +2063,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          { renderExerciseHeader(exercise, exerciseIndex)}
-                         </Row>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
                           <Row>
                             <iframe width="768" height="432" src={exercise.data.miro_integration.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
                             
@@ -1854,7 +2083,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          { renderExerciseHeader(exercise, exerciseIndex)}
+                            { renderExerciseHeader(exercise, exerciseIndex)}
                           </Row>
                           <Row>
                           <ReactPlayer
@@ -1923,6 +2152,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                           <Row className='mt-1'>
                             { renderExerciseHeader(exercise, exerciseIndex)}
                           </Row>
+                          
                           <Row>
                             <Alert color={exercise.data.notify.color}>
                               <div className='alert-body'>
@@ -1946,9 +2176,9 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                         return (
                           <Fragment>
                             {selectGroupUserRender()}
-                          <Row className='mt-1'>
+                            <Row className='mt-1'>
                             { renderExerciseHeader(exercise, exerciseIndex)}
-                            </Row>
+                          </Row>
                             <Row>
                               { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
@@ -1973,8 +2203,9 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                       if (exercise.data.article.type === 'plain_text') {
                         return (
                           <Fragment>
+                            <Row className='mt-1'>
                             { renderExerciseHeader(exercise, exerciseIndex)}
-                            
+                          </Row>
                             <Row>
                               <Col xs={12}>
                                   <h4>{ parse(exercise.data.article.heading) }</h4>
@@ -1997,8 +2228,9 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                       if (exercise.data.article.type === 'custom_text') {
                         return (
                           <Fragment>
+                            <Row className='mt-1'>
                             { renderExerciseHeader(exercise, exerciseIndex)}
-                            
+                          </Row>
                             <Row>
                               { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
@@ -2009,12 +2241,17 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                                 Напишіть текст:
                               </Label>
                               <Input
-                                disabled={true}
+                                disabled={false}
                                 type='textarea' 
                                 id='articleText' 
                                 rows='5' 
                                 placeholder='Введіть текст статті' 
                                 defaultValue={store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : '' }
+                                onBlur={(e) => {
+                                  setAnswer(exercise, {
+                                    answer: e.target.value
+                                  })
+                                }}
                                 />
                             </Col>
                               <div className='divider'>
@@ -2033,7 +2270,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                         <Fragment>
                           {selectGroupUserRender()}
                           <Row className='mt-1'>
-                          { renderExerciseHeader(exercise, exerciseIndex)}
+                            { renderExerciseHeader(exercise, exerciseIndex)}
                           </Row>
                           <Row>
                             <iframe src={exercise.data.pdf.url} width="640" height="640" allow="autoplay"></iframe>
@@ -2154,9 +2391,10 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                 </ListGroup>
               </CardBody>
             </Card>
+            
+          </Fragment>
             <ClassHomeworkBlock classId={store.class ? store.class.id : null} openHomeworkModal={openHomeworkModal}/>
             <ClassLearnedLessonsBlock classId={store.class ? store.class.id : null} openLearnedLessonsModal={openLearnedLessonsModal}/>
-          </Fragment>
           </Col>
         </Row>
       </div>
@@ -2189,7 +2427,6 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                   color='primary' 
                   style={{ marginLeft: 5 }} 
                   onClick={addHomeWork}
-                  disabled={store.isHomeWorkCreating}
                 >
                   Додати домашню роботу
                 </Button>
@@ -2198,7 +2435,6 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
         </div>
         )
       }
-      
 
     </Fragment>
   )
