@@ -5,7 +5,7 @@ class WS {
 
   static connect() {
     const token = localStorage.getItem('accessToken')
-    const wsHost = 'https://kalynaed-prod-ws-mgqng.ondigitalocean.app'
+    const wsHost = process.env.REACT_APP_WSHOST
 
     if (token) {
       const userData = JSON.parse(localStorage.getItem('userData'))
