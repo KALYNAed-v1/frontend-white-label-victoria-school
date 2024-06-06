@@ -2144,12 +2144,17 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                                 Напишіть текст:
                               </Label>
                               <Input
-                                disabled={true}
+                                disabled={false}
                                 type='textarea' 
                                 id='articleText' 
                                 rows='5' 
                                 placeholder='Введіть текст статті' 
                                 defaultValue={store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : '' }
+                                onBlur={(e) => {
+                                  setAnswer(exercise, {
+                                    answer: e.target.value
+                                  })
+                                }}
                                 />
                             </Col>
                               <div className='divider'>
