@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { getStudentSchedule } from './store'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import Calendar from './Calendar'
+import DetailModal from './detailModal'
 
 import '@styles/react/apps/app-calendar.scss'
 
@@ -19,8 +20,9 @@ import classnames from 'classnames'
 const calendarsColor = {
   Business: 'primary',
   '1': 'success',
-  '0': 'danger',
+  '0': 'info',
   '2': 'warning',
+  '3': 'danger',
   ETC: 'info'
 }
 
@@ -103,6 +105,7 @@ const StudentSchedule = () => {
         
       </Row>
     </div>
+    <DetailModal />
   </Fragment>
    
   )
