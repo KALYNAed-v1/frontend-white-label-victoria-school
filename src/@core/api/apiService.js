@@ -433,6 +433,10 @@ export default class ApiService {
     return axios.get('/teacher/schedule/detail', { params })
   }
 
+  studentScheduleGetDetail(params) {
+    return axios.get('/student/schedule/detail', { params })
+  }
+
   teacherScheduleUpdateLesson(params) {
     return axios.put('/teacher/schedule/lesson', params)
   }

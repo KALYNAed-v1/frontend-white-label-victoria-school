@@ -1,5 +1,6 @@
 // ** React Import
 import { useEffect, useRef, memo } from 'react'
+import moment from 'moment'
 
 // ** Full Calendar & it's Plugins
 import '@fullcalendar/react/dist/vdom'
@@ -14,6 +15,8 @@ import allLocales from '@fullcalendar/core/locales-all'
 import toast from 'react-hot-toast'
 import { Menu } from 'react-feather'
 import { Card, CardBody } from 'reactstrap'
+import { getStudentScheduleDetail } from './detailModal/store'
+import { changeParams } from './store'
 
 const Calendar = props => {
   // ** Refs
@@ -41,12 +44,48 @@ const Calendar = props => {
   const calendarOptions = {
     locales: allLocales,
     locale: 'uk', // the initial locale
+    eventContent: function( info ) {
+      return {html: info.event.title};
+    },
     events: store.data.length ? store.data.map(ev => {
-      
+      let name = 'Unknown'
+
+      if (ev) {
+        if (ev.teacher) {
+          if (ev.teacher.firstName || ev.teacher.lastName) {
+            name = `<b>${ev.teacher.firstName} ${ev.teacher.lastName}</b>`
+
+            switch(ev.status) {
+              case 0: {
+                name += '<br> Неявка учня (не списувати урок)'
+              }
+              break;
+              case 1: {
+                name += '<br> Урок проведено'
+              }
+              break;
+              case 2: {
+                name += '<br> Урок заплановано'
+              }
+              break;
+              case 3: {
+                name += '<br> Неявка учня (списати урок)'
+              }
+              break;
+            }
+          }
+        }
+      }
+
+      name += `<br> (${moment(ev.startAt).format('HH:mm')}-${moment(ev.endAt).format('HH:mm')})`
+
       return {
+        lessonId: ev.id,
         start: ev.startAt,
+        status: ev.status,
         end: ev.endAt,
-        status: ev.status
+        title: name,
+        textColor: 'black'
         //display: 'background'
       }
     }) : [],
@@ -100,6 +139,13 @@ const Calendar = props => {
     },
 
     eventClick({ event: clickedEvent }) {
+      const lessonId = clickedEvent._def.extendedProps.lessonId || null
+
+      dispatch(getStudentScheduleDetail(clickedEvent._def.extendedProps.lessonId))
+      dispatch(changeParams({
+        lessonId
+      }))
+      
       // dispatch(selectEvent(clickedEvent))
       // handleAddEventSidebar()
 
