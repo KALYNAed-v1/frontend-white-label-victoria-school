@@ -322,7 +322,7 @@ const AnalyticsUsersActivity = () => {
                   <div className='font-small-2'>Загалом</div>
                   <h5 className='mb-1'>{`${teachersActive + teachersNotActive + teachersDisactive}`}</h5>
                   <CardText className='font-small-4'>
-                    <div className='pt-25'>{renderStudentsChartInfo()}</div>
+                    <div className='pt-25'>{renderTeachersChartInfo()}</div>
                   </CardText>
                 </Col>
                 <Col xs='6'>
