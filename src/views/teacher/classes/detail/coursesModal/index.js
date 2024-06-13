@@ -277,7 +277,7 @@ const CoursesModal = ({ classId }) => {
                     question.answers.map((qa) => {
                       let elem = null
                       //let myAnswer = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index && ma.answer === qa.index) : null
-                      const isQuestionAnswerExist = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : false
+                      //const isQuestionAnswerExist = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : false
 
                       //const isCorrect = myAnswer && qa.isCorrect
                       let color = ''

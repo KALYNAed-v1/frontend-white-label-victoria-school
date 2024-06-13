@@ -1280,6 +1280,8 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                                 if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
                                   cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
                                 }
+
+                                console.log(cleanLastAnswer, cleanCorrectAnswer)
                       
                                 if (cleanLastAnswer === cleanCorrectAnswer) {
                                   valid = true
