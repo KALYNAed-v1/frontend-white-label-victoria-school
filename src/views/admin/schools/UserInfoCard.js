@@ -191,45 +191,45 @@ const UserInfoCard = ({ selectedSchool, platformPlans }) => {
             {selectedSchool !== null ? (
               <ul className='list-unstyled'>
                 <li className='mb-75'>
-                  <span className='fw-bolder me-25'>Назва:</span>
+                  <span className='fw-bolder me-25'>Назва:</span><br/>
                   <span>{selectedSchool.name}</span>
                 </li>
                 <li className='mb-75'>
-                  <span className='fw-bolder me-25'>Псевдонім:</span>
+                  <span className='fw-bolder me-25'>Псевдонім:</span><br/>
                   <span>{selectedSchool.key}</span>
                 </li>
                 <li className='mb-75'>
-                  <span className='fw-bolder me-25'>Дата реєстрації:</span>
+                  <span className='fw-bolder me-25'>Дата реєстрації:</span><br/>
                   <span>{moment(selectedSchool.createdAt).format('YYYY-MM-DD HH:mm:ss')}</span>
                 </li>
                 <li className='mb-75'>
-                  <span className='fw-bolder me-25'>Студенти:</span>
+                  <span className='fw-bolder me-25'>Студенти:</span><br/>
                   <span>{selectedSchool.studentsCount}</span>
                 </li>
                 <li className='mb-75'>
-                  <span className='fw-bolder me-25'>Баланс:</span>
+                  <span className='fw-bolder me-25'>Баланс:</span><br/>
                   <span>{ (selectedSchool.balance / 100).toFixed(2) } UAH</span>
                 </li>
                 <li className='mb-75'>
-                  <span className='fw-bolder me-25'>Ост. поповнення балансу:</span>
+                  <span className='fw-bolder me-25'>Ост. поповнення балансу:</span><br/>
                   <span>{selectedSchool.lastPaymentAmount} UAH</span>
                 </li>
                 <li className='mb-75'>
-                  <span className='fw-bolder me-25'>Ост. поповнення балансу:</span>
+                  <span className='fw-bolder me-25'>Ост. поповнення балансу:</span><br/>
                   <span>{`${moment(selectedSchool.lastPaymentAt).isValid() ? moment(selectedSchool.lastPaymentAt).format('YYYY-MM-DD HH:mm') : '-'}`}</span>
                 </li>
                 {selectedSchool.platformPlan && (
                   <Fragment>
                     <li className='mb-75'>
-                      <span className='fw-bolder me-25'>Тарифний план:</span>
+                      <span className='fw-bolder me-25'>Тарифний план:</span><br/>
                       <span>{selectedSchool.platformPlan.platformPlan.name}</span>
                     </li>
                     <li className='mb-75'>
-                      <span className='fw-bolder me-25'>Ліміт студентів:</span>
+                      <span className='fw-bolder me-25'>Ліміт студентів:</span><br/>
                       <span>{selectedSchool.platformPlan.studentsLimit}</span>
                     </li>
                     <li className='mb-75'>
-                      <span className='fw-bolder me-25'>Тариф діє до:</span>
+                      <span className='fw-bolder me-25'>Тариф діє до:</span><br/>
                       <span>{moment(selectedSchool.platformPlan.expiredAt).format('DD.MM.YYYY')}</span>
                     </li>
                   </Fragment>
