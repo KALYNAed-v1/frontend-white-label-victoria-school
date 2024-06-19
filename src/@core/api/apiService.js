@@ -700,6 +700,14 @@ export default class ApiService {
     return axios.delete(`/schoolAdmin/courses/${id}`)
   }
 
+  adminSchoolsTeachers(schoolId, params) {
+    return axios.get(`/admin/schools/${schoolId}/teachers`, { params })
+  }
+
+  adminSchoolsStudents(schoolId, params) {
+    return axios.get(`/admin/schools/${schoolId}/students`, { params })
+  }
+
   schoolAdminChangePositionCourse(params) {
     return axios.put(`/schoolAdmin/courses/change-position`, params)
   }
