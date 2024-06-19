@@ -29,6 +29,7 @@ import schoolAdminLessonsGroups from '@src/views/schoolAdmin/lessons/groups/stor
 import schoolAdminLessonsGroupsDetail from '@src/views/schoolAdmin/lessons/groups/detail/store'
 import schoolAdminLessonsGroupsDetailStudents from '@src/views/schoolAdmin/lessons/groups/detail/students/store'
 
+
 import schoolAdminLessonsTeacherDetail from '@src/views/schoolAdmin/lessons/teachers/detail/store'
 import schoolAdminLessonsTeacherDetailClasses from '@src/views/schoolAdmin/lessons/teachers/detail/classes/store'
 import schoolAdminLessonsStudentsDetailClassesSchedule from '@src/views/schoolAdmin/lessons/students/detail/classes/schedule/store'
@@ -73,6 +74,13 @@ import schoolAdminClassLearnedLessonsBlock from '@src/views/schoolAdmin/classes/
 import schoolAdminClassLearnedLessonsModal from '@src/views/schoolAdmin/classes/detail/learnedLessonsModal/store'
 
 import adminAdmins from '@src/views/admin/admins/store'
+import adminAnalytics from '@src/views/admin/analytics/store'
+import adminAnalyticsNewRegistrations from '@src/views/admin/analytics/newRegistrations/store'
+import adminAnalyticsNewCoursesAndLessons from '@src/views/admin/analytics/newCoursesAndLessons/store'
+import adminAnalyticsStudents from '@src/views/admin/analytics/students/store'
+import adminAnalyticsTopSchoolsByProfit from '@src/views/admin/analytics/topSchoolsByProfit/store'
+
+
 import adminTeachers from '@src/views/admin/teachers/store'
 import adminStudents from '@src/views/admin/students/store'
 import adminPayments from '@src/views/admin/payments/store'
@@ -149,6 +157,11 @@ const rootReducer = {
   studentScheduleDetailModal,
   teacherClassHomework,
   studentClassHomework,
+  adminAnalyticsNewRegistrations,
+  adminAnalyticsNewCoursesAndLessons,
+  adminAnalyticsTopSchoolsByProfit,
+  adminAnalyticsStudents,
+  adminAnalytics,
   adminAdmins,
   adminTeachers,
   adminStudents,

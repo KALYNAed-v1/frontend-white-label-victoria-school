@@ -5,7 +5,7 @@ import useApi from '@src/api'
 import toast from 'react-hot-toast'
 
 export const getHandbookList = createAsyncThunk('admin/handbook/list', async (payload, { dispatch, getState }) => {
-  const response = await useApi.adminHandbookList(getState().adminHandbookList.params)
+  const response = await useApi.adminHandbookList(payload)
   return response.data
 })
 
@@ -13,6 +13,12 @@ export const createHandbook = createAsyncThunk('admin/handbook/create', async (p
   const response = await useApi.adminHandbookCreate(payload)
 
   return response.data
+})
+
+export const changePosition = createAsyncThunk('admin/handbook/changePosition', async (data, { dispatch, getState }) => {
+  await useApi.adminHandbookChangePositionCourse(data)
+  
+  await dispatch(getHandbookList())
 })
 
 export const adminHandbookSlice = createSlice({
@@ -23,7 +29,7 @@ export const adminHandbookSlice = createSlice({
     data: [],
     total: 0,
     params: {
-      itemsPerPage: 10,
+      itemsPerPage: 100000,
       currentPage: 1,
       q: ''
     },

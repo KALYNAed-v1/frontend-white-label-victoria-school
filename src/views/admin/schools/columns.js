@@ -1,5 +1,6 @@
 // ** React Imports
 import { Link } from 'react-router-dom'
+import moment from 'moment'
 
 // ** Custom Components
 import Avatar from '@components/avatar'
@@ -21,63 +22,15 @@ const renderClient = row => {
       content={`${row.name}`}
     />
   )
-
-  // if (row.avatar.length) {
-  //   return <Avatar className='me-1' img={row.avatar} width='32' height='32' />
-  // } else {
-  //   return (
-  //     <Avatar
-  //       initials
-  //       className='me-1'
-  //       color={row.avatarColor || 'light-primary'}
-  //       content={row.fullName || 'John Doe'}
-  //     />
-  //   )
-  // }
 }
-
-// ** Renders Role Columns
-// // const renderRole = row => {
-// //   const roleObj = {
-// //     subscriber: {
-// //       class: 'text-primary',
-// //       icon: User
-// //     },
-// //     maintainer: {
-// //       class: 'text-success',
-// //       icon: Database
-// //     },
-// //     editor: {
-// //       class: 'text-info',
-// //       icon: Edit2
-// //     },
-// //     author: {
-// //       class: 'text-warning',
-// //       icon: Settings
-// //     },
-// //     admin: {
-// //       class: 'text-danger',
-// //       icon: Slack
-// //     }
-// //   }
-
-//   const Icon = roleObj[row.role] ? roleObj[row.role].icon : Edit2
-
-//   return (
-//     <span className='text-truncate text-capitalize align-middle'>
-//       <Icon size={18} className={`${roleObj[row.role] ? roleObj[row.role].class : ''} me-50`} />
-//       {row.role}
-//     </span>
-//   )
-// }
 
 export const columns = [
   {
     name: 'Школа',
-    sortable: false,
+    sortable: true,
     minWidth: '300px',
-    sortField: null,
-    selector: row => row.id,
+    sortField: 'name',
+    selector: row => row.name,
     cell: row => (
       <div className='d-flex justify-content-left align-items-center'>
         {renderClient(row)}
@@ -98,12 +51,46 @@ export const columns = [
       </div>
     )
   },
-  
+  {
+    name: 'Дата реєстрації',
+    sortable: true,
+    sortField: 'createdAt',
+    selector: row => row.createdAt,
+    cell: row => `${moment(row.createdAt).format('YYYY-MM-DD')}`
+  },
+  {
+    name: 'Студенти',
+    sortable: true,
+    sortField: 'studentsCount',
+    selector: row => row.studentsCount,
+    cell: row => `${row.studentsCount}`
+  },
+  {
+    name: 'Ост. поповнення балансу',
+    sortable: true,
+    sortField: 'lastPaymentAmount',
+    selector: row => row.lastPaymentAmount,
+    cell: row => `${row.lastPaymentAmount} UAH`
+  },
+  {
+    name: 'Ост. поповнення балансу',
+    sortable: true,
+    sortField: 'lastPaymentAt',
+    selector: row => row.lastPaymentAt,
+    cell: row => `${moment(row.lastPaymentAt).isValid() ? moment(row.lastPaymentAt).format('YYYY-MM-DD HH:mm') : '-'}`
+  },
+  {
+    name: 'Активний до',
+    sortable: true,
+    sortField: 'subscriptionEndAt',
+    selector: row => row.subscriptionEndAt,
+    cell: row => `${moment(row.subscriptionEndAt).isValid() ? moment(row.subscriptionEndAt).format('YYYY-MM-DD HH:mm') : '-'}`
+  },
   {
     name: 'Баланс',
     minWidth: '138px',
-    sortable: false,
-    sortField: null,
+    sortable: true,
+    sortField: 'balance',
     selector: row => row.balance,
     cell: row => `${(row.balance / 100).toFixed(2)} UAH`
   }
