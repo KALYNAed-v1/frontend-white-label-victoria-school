@@ -704,6 +704,10 @@ export default class ApiService {
     return axios.put(`/schoolAdmin/courses/change-position`, params)
   }
 
+  adminHandbookChangePositionCourse(params) {
+    return axios.put(`/admin/handbook/change-position`, params)
+  }
+
   schoolAdminCreateCourseSection(courseId, params) {
     return axios.post(`/schoolAdmin/courses/${courseId}/sections`, params)
   }
@@ -1019,6 +1023,22 @@ export default class ApiService {
 
   adminGetSchools(params) {
     return axios.get('/admin/schools', { params })
+  }
+
+  adminAnalyticsNewRegistrations(params) {
+    return axios.get('/admin/analytics/newRegistrations', { params })
+  }
+
+  adminAnalyticsNewCoursesAndLessons(params) {
+    return axios.get('/admin/analytics/newCoursesAndLessons', { params })
+  }
+
+  adminAnalyticsTopSchoolsByProfit(params) {
+    return axios.get('/admin/analytics/topSchoolsByProfit', { params })
+  }
+
+  adminAnalyticsStudents(params) {
+    return axios.get('/admin/analytics/students', { params })
   }
 
   adminCreateSchool(params) {
