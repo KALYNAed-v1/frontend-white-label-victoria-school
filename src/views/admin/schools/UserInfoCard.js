@@ -199,8 +199,24 @@ const UserInfoCard = ({ selectedSchool, platformPlans }) => {
                   <span>{selectedSchool.key}</span>
                 </li>
                 <li className='mb-75'>
+                  <span className='fw-bolder me-25'>Дата реєстрації:</span>
+                  <span>{moment(selectedSchool.createdAt).format('YYYY-MM-DD HH:mm:ss')}</span>
+                </li>
+                <li className='mb-75'>
+                  <span className='fw-bolder me-25'>Студенти:</span>
+                  <span>{selectedSchool.studentsCount}</span>
+                </li>
+                <li className='mb-75'>
                   <span className='fw-bolder me-25'>Баланс:</span>
                   <span>{ (selectedSchool.balance / 100).toFixed(2) } UAH</span>
+                </li>
+                <li className='mb-75'>
+                  <span className='fw-bolder me-25'>Ост. поповнення балансу:</span>
+                  <span>{selectedSchool.lastPaymentAmount} UAH</span>
+                </li>
+                <li className='mb-75'>
+                  <span className='fw-bolder me-25'>Ост. поповнення балансу:</span>
+                  <span>{`${moment(selectedSchool.lastPaymentAt).isValid() ? moment(selectedSchool.lastPaymentAt).format('YYYY-MM-DD HH:mm') : '-'}`}</span>
                 </li>
                 {selectedSchool.platformPlan && (
                   <Fragment>

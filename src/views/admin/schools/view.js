@@ -18,6 +18,7 @@ import UserInfoCard from './UserInfoCard'
 import '@styles/react/apps/app-users.scss'
 import AdminSchoolsTeachers from './teachers'
 import AdminSchoolsStudents from './students'
+import AdminSchoolsPlans from './plans'
 
 const UserView = () => {
   // ** Store Vars
@@ -64,6 +65,9 @@ const UserView = () => {
             </TabPane>
             <TabPane tabId='students'>
               <AdminSchoolsStudents schoolId={id} />
+            </TabPane>
+            <TabPane tabId='plans'>
+              <AdminSchoolsPlans schoolId={id} />
             </TabPane>
           </TabContent>
         </Col>

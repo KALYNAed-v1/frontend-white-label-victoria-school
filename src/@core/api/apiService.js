@@ -708,6 +708,10 @@ export default class ApiService {
     return axios.get(`/admin/schools/${schoolId}/students`, { params })
   }
 
+  adminSchoolsPlans(schoolId, params) {
+    return axios.get(`/admin/schools/${schoolId}/plans`, { params })
+  }
+
   schoolAdminChangePositionCourse(params) {
     return axios.put(`/schoolAdmin/courses/change-position`, params)
   }
