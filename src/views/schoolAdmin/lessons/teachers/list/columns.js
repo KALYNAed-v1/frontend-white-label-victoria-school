@@ -8,7 +8,7 @@ const renderClient = row => {
       initials
       className='me-1'
       color={row.avatarColor || 'light-primary'}
-      content={`${row.firstName} ${row.lastName}`}
+      content={`${row.first_name} ${row.last_name}`}
     />
   )
 }
@@ -28,7 +28,7 @@ export const columns = [
             to={`/lessons/teachers/${row.id}`}
             className='user_name text-truncate text-body'
           >
-            <span className='fw-bolder'>{row.firstName} {row.lastName}</span>
+            <span className='fw-bolder'>{row.first_name} {row.last_name}</span>
           </Link>
           <small className='text-truncate text-muted mb-0'>{row.email}</small>
         </div>
@@ -42,7 +42,7 @@ export const columns = [
     sortField: null,
     selector: row => row.id,
     cell: row => {
-      if (row.teacherLessons && row.teacherLessons.length === 0) {
+      if (!row.teacher_id) {
         return (
           <Badge color={'light-success'} pill>
             {'Так'}
