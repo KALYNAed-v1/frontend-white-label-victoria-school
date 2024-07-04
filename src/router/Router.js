@@ -86,7 +86,7 @@ const Router = () => {
       }
 
       if (user.role === 'schoolAdmin') {
-        let url = '/users/students'
+        let url = '/lessons/students'
 
         if (user.permissions) {
           const userHasAnalyticsPermission = user.permissions.find(p => p.permission.key === 'schoolAdmin:analytics')
