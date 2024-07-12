@@ -6,6 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { EditorState, ContentState, convertToRaw } from 'draft-js'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import { Row, Col, Card, CardHeader, CardTitle, CardBody, Button } from 'reactstrap'
+import reactStringReplace from 'react-string-replace';
 
 import '@styles/react/libs/editor/editor.scss'
 import '@styles/base/plugins/forms/form-quill-editor.scss'
@@ -75,7 +76,33 @@ const SchoolAdminViewHandbook = () => {
                   {
                     store.data && (
                       <Col sm='12' className='mb-2'>
-                        {parse(store.data.description)}
+                        { parse(
+                          store.data.description, 
+                          { 
+                            replace: (node) => {
+                              const regex = /\[video\](.*?)\[\/video\]/ism;
+
+                              if (node.type === 'text' && node.data.includes('[video]')) {
+                                const elem = reactStringReplace(node.data, regex, (match, i) => {
+                                  console.log(match)
+
+                                  return (
+                                    match.includes('https://drive.google.com/') ? (
+                                      <iframe src={match} width={'100%'} height="480"></iframe>
+                                    ) : (
+                                      <ReactPlayer url={match} width={'100%'} />
+                                    )
+                                  );
+                                })
+
+                                return <span>{elem.map(el => (<span>{el}</span>))}</span>
+                              }
+
+                              return node
+                            }
+                          }
+                          )
+                        }
                       </Col>
                     )
                   }

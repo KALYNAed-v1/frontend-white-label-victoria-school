@@ -18,6 +18,7 @@ const handbookTypes = [
   { value: 'school', label: 'Для школи' },
 ]
 
+
 const AdminCreateHandbook = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -98,10 +99,30 @@ const AdminCreateHandbook = () => {
                       editorState={description}
                       onEditorStateChange={data => setDescription(data)}
                       toolbar={{
-                        options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                        options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history', 'image'],
                         inline: {
                           options: ['bold', 'italic', 'underline', 'strikethrough'],
-                        }
+                        },
+                        image: {
+                          previewImage: true,
+                          uploadCallback: (file) => {
+                            return new Promise((resolve, reject) => {
+                              const reader = new FileReader();
+                              reader.onloadend = () => {
+                                resolve({
+                                  data: {
+                                    url: reader.result,
+                                  },
+                                });
+                              };
+            
+                              reader.onerror = (reason) => reject(reason);
+            
+                              reader.readAsDataURL(file);
+                            });
+                          },
+                          alt: { present: true, mandatory: true },
+                        },
                       }}
                     />
                   </Col>

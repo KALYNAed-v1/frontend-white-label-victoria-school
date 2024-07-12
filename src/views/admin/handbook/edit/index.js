@@ -55,9 +55,6 @@ const AdminEditHandbook = () => {
     }
   }, [store.data])
 
-
-  
-
   const onChangeImageFileInput = (e) => {
     const reader = new FileReader(),
       files = e.target.files;
@@ -142,34 +139,38 @@ const AdminEditHandbook = () => {
                       editorState={description}
                       onEditorStateChange={data => setDescription(data)}
                       toolbar={{
-                        options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                        options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history', 'image'],
                         inline: {
                           options: ['bold', 'italic', 'underline', 'strikethrough'],
-                        }
+                        },
+                        image: {
+                          previewImage: true,
+                          uploadCallback: (file) => {
+                            return new Promise((resolve, reject) => {
+                              const reader = new FileReader();
+                              reader.onloadend = () => {
+                                resolve({
+                                  data: {
+                                    url: reader.result,
+                                  },
+                                });
+                              };
+            
+                              reader.onerror = (reason) => reject(reason);
+            
+                              reader.readAsDataURL(file);
+                            });
+                          },
+                          alt: { present: true, mandatory: true },
+                        },
                       }}
                     />
                   </Col>
-                  <Col md='6' className='mb-2' sm='12'>
-                    {store.data && store.data.image && (
-                      <img width="100%" src={ store.data.image.originalUrl } />
-                    )}
-                  </Col>
+                  
                   <Col md='6' className='mb-2' sm='12'>
                     
                   </Col>
-                  <Col md='6' className='mb-2' sm='12'>
-                    
-                    <Label className='form-label' for='imageFile'>
-                      Картинка:
-                    </Label>
-                    <Input id='imageFile' type="file" accept='image/*' ref={imageFileInputRef} onChange={onChangeImageFileInput} />
-                  </Col>
-                  <Col md='6' className='mb-2' sm='12'>
-                    <Label className='form-label' for='handbook-title'>
-                      Посилання на відео
-                    </Label>
-                    <Input id='handbook-video-link' defaultValue={videoUrl} value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} />
-                  </Col>
+                  
                   <Col className='mt-50'>
                     <Button color='primary' className='me-1' onClick={onSubmit} disabled={store.isEditing}>
                       Зберегти
