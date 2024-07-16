@@ -3,9 +3,8 @@ import { Book } from 'react-feather'
 export default [
   {
     id: 'handbook',
-    title: 'База знань',
+    title: 'Інструкції',
     icon: <Book size={20} />,
-    navLink: '/handbook',
-    disabled: true
+    navLink: '/handbook'
   }
 ]
