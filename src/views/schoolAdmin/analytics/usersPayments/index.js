@@ -80,7 +80,7 @@ const AnalyticsUsersPayments = () => {
               <YAxis />
               <Tooltip content={CustomTooltip} />
               <Area name="Загалом" dataKey='all' stackId='all' stroke='0' fill='rgba(30, 144, 255)' />
-              <Area name="Fondy" dataKey='fondy' stackId='fondy' stroke='0' fill='rgb(0, 255, 0)' />
+              <Area name="Онлайн платіж" dataKey='fondy' stackId='fondy' stroke='0' fill='rgb(0, 255, 0)' />
               <Area name="Інший спосіб" dataKey='manual' stackId='manual' stroke='0' fill='rgba(255, 255, 0)' />
             </AreaChart>
           </ResponsiveContainer>
