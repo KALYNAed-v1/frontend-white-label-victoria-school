@@ -75,9 +75,10 @@ const SchoolAdminViewHandbook = () => {
                   
                   {
                     store.data && (
-                      <Col sm='12' className='mb-2'>
+                      
+                      <p style={{ lineHeight: '40px' }}>
                         { parse(
-                          store.data.description, 
+                          store.data.description.replaceAll('<p></p>', '<p><br/></p>').replaceAll('<h5></h5>', '<h5><br/></h5>'), 
                           { 
                             replace: (node) => {
                               const regex = /\[video\](.*?)\[\/video\]/ism;
@@ -103,7 +104,8 @@ const SchoolAdminViewHandbook = () => {
                           }
                           )
                         }
-                      </Col>
+                      </p>
+                      
                     )
                   }
                   
