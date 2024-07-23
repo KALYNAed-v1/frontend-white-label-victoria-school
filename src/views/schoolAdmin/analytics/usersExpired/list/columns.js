@@ -54,7 +54,7 @@ export const columns = [
     cell: row => (
       <div className='d-flex justify-content-left align-items-center'>
         <div className='d-flex flex-column'>
-            <span className='fw-bolder'>{row.plans[0].count }</span>
+            <span className='fw-bolder'>{row.plan.count }</span>
             <small className='text-truncate text-muted mb-0'></small>
         </div>
       </div>
@@ -69,7 +69,7 @@ export const columns = [
     cell: row => (
       <div className='d-flex justify-content-left align-items-center'>
         <div className='d-flex flex-column'>
-            <span className='fw-bolder'>{moment(row.plans[0].expiredAt).format('DD.MM.YYYY') }</span>
+            <span className='fw-bolder'>{moment(row.plan.expiredAt).format('DD.MM.YYYY') }</span>
             <small className='text-truncate text-muted mb-0'></small>
         </div>
       </div>
