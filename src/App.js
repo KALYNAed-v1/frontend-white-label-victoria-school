@@ -10,7 +10,7 @@ import { Alert } from 'reactstrap'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 import useApi from '@src/api'
-import { handleSetData, setExpireSubscription } from './redux/auth'
+import { handleLogout, handleSetData, setExpireSubscription } from './redux/auth'
 import { getSystemInfo } from './redux/system'
 
 const App = () => {
@@ -33,6 +33,12 @@ const App = () => {
   useEffect(() => {
     dispatch(getSystemInfo())
   }, [])
+
+  useEffect(() => {
+    if (authStore.user && ['student', 'teacher'].includes(authStore.user.role) && authStore.isSubscriptionExpired) {
+      dispatch(handleLogout())
+    }
+  }, [authStore.isSubscriptionExpired])
 
   useEffect(() => {
     const token = localStorage.getItem('accessToken')

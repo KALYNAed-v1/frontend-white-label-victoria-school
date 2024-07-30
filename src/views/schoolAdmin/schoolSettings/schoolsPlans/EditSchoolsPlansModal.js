@@ -259,6 +259,7 @@ const EditSchoolsPlansModal = (props) => {
         }}
         addDuration={addDuration}
         settings={settings}
+        durations={durations}
       />
 
       <CreateLessonsPackModal

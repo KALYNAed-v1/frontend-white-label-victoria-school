@@ -8,7 +8,7 @@ import parse from 'html-react-parser'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import { Search, Inbox, Camera, ArrowLeft, X, Plus, Eye, Edit, Mic, ArrowUp, ArrowDown, Edit2 } from 'react-feather'
+import { Search, Inbox, Camera, ArrowLeft, X, Plus, Eye, Edit, Mic, ArrowUp, ArrowDown, Edit2, Clipboard } from 'react-feather'
 
 import Swal from 'sweetalert2'
 import Select from 'react-select'
@@ -34,6 +34,7 @@ import AddLessonExerciseModal from './AddLessonExerciseModal'
 import EditLessonSectionModal from './EditLessonSectionModal'
 import EditLessonExerciseModal from './EditLessonExerciseModal';
 import reactStringReplace from 'react-string-replace';
+import CopyLessonExerciseModal from './CopyLessonExerciseModal';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   if (!string) {
@@ -62,6 +63,7 @@ const CourseLessonView = () => {
 
   // ** Hooks
   const { courseId, id } = useParams()
+  const [selectedExercise, setSelectedExercise] = useState(null)
 
   // ** Get suer on mount
   useEffect(() => {
@@ -297,7 +299,11 @@ const CourseLessonView = () => {
               exercise.id
             )} />
           )}
-          <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
+          {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
           <X size={16} onClick={() => handleDeleteLessonExerciseClick(
             store.selectedLesson.lesson.courseId,
             store.selectedLesson.lesson.id,
@@ -418,7 +424,11 @@ const CourseLessonView = () => {
               exercise.id
             )} />
           )}
-          <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
+          {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
           <X size={16} onClick={() => handleDeleteLessonExerciseClick(
             store.selectedLesson.lesson.courseId,
             store.selectedLesson.lesson.id,
@@ -501,7 +511,11 @@ const CourseLessonView = () => {
               exercise.id
             )} />
           )}
-          <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
+          {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
           <X size={16} onClick={() => handleDeleteLessonExerciseClick(
             store.selectedLesson.lesson.courseId,
             store.selectedLesson.lesson.id,
@@ -585,7 +599,11 @@ const CourseLessonView = () => {
               exercise.id
             )} />
           )}
-          <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
+          {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
           <X size={16} onClick={() => handleDeleteLessonExerciseClick(
             store.selectedLesson.lesson.courseId,
             store.selectedLesson.lesson.id,
@@ -780,7 +798,11 @@ const CourseLessonView = () => {
               exercise.id
             )} />
           )}
-          <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
+          {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
           <X size={16} onClick={() => handleDeleteLessonExerciseClick(
             store.selectedLesson.lesson.courseId,
             store.selectedLesson.lesson.id,
@@ -949,7 +971,11 @@ const CourseLessonView = () => {
               exercise.id
             )} />
           )}
-          <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
+          {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
           <X size={16} onClick={() => handleDeleteLessonExerciseClick(
             store.selectedLesson.lesson.courseId,
             store.selectedLesson.lesson.id,
@@ -1216,6 +1242,10 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
                             <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
@@ -1276,6 +1306,10 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
                             <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
@@ -1332,6 +1366,10 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
                             <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
@@ -1392,6 +1430,10 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
                             <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
@@ -1448,6 +1490,10 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
                             <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
@@ -1504,6 +1550,10 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
                             <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
@@ -1560,6 +1610,10 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
                             <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
@@ -1616,6 +1670,10 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
                             <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
@@ -1708,6 +1766,10 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
                             <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                               store.selectedLesson.lesson.courseId,
@@ -1767,6 +1829,10 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
                             <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
 
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
@@ -1830,7 +1896,11 @@ const CourseLessonView = () => {
                                   exercise.id
                                 )} />
                               )}
-                              <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
+                              {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                               <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                                 store.selectedLesson.lesson.courseId,
                                 store.selectedLesson.lesson.id,
@@ -1892,7 +1962,11 @@ const CourseLessonView = () => {
                                   exercise.id
                                 )} />
                               )}
-                              <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
+                              {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
                               <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                                 store.selectedLesson.lesson.courseId,
                                 store.selectedLesson.lesson.id,
@@ -1952,7 +2026,11 @@ const CourseLessonView = () => {
                                   exercise.id
                                 )} />
                               )}
-                              <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
+                              {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
 
                               <X size={16} onClick={() => handleDeleteLessonExerciseClick(
                                 store.selectedLesson.lesson.courseId,
@@ -2018,6 +2096,10 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
                             <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
 
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
@@ -2106,6 +2188,10 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+                            {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
                             <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
 
                             <X size={16} onClick={() => handleDeleteLessonExerciseClick(
@@ -2205,6 +2291,10 @@ const CourseLessonView = () => {
                                 exercise.id
                               )} />
                             )}
+
+                            {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
 
                             <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
 
@@ -2357,6 +2447,14 @@ const CourseLessonView = () => {
         }}
         lesson={store.selectedLesson.lesson}
         editSelectedSection={editSelectedSection}
+      />
+
+      <CopyLessonExerciseModal
+        show={selectedExercise !== null}
+        closeModal={() => {
+          setSelectedExercise(null)
+        }}
+        exerciseId={selectedExercise}
       />
 
     </Fragment>

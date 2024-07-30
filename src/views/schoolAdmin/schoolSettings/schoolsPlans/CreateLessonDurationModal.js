@@ -17,6 +17,7 @@ import { useForm, Controller } from 'react-hook-form'
 const CreateLessonDurationModal = (props) => {
   const show = props.show || false
   const settings = props.settings || null
+  const durations = props.durations || []
 
   const {
     control,
@@ -58,9 +59,15 @@ const CreateLessonDurationModal = (props) => {
                 control={control}
                 render={({ field }) => (
                   <Input {...field} type='select' name='duration' id='duration' placeholder='Трив. уроку' invalid={errors.duration && true}>
-                    {settings.settings.account.lessonsDuration.map((ld, i) => (
-                      <option value={ld}>{ld} хвилин</option>
-                    ))}
+                    {
+                      settings.settings.account.lessonsDuration
+                        .filter((ld) => {
+                          return durations.find((df) => parseInt(df.duration) === parseInt(ld)) === undefined
+                        })
+                        .map((ld, i) => (
+                          <option value={ld}>{ld} хвилин</option>
+                        ))
+                    }
                   </Input>
                 )}
               />
