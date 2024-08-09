@@ -38,6 +38,8 @@ import { getClassCourses, openModal } from './coursesModal/store';
 import ClassHomeworkBlock from './homeworkBlock';
 import reactStringReplace from 'react-string-replace';
 import ClassLearnedLessonsBlock from './learnedLessonsBlock';
+import FillInTheGaps from '../exercises/FillInTheGaps';
+import WordOrder from '../exercises/WordOrder';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -203,7 +205,21 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
     )
   }
 
-  const renderWordOrder = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => { 
+  const renderWordOrder = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    // return (
+    //   <WordOrder 
+    //   exercise={exercise}
+    //   exerciseIndex={exerciseIndex}
+    //   exerciseNativeIndex={exerciseNativeIndex}
+    //   exerciseNativeArrayLength={exerciseNativeArrayLength}
+    //   store={store}
+    //   answerFillInGaps={answerFillInGaps}
+    //   sectionPosition={sectionPosition}
+    //   />
+    // )
+
+
+
     const propositions = exercise.data.word_order.propositions.map((proposition) => {
       return {
         ...proposition,
@@ -679,220 +695,233 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
 
   const renderFillInGaps = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
-      <Fragment>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-          </span>
-        )}
-        
-        <Row style={{
-          lineHeight: '30px',
-          textAlign: 'justify'
-        }}>
-          {
-            exercise.data.fill_in_gaps.sentences.map((sentence, sentenceIndex) => {
-              let currentPosition = -1;
+      <FillInTheGaps
+        exercise={exercise}
+        exerciseIndex={exerciseIndex}
+        exerciseNativeIndex={exerciseNativeIndex}
+        exerciseNativeArrayLength={exerciseNativeArrayLength}
+        store={store}
+        answerFillInGaps={answerFillInGaps}
+        sectionPosition={sectionPosition}
+      />
+    )
 
-              return (
-                <p style={{ lineHeight: '40px' }}>
-                  { parse(
-                    sentence.text, 
-                    { 
-                      replace: (node) => {
-                        if (node.type === 'text' && node.data.includes('$input')) {
+
+    // return (
+    //   <Fragment>
+    //     {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+    //       <span className='d-block text-start'>
+    //         <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+    //       </span>
+    //     )}
+        
+    //     <Row style={{
+    //       lineHeight: '30px',
+    //       textAlign: 'justify'
+    //     }}>
+    //       {
+    //         exercise.data.fill_in_gaps.sentences.map((sentence, sentenceIndex) => {
+    //           let currentPosition = -1;
+
+    //           return (
+    //             <p style={{ lineHeight: '40px' }}>
+    //               { parse(
+    //                 sentence.text, 
+    //                 { 
+    //                   replace: (node) => {
+    //                     if (node.type === 'text' && node.data.includes('$input')) {
                           
 
-                          const elem = reactStringReplace(node.data, "$input", (match, i) => {
-                            currentPosition ++
+    //                       const elem = reactStringReplace(node.data, "$input", (match, i) => {
+    //                         currentPosition ++
                             
-                            const randKey = `fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
+    //                         const randKey = `fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
                       
-                            const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
-                            let lastAnswerValue = null
-                            let isDisabled = false
-                            let valid = undefined
-                            let invalid = undefined
+    //                         const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
+    //                         let lastAnswerValue = null
+    //                         let isDisabled = false
+    //                         let valid = undefined
+    //                         let invalid = undefined
                       
-                            if (answers) {
-                              if (answers.length > 0) {
-                                lastAnswerValue = answers[answers.length-1]
-                              }
+    //                         if (answers) {
+    //                           if (answers.length > 0) {
+    //                             lastAnswerValue = answers[answers.length-1]
+    //                           }
                       
-                              if (answers.length > 2) {
-                                isDisabled = true
-                              }
-                            }
+    //                           if (answers.length > 2) {
+    //                             isDisabled = true
+    //                           }
+    //                         }
                       
-                            const correctAnswer = sentence.words.find(sw => sw.position === currentPosition)
+    //                         const correctAnswer = sentence.words.find(sw => sw.position === currentPosition)
                       
-                            if (lastAnswerValue) {
-                              if (correctAnswer.words[0].toLowerCase().trim() === '' || correctAnswer.words[0].toLowerCase().trim() === ' ') {
-                                valid = undefined
-                                invalid = undefined
-                              } else {
-                                let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
-                                let cleanLastAnswer = lastAnswerValue.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+    //                         if (lastAnswerValue) {
+    //                           if (correctAnswer.words[0].toLowerCase().trim() === '' || correctAnswer.words[0].toLowerCase().trim() === ' ') {
+    //                             valid = undefined
+    //                             invalid = undefined
+    //                           } else {
+    //                             let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+    //                             let cleanLastAnswer = lastAnswerValue.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
                       
-                                if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {
-                                  cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                                }
+    //                             if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {
+    //                               cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+    //                             }
                       
-                                if (cleanLastAnswer[cleanLastAnswer.length-1] === ".") {
-                                  cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                                }
+    //                             if (cleanLastAnswer[cleanLastAnswer.length-1] === ".") {
+    //                               cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+    //                             }
                       
-                                if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "?") {
-                                  cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                                }
+    //                             if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "?") {
+    //                               cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+    //                             }
                       
-                                if (cleanLastAnswer[cleanLastAnswer.length-1] === "?") {
-                                  cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                                }
+    //                             if (cleanLastAnswer[cleanLastAnswer.length-1] === "?") {
+    //                               cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+    //                             }
                       
-                                if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "!") {
-                                  cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                                }
+    //                             if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "!") {
+    //                               cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+    //                             }
                       
-                                if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
-                                  cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                                }
+    //                             if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
+    //                               cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+    //                             }
                       
-                                if (cleanLastAnswer === cleanCorrectAnswer) {
-                                  valid = true
-                                } else {
-                                  invalid = true
-                                }
-                              }
-                            }
+    //                             if (cleanLastAnswer === cleanCorrectAnswer) {
+    //                               valid = true
+    //                             } else {
+    //                               invalid = true
+    //                             }
+    //                           }
+    //                         }
                       
-                            return (
-                              <>
-                                {
-                                  isDisabled ? (
-                                    <Input
-                                      type='text'
-                                      size={'sm'}
-                                      className="disable-translate"
-                                      valid={true}
-                                      invalid={false}
-                                      disabled={isDisabled}
-                                      value={correctAnswer ? correctAnswer.words[0] : ''}
-                                      style={{
-                                        width: 100,
-                                        display: 'inline-block',
-                                        marginLeft: 8,
-                                        marginRight: 8,
-                                        //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
-                                      }}
-                                      id={randKey}
-                                      onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
-                                    />
-                                  ) : (
-                                    <Input
-                                      type='text'
-                                      size={'sm'}
-                                      valid={valid}
-                                      invalid={invalid}
-                                      isDisabled={isDisabled}
-                                      className="disable-translate"
-                                      defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
-                                      style={{
-                                        width: 100,
-                                        display: 'inline-block',
-                                        marginLeft: 8,
-                                        marginRight: 8,
-                                        //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
-                                      }}
-                                      id={randKey}
-                                      onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
-                                    />
-                                  )
-                                }
+    //                         return (
+    //                           <>
+    //                             {
+    //                               isDisabled ? (
+    //                                 <Input
+    //                                   type='text'
+    //                                   size={'sm'}
+    //                                   className="disable-translate"
+    //                                   valid={true}
+    //                                   invalid={false}
+    //                                   disabled={isDisabled}
+    //                                   value={correctAnswer ? correctAnswer.words[0] : ''}
+    //                                   style={{
+    //                                     width: 100,
+    //                                     display: 'inline-block',
+    //                                     marginLeft: 8,
+    //                                     marginRight: 8,
+    //                                     //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
+    //                                   }}
+    //                                   id={randKey}
+    //                                   onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
+    //                                 />
+    //                               ) : (
+    //                                 <Input
+    //                                   type='text'
+    //                                   size={'sm'}
+    //                                   valid={valid}
+    //                                   invalid={invalid}
+    //                                   isDisabled={isDisabled}
+    //                                   className="disable-translate"
+    //                                   defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
+    //                                   style={{
+    //                                     width: 100,
+    //                                     display: 'inline-block',
+    //                                     marginLeft: 8,
+    //                                     marginRight: 8,
+    //                                     //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
+    //                                   }}
+    //                                   id={randKey}
+    //                                   onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
+    //                                 />
+    //                               )
+    //                             }
                                 
-                                <span id={`${randKey}-answers`}>
-                                  <Eye size={14} />
-                                </span>{' '}
-                                <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
-                                  <PopoverHeader>Історія відповідей</PopoverHeader>
-                                  <PopoverBody>
-                                    <ListGroup>
-                                    {answers && answers.length > 0 && answers.map((answer) => {
-                                      let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
-                                      let cleanLastAnswer = answer.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+    //                             <span id={`${randKey}-answers`}>
+    //                               <Eye size={14} />
+    //                             </span>{' '}
+    //                             <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+    //                               <PopoverHeader>Історія відповідей</PopoverHeader>
+    //                               <PopoverBody>
+    //                                 <ListGroup>
+    //                                 {answers && answers.length > 0 && answers.map((answer) => {
+    //                                   let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+    //                                   let cleanLastAnswer = answer.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
                 
-                                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {
-                                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                                      }
+    //                                   if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {
+    //                                     cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+    //                                   }
                 
-                                      if (cleanLastAnswer[cleanLastAnswer.length-1] === ".") {
-                                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                                      }
+    //                                   if (cleanLastAnswer[cleanLastAnswer.length-1] === ".") {
+    //                                     cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+    //                                   }
                 
-                                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "?") {
-                                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                                      }
+    //                                   if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "?") {
+    //                                     cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+    //                                   }
                 
-                                      if (cleanLastAnswer[cleanLastAnswer.length-1] === "?") {
-                                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                                      }
+    //                                   if (cleanLastAnswer[cleanLastAnswer.length-1] === "?") {
+    //                                     cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+    //                                   }
                 
-                                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "!") {
-                                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                                      }
+    //                                   if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "!") {
+    //                                     cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+    //                                   }
                 
-                                      if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
-                                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                                      }
+    //                                   if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
+    //                                     cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+    //                                   }
                 
-                                      const isCorrect = cleanLastAnswer === cleanCorrectAnswer
+    //                                   const isCorrect = cleanLastAnswer === cleanCorrectAnswer
 
 
-                                      if (isCorrect) {
-                                        return (
-                                          <ListGroupItem color='success'>
-                                            {answer.answer}
-                                          </ListGroupItem>
-                                        )
-                                      } else {
-                                        return (
-                                          <ListGroupItem color='danger'>
-                                            {answer.answer}
-                                          </ListGroupItem>
-                                        )
-                                      }
-                                    })}
-                                    {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
-                                    </ListGroup>
+    //                                   if (isCorrect) {
+    //                                     return (
+    //                                       <ListGroupItem color='success'>
+    //                                         {answer.answer}
+    //                                       </ListGroupItem>
+    //                                     )
+    //                                   } else {
+    //                                     return (
+    //                                       <ListGroupItem color='danger'>
+    //                                         {answer.answer}
+    //                                       </ListGroupItem>
+    //                                     )
+    //                                   }
+    //                                 })}
+    //                                 {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+    //                                 </ListGroup>
 
-                                  </PopoverBody>
-                                </UncontrolledPopover>
-                              </>
-                            );
-                          })
+    //                               </PopoverBody>
+    //                             </UncontrolledPopover>
+    //                           </>
+    //                         );
+    //                       })
 
-                          console.log(elem)
+    //                       console.log(elem)
 
-                          return <span>{elem.map(el => (<span>{el}</span>))}</span>
-                        }
+    //                       return <span>{elem.map(el => (<span>{el}</span>))}</span>
+    //                     }
 
-                        return node
-                      }
-                    }
-                    )
-                  }
-                </p>
-              )
-            })
-          }
-        </Row>
+    //                     return node
+    //                   }
+    //                 }
+    //                 )
+    //               }
+    //             </p>
+    //           )
+    //         })
+    //       }
+    //     </Row>
           
-        <div className='divider'>
-          <div className='divider-text'></div>
-        </div>
+    //     <div className='divider'>
+    //       <div className='divider-text'></div>
+    //     </div>
         
-      </Fragment>
-    )
+    //   </Fragment>
+    // )
   }
 
   const renderFillInGapsFromBox = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
