@@ -1,9 +1,11 @@
 import { Fragment, useState } from "react"
-import { Badge, Button, Card, CardBody, CardText, Row } from "reactstrap"
+import { Badge, Button, Card, CardBody, CardText, Col, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover } from "reactstrap"
 import parse from 'html-react-parser'
+import { ReactSortable } from 'react-sortablejs'
+import { Eye } from "react-feather"
 
 const WordOrder = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, answerFillInGaps, sectionPosition
+    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition
 }) => {
   const [propositions, setPropositions] = useState(exercise.data.word_order.propositions.map((proposition) => {
     return {
@@ -11,6 +13,16 @@ const WordOrder = ({
       wordsRandom: Object.values(proposition.words).sort(() => Math.random() - 0.5)
     }
   }))
+
+  const dragEnd = (propositionIndex, list) => {
+    setPropositions(JSON.parse(JSON.stringify(propositions)).map((proposition, i) => {
+      if (propositionIndex === i) {
+        proposition.wordsRandom = list
+      }
+
+      return proposition
+    }))
+  }
   
   return (
     <Fragment>
@@ -19,81 +31,111 @@ const WordOrder = ({
           <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
         </span>
       )}
-      
       {
         propositions.map((proposition, propositionIndex) => {
-          // const randKey = `word-order-${exercise.id}-${propositionIndex}`
-          // const isOneOptionSetted = wordOrderSelections[exercise.id]
+          const randKey = `word-order-${exercise.id}-${propositionIndex}`
           const myAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(ma => ma.propositionIndex === propositionIndex) : []
           const isDisabled = myAnswers.length === 3
 
           return (
             <div style={{ marginTop: 50 }}>
+              <ReactSortable
+                disabled={isDisabled}
+                className='sortable-row' 
+                list={isDisabled ? proposition.words : proposition.wordsRandom} 
+                setList={(currentList, sortable, store) => {
+                  if (store.dragging && store.dragging.props && JSON.stringify(store.dragging.props.list) !== JSON.stringify(currentList)) {
+                    dragEnd(propositionIndex, currentList)
+                  }
+                }}
+                animation={500}
+                delayOnTouchStart={true}
+                delay={2}
+              >
                 {
-                  proposition.wordsRandom.map((word, wordPosition) => {
+                  isDisabled ? proposition.words.map((word, wordPosition) => {
                     return (
-                      <Button.Ripple disabled={false} color='flat-dark'>{word}</Button.Ripple>
+                      <Button.Ripple
+                        className='draggable' 
+                        key={`${word}${wordPosition}${Date.now()}`} 
+                        disabled={false} 
+                        color='flat-dark'
+                      >
+                        {word}
+                      </Button.Ripple>
+                    )
+                  }) : proposition.wordsRandom.map((word, wordPosition) => {
+                    return (
+                      <Button.Ripple
+                        className='draggable' 
+                        key={`${word}${wordPosition}${Date.now()}`} 
+                        disabled={false} 
+                        color='flat-dark'
+                      >
+                        {word}
+                      </Button.Ripple>
                     )
                   })
                 }
-                {/* <Row>
-                  <Col sm={11} md={11} lg={11}>
-                    <Button outline color='primary' className='mt-1' disabled={isDisabled} onClick={() => {
-                      if (!isDisabled && wordOrderSelections[exercise.id]) {
-                        const answers = wordOrderSelections[exercise.id].filter((wos) => {
-                          return wos.propositionIndex === propositionIndex
-                        })
-
-                        setAnswer(exercise, {
-                          answer: {
-                            propositionIndex,
-                            answers
-                          }
-                        })
-                      }
-                    }}>
-                      Перевірити
-                    </Button>
-                    <span id={`${randKey}-answers`} style={{ marginLeft: 10, marginTop: 20, position: 'absolute' }}>
-                      <Eye size={14} />
-                  </span>
-                  <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
-                    <PopoverHeader>Історія відповідей</PopoverHeader>
-                    <PopoverBody>
-                      <ListGroup>
-                      {myAnswers && myAnswers.length > 0 && myAnswers.map((answer) => {
-                        let isCorrect = true
-
-                        answer.answers.forEach((a, ai) => {
-                          if (answer.answers.length !== proposition.words.length || a.answer !== proposition.words[ai]) {
-                            isCorrect = false 
-                          }
-                        })
-
-                        if (isCorrect) {
-                          return (
-                            <ListGroupItem color='success'>
-                              {proposition.words.join(' ')}
-                            </ListGroupItem>
-                          )
-                        } else {
-                          return (
-                            <ListGroupItem color='danger'>
-                              {answer.answers.map(a => a.answer).join(' ')}
-                            </ListGroupItem>
-                          )
+              </ReactSortable>
+              
+              <Row>
+                <Col sm={11} md={11} lg={11}>
+                  <Button outline color='primary' className='mt-1' disabled={isDisabled} onClick={() => {
+                    if (!isDisabled) {
+                      setAnswer(exercise, {
+                        answer: {
+                          propositionIndex,
+                          answers: proposition.wordsRandom.map((word, wordPosition) => {
+                            return {
+                              answer: word,
+                              wordPosition,
+                              propositionIndex
+                            }
+                          })
                         }
-                      })}
-                      {!myAnswers || myAnswers.length < 1 && (<p>Відповідей не додано</p>)}
-                      </ListGroup>
+                      })
+                    }
+                  }}>
+                    Перевірити
+                  </Button>
+                  <span id={`${randKey}-answers`} style={{ marginLeft: 10, marginTop: 20, position: 'absolute' }}>
+                    <Eye size={14} />
+                </span>
+                <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+                  <PopoverHeader>Історія відповідей</PopoverHeader>
+                  <PopoverBody>
+                    <ListGroup>
+                    {myAnswers && myAnswers.length > 0 && myAnswers.map((answer) => {
+                      let isCorrect = true
 
-                    </PopoverBody>
-                  </UncontrolledPopover>
-                  </Col>
-                  
-                </Row> */}
-                
-                  
+                      answer.answers.forEach((a, ai) => {
+                        if (answer.answers.length !== proposition.words.length || a.answer !== proposition.words[ai]) {
+                          isCorrect = false 
+                        }
+                      })
+
+                      if (isCorrect) {
+                        return (
+                          <ListGroupItem color='success'>
+                            {proposition.words.join(' ')}
+                          </ListGroupItem>
+                        )
+                      } else {
+                        return (
+                          <ListGroupItem color='danger'>
+                            {answer.answers.map(a => a.answer).join(' ')}
+                          </ListGroupItem>
+                        )
+                      }
+                    })}
+                    {!myAnswers || myAnswers.length < 1 && (<p>Відповідей не додано</p>)}
+                    </ListGroup>
+
+                  </PopoverBody>
+                </UncontrolledPopover>
+                </Col>
+              </Row>  
             </div>
           );
 
