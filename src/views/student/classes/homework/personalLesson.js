@@ -33,6 +33,7 @@ import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import reactStringReplace from 'react-string-replace';
+import FillInTheGaps from '../exercises/FillInTheGaps';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -672,6 +673,18 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
   }
 
   const renderFillInGaps = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <FillInTheGaps
+        exercise={exercise}
+        exerciseIndex={exerciseIndex}
+        exerciseNativeIndex={exerciseNativeIndex}
+        exerciseNativeArrayLength={exerciseNativeArrayLength}
+        store={store}
+        answerFillInGaps={answerFillInGaps}
+        sectionPosition={sectionPosition}
+      />
+    )
+
     return (
       <Fragment>
         {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
