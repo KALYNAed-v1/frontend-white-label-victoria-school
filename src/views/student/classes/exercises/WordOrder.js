@@ -45,7 +45,11 @@ const WordOrder = ({
                 list={isDisabled ? proposition.words : proposition.wordsRandom} 
                 setList={(currentList, sortable, store) => {
                   if (store.dragging && store.dragging.props && JSON.stringify(store.dragging.props.list) !== JSON.stringify(currentList)) {
-                    dragEnd(propositionIndex, currentList)
+                    const errorSort = currentList.find(cl => typeof cl === 'object')
+
+                    if (!errorSort) {
+                      dragEnd(propositionIndex, currentList)
+                    }
                   }
                 }}
                 animation={500}
