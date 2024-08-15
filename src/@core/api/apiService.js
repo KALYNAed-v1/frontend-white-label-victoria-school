@@ -804,6 +804,18 @@ export default class ApiService {
     return axios.get(`/schoolAdmin/courses/${id}`)
   }
 
+  schoolAdminCoursesCopyMove(params) {
+    return axios.get(`/schoolAdmin/courses-copy-move/courses`, { params })
+  }
+
+  schoolAdminCoursesSectionsCopyMove(params) {
+    return axios.get(`/schoolAdmin/courses-copy-move/coursesSections`, { params })
+  }
+
+  schoolAdminCoursesLessonsCopyMove(params) {
+    return axios.get(`/schoolAdmin/courses-copy-move/coursesLessons`, { params })
+  }
+
   teacherGetCourses(params) {
     return axios.get('/teacher/courses', { params })
   }
