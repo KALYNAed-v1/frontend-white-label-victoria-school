@@ -64,6 +64,8 @@ import wordwallExerciseImg from '@src/assets/images/courses/exercises/wordwall.p
 import quizletExerciseImg from '@src/assets/images/courses/exercises/quizlet.png'
 import miroExerciseImg from '@src/assets/images/courses/exercises/miro.png'
 import learningappsExerciseImg from '@src/assets/images/courses/exercises/learningapps.png'
+import sortIntoColumnsExerciseImg from '@src/assets/images/courses/exercises/sort-into-columns.png'
+
 import draftToHtml from 'draftjs-to-html'
 
 
@@ -103,6 +105,7 @@ const exerciseTypeOptions = [
   { value: 'word_order', label: 'Порядок слів'},
   { value: 'match_the_words', label: 'Поєднати слова'},
   { value: 'choose_correct_option', label: 'Обрати правильний варіант'},
+  { value: 'sort_into_columns', label: 'Сортувати слова по колонкам'},
   { value: 'true_false', label: 'Правда або ні?' },
   { value: 'test', label: 'Тест' },
   { value: 'pdf', label: 'PDF з Google Drive' },
@@ -161,7 +164,14 @@ const EditLessonExerciseModal = (props) => {
   const [articleText, setArticleText] = useState('')
   const [articleTextEditorState, setArticleTextEditorState] = useState(EditorState.createEmpty())
 
-
+  const [sortIntoColumnsText, setSortIntoColumnsText] = useState('')
+  const [sortIntoColumnsPropositions, setSortIntoColumnsPropositions] = useState([
+    {
+      index: 0,
+      text: '',
+      name: ''
+    }
+  ])
 
   const [wordOrderText, setWordOrderText] = useState('')
   const [wordOrderPropositions, setWordOrderPropositions] = useState([
@@ -264,6 +274,7 @@ const EditLessonExerciseModal = (props) => {
     setWordOrderText('')
     setFillInGapsText('')
     setFillInGapsFromBoxText('')
+    setSortIntoColumnsText('')
     setChooseCorrectOptionText('')
     setVoiceRecordingText('')
     setVoiceRecordingDuration('30')
@@ -286,6 +297,11 @@ const EditLessonExerciseModal = (props) => {
     setWordOrderPropositions({
       index: 0,
       text: ''
+    })
+    setSortIntoColumnsPropositions({
+      index: 0,
+      text: '',
+      name: ''
     })
     setMatchTheWords([
       {
@@ -455,6 +471,13 @@ const EditLessonExerciseModal = (props) => {
           setWordOrderPropositions(store.editableExercise.data.word_order.propositions.map((wo, woi) => ({
             index: woi,
             text: wo.words.join('/')
+          })))
+        break;
+
+        case 'sort_into_columns':
+          setWordOrderPropositions(store.editableExercise.data.sort_into_columns.propositions.map((wo, woi) => ({
+            index: woi,
+            text: wo.text
           })))
         break;
 
@@ -717,6 +740,48 @@ const EditLessonExerciseModal = (props) => {
         return q;
       })
     )
+  }
+
+  const addSortIntoColumnsProposition = () => {
+    const maxIndex = sortIntoColumnsPropositions.reduce((value, current) => {
+      return parseInt(current.index) > parseInt(value) ? parseInt(current.index) : parseInt(value);
+    }, 0)
+
+    setSortIntoColumnsPropositions(
+      sortIntoColumnsPropositions.concat([
+        {
+          index: parseInt(maxIndex + 1),
+          text: '',
+          name: ''
+        }
+      ])
+    )
+  }
+
+  const removeSortIntoColumnsProposition = (index) => {
+    setSortIntoColumnsPropositions(sortIntoColumnsPropositions.filter((wp) => {
+      return parseInt(wp.index) !== parseInt(index)
+    }))
+  }
+
+  const changeSortIntoColumnsProposition = (index, text) => {
+    setSortIntoColumnsPropositions(sortIntoColumnsPropositions.map((wp) => {
+      if (parseInt(wp.index) === parseInt(index)) {
+        wp.text = text
+      }
+
+      return wp;
+    }))
+  }
+
+  const changeSortIntoColumnsPropositionName = (index, name) => {
+    setSortIntoColumnsPropositions(sortIntoColumnsPropositions.map((wp) => {
+      if (parseInt(wp.index) === parseInt(index)) {
+        wp.name = name
+      }
+
+      return wp;
+    }))
   }
 
   const addWordOrderProposition = () => {
@@ -1109,6 +1174,21 @@ const EditLessonExerciseModal = (props) => {
                   <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
                     <CardTitle className='text-black mb-0' tag='h6'>
                       Вставити пропущено слово
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('sort_into_columns')
+                  }}
+                >
+                  <CardImg bottom src={sortIntoColumnsExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Розподілити слова по колонках
                     </CardTitle>
                   </CardImgOverlay>
                 </Card>
@@ -1893,6 +1973,75 @@ const EditLessonExerciseModal = (props) => {
                     }
                   }}
                 />
+              </Col>
+            )}
+
+            {selectedExerciseType === 'sort_into_columns' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='sortIntoColumns'>
+                  Колонки та слова: <HelpCircle id="sortIntoColumnsTooltip" size={16} />
+                  <UncontrolledTooltip placement='top' target='sortIntoColumnsTooltip'>
+                    Напишіть пропозиції і розділіть слова слешем. Слова автоматично перемішуються після збереження.
+                    <br />
+                    <br />
+                    <b>Пропозиції:</b>
+                    <br />
+                    We/moved/to/California/last/summer.
+                  </UncontrolledTooltip>
+                </Label>
+
+                {
+                  sortIntoColumnsPropositions.map((wp, wpIndex, wpArray) => {
+                    return (
+                      <Row className='justify-content-between align-items-center'>
+                        <Col md={10} className='mb-md-0 mb-1'>
+                          <Input
+                            type='text'
+                            id={`sort-into-columns-name-${wp.index}`}
+                            placeholder='Назва колонки'
+                            onChange={(e) => {
+                              changeSortIntoColumnsPropositionName(wp.index, e.target.value)
+                            }}
+                            value={wp.name}
+                          />
+                        </Col>
+                        <Col md={10} className='mt-md-1 mt-1'>
+                          <Input
+                            type='text'
+                            id={`sort-into-columns-proposition-${wp.index}`}
+                            placeholder='We/moved/to/California/last/summer'
+                            onChange={(e) => {
+                              changeSortIntoColumnsProposition(wp.index, e.target.value)
+                            }}
+                            value={wp.text}
+                          />
+                        </Col>
+                        {
+                          wpArray.length > 1 && (
+                            <Col md={2}>
+                              <Button color='danger' className='text-nowrap' onClick={() => removeSortIntoColumnsProposition(wp.index)} outline>
+                                <X size={14} />
+                              </Button>
+                            </Col>
+                          )
+                        }
+
+                        <Col sm={12}>
+                          <hr />
+                        </Col>
+                      </Row>
+                    )
+                  })
+                }
+
+                <Row>
+                  <Col sm={12}>
+                    <Button className='btn-icon' color='primary' onClick={() => addSortIntoColumnsProposition()}>
+                      <Plus size={14} />
+                      <span className='align-middle ms-25'>Додати елемент</span>
+                    </Button>
+                  </Col>
+                </Row>
               </Col>
             )}
 

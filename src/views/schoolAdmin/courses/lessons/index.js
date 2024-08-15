@@ -1171,6 +1171,43 @@ const CourseLessonView = () => {
     return (parts)
   }
 
+  const renderSortIntoColumns = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+          </span>
+        )}
+        <Row className={'mt-3'}>
+        {
+          exercise.data.sort_into_columns.propositions.map((proposition) => {
+            return (
+              <Col md='6' xl='4'>
+                <Card className='bg-transparent border-secondary shadow-none'>
+                  <CardBody>
+                    <CardTitle tag='h4'>
+                      {proposition.name}
+                    </CardTitle>
+                    <ListGroup flush>
+                      {
+                        proposition.text.split('/').map((word) => {
+                          return <ListGroupItem>{word}</ListGroupItem>
+                        })
+                      }
+                    </ListGroup>
+                  </CardBody>
+                </Card>
+              </Col>
+            )
+          })
+        }
+      </Row>
+      </Fragment>
+      
+    )
+  }
+
   let exerciseIndex = 0;
 
   return store.selectedLesson !== null && store.selectedLesson !== undefined ? (
@@ -2145,6 +2182,10 @@ const CourseLessonView = () => {
 
                     if (exercise.type === 'match_the_words') {
                       return renderMatchTheWords(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'sort_into_columns') {
+                      return renderSortIntoColumns(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'true_false') {
