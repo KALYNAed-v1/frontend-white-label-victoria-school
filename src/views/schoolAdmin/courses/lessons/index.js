@@ -8,7 +8,7 @@ import parse from 'html-react-parser'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import { Search, Inbox, Camera, ArrowLeft, X, Plus, Eye, Edit, Mic, ArrowUp, ArrowDown, Edit2, Clipboard } from 'react-feather'
+import { Search, Inbox, Camera, ArrowLeft, X, Plus, Eye, Edit, Mic, ArrowUp, ArrowDown, Edit2, Clipboard, MoreVertical } from 'react-feather'
 
 import Swal from 'sweetalert2'
 import Select from 'react-select'
@@ -20,7 +20,7 @@ import { selectThemeColors } from '@utils'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 // ** Reactstrap Imports
-import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle } from 'reactstrap'
+import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, UncontrolledButtonDropdown, DropdownToggle, DropdownMenu, DropdownItem } from 'reactstrap'
 import { closeCreateModal, openCreateModal, deleteLessonExercise, deleteLessonSection, editExercise, getCourseLesson, setActiveCourseLessonSection } from './store'
 
 import useApi from '@src/api'
@@ -35,6 +35,7 @@ import EditLessonSectionModal from './EditLessonSectionModal'
 import EditLessonExerciseModal from './EditLessonExerciseModal';
 import reactStringReplace from 'react-string-replace';
 import CopyLessonExerciseModal from './CopyLessonExerciseModal';
+import MoveLessonExerciseModal from './MoveLessonExerciseModal';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   if (!string) {
@@ -64,6 +65,7 @@ const CourseLessonView = () => {
   // ** Hooks
   const { courseId, id } = useParams()
   const [selectedExercise, setSelectedExercise] = useState(null)
+  const [selectedExerciseMove, setSelectedExerciseMove] = useState(null)
 
   // ** Get suer on mount
   useEffect(() => {
@@ -281,36 +283,7 @@ const CourseLessonView = () => {
             <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
           </span>
         )}
-        <span className='d-block text-end mb-1'>
-          {exerciseNativeIndex !== 0 && (
-            <ArrowUp size={16} onClick={() => handeUpExercise(
-              store.selectedLesson.lesson.courseId,
-              store.selectedLesson.lesson.id,
-              store.selectedSection,
-              exercise.id
-            )} />
-          )}
-
-          {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
-            <ArrowDown size={16} onClick={() => handeDownExercise(
-              store.selectedLesson.lesson.courseId,
-              store.selectedLesson.lesson.id,
-              store.selectedSection,
-              exercise.id
-            )} />
-          )}
-          {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-          <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-            store.selectedLesson.lesson.courseId,
-            store.selectedLesson.lesson.id,
-            store.selectedSection,
-            exercise.id
-          )} />
-        </span>
+        { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength)}
         
         {
           exercise.data.test.map(question => {
@@ -406,36 +379,7 @@ const CourseLessonView = () => {
             <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
           </span>
         )}
-        <span className='d-block text-end mb-1'>
-          {exerciseNativeIndex !== 0 && (
-            <ArrowUp size={16} onClick={() => handeUpExercise(
-              store.selectedLesson.lesson.courseId,
-              store.selectedLesson.lesson.id,
-              store.selectedSection,
-              exercise.id
-            )} />
-          )}
-
-          {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
-            <ArrowDown size={16} onClick={() => handeDownExercise(
-              store.selectedLesson.lesson.courseId,
-              store.selectedLesson.lesson.id,
-              store.selectedSection,
-              exercise.id
-            )} />
-          )}
-          {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-          <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-            store.selectedLesson.lesson.courseId,
-            store.selectedLesson.lesson.id,
-            store.selectedSection,
-            exercise.id
-          )} />
-        </span>
+        { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength)}
         
           <Row>
             {exercise.data.true_false.map((prediction, i) => {
@@ -493,36 +437,7 @@ const CourseLessonView = () => {
             <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
           </span>
         )}
-        <span className='d-block text-end mb-1'>
-          {exerciseNativeIndex !== 0 && (
-            <ArrowUp size={16} onClick={() => handeUpExercise(
-              store.selectedLesson.lesson.courseId,
-              store.selectedLesson.lesson.id,
-              store.selectedSection,
-              exercise.id
-            )} />
-          )}
-
-          {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
-            <ArrowDown size={16} onClick={() => handeDownExercise(
-              store.selectedLesson.lesson.courseId,
-              store.selectedLesson.lesson.id,
-              store.selectedSection,
-              exercise.id
-            )} />
-          )}
-          {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-          <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-            store.selectedLesson.lesson.courseId,
-            store.selectedLesson.lesson.id,
-            store.selectedSection,
-            exercise.id
-          )} />
-        </span>
+        { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength)}
         
           <Row>
             {exercise.data.match_the_words.map((word) => {
@@ -581,36 +496,7 @@ const CourseLessonView = () => {
             <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
           </span>
         )}
-        <span className='d-block text-end mb-1'>
-          {exerciseNativeIndex !== 0 && (
-            <ArrowUp size={16} onClick={() => handeUpExercise(
-              store.selectedLesson.lesson.courseId,
-              store.selectedLesson.lesson.id,
-              store.selectedSection,
-              exercise.id
-            )} />
-          )}
-
-          {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
-            <ArrowDown size={16} onClick={() => handeDownExercise(
-              store.selectedLesson.lesson.courseId,
-              store.selectedLesson.lesson.id,
-              store.selectedSection,
-              exercise.id
-            )} />
-          )}
-          {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-          <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-            store.selectedLesson.lesson.courseId,
-            store.selectedLesson.lesson.id,
-            store.selectedSection,
-            exercise.id
-          )} />
-        </span>
+        { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength)}
         
         <Row style={{
           lineHeight: '30px',
@@ -780,36 +666,7 @@ const CourseLessonView = () => {
             <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
           </span>
         )}
-        <span className='d-block text-end mb-1'>
-          {exerciseNativeIndex !== 0 && (
-            <ArrowUp size={16} onClick={() => handeUpExercise(
-              store.selectedLesson.lesson.courseId,
-              store.selectedLesson.lesson.id,
-              store.selectedSection,
-              exercise.id
-            )} />
-          )}
-
-          {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
-            <ArrowDown size={16} onClick={() => handeDownExercise(
-              store.selectedLesson.lesson.courseId,
-              store.selectedLesson.lesson.id,
-              store.selectedSection,
-              exercise.id
-            )} />
-          )}
-          {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-          <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-            store.selectedLesson.lesson.courseId,
-            store.selectedLesson.lesson.id,
-            store.selectedSection,
-            exercise.id
-          )} />
-        </span>
+        { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength)}
         
         <Row style={{
           lineHeight: '30px',
@@ -953,36 +810,7 @@ const CourseLessonView = () => {
             <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
           </span>
         )}
-        <span className='d-block text-end mb-1'>
-          {exerciseNativeIndex !== 0 && (
-            <ArrowUp size={16} onClick={() => handeUpExercise(
-              store.selectedLesson.lesson.courseId,
-              store.selectedLesson.lesson.id,
-              store.selectedSection,
-              exercise.id
-            )} />
-          )}
-
-          {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
-            <ArrowDown size={16} onClick={() => handeDownExercise(
-              store.selectedLesson.lesson.courseId,
-              store.selectedLesson.lesson.id,
-              store.selectedSection,
-              exercise.id
-            )} />
-          )}
-          {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-          <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-            store.selectedLesson.lesson.courseId,
-            store.selectedLesson.lesson.id,
-            store.selectedSection,
-            exercise.id
-          )} />
-        </span>
+        { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength)}
         
         <Row style={{
           lineHeight: '30px',
@@ -1179,36 +1007,7 @@ const CourseLessonView = () => {
             <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
           </span>
         )}
-        <span className='d-block text-end mb-1'>
-          {exerciseNativeIndex !== 0 && (
-            <ArrowUp size={16} onClick={() => handeUpExercise(
-              store.selectedLesson.lesson.courseId,
-              store.selectedLesson.lesson.id,
-              store.selectedSection,
-              exercise.id
-            )} />
-          )}
-
-          {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
-            <ArrowDown size={16} onClick={() => handeDownExercise(
-              store.selectedLesson.lesson.courseId,
-              store.selectedLesson.lesson.id,
-              store.selectedSection,
-              exercise.id
-            )} />
-          )}
-          {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-          <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-            store.selectedLesson.lesson.courseId,
-            store.selectedLesson.lesson.id,
-            store.selectedSection,
-            exercise.id
-          )} />
-        </span>
+        { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength)}
         <Row className={'mt-3'}>
         {
           exercise.data.sort_into_columns.propositions.map((proposition) => {
@@ -1235,6 +1034,46 @@ const CourseLessonView = () => {
       </Row>
       </Fragment>
       
+    )
+  }
+
+  const renderExerciseActions = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <span className='d-block text-end mb-1'>
+        <UncontrolledButtonDropdown className='dropdown-icon-wrapper'>
+          <DropdownToggle color='primary' className='btn-sm' outline caret={true}>
+            <MoreVertical size={16} />
+          </DropdownToggle>
+          <DropdownMenu>
+            {exerciseNativeIndex !== 0 && (
+              <DropdownItem tag='a' onClick={() => handeUpExercise(
+                store.selectedLesson.lesson.courseId,
+                store.selectedLesson.lesson.id,
+                store.selectedSection,
+                exercise.id
+              )}>Перемістити вгору</DropdownItem>
+            )}
+            {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
+              <DropdownItem tag='a' onClick={() => handeDownExercise(
+                store.selectedLesson.lesson.courseId,
+                store.selectedLesson.lesson.id,
+                store.selectedSection,
+                exercise.id
+              )}>Перемістити вниз</DropdownItem>
+            )}
+
+            <DropdownItem tag='a' onClick={() => { setSelectedExercise(exercise.id)} }>Копіювати</DropdownItem>
+            <DropdownItem tag='a' onClick={() => { setSelectedExerciseMove(exercise.id)} }>Перемістити</DropdownItem>
+            <DropdownItem tag='a' onClick={() => dispatch(editExercise(exercise)) }>Редагувати</DropdownItem>
+            <DropdownItem tag='a' onClick={() => handleDeleteLessonExerciseClick(
+              store.selectedLesson.lesson.courseId,
+              store.selectedLesson.lesson.id,
+              store.selectedSection,
+              exercise.id
+            ) }>Видалити</DropdownItem>
+          </DropdownMenu>
+        </UncontrolledButtonDropdown>
+      </span>
     )
   }
 
@@ -1291,36 +1130,7 @@ const CourseLessonView = () => {
                               <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                             </span>
                           )}
-                          <span className='d-block text-end mb-1'>
-                            {exerciseNativeIndex !== 0 && (
-                              <ArrowUp size={16} onClick={() => handeUpExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-
-                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                              <ArrowDown size={16} onClick={() => handeDownExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-                            {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              store.selectedSection,
-                              exercise.id
-                            )} />
-                          </span>
+                          { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
                           </Row>
                           
                           
@@ -1355,36 +1165,7 @@ const CourseLessonView = () => {
                               <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                             </span>
                           )}
-                          <span className='d-block text-end mb-1'>
-                            {exerciseNativeIndex !== 0 && (
-                              <ArrowUp size={16} onClick={() => handeUpExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-
-                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                              <ArrowDown size={16} onClick={() => handeDownExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-                            {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              store.selectedSection,
-                              exercise.id
-                            )} />
-                          </span>
+                          { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
                           <Row>
                             <img src={ exercise.data.gif.url } />
 
@@ -1415,36 +1196,7 @@ const CourseLessonView = () => {
                               <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                             </span>
                           )}
-                         <span className='d-block text-end mb-1'>
-                            {exerciseNativeIndex !== 0 && (
-                              <ArrowUp size={16} onClick={() => handeUpExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-
-                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                              <ArrowDown size={16} onClick={() => handeDownExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-                            {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              store.selectedSection,
-                              exercise.id
-                            )} />
-                          </span>
+                         { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
                           <Row>
                             {exercise.data.video.url.includes('https://drive.google.com/') ? (
                               <iframe src={exercise.data.video.url} width={'100%'} height="480"></iframe>
@@ -1479,36 +1231,7 @@ const CourseLessonView = () => {
                               <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                             </span>
                           )}
-                         <span className='d-block text-end mb-1'>
-                            {exerciseNativeIndex !== 0 && (
-                              <ArrowUp size={16} onClick={() => handeUpExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-
-                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                              <ArrowDown size={16} onClick={() => handeDownExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-                            {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              store.selectedSection,
-                              exercise.id
-                            )} />
-                          </span>
+                         { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
                           <Row>
                             <iframe src={exercise.data.wordwall_integration.url} width={'100%'} height="480" frameBorder="0" allowfullscreen></iframe>
                             
@@ -1539,36 +1262,7 @@ const CourseLessonView = () => {
                               <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                             </span>
                           )}
-                         <span className='d-block text-end mb-1'>
-                            {exerciseNativeIndex !== 0 && (
-                              <ArrowUp size={16} onClick={() => handeUpExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-
-                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                              <ArrowDown size={16} onClick={() => handeDownExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-                            {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              store.selectedSection,
-                              exercise.id
-                            )} />
-                          </span>
+                         { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
                           <Row>
                             <iframe src={exercise.data.quizlet_integration.url} width={'100%'} height="500" frameBorder="0" allowfullscreen></iframe>
                             
@@ -1599,36 +1293,7 @@ const CourseLessonView = () => {
                               <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                             </span>
                           )}
-                         <span className='d-block text-end mb-1'>
-                            {exerciseNativeIndex !== 0 && (
-                              <ArrowUp size={16} onClick={() => handeUpExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-
-                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                              <ArrowDown size={16} onClick={() => handeDownExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-                            {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              store.selectedSection,
-                              exercise.id
-                            )} />
-                          </span>
+                         { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
                           <Row>
                             <iframe src={exercise.data.learningapps_integration.url} style={{border:'0px', width:'100%', height:'500px'}} allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
                             
@@ -1659,36 +1324,7 @@ const CourseLessonView = () => {
                               <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                             </span>
                           )}
-                         <span className='d-block text-end mb-1'>
-                            {exerciseNativeIndex !== 0 && (
-                              <ArrowUp size={16} onClick={() => handeUpExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-
-                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                              <ArrowDown size={16} onClick={() => handeDownExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-                            {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              store.selectedSection,
-                              exercise.id
-                            )} />
-                          </span>
+                         { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
                           <Row>
                             <iframe width="768" height="432" src={exercise.data.miro_integration.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
                             
@@ -1719,36 +1355,7 @@ const CourseLessonView = () => {
                               <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                             </span>
                           )}
-                          <span className='d-block text-end mb-1'>
-                            {exerciseNativeIndex !== 0 && (
-                              <ArrowUp size={16} onClick={() => handeUpExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-
-                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                              <ArrowDown size={16} onClick={() => handeDownExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-                            {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              store.selectedSection,
-                              exercise.id
-                            )} />
-                          </span>
+                          { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
                           <Row>
                           {/* <AudioPlayer
                             src={exercise.data.audio.url}
@@ -1815,36 +1422,7 @@ const CourseLessonView = () => {
                               <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                             </span>
                           )}
-                          <span className='d-block text-end mb-1'>
-                            {exerciseNativeIndex !== 0 && (
-                              <ArrowUp size={16} onClick={() => handeUpExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-
-                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                              <ArrowDown size={16} onClick={() => handeDownExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-                            {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              store.selectedSection,
-                              exercise.id
-                            )} />
-                          </span>
+                          { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
                           <Row>
                             <Button color='primary' outline href={exercise.data.external_link.url} target="_blank">
                               Перейти за посиланням
@@ -1878,37 +1456,7 @@ const CourseLessonView = () => {
                               <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                             </span>
                           )}
-                          <span className='d-block text-end mb-1'>
-                            {exerciseNativeIndex !== 0 && (
-                              <ArrowUp size={16} onClick={() => handeUpExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-
-                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                              <ArrowDown size={16} onClick={() => handeDownExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-                            {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-
-                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              store.selectedSection,
-                              exercise.id
-                            )} />
-                          </span>
+                          { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
                           <Row>
                             <Alert color={exercise.data.notify.color}>
                               <div className='alert-body'>
@@ -1945,36 +1493,7 @@ const CourseLessonView = () => {
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
-                            <span className='d-block text-end mb-1'>
-                              {exerciseNativeIndex !== 0 && (
-                                <ArrowUp size={16} onClick={() => handeUpExercise(
-                                  store.selectedLesson.lesson.courseId,
-                                  store.selectedLesson.lesson.id,
-                                  store.selectedSection,
-                                  exercise.id
-                                )} />
-                              )}
-
-                              {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                                <ArrowDown size={16} onClick={() => handeDownExercise(
-                                  store.selectedLesson.lesson.courseId,
-                                  store.selectedLesson.lesson.id,
-                                  store.selectedSection,
-                                  exercise.id
-                                )} />
-                              )}
-                              {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-                              <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            </span>
+                            { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
                             <Row>
                               { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
@@ -2011,36 +1530,7 @@ const CourseLessonView = () => {
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
-                            <span className='d-block text-end mb-1'>
-                              {exerciseNativeIndex !== 0 && (
-                                <ArrowUp size={16} onClick={() => handeUpExercise(
-                                  store.selectedLesson.lesson.courseId,
-                                  store.selectedLesson.lesson.id,
-                                  store.selectedSection,
-                                  exercise.id
-                                )} />
-                              )}
-
-                              {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                                <ArrowDown size={16} onClick={() => handeDownExercise(
-                                  store.selectedLesson.lesson.courseId,
-                                  store.selectedLesson.lesson.id,
-                                  store.selectedSection,
-                                  exercise.id
-                                )} />
-                              )}
-                              {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-                              <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            </span>
+                            { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
                             <Row>
                               <Col xs={12}>
                                   <h4>{ parse(exercise.data.article.heading) }</h4>
@@ -2075,37 +1565,7 @@ const CourseLessonView = () => {
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
-                            <span className='d-block text-end mb-1'>
-                              {exerciseNativeIndex !== 0 && (
-                                <ArrowUp size={16} onClick={() => handeUpExercise(
-                                  store.selectedLesson.lesson.courseId,
-                                  store.selectedLesson.lesson.id,
-                                  store.selectedSection,
-                                  exercise.id
-                                )} />
-                              )}
-
-                              {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                                <ArrowDown size={16} onClick={() => handeDownExercise(
-                                  store.selectedLesson.lesson.courseId,
-                                  store.selectedLesson.lesson.id,
-                                  store.selectedSection,
-                                  exercise.id
-                                )} />
-                              )}
-                              {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-
-                              <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            </span>
+                            { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
                             <Row>
                               { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
@@ -2145,37 +1605,7 @@ const CourseLessonView = () => {
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
-                          <span className='d-block text-end mb-1'>
-                            {exerciseNativeIndex !== 0 && (
-                              <ArrowUp size={16} onClick={() => handeUpExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-
-                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                              <ArrowDown size={16} onClick={() => handeDownExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-                            {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-
-                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              store.selectedSection,
-                              exercise.id
-                            )} />
-                          </span>
+                          { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
                           <Row>
                             <iframe src={exercise.data.pdf.url} width="640" height="640" allow="autoplay"></iframe>
 
@@ -2241,37 +1671,7 @@ const CourseLessonView = () => {
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
-                          <span className='d-block text-end mb-1'>
-                            {exerciseNativeIndex !== 0 && (
-                              <ArrowUp size={16} onClick={() => handeUpExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-
-                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                              <ArrowDown size={16} onClick={() => handeDownExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-                            {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-
-                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              store.selectedSection,
-                              exercise.id
-                            )} />
-                          </span>
+                          { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
 
                           {
                             propositions.map((proposition) => {
@@ -2344,38 +1744,7 @@ const CourseLessonView = () => {
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
                               </span>
                             )}
-                          <span className='d-block text-end mb-1'>
-                            {exerciseNativeIndex !== 0 && (
-                              <ArrowUp size={16} onClick={() => handeUpExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-
-                            {exerciseNativeIndex !== (exerciseNativeArray.length) - 1 && (
-                              <ArrowDown size={16} onClick={() => handeDownExercise(
-                                store.selectedLesson.lesson.courseId,
-                                store.selectedLesson.lesson.id,
-                                store.selectedSection,
-                                exercise.id
-                              )} />
-                            )}
-
-                            {/* <Clipboard size={16} onClick={() => {
-                              setSelectedExercise(exercise.id)
-                            }} /> */}
-
-                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
-
-                            <X size={16} onClick={() => handleDeleteLessonExerciseClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              store.selectedSection,
-                              exercise.id
-                            )} />
-                          </span>
+                          { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
                           
                             <Row>
                               {parse(exercise.data.voice_recording.text)}
@@ -2528,6 +1897,19 @@ const CourseLessonView = () => {
         exerciseId={selectedExercise}
       />
 
+      <MoveLessonExerciseModal
+        show={selectedExerciseMove !== null}
+        closeModal={() => {
+          setSelectedExerciseMove(null)
+        }}
+        exerciseId={selectedExerciseMove}
+        getCourseLesson={() => {
+          dispatch(getCourseLesson({
+            courseId,
+            lessonId: store.selectedLesson.lesson.id
+          }))
+        }}
+      />
     </Fragment>
   ) : (
     <Alert color='danger'>

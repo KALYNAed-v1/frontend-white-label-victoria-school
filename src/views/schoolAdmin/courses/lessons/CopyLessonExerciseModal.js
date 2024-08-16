@@ -1,5 +1,5 @@
 // ** React Imports
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 
 // ** Reactstrap Imports
 import {
@@ -21,6 +21,7 @@ import { useForm, Controller } from 'react-hook-form'
 //import { useNavigate } from 'react-router-dom'
 import Select, { components } from 'react-select'
 import AsyncSelect from 'react-select/async'
+import Avatar from '@components/avatar'
 
 // ** Utils
 
@@ -43,6 +44,11 @@ const CopyLessonExerciseModal = (props) => {
   const [selectedCourseLesson, setSelectedCourseLesson] = useState(null)
   const [selectedLessonSection, setSelectedLessonSection] = useState(null)
 
+  const [courses, setCourses] = useState([])
+  const [coursesSections, setCoursesSections] = useState([])
+  const [coursesLessons, setCoursesLessons] = useState([])
+  const [lessonsSections, setLessonsSections] = useState([])
+
 
   // ** Hooks
   const {
@@ -52,14 +58,46 @@ const CopyLessonExerciseModal = (props) => {
     formState: { errors }
   } = useForm({  })
 
+  useEffect(() => {
+    if (props.exerciseId) {
+      loadCourses()
+    }
+  }, [props.exerciseId])
+
+  useEffect(() => {
+    if (selectedCourse) {
+      loadCourseSections()
+    }
+  }, [selectedCourse])
+
+  useEffect(() => {
+    if (selectedCourseSection) {
+      loadCourseSectionLessons()
+    }
+  }, [selectedCourseSection])
+
+  useEffect(() => {
+    if (selectedCourseLesson) {
+      loadCourseLessonSections()
+    }
+  }, [selectedCourseLesson])
+
   const onSubmit = data => {
+    const sendData = {
+      courseId: selectedCourse,
+      courseSectionId: selectedCourseSection,
+      lessonId: selectedCourseLesson,
+      lessonSectionId: selectedLessonSection,
+      exerciseId: props.exerciseId
+    }
 
     useApi
-      .schoolAdminCreateLessonSection(props.lesson.courseId, props.lesson.id, data)
-      .then(() => {
-        props.closeCreateModal()
-        
-        //navigate(`/courses/${res.data.data.course.id}`)
+      .schoolAdminCoursesLessonsExerciseCopy(sendData)
+      .then((res) => {
+        props.closeModal()
+        toast.success(`Вправу успішно скопійовано`, {
+          duration: 5000
+        })
       })
       .catch(err => {
         toast.error(err.response.data.message || err, {
@@ -69,26 +107,110 @@ const CopyLessonExerciseModal = (props) => {
   }
 
   const loadCourses = () => {
+    setCoursesSections([])
+    setCoursesLessons([])
+    setLessonsSections([])
+    
+    setSelectedCourse(null)
+    setSelectedCourseSection(null)
+    setSelectedCourseLesson(null)
+    setSelectedLessonSection(null)
 
+    return useApi
+      .schoolAdminCoursesCopyMove()
+      .then((res) => {
+        setCourses(res.data.data.map((item) => {
+          item.value = item.id
+          item.label = `${ item.name }`
+          return item;
+        }))
+      })
+      .catch(err => {
+        toast.error(err.response.data.message || err, {
+          duration: 5000
+        })
+      })
   }
 
   const loadCourseSections = () => {
+    setCoursesLessons([])
+    setLessonsSections([])
+    
+    setSelectedCourseSection(null)
+    setSelectedCourseLesson(null)
+    setSelectedLessonSection(null)
 
+    useApi
+      .schoolAdminCoursesSectionsCopyMove({ courseId: selectedCourse })
+      .then((res) => {
+        setCoursesSections(res.data.data.map((item) => {
+          item.value = item.id
+          item.label = `${ item.name }`
+          return item;
+        }))
+      })
+      .catch(err => {
+        toast.error(err.response.data.message || err, {
+          duration: 5000
+        })
+      })
   }
 
   const loadCourseSectionLessons = () => {
+    setLessonsSections([])
+    
+    setSelectedCourseLesson(null)
+    setSelectedLessonSection(null)
 
+    useApi
+      .schoolAdminCoursesLessonsCopyMove({ courseId: selectedCourse, courseSectionId: selectedCourseSection })
+      .then((res) => {
+        setCoursesLessons(res.data.data.map((item) => {
+          item.value = item.id
+          item.label = `${ item.name }`
+          return item;
+        }))
+      })
+      .catch(err => {
+        toast.error(err.response.data.message || err, {
+          duration: 5000
+        })
+      })
   }
 
   const loadCourseLessonSections = () => {
+    setSelectedLessonSection(null)
 
+    useApi
+      .schoolAdminCoursesLessonsSectionsCopyMove({
+        courseId: selectedCourse,
+        courseSectionId: selectedCourseSection,
+        lessonId: selectedCourseLesson
+      })
+      .then((res) => {
+        setLessonsSections(res.data.data.map((item) => {
+          item.value = item.id
+          item.label = `${ item.name }`
+          return item;
+        }))
+      })
+      .catch(err => {
+        toast.error(err.response.data.message || err, {
+          duration: 5000
+        })
+      })
   }
 
   const CourseOptionComponent = ({ data, ...props }) => {
     return (
       <components.Option {...props}>
-        <span className={`bullet bullet-primary bullet-sm me-50`}></span>
-        {data.label}
+        <div className='d-flex flex-wrap align-items-center'>
+          { data.cover ? 
+            (<Avatar className='my-0 me-1' size='sm' img={data.cover.originalUrl} />) :
+            (<Avatar className='my-0 me-1' size='sm' initials content={`${data.label}`} />)
+          }
+          <div>{`${data.label}`}</div>
+        </div>
       </components.Option>
     )
   }
@@ -96,8 +218,13 @@ const CopyLessonExerciseModal = (props) => {
   const CourseSectionOptionComponent = ({ data, ...props }) => {
     return (
       <components.Option {...props}>
-        <span className={`bullet bullet-primary bullet-sm me-50`}></span>
-        {data.label}
+        <div className='d-flex flex-wrap align-items-center'>
+          { data.cover ? 
+            (<Avatar className='my-0 me-1' size='sm' img={data.cover.originalUrl} />) :
+            (<Avatar className='my-0 me-1' size='sm' initials content={`${data.label}`} />)
+          }
+          <div>{`${data.label}`}</div>
+        </div>
       </components.Option>
     )
   }
@@ -105,8 +232,13 @@ const CopyLessonExerciseModal = (props) => {
   const CourseLessonOptionComponent = ({ data, ...props }) => {
     return (
       <components.Option {...props}>
-        <span className={`bullet bullet-primary bullet-sm me-50`}></span>
-        {data.label}
+        <div className='d-flex flex-wrap align-items-center'>
+          { data.cover ? 
+            (<Avatar className='my-0 me-1' size='sm' img={data.cover.originalUrl} />) :
+            (<Avatar className='my-0 me-1' size='sm' initials content={`${data.label}`} />)
+          }
+          <div>{`${data.label}`}</div>
+        </div>
       </components.Option>
     )
   }
@@ -134,28 +266,30 @@ const CopyLessonExerciseModal = (props) => {
               <Label className='form-label' for='price'>
                 Оберіть курс
               </Label>
-              <AsyncSelect
+              <Select
                 defaultOptions
                 isClearable={false}
                 name='db-react-select'
                 className='react-select'
                 classNamePrefix='select'
                 onChange={(v) => {
+                  setSelectedCourseSection(null)
+                  setCoursesSections([])
                   setSelectedCourse(v.id)
                 }}
                 theme={selectThemeColors}
-                loadOptions={(q) => loadCourses(q)}
+                options={courses}
                 components={{
                   Option: CourseOptionComponent
                 }}
               />
             </Col>
-
+            
             <Col xs={12}>
               <Label className='form-label' for='price'>
                 Оберіть розділ курсу
               </Label>
-              <AsyncSelect
+              <Select
                 defaultOptions
                 isClearable={false}
                 isDisabled={!selectedCourse}
@@ -163,10 +297,12 @@ const CopyLessonExerciseModal = (props) => {
                 className='react-select'
                 classNamePrefix='select'
                 onChange={(v) => {
+                  setSelectedCourseLesson(null)
                   setSelectedCourseSection(v.id)
+
                 }}
                 theme={selectThemeColors}
-                loadOptions={(q) => loadCourseSections(q)}
+                options={coursesSections}
                 components={{
                   Option: CourseSectionOptionComponent
                 }}
@@ -177,7 +313,7 @@ const CopyLessonExerciseModal = (props) => {
               <Label className='form-label' for='price'>
                 Оберіть урок курсу
               </Label>
-              <AsyncSelect
+              <Select
                 defaultOptions
                 isClearable={false}
                 isDisabled={!selectedCourseSection}
@@ -188,7 +324,7 @@ const CopyLessonExerciseModal = (props) => {
                   setSelectedCourseLesson(v.id)
                 }}
                 theme={selectThemeColors}
-                loadOptions={(q) => loadCourseSectionLessons(q)}
+                options={coursesLessons}
                 components={{
                   Option: CourseLessonOptionComponent
                 }}
@@ -199,7 +335,7 @@ const CopyLessonExerciseModal = (props) => {
               <Label className='form-label' for='price'>
                 Оберіть розділ уроку
               </Label>
-              <AsyncSelect
+              <Select
                 defaultOptions
                 isClearable={false}
                 isDisabled={!selectedCourseLesson}
@@ -210,7 +346,7 @@ const CopyLessonExerciseModal = (props) => {
                   setSelectedLessonSection(v.id)
                 }}
                 theme={selectThemeColors}
-                loadOptions={(q) => loadCourseLessonSections(q)}
+                options={lessonsSections}
                 components={{
                   Option: CourseLessonSectionOptionComponent
                 }}
@@ -221,7 +357,7 @@ const CopyLessonExerciseModal = (props) => {
               <Button type='submit' className='me-1' color='primary'>
                 Копіювати
               </Button>
-              <Button type='reset' color='secondary' outline onClick={props.closeCreateModal}>
+              <Button type='reset' color='secondary' outline onClick={props.closeModal}>
                 Відмінити
               </Button>
             </Col>
