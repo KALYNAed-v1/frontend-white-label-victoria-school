@@ -1179,6 +1179,36 @@ const CourseLessonView = () => {
             <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
           </span>
         )}
+        <span className='d-block text-end mb-1'>
+          {exerciseNativeIndex !== 0 && (
+            <ArrowUp size={16} onClick={() => handeUpExercise(
+              store.selectedLesson.lesson.courseId,
+              store.selectedLesson.lesson.id,
+              store.selectedSection,
+              exercise.id
+            )} />
+          )}
+
+          {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
+            <ArrowDown size={16} onClick={() => handeDownExercise(
+              store.selectedLesson.lesson.courseId,
+              store.selectedLesson.lesson.id,
+              store.selectedSection,
+              exercise.id
+            )} />
+          )}
+          {/* <Clipboard size={16} onClick={() => {
+                              setSelectedExercise(exercise.id)
+                            }} /> */}
+
+                            <Edit2 size={16} onClick={() => dispatch(editExercise(exercise))} />
+          <X size={16} onClick={() => handleDeleteLessonExerciseClick(
+            store.selectedLesson.lesson.courseId,
+            store.selectedLesson.lesson.id,
+            store.selectedSection,
+            exercise.id
+          )} />
+        </span>
         <Row className={'mt-3'}>
         {
           exercise.data.sort_into_columns.propositions.map((proposition) => {
