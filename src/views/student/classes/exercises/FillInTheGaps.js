@@ -11,7 +11,7 @@ const FillInTheGaps = ({
   const [widths, setWidths] = useState(exercise.data.fill_in_gaps.sentences.map((sentence, sentenceIndex) => {
     let sentenceWidths = []
 
-    for (let i = 0; i < sentence.text.split('$input').length - 1; i++) {
+    for (let i = 0; i < sentence.text.split('$input').length; i++) {
       const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === i && answer.sentenceIndex === sentenceIndex) : []
       let lastAnswerValue = null
       let isDisabled = false
@@ -87,6 +87,8 @@ const FillInTheGaps = ({
 
     return sentenceWidths
   }))
+
+  console.log(widths)
 
   const onInputChange = (sentenceIndex, position) => {
     return (e) => {
@@ -189,6 +191,8 @@ const FillInTheGaps = ({
                               }
                             }
                           }
+
+                          console.log(sentenceIndex, currentPosition)
                     
                           return (
                             <>
@@ -223,7 +227,7 @@ const FillInTheGaps = ({
                                     className="disable-translate"
                                     defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
                                     style={{
-                                      width: widths[sentenceIndex][currentPosition] +'ch',
+                                      width: widths[sentenceIndex] ? widths[sentenceIndex][currentPosition] +'ch' : '15ch',
                                       display: 'inline-block',
                                       textAlign: 'center',
                                       marginLeft: 8,
