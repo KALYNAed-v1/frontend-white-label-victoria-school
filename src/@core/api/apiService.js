@@ -816,6 +816,26 @@ export default class ApiService {
     return axios.get(`/schoolAdmin/courses-copy-move/coursesLessons`, { params })
   }
 
+  schoolAdminCoursesLessonsSectionsCopyMove(params) {
+    return axios.get(`/schoolAdmin/courses-copy-move/coursesLessonsSections`, { params })
+  }
+
+  schoolAdminCoursesLessonsExerciseCopy(params) {
+    return axios.post(`/schoolAdmin/courses-copy-move/copyExercise`, params )
+  }
+
+  schoolAdminCoursesLessonsExerciseMove(params) {
+    return axios.post(`/schoolAdmin/courses-copy-move/moveExercise`, params )
+  }
+
+  schoolAdminCoursesLessonCopy(params) {
+    return axios.post(`/schoolAdmin/courses-copy-move/copyLesson`, params )
+  }
+
+  schoolAdminCoursesLessonMove(params) {
+    return axios.post(`/schoolAdmin/courses-copy-move/moveLesson`, params )
+  }
+
   teacherGetCourses(params) {
     return axios.get('/teacher/courses', { params })
   }

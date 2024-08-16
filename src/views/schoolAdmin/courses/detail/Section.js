@@ -7,7 +7,7 @@ import { ReactSortable } from 'react-sortablejs'
 import { Button } from 'reactstrap'
 
 import { changeLessonPosition } from "./store"
-import { Edit, Eye, X } from "react-feather"
+import { Clipboard, Edit, Eye, Upload, X } from "react-feather"
 
 const Section = (props) => {
   const dispatch = useDispatch()
@@ -75,6 +75,16 @@ const Section = (props) => {
                       navigate(`/courses/${props.selectedCourse.id}/lessons/${lesson.id}`)
                     }}>
                       <Eye className='font-medium-3' />
+                    </Button>
+                    <Button outline className='btn-icon me-1' onClick={() => {
+                      props.setSelectedLessonCopy(lesson.id)
+                    }}>
+                      <Clipboard className='font-medium-3' />
+                    </Button>
+                    <Button outline className='btn-icon me-1' onClick={() => {
+                      props.setSelectedLessonMove(lesson.id)
+                    }}>
+                      <Upload className='font-medium-3' />
                     </Button>
                     <Button outline className='btn-icon me-1' onClick={() => {
                       props.setSelectedLesson(lesson.id)

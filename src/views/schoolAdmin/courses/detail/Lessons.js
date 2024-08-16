@@ -15,12 +15,14 @@ import withReactContent from 'sweetalert2-react-content'
 
 import AddCourseSectionModal from './AddCourseSectionModal'
 
-import { createCourseSection, deleteCourseSection, createCourseLesson, deleteCourseLesson, changeSectionPosition } from './store'
+import { createCourseSection, deleteCourseSection, createCourseLesson, deleteCourseLesson, changeSectionPosition, getCourse } from './store'
 import AddCourseLessonModal from './AddCourseLessonModal'
 import EditCourseSectionModal from './EditCourseSectionModal'
 import EditCourseLessonModal from './EditCourseLessonModal'
 import { useNavigate } from 'react-router-dom'
 import Section from './Section'
+import CopyLessonModal from './CopyLessonModal'
+import MoveLessonModal from './MoveLessonModal'
 
 const MySwal = withReactContent(Swal)
 
@@ -35,6 +37,9 @@ const LessonsTabs = () => {
   const [showCreateLessonModal, setShowCreateLessonModal] = useState(false)
   const [showEditSectionModal, setShowEditSectionModal] = useState(false)
   const [showEditLessonModal, setShowEditLessonModal] = useState(false)
+
+  const [selectedLessonCopy, setSelectedLessonCopy] = useState(null)
+  const [selectedLessonMove, setSelectedLessonMove] = useState(null)
 
   const [sections, setSections] = useState(store.selectedCourse ? store.selectedCourse.courseSections : [])
 
@@ -178,6 +183,8 @@ const LessonsTabs = () => {
                         setShowEditLessonModal={setShowEditLessonModal}
                         selectedCourse={store.selectedCourse}
                         handleDeleteLessonClick={handleDeleteLessonClick}
+                        setSelectedLessonCopy={setSelectedLessonCopy}
+                        setSelectedLessonMove={setSelectedLessonMove}
                       />
                       
                     </CardBody>
@@ -207,6 +214,25 @@ const LessonsTabs = () => {
       course={store.selectedCourse}
       selectedLesson={selectedLesson}
     />) }
+
+    { selectedLessonCopy && (<CopyLessonModal
+      show={selectedLessonCopy}
+      closeModal={() => setSelectedLessonCopy(null)}
+      lessonId={selectedLessonCopy}
+      getCourse={() => {
+        dispatch(getCourse(parseInt(store.selectedCourse.id)))
+      }}
+    />) }
+
+    { selectedLessonMove && (<MoveLessonModal
+      show={selectedLessonMove}
+      closeModal={() => setSelectedLessonMove(null)}
+      lessonId={selectedLessonMove}
+      getCourse={() => {
+        dispatch(getCourse(parseInt(store.selectedCourse.id)))
+      }}
+    />) }
+
     <AddCourseLessonModal
       show={showCreateLessonModal}
       section={selectedSection}
