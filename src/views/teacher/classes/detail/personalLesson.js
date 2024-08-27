@@ -65,6 +65,7 @@ import ClassLearnedLessonsBlock from './learnedLessonsBlock';
 import { render } from 'react-dom';
 import LabelThePictures from '../exercises/LabelThePictures';
 import WordOrder from '../exercises/WordOrder';
+import SortIntoColumns from '../exercises/SortIntoColumns';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -700,17 +701,27 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
   }
 
   const renderWordOrder = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
-    const propositions = exercise.data.word_order.propositions.map((proposition) => {
-      return {
-        ...proposition,
-        wordsRandom: Object.values(proposition.words).sort(() => Math.random() - 0.5)
-      }
-    })
-
     return (
       <Fragment>
         { renderExerciseHeader(exercise, exerciseIndex) }
         <WordOrder
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          setAnswer={setAnswer}
+          sectionPosition={sectionPosition}
+        />
+      </Fragment>
+    )
+  }
+
+  const renderSortIntoColumns = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
+    return (
+      <Fragment>
+        { renderExerciseHeader(exercise, exerciseIndex) }
+        <SortIntoColumns
           exercise={exercise}
           exerciseIndex={exerciseIndex}
           exerciseNativeIndex={exerciseNativeIndex}
@@ -2070,6 +2081,10 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
 
                     if (exercise.type === 'label_the_pictures') {
                       return renderLabelThePictures(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'sort_into_columns') {
+                      return renderSortIntoColumns(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'voice_recording') {

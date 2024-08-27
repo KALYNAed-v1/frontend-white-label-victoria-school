@@ -36,6 +36,7 @@ import reactStringReplace from 'react-string-replace';
 import FillInTheGaps from '../exercises/FillInTheGaps';
 import WordOrder from '../exercises/WordOrder';
 import LabelThePictures from '../exercises/LabelThePictures';
+import SortIntoColumns from '../exercises/SortIntoColumns';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -203,6 +204,20 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
   const renderLabelThePictures = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <LabelThePictures 
+        exercise={exercise}
+        exerciseIndex={exerciseIndex}
+        exerciseNativeIndex={exerciseNativeIndex}
+        exerciseNativeArrayLength={exerciseNativeArrayLength}
+        store={store}
+        setAnswer={setAnswer}
+        sectionPosition={sectionPosition}
+      />
+    )
+  }
+
+  const renderSortIntoColums = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <SortIntoColumns
         exercise={exercise}
         exerciseIndex={exerciseIndex}
         exerciseNativeIndex={exerciseNativeIndex}
@@ -2224,6 +2239,23 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                       }
 
                       return renderWordOrder(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'sort_into_columns') {
+                      if (
+                        store.lesesonSettings && 
+                        store.lesesonSettings.find((ls) => 
+                          parseInt(ls.classId) === parseInt(store.class.id) &&
+                          parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                          parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                          ls.key === 'hidden' && 
+                          parseInt(ls.value) === 1
+                        )
+                      ) {
+                        return renderExerciseHidden()
+                      }
+
+                      return renderSortIntoColums(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'label_the_pictures') {

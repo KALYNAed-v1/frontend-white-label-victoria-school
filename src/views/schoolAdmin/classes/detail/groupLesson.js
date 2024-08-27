@@ -63,6 +63,7 @@ import ClassLearnedLessonsBlock from './learnedLessonsBlock';
 import reactStringReplace from 'react-string-replace';
 import LabelThePictures from '../exercises/LabelThePictures';
 import WordOrder from '../exercises/WordOrder';
+import SortIntoColumns from '../exercises/SortIntoColumns';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -770,6 +771,26 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
           sectionPosition={sectionPosition}
         />
         
+      </Fragment>
+    )
+  }
+
+  const renderSortIntoColumns = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
+    return (
+      <Fragment>
+        {selectGroupUserRender()}
+        <Row className='mt-1'>
+          { renderExerciseHeader(exercise, exerciseIndex)}
+        </Row>
+        <SortIntoColumns
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          setAnswer={setAnswer}
+          sectionPosition={sectionPosition}
+        />
       </Fragment>
     )
   }
@@ -2169,6 +2190,10 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
 
                     if (exercise.type === 'word_order') {
                       return renderWordOrder(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'sort_into_columns') {
+                      return renderSortIntoColumns(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'label_the_pictures') {
