@@ -63,6 +63,8 @@ import ClassHomeworkBlock from './homeworkBlock';
 import WS from '../../../../@core/ws';
 import ClassLearnedLessonsBlock from './learnedLessonsBlock';
 import { render } from 'react-dom';
+import WordOrder from '../exercises/WordOrder';
+import LabelThePictures from '../exercises/LabelThePictures';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -674,198 +676,37 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
       document.removeEventListener('mouseup', translate)
     }
   }, []);
-
-  const renderWordOrder = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
-    const propositions = exercise.data.word_order.propositions.map((proposition) => {
-      return {
-        ...proposition,
-        wordsRandom: Object.values(proposition.words).sort(() => Math.random() - 0.5)
-      }
-    })
-
+  
+  const renderLabelThePictures = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
         { renderExerciseHeader(exercise, exerciseIndex) }
-        
-        {
-          propositions.map((proposition, propositionIndex) => {
-            const randKey = `word-order-${exercise.id}-${propositionIndex}`
-            
-            const myAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(ma => ma.propositionIndex === propositionIndex) : []
-            const isDisabled = true
+        <LabelThePictures
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          setAnswer={setAnswer}
+          sectionPosition={sectionPosition}
+        />
+      </Fragment>
+    )
+  }
 
-            return (
-              <Row style={{ marginTop: 50 }}>
-                  {
-                    proposition.words.map((word, wordPosition) => {
-                      return (
-                        <div style={{ display: 'inline-block', marginTop: 5, maxWidth: 'max-content'}}>
-                          <Select
-                            id='type'
-                            menuPlacement='auto'
-                            isClearable={false}
-                            isDisabled={false}
-                            className='react-select--inline'
-                            classNamePrefix='select'
-                            options={proposition.wordsRandom.map(option => ({
-                              value: option,
-                              label: option
-                            }))}
-                            value={{
-                              label: word,
-                              value: word
-                            }}
-                            placeholder={''}
-                            theme={selectThemeColors}
-                            styles={{
-                              boxShadow: 'none',
-                              menu: styles => ({ ...styles,                 
-                                width: "max-content",
-                                minWidth: "100%",
-                                
-                                boxShadow: 'none',
-                              }),
-                              control: styles => ({
-                                ...styles,
-                                
-                                boxShadow: 'none',
-                                "&:hover": {
-                                  
-                                  boxShadow: 'none',
-                                },
-                                "&:focus": {
-                                  
-                                  boxShadow: 'none',
-                                }
-                              })
-                            }}
-                            onChange={(e) => {
-                              if (isOneOptionSetted) {
-                                const isThisOptionSetted = isOneOptionSetted.find(
-                                  settedOption => settedOption.propositionIndex === propositionIndex && settedOption.wordPosition === wordPosition
-                                )
-
-                                if (isThisOptionSetted) {
-                                  const newValues = isOneOptionSetted.map((settedOption) => {
-                                    if (settedOption.propositionIndex === propositionIndex && settedOption.wordPosition === wordPosition) {
-                                      settedOption.answer = e.value
-                                    }
-  
-                                    return settedOption
-                                  })
-  
-                                  const newWordOrderSelections = Object.assign({}, wordOrderSelections, {
-                                    [exercise.id]: newValues
-                                  })
-  
-                                  setWordOrderSelections(newWordOrderSelections)
-                                } else {
-                                  const newValues = Array.from(isOneOptionSetted)
-                                  newValues.push({
-                                    propositionIndex,
-                                    wordPosition,
-                                    answer: e.value
-                                  })
-
-                                  const newWordOrderSelections = Object.assign({}, wordOrderSelections, {
-                                    [exercise.id]: newValues
-                                  })
-  
-                                  setWordOrderSelections(newWordOrderSelections)
-                                }
-                              } else {
-                                const newWordOrderSelections = Object.assign({}, wordOrderSelections, {
-                                  [exercise.id]: [{
-                                    propositionIndex,
-                                    wordPosition,
-                                    answer: e.value
-                                  }]
-                                })
-
-                                setWordOrderSelections(newWordOrderSelections)
-                              }
-                            }}
-                            
-                            
-                              
-                          />
-                        </div>
-                      )
-                    })
-                  }
-                  <Row>
-                    <Col sm={11} md={11} lg={11}>
-                      <Button outline color='primary' className='mt-1' disabled={true} onClick={() => {
-                        if (wordOrderSelections[exercise.id]) {
-                          const answers = wordOrderSelections[exercise.id].filter((wos) => {
-                            return wos.propositionIndex === propositionIndex
-                          })
-
-                          setAnswer(exercise, {
-                            answer: {
-                              propositionIndex,
-                              answers
-                            }
-                          })
-                        }
-                      }}>
-                        Перевірити
-                      </Button>
-                      <span id={`${randKey}-answers`} style={{ marginLeft: 10, marginTop: 20, position: 'absolute' }}>
-                        <Eye size={14} />
-                    </span>
-                    <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
-                      <PopoverHeader>Історія відповідей</PopoverHeader>
-                      <PopoverBody>
-                        <ListGroup>
-                        {myAnswers && myAnswers.length > 0 && myAnswers.map((answer) => {
-                          let isCorrect = true
-
-                          answer.answers.forEach((a, ai) => {
-                            if (answer.answers.length !== proposition.words.length || a.answer !== proposition.words[ai]) {
-                              isCorrect = false 
-                            }
-                          })
-
-                          if (isCorrect) {
-                            return (
-                              <ListGroupItem color='success'>
-                                {proposition.words.join(' ')}
-                              </ListGroupItem>
-                            )
-                          } else {
-                            return (
-                              <ListGroupItem color='danger'>
-                                {answer.answers.map(a => a.answer).join(' ')}
-                              </ListGroupItem>
-                            )
-                          }
-                        })}
-                        {!myAnswers || myAnswers.length < 1 && (<p>Відповідей не додано</p>)}
-                        </ListGroup>
-
-                      </PopoverBody>
-                    </UncontrolledPopover>
-                    </Col>
-                    
-                  </Row>
-                  
-                    
-              </Row>
-            );
-
-          })
-        }
-        
-          
-          
-
-          <div className='divider'>
-            <div className='divider-text'>
-            
-            </div>
-          </div>
-        
+  const renderWordOrder = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
+    return (
+      <Fragment>
+        { renderExerciseHeader(exercise, exerciseIndex) }
+        <WordOrder
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          setAnswer={setAnswer}
+          sectionPosition={sectionPosition}
+        />
       </Fragment>
     )
   }
@@ -2211,6 +2052,10 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
 
                     if (exercise.type === 'word_order') {
                       return renderWordOrder(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'label_the_pictures') {
+                      return renderLabelThePictures(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'voice_recording') {

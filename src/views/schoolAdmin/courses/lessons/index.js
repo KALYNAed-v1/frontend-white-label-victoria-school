@@ -20,7 +20,7 @@ import { selectThemeColors } from '@utils'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 // ** Reactstrap Imports
-import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, UncontrolledButtonDropdown, DropdownToggle, DropdownMenu, DropdownItem } from 'reactstrap'
+import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, UncontrolledButtonDropdown, DropdownToggle, DropdownMenu, DropdownItem, CardText } from 'reactstrap'
 import { closeCreateModal, openCreateModal, deleteLessonExercise, deleteLessonSection, editExercise, getCourseLesson, setActiveCourseLessonSection } from './store'
 
 import useApi from '@src/api'
@@ -1037,6 +1037,42 @@ const CourseLessonView = () => {
     )
   }
 
+  const renderLabelThePictures = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+          </span>
+        )}
+        { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength)}
+        <Row className={'mt-3'}>
+        {
+          exercise.data.label_the_pictures.images.map((image) => {
+            return (
+              <Col md='6' lg='6'>
+                <Card className='text-center mb-3'>
+                  <CardBody>
+                    <img height={'300'} style={{ maxHeight: '300px', height: '300px' }} className='img-fluid my-2' src={image.image.url} alt='Card cap' />
+                    <CardText>
+                      <Input
+                        type="text"
+                        value={image.text}
+                        disabled={true}
+                      />
+                    </CardText>
+                  </CardBody>
+                </Card>
+              </Col>
+            )
+          })
+        }
+      </Row>
+      </Fragment>
+      
+    )
+  }
+
   const renderExerciseActions = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <span className='d-block text-end mb-1'>
@@ -1646,6 +1682,10 @@ const CourseLessonView = () => {
 
                     if (exercise.type === 'sort_into_columns') {
                       return renderSortIntoColumns(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'label_the_pictures') {
+                      return renderLabelThePictures(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'true_false') {

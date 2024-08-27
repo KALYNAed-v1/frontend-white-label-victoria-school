@@ -31,11 +31,11 @@ const FillInTheGaps = ({
       const correctAnswer = sentence.words.find(sw => sw.position === i)
 
       if (lastAnswerValue) {
-        if (correctAnswer.words[0].toLowerCase().trim() === '' || correctAnswer.words[0].toLowerCase().trim() === ' ') {
+        if (correctAnswer && (correctAnswer.words[0].toLowerCase().trim() === '' || correctAnswer.words[0].toLowerCase().trim() === ' ')) {
           valid = undefined
           invalid = undefined
         } else {
-          let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+          let cleanCorrectAnswer = correctAnswer ? correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'") : ''
           let cleanLastAnswer = lastAnswerValue.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
 
           if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {

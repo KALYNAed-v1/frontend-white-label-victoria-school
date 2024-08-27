@@ -66,6 +66,7 @@ import quizletExerciseImg from '@src/assets/images/courses/exercises/quizlet.png
 import miroExerciseImg from '@src/assets/images/courses/exercises/miro.png'
 import learningappsExerciseImg from '@src/assets/images/courses/exercises/learningapps.png'
 import sortIntoColumnsExerciseImg from '@src/assets/images/courses/exercises/sort-into-columns.png'
+import labelThePicturesExerciseImg from '@src/assets/images/courses/exercises/label-the-pictures.png'
 
 const defaultValues = {
   name: '',
@@ -104,6 +105,7 @@ const exerciseTypeOptions = [
   { value: 'match_the_words', label: 'Поєднати слова'},
   { value: 'choose_correct_option', label: 'Обрати правильний варіант'},
   { value: 'sort_into_columns', label: 'Сортувати слова по колонкам'},
+  { value: 'label_the_pictures', label: 'Картинки та слова'},
   { value: 'true_false', label: 'Правда або ні?' },
   { value: 'test', label: 'Тест' },
   { value: 'pdf', label: 'PDF з Google Drive' },
@@ -162,6 +164,15 @@ const AddLessonExerciseModal = (props) => {
       index: 0,
       text: '',
       name: ''
+    }
+  ])
+
+  const [labelThePicturesText, setLabelThePicturesText] = useState('')
+  const [labelThePictures, setLabelThePictures] = useState([
+    {
+      index: 0,
+      text: '',
+      image: ''
     }
   ])
 
@@ -289,6 +300,12 @@ const AddLessonExerciseModal = (props) => {
       index: 0,
       text: ''
     })
+    setLabelThePicturesText('')
+    setLabelThePictures([{
+      index: 0,
+      text: '',
+      image: ''
+    }])
     setSortIntoColumnsPropositions({
       index: 0,
       text: '',
@@ -593,6 +610,62 @@ const AddLessonExerciseModal = (props) => {
     }))
   }
 
+  const addLabelThePictures = () => {
+    const maxIndex = labelThePictures.reduce((value, current) => {
+      return parseInt(current.index) > parseInt(value) ? parseInt(current.index) : parseInt(value);
+    }, 0)
+
+    setLabelThePictures(
+      labelThePictures.concat([
+        {
+          index: parseInt(maxIndex + 1),
+          text: '',
+          image: ''
+        }
+      ])
+    )
+  }
+
+  const removeLabelThePictures = (index) => {
+    setLabelThePictures(labelThePictures.filter((wp) => {
+      return parseInt(wp.index) !== parseInt(index)
+    }))
+  }
+
+  const changeLabelThePicturesText = (index, text) => {
+    setLabelThePictures(labelThePictures.map((wp) => {
+      if (parseInt(wp.index) === parseInt(index)) {
+        wp.text = text
+      }
+
+      return wp;
+    }))
+  }
+
+  const changeLabelThePicturesImage = (index) => {
+    return (e) => {
+      const reader = new FileReader(),
+      files = e.target.files
+
+      reader.onload = function () {
+        setLabelThePictures(labelThePictures.map((wp) => {
+          if (parseInt(wp.index) === parseInt(index)) {
+            wp.image = {
+              name: files[0].name,
+              type: files[0].type,
+              content: reader.result
+            }
+          }
+    
+          return wp;
+        }))
+      }
+
+      reader.readAsDataURL(files[0])
+    }
+  }
+
+  
   const onChangeImageFileInput = (e) => {
     const reader = new FileReader(),
       files = e.target.files
@@ -731,6 +804,10 @@ const AddLessonExerciseModal = (props) => {
         }
       break
 
+      case 'label_the_pictures':
+        dataForCreate.data = labelThePictures
+      break
+
       case 'match_the_words':
         dataForCreate.data = matchTheWords
       break
@@ -840,6 +917,8 @@ const AddLessonExerciseModal = (props) => {
 
     const nameHtml = draftToHtml(convertToRaw(nameEditorState.getCurrentContent()))
     dataForCreate.name = nameHtml && nameHtml !== '' ? nameHtml.replace(/<p.*?>/ig, '').replace(/<\/p.*?>/ig, '') : null
+
+    console.log(dataForCreate)
 
     dispatch(createLessonExercise({
       courseId: props.lesson.courseId,
@@ -992,6 +1071,21 @@ const AddLessonExerciseModal = (props) => {
                   <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
                     <CardTitle className='text-black mb-0' tag='h6'>
                       Розподілити слова по колонках
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('label_the_pictures')
+                  }}
+                >
+                  <CardImg bottom src={labelThePicturesExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Картинки та слова
                     </CardTitle>
                   </CardImgOverlay>
                 </Card>
@@ -1917,6 +2011,61 @@ const AddLessonExerciseModal = (props) => {
                 <Row>
                   <Col sm={12}>
                     <Button className='btn-icon' color='primary' onClick={() => addSortIntoColumnsProposition()}>
+                      <Plus size={14} />
+                      <span className='align-middle ms-25'>Додати елемент</span>
+                    </Button>
+                  </Col>
+                </Row>
+              </Col>
+            )}
+
+            {selectedExerciseType === 'label_the_pictures' && (
+              <Col xs={12}>
+                {
+                  labelThePictures.map((wp, wpIndex, wpArray) => {
+                    return (
+                      <Row className='justify-content-between align-items-center'>
+                        <Col md={10} className='mb-md-0 mb-1'>
+                          <Label className='form-label' for={`label-the-pictures-image-${wp.index}`}>
+                            Картинка:
+                          </Label>
+                          <Input type="file" accept='image/*' onChange={changeLabelThePicturesImage(wp.index)} id={`label-the-pictures-image-${wp.index}`}/>
+                        </Col>
+                        <Col md={10} className='mt-md-1 mt-1'>
+                          <Label className='form-label' for={`label-the-pictures-text-${wp.index}`}>
+                            Текст:
+                          </Label>
+                          <Input
+                            type='text'
+                            id={`label-the-pictures-text-${wp.index}`}
+                            placeholder='Введіть текст для картинки'
+                            onChange={(e) => {
+                              changeLabelThePicturesText(wp.index, e.target.value)
+                            }}
+                            value={wp.text}
+                          />
+                        </Col>
+                        {
+                          wpArray.length > 1 && (
+                            <Col md={2}>
+                              <Button color='danger' className='text-nowrap' onClick={() => removeLabelThePictures(wp.index)} outline>
+                                <X size={14} />
+                              </Button>
+                            </Col>
+                          )
+                        }
+
+                        <Col sm={12}>
+                          <hr />
+                        </Col>
+                      </Row>
+                    )
+                  })
+                }
+
+                <Row>
+                  <Col sm={12}>
+                    <Button className='btn-icon' color='primary' onClick={() => addLabelThePictures()}>
                       <Plus size={14} />
                       <span className='align-middle ms-25'>Додати елемент</span>
                     </Button>

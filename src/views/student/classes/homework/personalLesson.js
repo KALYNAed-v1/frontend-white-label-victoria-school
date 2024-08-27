@@ -35,6 +35,7 @@ import '@styles/react/libs/react-select/_react-select.scss'
 import reactStringReplace from 'react-string-replace';
 import FillInTheGaps from '../exercises/FillInTheGaps';
 import WordOrder from '../exercises/WordOrder';
+import LabelThePictures from '../exercises/LabelThePictures';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -196,6 +197,20 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
           </div>
         </Row>
       </Fragment>
+    )
+  }
+
+  const renderLabelThePictures = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <LabelThePictures 
+        exercise={exercise}
+        exerciseIndex={exerciseIndex}
+        exerciseNativeIndex={exerciseNativeIndex}
+        exerciseNativeArrayLength={exerciseNativeArrayLength}
+        store={store}
+        setAnswer={setAnswer}
+        sectionPosition={sectionPosition}
+      />
     )
   }
 
@@ -2209,6 +2224,23 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                       }
 
                       return renderWordOrder(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'label_the_pictures') {
+                      if (
+                        store.lesesonSettings && 
+                        store.lesesonSettings.find((ls) => 
+                          parseInt(ls.classId) === parseInt(store.class.id) &&
+                          parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                          parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                          ls.key === 'hidden' && 
+                          parseInt(ls.value) === 1
+                        )
+                      ) {
+                        return renderExerciseHidden()
+                      }
+
+                      return renderLabelThePictures(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'voice_recording') {

@@ -24,7 +24,7 @@ import AudioPlayer from 'react-h5-audio-player'
 import { selectThemeColors } from '@utils'
 
 // ** Reactstrap Imports
-import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, UncontrolledPopover, PopoverHeader, PopoverBody, CardHeader, Modal, ModalBody, ModalFooter, ModalHeader } from 'reactstrap'
+import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, UncontrolledPopover, PopoverHeader, PopoverBody, CardHeader, Modal, ModalBody, ModalFooter, ModalHeader, CardText } from 'reactstrap'
 
 
 import '@styles/react/libs/flatpickr/flatpickr.scss'
@@ -251,6 +251,80 @@ const CoursesModal = ({ classId }) => {
           </div>
         
       </Fragment>
+    )
+  }
+
+  const renderSortIntoColumns = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+          </span>
+        )}
+        
+        <Row className={'mt-3'}>
+        {
+          exercise.data.sort_into_columns.propositions.map((proposition) => {
+            return (
+              <Col md='6' xl='4'>
+                <Card className='bg-transparent border-secondary shadow-none'>
+                  <CardBody>
+                    <CardTitle tag='h4'>
+                      {proposition.name}
+                    </CardTitle>
+                    <ListGroup flush>
+                      {
+                        proposition.text.split('/').map((word) => {
+                          return <ListGroupItem>{word}</ListGroupItem>
+                        })
+                      }
+                    </ListGroup>
+                  </CardBody>
+                </Card>
+              </Col>
+            )
+          })
+        }
+      </Row>
+      </Fragment>
+      
+    )
+  }
+
+  const renderLabelThePictures = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+          </span>
+        )}
+        
+        <Row className={'mt-3'}>
+        {
+          exercise.data.label_the_pictures.images.map((image) => {
+            return (
+              <Col md='6' lg='6'>
+                <Card className='text-center mb-3'>
+                  <CardBody>
+                    <img height={'300'} style={{ maxHeight: '300px', height: '300px' }} className='img-fluid my-2' src={image.image.url} alt='Card cap' />
+                    <CardText>
+                      <Input
+                        type="text"
+                        value={image.text}
+                        disabled={true}
+                      />
+                    </CardText>
+                  </CardBody>
+                </Card>
+              </Col>
+            )
+          })
+        }
+      </Row>
+      </Fragment>
+      
     )
   }
 
@@ -1305,6 +1379,14 @@ const CoursesModal = ({ classId }) => {
   
                       if (exercise.type === 'word_order') {
                         return renderWordOrder(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                      }
+
+                      if (exercise.type === 'sort_into_columns') {
+                        return renderSortIntoColumns(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                      }
+
+                      if (exercise.type === 'label_the_picture') {
+                        return renderLabelThePictures(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                       }
   
                       if (exercise.type === 'voice_recording') {
