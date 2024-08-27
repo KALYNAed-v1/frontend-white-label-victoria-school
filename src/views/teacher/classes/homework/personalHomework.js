@@ -56,6 +56,7 @@ import '@styles/react/libs/react-select/_react-select.scss'
 import { usePopper } from 'react-popper';
 import { changeHomeworkStatus, deleteExerciseFromHomework } from './store';
 import reactStringReplace from 'react-string-replace';
+import SortIntoColumns from '../exercises/SortIntoColumns';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -190,6 +191,23 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
       <Fragment>
         { renderExerciseHeader(exercise, exerciseIndex) }
         <WordOrder
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          // setAnswer={setAnswer}
+          sectionPosition={sectionPosition}
+        />
+      </Fragment>
+    )
+  }
+
+  const renderSortIntoColumns = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
+    return (
+      <Fragment>
+        { renderExerciseHeader(exercise, exerciseIndex) }
+        <SortIntoColumns
           exercise={exercise}
           exerciseIndex={exerciseIndex}
           exerciseNativeIndex={exerciseNativeIndex}
@@ -1625,6 +1643,10 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
 
                     if (exercise.type === 'label_for_pictures') {
                       return renderLabelThePictures(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'sort_into_columns') {
+                      return renderSortIntoColumns(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'voice_recording') {
