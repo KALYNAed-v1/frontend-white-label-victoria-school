@@ -52,6 +52,8 @@ import '@styles/react/libs/react-select/_react-select.scss'
 import { usePopper } from 'react-popper';
 import { changeHomeworkStatus, deleteExerciseFromHomework, setSelectedGroupUser } from './store';
 import reactStringReplace from 'react-string-replace';
+import LabelThePictures from '../exercises/LabelThePictures';
+import WordOrder from '../exercises/WordOrder';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -302,142 +304,43 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
     )
   }
 
-  const renderWordOrder = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
-    const propositions = exercise.data.word_order.propositions.map((proposition) => {
-      return {
-        ...proposition,
-        wordsRandom: Object.values(proposition.words).sort(() => Math.random() - 0.5)
-      }
-    })
-
+  const renderLabelThePictures = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
     return (
       <Fragment>
         {selectGroupUserRender()}
-                          <Row className='mt-1'>
-        { renderExerciseHeader(exercise, exerciseIndex)}
+        <Row className='mt-1'>
+          { renderExerciseHeader(exercise, exerciseIndex)}
         </Row>
-        {
-          propositions.map((proposition, propositionIndex) => {
-            const randKey = `word-order-${exercise.id}-${propositionIndex}`
-            
-            const myAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(ma => ma.propositionIndex === propositionIndex) : []
-            const isDisabled = true
-
-            return (
-              <Row style={{ marginTop: 50 }}>
-                  {
-                    proposition.words.map((word, wordPosition) => {
-                      return (
-                        <div style={{ display: 'inline-block', marginTop: 5, maxWidth: 'max-content'}}>
-                          <Select
-                            id='type'
-                            menuPlacement='auto'
-                            isClearable={false}
-                            isDisabled={isDisabled}
-                            className='react-select--inline'
-                            classNamePrefix='select'
-                            options={proposition.wordsRandom.map(option => ({
-                              value: option,
-                              label: option
-                            }))}
-                            value={{
-                              label: word,
-                              value: word
-                            }}
-                            placeholder={''}
-                            theme={selectThemeColors}
-                            styles={{
-                              boxShadow: 'none',
-                              menu: styles => ({ ...styles,                 
-                                width: "max-content",
-                                minWidth: "100%",
-                                
-                                boxShadow: 'none',
-                              }),
-                              control: styles => ({
-                                ...styles,
-                                
-                                boxShadow: 'none',
-                                "&:hover": {
-                                  
-                                  boxShadow: 'none',
-                                },
-                                "&:focus": {
-                                  
-                                  boxShadow: 'none',
-                                }
-                              })
-                            }}
-                            //defaultValue={lastAnswerPropositionValue}
-                            
-                            
-                              
-                          />
-                        </div>
-                      )
-                    })
-                  }
-                  <Row>
-                    <Col sm={11} md={11} lg={11}>
-                      <Button outline color='primary' className='mt-1' disabled={true} onClick={() => {
-                        
-                      }}>
-                        Перевірити
-                      </Button>
-                      <span id={`${randKey}-answers`} style={{ marginLeft: 10, marginTop: 20, position: 'absolute' }}>
-                        <Eye size={14} />
-                    </span>
-                    <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
-                      <PopoverHeader>Історія відповідей</PopoverHeader>
-                      <PopoverBody>
-                        <ListGroup>
-                        {myAnswers && myAnswers.length > 0 && myAnswers.map((answer) => {
-                          let isCorrect = true
-
-                          answer.answers.forEach((a, ai) => {
-                            if (answer.answers.length !== proposition.words.length || a.answer !== proposition.words[ai]) {
-                              isCorrect = false 
-                            }
-                          })
-
-                          if (isCorrect) {
-                            return (
-                              <ListGroupItem color='success'>
-                                {proposition.words.join(' ')}
-                              </ListGroupItem>
-                            )
-                          } else {
-                            return (
-                              <ListGroupItem color='danger'>
-                                {answer.answers.map(a => a.answer).join(' ')}
-                              </ListGroupItem>
-                            )
-                          }
-                        })}
-                        {!myAnswers || myAnswers.length < 1 && (<p>Відповідей не додано</p>)}
-                        </ListGroup>
-
-                      </PopoverBody>
-                    </UncontrolledPopover>
-                    </Col>
-                    
-                  </Row>
-                  
-                    
-              </Row>
-            );
-
-          })
-        }
+        <LabelThePictures
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          // setAnswer={setAnswer}
+          sectionPosition={sectionPosition}
+        />
         
-          
-          
+      </Fragment>
+    )
+  }
 
-          <div className='divider'>
-            <div className='divider-text'>
-            
-            </div>
-          </div>
+  const renderWordOrder = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
+    return (
+      <Fragment>
+        {selectGroupUserRender()}
+        <Row className='mt-1'>
+          { renderExerciseHeader(exercise, exerciseIndex)}
+        </Row>
+        <WordOrder
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          // setAnswer={setAnswer}
+          sectionPosition={sectionPosition}
+        />
         
       </Fragment>
     )
@@ -1878,6 +1781,10 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
 
                     if (exercise.type === 'word_order') {
                       return renderWordOrder(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'label_for_pictures') {
+                      return renderLabelThePictures(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'voice_recording') {

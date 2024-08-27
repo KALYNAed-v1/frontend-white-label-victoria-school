@@ -40,6 +40,7 @@ import reactStringReplace from 'react-string-replace';
 import ClassLearnedLessonsBlock from './learnedLessonsBlock';
 import FillInTheGaps from '../exercises/FillInTheGaps';
 import WordOrder from '../exercises/WordOrder';
+import LabelThePictures from '../exercises/LabelThePictures';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -208,13 +209,13 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
   const renderWordOrder = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <WordOrder 
-      exercise={exercise}
-      exerciseIndex={exerciseIndex}
-      exerciseNativeIndex={exerciseNativeIndex}
-      exerciseNativeArrayLength={exerciseNativeArrayLength}
-      store={store}
-      setAnswer={setAnswer}
-      sectionPosition={sectionPosition}
+        exercise={exercise}
+        exerciseIndex={exerciseIndex}
+        exerciseNativeIndex={exerciseNativeIndex}
+        exerciseNativeArrayLength={exerciseNativeArrayLength}
+        store={store}
+        setAnswer={setAnswer}
+        sectionPosition={sectionPosition}
       />
     )
 
@@ -412,6 +413,20 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
         
     //   </Fragment>
     // )
+  }
+
+  const renderLabelThePictures = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <LabelThePictures 
+        exercise={exercise}
+        exerciseIndex={exerciseIndex}
+        exerciseNativeIndex={exerciseNativeIndex}
+        exerciseNativeArrayLength={exerciseNativeArrayLength}
+        store={store}
+        setAnswer={setAnswer}
+        sectionPosition={sectionPosition}
+      />
+    )
   }
 
   const renderTest = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
@@ -1398,6 +1413,11 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
         payload.answer = data.answer
       break;
 
+      case 'label_the_pictures':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
       case 'test':
         payload.isMultipleAnswers = true
         payload.answer = data.answer
@@ -2224,6 +2244,23 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                       }
 
                       return renderWordOrder(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'label_the_pictures') {
+                      if (
+                        store.lesesonSettings && 
+                        store.lesesonSettings.find((ls) => 
+                          parseInt(ls.classId) === parseInt(store.class.id) &&
+                          parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                          parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                          ls.key === 'hidden' && 
+                          parseInt(ls.value) === 1
+                        )
+                      ) {
+                        return renderExerciseHidden()
+                      }
+
+                      return renderLabelThePictures(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'voice_recording') {
