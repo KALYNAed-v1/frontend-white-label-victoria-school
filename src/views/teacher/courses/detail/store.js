@@ -18,6 +18,23 @@ export const appUsersSlice = createSlice({
   extraReducers: (builder) => {
     builder.addCase(getCourse.fulfilled, (state, action) => {
       state.selectedCourse = action.payload.course
+
+      if (state.selectedCourse && state.selectedCourse.courseSections) {
+        state.selectedCourse.courseSections = state.selectedCourse.courseSections.sort((a, b) => {
+          return parseInt(a.position) - parseInt(b.position);
+        })
+
+        state.selectedCourse.courseSections = state.selectedCourse.courseSections.map((cs) => {
+          if (cs.courseLessons) {
+            cs.courseLessons = cs.courseLessons.sort((a, b) => {
+              return parseInt(a.position) - parseInt(b.position);
+            })
+          }
+
+          return cs
+        })
+      }
+      
       state.selectedCourseId = action.payload.course.id
     })
   }
