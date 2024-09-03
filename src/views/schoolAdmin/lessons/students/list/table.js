@@ -31,11 +31,13 @@ const Table = ({ store }) => {
     )
   }
 
+  console.log(store.params.status)
+
   const header = () => {
     return (
       <div className='invoice-list-table-header w-100 me-1 ms-50 mt-2 mb-75'>
         <Row>
-          <Col xl='6' className='d-flex align-items-center p-0'>
+          <Col xl='3' className='d-flex align-items-center p-0'>
             <div className='d-flex align-items-center w-100'>
               <label htmlFor='rows-per-page'>Показати</label>
               <Input
@@ -56,6 +58,28 @@ const Table = ({ store }) => {
                 <option value='50'>50</option>
               </Input>
               <label htmlFor='rows-per-page'>записів</label>
+            </div>
+          </Col>
+          <Col xl='3' className='d-flex align-items-center p-0'>
+            <div className='d-flex align-items-center'>
+              <Input
+                className='mx-50'
+                type='select'
+                id='rows-per-page'
+                value={store.params.status}
+                onChange={e => {
+                  dispatch(changeParams({
+                    status: e.target.value
+                  }))
+                  dispatch(getLessonsStudents(e.target.value))
+                }}
+                style={{ width: '12rem' }}
+              >
+                <option value='all'>Всі записи</option>
+                <option value='active'>Активні</option>
+                <option value='inactive'>Неактивні</option>
+                <option value='disactive'>Деактивовані</option>
+              </Input>
             </div>
           </Col>
           <Col

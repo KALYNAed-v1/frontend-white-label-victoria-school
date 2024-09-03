@@ -36,24 +36,24 @@ const Table = ({ store }) => {
       <div className='invoice-list-table-header w-100 me-1 ms-50 mt-2 mb-75'>
         <Row>
           <Col xl='2' className='d-flex align-items-center p-0'>
-            <div className='d-flex align-items-center w-100'>
-              <label htmlFor='rows-per-page'>Показати</label>
+            <div className='d-flex align-items-center'>
               <Input
                 className='mx-50'
                 type='select'
                 id='rows-per-page'
-                defaultValue={store.params.itemsPerPage}
+                value={store.params.status}
                 onChange={e => {
                   dispatch(changeParams({
-                    itemsPerPage: e.target.value
+                    status: e.target.value
                   }))
-                  dispatch(getLessonsTeachers())
+                  dispatch(getLessonsTeachers(e.target.value))
                 }}
-                style={{ width: '5rem' }}
+                style={{ width: '12rem' }}
               >
-                <option value='10'>10</option>
-                <option value='25'>25</option>
-                <option value='50'>50</option>
+                <option value='all'>Всі записи</option>
+                <option value='active'>Активні</option>
+                <option value='inactive'>Неактивні</option>
+                <option value='disactive'>Деактивовані</option>
               </Input>
             </div>
           </Col>

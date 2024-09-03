@@ -4,7 +4,10 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import useApi from '@src/api'
 
 export const getLessonsStudents = createAsyncThunk('schoolAdmin/lessons/students/list', async (payload, { dispatch, getState }) => {
-  const response = await useApi.schoolAdminLessonsStudentsList(getState().schoolAdminLessonsStudents.params)
+  const response = await useApi.schoolAdminLessonsStudentsList({
+    ...getState().schoolAdminLessonsStudents.params
+  })
+
   return response.data
 })
 
@@ -17,7 +20,8 @@ export const schoolAdminLessonsStudentsSlice = createSlice({
     params: {
       itemsPerPage: 10,
       currentPage: 1,
-      q: ''
+      q: '',
+      status: 'all'
     },
   },
   reducers: {
