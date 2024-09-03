@@ -2,17 +2,23 @@ import React, { useEffect } from 'react'
 import { Nav, NavItem, NavLink, Card, CardBody } from 'reactstrap'
 
 import '@styles/react/apps/app-users.scss'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import Table from './list/table'
 import { useDispatch, useSelector } from 'react-redux'
-import { getLessonsTeachers } from './store'
+import { changeParams, getLessonsTeachers } from './store'
 
 const LessonsTeachersList = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const store = useSelector((state) => state.schoolAdminLessonsTeachers)
+  const search = useLocation().search;
+  const status = new URLSearchParams(search).get('status');
 
   useEffect(() => {
+    if (status) {
+      dispatch(changeParams({ status }))
+    }
+
     dispatch(getLessonsTeachers())
   }, [])
 

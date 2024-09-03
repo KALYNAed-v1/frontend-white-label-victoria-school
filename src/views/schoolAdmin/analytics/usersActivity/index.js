@@ -8,6 +8,7 @@ import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import { Fragment, useEffect } from "react"
 
 import { getAnalyticsUsersActivity } from "./store"
+import { Link } from "react-router-dom"
 
 
 
@@ -223,17 +224,20 @@ const AnalyticsUsersActivity = () => {
       {
         color: 'rgb(40, 199, 111)',
         text: 'Активні',
-        result: studentsActive
+        result: studentsActive,
+        status: 'active'
       },
       {
         color: 'rgb(255, 159, 67)',
         text: 'Неактивні',
-        result: studentsNotActive
+        result: studentsNotActive,
+        status: 'inactive'
       },
       {
         color: 'rgb(234, 84, 85)',
         text: 'Деактивовані',
-        result: studentsDisactive
+        result: studentsDisactive,
+        status: 'disactive'
       }
     ]
     return listData.map((item, index) => {
@@ -246,7 +250,10 @@ const AnalyticsUsersActivity = () => {
         >
           <div className='d-flex align-items-center me-2'>
             <span style={{ backgroundColor: item.color}} className='bullet me-50 cursor-pointer'></span>
-            <span className='ms-75'>{item.text}</span>
+            
+            <Link to={`/lessons/students?status=${item.status}`}>
+              <span className='ms-75 text-truncate text-body'><u>{item.text}</u></span>
+            </Link>
           </div>
           <span>{item.result}</span>
         </div>
@@ -259,17 +266,20 @@ const AnalyticsUsersActivity = () => {
       {
         color: 'rgb(40, 199, 111)',
         text: 'Активні',
-        result: teachersActive
+        result: teachersActive,
+        status: 'active'
       },
       {
         color: 'rgb(255, 159, 67)',
         text: 'Неактивні',
-        result: teachersNotActive
+        result: teachersNotActive,
+        status: 'inactive'
       },
       {
         color: 'rgb(234, 84, 85)',
         text: 'Деактивовані',
-        result: teachersDisactive
+        result: teachersDisactive,
+        status: 'disactive'
       }
     ]
     return listData.map((item, index) => {
@@ -282,7 +292,9 @@ const AnalyticsUsersActivity = () => {
         >
           <div className='d-flex align-items-center me-2'>
             <span style={{ backgroundColor: item.color}} className='bullet me-50 cursor-pointer'></span>
-            <span className='ms-75'>{item.text}</span>
+            <Link to={`/lessons/teachers?status=${item.status}`}>
+              <span className='ms-75 text-truncate text-body'><u>{item.text}</u></span>
+            </Link>
           </div>
           <span>{item.result}</span>
         </div>

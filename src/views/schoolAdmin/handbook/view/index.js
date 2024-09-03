@@ -82,10 +82,9 @@ const SchoolAdminViewHandbook = () => {
                           { 
                             replace: (node) => {
                               const regex = /\[video\](.*?)\[\/video\]/ism;
-
-                              if (node.type === 'text' && node.data.includes('[video]')) {
+                              if (node.data?.includes('[video]')) {
                                 const elem = reactStringReplace(node.data, regex, (match, i) => {
-                                  console.log(match)
+                                  console.log(node.data)
 
                                   return (
                                     match.includes('https://drive.google.com/') ? (
