@@ -57,6 +57,7 @@ import { usePopper } from 'react-popper';
 import { changeHomeworkStatus, deleteExerciseFromHomework } from './store';
 import reactStringReplace from 'react-string-replace';
 import SortIntoColumns from '../exercises/SortIntoColumns';
+import WordOrder from '../exercises/WordOrder';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
