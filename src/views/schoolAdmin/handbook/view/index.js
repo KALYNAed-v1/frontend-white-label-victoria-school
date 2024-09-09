@@ -326,18 +326,7 @@ const HandbookView = () => {
                   }})}
 
                   
-                  {store.selectedLesson.lesson.sections.find(section => section.id === store.selectedSection) && store.selectedLesson.lesson.sections.find(section => section.id === store.selectedSection).exercises.length === 0 && (
-                    <Button 
-                      color='primary'
-                      outline
-                      onClick={() => {
-                        setSelectedPosition(0)
-                        dispatch(openCreateModal())
-                      }}
-                    >
-                      Додати вправу
-                    </Button>
-                  )}
+                  
 
                   
                 </CardBody>
