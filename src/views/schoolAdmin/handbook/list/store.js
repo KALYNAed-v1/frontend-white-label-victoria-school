@@ -13,8 +13,7 @@ export const schoolAdminHandbookSlice = createSlice({
   name: 'schoolAdminHandbookList',
   initialState: {
     isLoading: false,
-    isCreating: false,
-    data: [],
+    data: null,
     total: 0,
     params: {
       itemsPerPage: 10,
@@ -32,8 +31,25 @@ export const schoolAdminHandbookSlice = createSlice({
       state.isLoading = true
     })
     builder.addCase(getHandbookList.fulfilled, (state, action) => {
-      state.data = action.payload.data
-      state.total = action.payload._meta.pagination.total
+      state.data = action.payload.data.course
+
+      if (state.data && state.data.courseSections) {
+        state.data.courseSections = state.data.courseSections.sort((a, b) => {
+          return parseInt(a.position) - parseInt(b.position);
+        })
+
+        state.data.courseSections = state.data.courseSections.map((cs) => {
+          if (cs.courseLessons) {
+            cs.courseLessons = cs.courseLessons.sort((a, b) => {
+              return parseInt(a.position) - parseInt(b.position);
+            })
+          }
+
+          return cs
+        })
+      }
+
+      //state.total = action.payload._meta.pagination.total
       state.isLoading = false
     })
   }
