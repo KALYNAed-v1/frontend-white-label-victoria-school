@@ -100,7 +100,7 @@ const HandbookView = () => {
       <Row className='mb-1'>
         <Col xs={12}>
           <Button.Ripple className='btn-icon' outline color='primary' onClick={() => {
-            navigate(`/courses/${courseId}`)
+            navigate(`/handbook`)
           }}>
             <ArrowLeft size={16} />
           </Button.Ripple>

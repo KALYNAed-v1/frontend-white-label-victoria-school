@@ -7,6 +7,28 @@ import { useDispatch } from 'react-redux'
 import { changeParams, getHandbookList } from './store'
 import { Col, Input, Row, Button } from 'reactstrap'
 import ReactPaginate from 'react-paginate'
+import Avatar from '@components/avatar'
+
+const renderCover = row => {
+  if (row.cover) {
+    return (
+      <Avatar
+        className='me-1'
+        color={'light-primary'}
+        img={row.cover.originalUrl}
+      />
+    )
+  }
+
+  return (
+    <Avatar
+      initials
+      className='me-1'
+      color={row.avatarColor || 'light-primary'}
+      content={`${row.name}`}
+    />
+  )
+}
 
 const Table = ({ store }) => {
   const dispatch = useDispatch()
@@ -20,6 +42,7 @@ const Table = ({ store }) => {
       selector: row => row.id,
       cell: row => (
         <div className='d-flex justify-content-left align-items-center'>
+          {renderCover(row)}
           <div className='d-flex flex-column'>
             <Link
               to={`/handbook/${row.id}`}
