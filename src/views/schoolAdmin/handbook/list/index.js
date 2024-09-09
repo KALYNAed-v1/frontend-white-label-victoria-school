@@ -1,25 +1,36 @@
-import React, { useEffect } from 'react'
+// ** React Imports
+import { useEffect, useState } from 'react'
+import { useParams, Link } from 'react-router-dom'
 
-import '@styles/react/apps/app-users.scss'
-import { useNavigate } from 'react-router-dom'
-import Table from './table'
-import { useDispatch, useSelector } from 'react-redux'
+// ** Store & Actions
 import { getHandbookList } from './store'
+import { useSelector, useDispatch } from 'react-redux'
 
-const SchoolAdminHandbookList = () => {
-  const navigate = useNavigate()
+// ** Reactstrap Imports
+import { Row, Col, Alert, TabContent, TabPane } from 'reactstrap'
+
+// ** Styles
+import '@styles/react/apps/app-users.scss'
+
+import LessonsTabs from './Lessons'
+
+const Handbook = () => {
   const dispatch = useDispatch()
-  const store = useSelector((state) => state.schoolAdminHandbookList)
+  const store = useSelector(state => state.schoolAdminHandbookList)
 
+  // ** Get suer on mount
   useEffect(() => {
     dispatch(getHandbookList())
   }, [])
 
-  return (
-    <div className='app-user-list'>
-      <Table store={store} />
+  return store.data !== null && store.data !== undefined ? (
+    <div className='app-user-view'>
+      <Row>
+        <Col xs={12}>
+          <LessonsTabs data={store.data} />
+        </Col>
+      </Row>
     </div>
-  )
+  ) : null
 }
-
-export default SchoolAdminHandbookList
+export default Handbook
