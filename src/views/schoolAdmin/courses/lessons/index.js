@@ -1032,6 +1032,20 @@ const CourseLessonView = () => {
           })
         }
       </Row>
+        <div className='divider'>
+            <div className='divider-text'>
+            <Button
+              color='primary'
+              outline
+              onClick={() => {
+                setSelectedPosition(exerciseNativeIndex + 1)
+                dispatch(openCreateModal())
+              }}
+            >
+              <Plus size={12} />
+            </Button>
+            </div>
+          </div>
       </Fragment>
       
     )
@@ -1068,6 +1082,20 @@ const CourseLessonView = () => {
           })
         }
       </Row>
+      <div className='divider'>
+            <div className='divider-text'>
+            <Button
+              color='primary'
+              outline
+              onClick={() => {
+                setSelectedPosition(exerciseNativeIndex + 1)
+                dispatch(openCreateModal())
+              }}
+            >
+              <Plus size={12} />
+            </Button>
+            </div>
+          </div>
       </Fragment>
       
     )
