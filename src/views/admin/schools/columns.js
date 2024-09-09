@@ -66,6 +66,13 @@ export const columns = [
     cell: row => `${row.studentsCount}`
   },
   {
+    name: 'Телефон',
+    sortable: true,
+    sortField: 'phone',
+    selector: row => row.phone,
+    cell: row => `${row.phone}`
+  },
+  {
     name: 'Ост. поповнення балансу',
     sortable: true,
     sortField: 'lastPaymentAmount',

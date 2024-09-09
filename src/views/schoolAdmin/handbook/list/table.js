@@ -25,7 +25,7 @@ const Table = ({ store }) => {
               to={`/handbook/${row.id}`}
               className='text-truncate text-body'
             >
-              <span className='fw-bolder'>{row.title}</span>
+              <span className='fw-bolder'>{row.name}</span>
             </Link>
           </div>
         </div>
