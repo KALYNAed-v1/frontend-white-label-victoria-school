@@ -114,7 +114,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                 params: {
                   q: selection.toString(),
                   target: 'uk',
-                  key: 'AIzaSyCkMaa9v68gKSKylvX4qthZPNy7cOLIKh4'
+                  key: 'AIzaSyAThtaFjcjjJoUetbVA7URXqlbCLZr7TD4'
                 }
               }
             )
