@@ -87,6 +87,7 @@ import adminPayments from '@src/views/admin/payments/store'
 import adminSchools from '@src/views/admin/schools/store'
 import adminSchoolsTeachers from '@src/views/admin/schools/teachers/store'
 import adminSchoolsStudents from '@src/views/admin/schools/students/store'
+import adminSchoolsAdmins from '@src/views/admin/schools/admins/store'
 import adminSchoolsPlans from '@src/views/admin/schools/plans/store'
 
 
@@ -165,6 +166,7 @@ const rootReducer = {
   studentClassHomework,
   adminSchoolsTeachers,
   adminSchoolsStudents,
+  adminSchoolsAdmins,
   adminAnalyticsNewRegistrations,
   adminAnalyticsNewCoursesAndLessons,
   adminAnalyticsTopSchoolsByProfit,

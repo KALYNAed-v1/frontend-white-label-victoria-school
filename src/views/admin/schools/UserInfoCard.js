@@ -230,7 +230,7 @@ const UserInfoCard = ({ selectedSchool, platformPlans }) => {
                     </li>
                     <li className='mb-75'>
                       <span className='fw-bolder me-25'>Тариф діє до:</span><br/>
-                      <span>{moment(selectedSchool.platformPlan.expiredAt).format('DD.MM.YYYY')}</span>
+                      <span>{moment(selectedSchool.platformPlan.expiredAt).format('DD.MM.YYYY HH:mm:ss')}</span>
                     </li>
                   </Fragment>
                 )}

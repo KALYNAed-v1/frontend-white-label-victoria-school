@@ -1,0 +1,202 @@
+import DataTable from 'react-data-table-component'
+import { Link } from 'react-router-dom'
+import { ChevronDown, Trash } from 'react-feather'
+
+import Avatar from '@components/avatar'
+import Spinner from '@src/@core/components/spinner/Loading-spinner'
+import { useDispatch } from 'react-redux'
+import { changeParams, getAdminSchoolsAdmins } from './store'
+import { Badge, Button, Col, Input, Row } from 'reactstrap'
+import ReactPaginate from 'react-paginate'
+
+const Table = ({ schoolId, store, openModal }) => {
+  const dispatch = useDispatch()
+
+
+  const renderGroup = row => {
+    if (row.logo) {
+      return (
+        <Avatar
+          className='me-1'
+          color={'light-primary'}
+          img={row.logo.originalUrl}
+        />
+      )
+    }
+
+    return (
+      <Avatar
+        initials
+        className='me-1'
+        color={row.avatarColor || 'light-primary'}
+        content={`${row.firstName} ${row.lastName}`}
+      />
+    )
+  }
+
+  const columns = [
+    {
+      name: 'Адміністратор',
+      sortable: false,
+      minWidth: '300px',
+      sortField: null,
+      selector: row => row.id,
+      cell: row => (
+        <div className='d-flex justify-content-left align-items-center'>
+          {renderGroup(row)}
+          <div className='d-flex flex-column'>
+            <Link
+              to={`#`}
+              className='user_name text-truncate text-body'
+            >
+              <span className='fw-bolder'>{row.firstName} {row.lastName}</span>
+            </Link>
+            <small className='text-truncate text-muted mb-0'>{row.email}</small>
+          </div>
+        </div>
+      )
+    },
+    {
+      name: 'Статус',
+      minWidth: '138px',
+      sortable: false,
+      sortField: null,
+      selector: row => row.status,
+      cell: row => {
+        if (row.status === 'active') {
+          return (
+            <Badge color={'light-success'} pill>
+              {'Активний'}
+            </Badge>
+          )
+        } else {
+          return (
+            <Badge color={'light-secondary'} pill>
+              {'Не активний'}
+            </Badge>
+          )
+        }
+      }
+    }
+  ]
+
+  const progressComponent = () => {
+    return (
+      <div className='mb-5'>
+        <Spinner />
+      </div>
+    )
+  }
+
+  const header = () => {
+    return (
+      <div className='invoice-list-table-header w-100 me-1 ms-50 mt-2 mb-75'>
+        <Row>
+          <Col xl='6' className='d-flex align-items-center p-0'>
+            <div className='d-flex align-items-center w-100'>
+              <label htmlFor='rows-per-page'>Показати</label>
+              <Input
+                className='mx-50'
+                type='select'
+                id='rows-per-page'
+                defaultValue={store.params.itemsPerPage}
+                onChange={e => {
+                  dispatch(changeParams({
+                    itemsPerPage: e.target.value
+                  }))
+                  dispatch(getAdminSchoolsAdmins(schoolId))
+                }}
+                style={{ width: '5rem' }}
+              >
+                <option value='10'>10</option>
+                <option value='25'>25</option>
+                <option value='50'>50</option>
+              </Input>
+              <label htmlFor='rows-per-page'>записів</label>
+            </div>
+          </Col>
+          <Col
+            xl='6'
+            className='d-flex align-items-sm-center justify-content-xl-end justify-content-start flex-xl-nowrap flex-wrap flex-sm-row flex-column pe-xl-1 p-0 mt-xl-0 mt-1'
+          >
+            <div className='d-flex align-items-center mb-sm-0 mb-1 me-1'>
+              <label className='mb-0' htmlFor='search-invoice'>
+                Пошук:
+              </label>
+              <Input
+                id='search-invoice'
+                className='ms-50 w-100'
+                type='text'
+                defaultValue={store.params.q}
+                onChange={e => {
+                  dispatch(changeParams({
+                    q: e.target.value
+                  }))
+                  dispatch(getAdminSchoolsAdmins(schoolId))
+                }}
+              />
+            </div>
+            <div className='d-flex align-items-center table-header-actions'>
+
+            
+          </div>
+          </Col>
+        </Row>
+      </div>
+    )
+  }
+
+  const pagination = () => {
+    const count = Number(Math.ceil(store.total / store.params.itemsPerPage))
+
+    
+    return (
+      <ReactPaginate
+        previousLabel={''}
+        nextLabel={''}
+        pageCount={count || 1}
+        activeClassName='active'
+        forcePage={store.params.currentPage !== 0 ? store.params.currentPage - 1 : 0}
+        onPageChange={page => {
+          dispatch(changeParams({
+            currentPage: page.selected + 1
+          }))
+          dispatch(getAdminSchoolsAdmins(schoolId))
+        }}
+        pageClassName={'page-item'}
+        nextLinkClassName={'page-link'}
+        nextClassName={'page-item next'}
+        previousClassName={'page-item prev'}
+        previousLinkClassName={'page-link'}
+        pageLinkClassName={'page-link'}
+        containerClassName={'pagination react-paginate justify-content-end my-2 pe-1'}
+      />
+    )
+  }
+
+
+  return (
+    <div className='react-dataTable'>
+      <DataTable
+        noHeader
+        subHeader
+        sortServer
+        pagination
+        responsive
+        paginationServer
+        columns={columns}
+        sortIcon={<ChevronDown />}
+        className='react-dataTable'
+        paginationComponent={pagination}
+        data={store.data}
+        progressPending={store.isLoading}
+        progressComponent={progressComponent()}
+        subHeaderComponent={
+          header()
+        }
+      />
+    </div>
+  )
+}
+
+export default Table

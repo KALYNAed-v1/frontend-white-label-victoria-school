@@ -19,6 +19,7 @@ import '@styles/react/apps/app-users.scss'
 import AdminSchoolsTeachers from './teachers'
 import AdminSchoolsStudents from './students'
 import AdminSchoolsPlans from './plans'
+import AdminSchoolsAdmins from './admins'
 
 const UserView = () => {
   // ** Store Vars
@@ -33,7 +34,7 @@ const UserView = () => {
     dispatch(getUser(parseInt(id)))
   }, [dispatch])
 
-  const [activeTab, setActiveTab] = useState('teachers')
+  const [activeTab, setActiveTab] = useState('admins')
 
   // const toggleTab = tab => {
   //   if (active !== tab) {
@@ -50,6 +51,9 @@ const UserView = () => {
         <Col xl='9' lg='8' xs={{ order: 0 }} md={{ order: 1, size: 8 }}>
           <Nav pills className='mb-2'>
             <NavItem>
+              <NavLink active={activeTab === 'admins'} onClick={() => setActiveTab('admins')}>Адміністратори</NavLink>
+            </NavItem>
+            <NavItem>
               <NavLink active={activeTab === 'teachers'} onClick={() => setActiveTab('teachers')}>Вчителі</NavLink>
             </NavItem>
             <NavItem>
@@ -60,6 +64,9 @@ const UserView = () => {
             </NavItem>
           </Nav>
           <TabContent activeTab={activeTab}>
+            <TabPane tabId='admins'>
+              <AdminSchoolsAdmins schoolId={id} />
+            </TabPane>
             <TabPane tabId='teachers'>
               <AdminSchoolsTeachers schoolId={id} />
             </TabPane>

@@ -25,6 +25,7 @@ import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import reactStringReplace from 'react-string-replace';
+import WordOrder from './exercises/WordOrder';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   if (!string) {
@@ -1320,13 +1321,6 @@ const CourseLessonView = () => {
                     }
 
                     if (exercise.type === 'word_order') {
-                      const propositions = exercise.data.word_order.propositions.map((proposition) => {
-                        return {
-                          ...proposition,
-                          wordsRandom: Object.values(proposition.words).sort(() => Math.random() - 0.5)
-                        }
-                      })
-
                       return (
                         <Fragment>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
@@ -1338,48 +1332,7 @@ const CourseLessonView = () => {
                             
                           </span>
 
-                          {
-                            propositions.map((proposition) => {
-
-                              return (
-                                <Row style={{ marginTop: 50 }}>
-                                  
-                                    {
-                                      proposition.wordsRandom.map((wordsRandom) => {
-                                        return (
-                                          <div style={{ maxWidth: '150px', display: 'inline-block', marginTop: 5}}>
-                                            <Select
-                                              id='type'
-                                              menuPlacement='auto'
-                                              isClearable={false}
-                                              className='react-select'
-                                              classNamePrefix='select'
-                                              options={proposition.wordsRandom.map(option => ({
-                                                value: option,
-                                                label: option
-                                              }))}
-                                              placeholder={''}
-                                              theme={selectThemeColors}
-                                              //defaultValue={exerciseTypeOptions[0]}
-                                              onChange={() => {
-                                                
-                                              }}
-                                            />
-                                          </div>
-                                        )
-                                      })
-                                    }
-                                  
-                                </Row>
-                              );
-
-                            })
-                          }
-                          
-                            
-                            <Button outline color='primary' className='mt-1'>
-                              Перевірити
-                            </Button>
+                            <WordOrder exercise={exercise} />
 
                             <div className='divider'>
                               
