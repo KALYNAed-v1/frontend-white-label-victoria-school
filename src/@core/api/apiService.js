@@ -704,6 +704,10 @@ export default class ApiService {
     return axios.get(`/admin/schools/${schoolId}/teachers`, { params })
   }
 
+  adminSchoolsAdmins(schoolId, params) {
+    return axios.get(`/admin/schools/${schoolId}/admins`, { params })
+  }
+
   adminSchoolsStudents(schoolId, params) {
     return axios.get(`/admin/schools/${schoolId}/students`, { params })
   }
