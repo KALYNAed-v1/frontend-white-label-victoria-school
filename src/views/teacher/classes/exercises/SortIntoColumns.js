@@ -60,12 +60,6 @@ const SortIntoColumns = ({
 
   return (
     <Fragment>
-      {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-        <span className='d-block text-start'>
-          <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-        </span>
-      )}
-
       <div style={{ marginTop: 50 }}>
         {
           words.map((word) => {
