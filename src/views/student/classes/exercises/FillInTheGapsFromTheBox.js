@@ -2,49 +2,54 @@ import { Fragment, useState } from "react"
 import { Badge, Button, Card, CardBody, CardText, CardTitle, Col, Input, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover } from "reactstrap"
 import parse from 'html-react-parser'
 import { Eye } from "react-feather"
+import Select from 'react-select'
 import * as uuid from 'uuid'
+import reactStringReplace from 'react-string-replace';
 
-const SortIntoColumns = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition
+import '@styles/react/libs/react-select/_react-select.scss'
+import { selectThemeColors } from '@utils'
+
+const FillInTheGapsFromTheBox = ({
+    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, answerFillInGapsFromBox, sectionPosition
 }) => {
-  const [propositions, setPropositions] = useState(exercise.data.sort_into_columns.propositions)
-  const [words, setWords] = useState(Object.values(exercise.data.sort_into_columns.words).sort(() => Math.random() - 0.5))
+  const [sentences, setPropositions] = useState(exercise.data.fill_in_gaps_from_box.text.replace(/<br\s*\/?>/mg,"\n").split('\n'))
+  const [words, setWords] = useState(Object.values(exercise.data.fill_in_gaps_from_box.words).sort(() => Math.random() - 0.5))
+
   const [selectedWord, setSelectedWord] = useState(null)
+
   const [colors, setColors] = useState({})
+  const [invalids, setInvalids] = useState({})
 
   const onWordClick = (word) => {
     return () => {
       setSelectedWord(word)
 
-      const newColors = {}
-
-      exercise.data.sort_into_columns.propositions.map(p => {
-        newColors[p.index] = 'info'
-      })
+      const newColors = {
+        [word.position]: 'info'
+      }
 
       setColors(newColors)
     }
   }
 
-  const onColumClick = (proposition) => {
+  const onInputClick = (position) => {
     return (e) => {
+      e.currentTarget?.blur()
+
       if (selectedWord) {
-        setAnswer(exercise, {
+        answerFillInGapsFromBox(exercise, {
           answer: {
-            wordIndex: selectedWord.index,
-            propositionIndex: proposition.index,
-            wordPropositionIndex: selectedWord.propositionIndex
+            answer: selectedWord.position,
+            position: position
           }
         })
 
-        const newColors = {}
+        const newColors = {
+          [position]: null
+        }
 
-        exercise.data.sort_into_columns.propositions.map(p => {
-          newColors[p.index] = null
-        })
-
-        if (proposition.index !== selectedWord.propositionIndex) {
-          newColors[proposition.index] = 'danger'
+        if (selectedWord.position !== position) {
+          newColors[position] = 'danger'
         }
 
         setColors(newColors)
@@ -58,6 +63,8 @@ const SortIntoColumns = ({
     }
   }
 
+  let currentPosition = -1;
+
   return (
     <Fragment>
       {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
@@ -69,15 +76,21 @@ const SortIntoColumns = ({
       <div style={{ marginTop: 50 }}>
         {
           words.map((word) => {
-            const myAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(ma => ma.wordIndex === word.index && ma.propositionIndex === word.propositionIndex) : []
-            const correctAnswer = myAnswers.find(ma => ma.propositionIndex === ma.wordPropositionIndex)
+            const myAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id] : []
+            const correctAnswer = myAnswers.find(ma => ma.position === ma.answer && ma.answer === word.position)
 
             return !correctAnswer ? (
               <Button.Ripple
                 className='draggable' 
-                key={`sort-into-columns-word-${word.index}${uuid.v4()}`} 
+                key={`sort-into-columns-word-${word.position}${uuid.v4()}`} 
                 disabled={false} 
                 color='flat-dark'
+                style={
+                  selectedWord && selectedWord.position === word.position ? {
+                    borderColor: '#00cfe8',
+                    boxShadow: '0 2px 4px 0 rgba(0, 207, 232, 0.4)',
+                  } : {}
+                }
                 onClick={onWordClick(word)}
               >
                 {word.word}
@@ -86,85 +99,106 @@ const SortIntoColumns = ({
           })
         }
       </div>
+      <Row style={{
+          lineHeight: '30px',
+          textAlign: 'justify',
+          marginTop: 50
+        }}>
+          {
+            sentences.map((sentence, sentenceIndex) => {
+              return (
+                <p style={{ lineHeight: '40px' }}>
+                  { parse(
+                    sentence, 
+                    { 
+                      replace: (node) => {
+                        if (node.type === 'text' && node.data.includes('$select')) {
+                          
 
-      <Row style={{ marginTop: 50 }}>
-        {
-          propositions.map((proposition) => {
-            const randKey = `sort-into-columns-${exercise.id}-${proposition.index}`
-            const myAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(ma => ma.propositionIndex === proposition.index) : []
-            const correctAnswers = myAnswers.filter(ma => ma.wordPropositionIndex === ma.propositionIndex)
+                          const elem = reactStringReplace(node.data, "$select", (match, i) => {
+                            currentPosition ++
+                            
+                            const randKey = `fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
 
-            return (
-              <Col md='6' xl='4'>
-                <Card
-                  className={`bg-transparent border-${!colors[proposition.index] ? 'secondary' : colors[proposition.index]} shadow-none`}
-                  onClick={onColumClick(proposition)}
-                >
-                  <CardBody>
-                    <CardTitle tag='h4'>
-                      {proposition.name}
-                    </CardTitle>
-                    <ListGroup flush>
-                      {
-                        correctAnswers
-                          .map((ca) => {
-                            const word = words.find(w => w.propositionIndex === ca.propositionIndex && ca.wordIndex === w.index)
+                            const myAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id] : []
+                            const correctAnswer = myAnswers.find(ma => ma.answer === ma.position && ma.position === currentPosition)
+                            const answers = myAnswers.filter(answer => answer.position === currentPosition)
+                      
+                            return (
+                              <>
+                                 <Input
+                                    type="text"
+                                    className={
+                                      !colors[currentPosition] ? 'react-select--inline' : `react-select--inline border-${colors[currentPosition]}`
+                                    }
+                                    disabled={false}
+                                    valid={correctAnswer}
+                                    invalid={invalids[currentPosition]}
+                                    value={correctAnswer ? words.find(im => im.position === correctAnswer.position).word : '' }
+                                    style={selectedWord ? {
+                                      borderColor: '#00cfe8',
+                                      boxShadow: '0 2px 4px 0 rgba(0, 207, 232, 0.4)',
+                                      width: correctAnswer ? words.find(im => im.position === correctAnswer.position).word.length + 7 + 'ch' : '12ch'
+                                    } : {
+                                      width: correctAnswer ? words.find(im => im.position === correctAnswer.position).word.length + 7 + 'ch' : '12ch'
+                                    }}
+                                    onFocus={onInputClick(currentPosition)}
+                                  />
+                                <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
+                                  <Eye size={14} />
+                                </span>
+                                <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+                                  <PopoverHeader>Історія відповідей</PopoverHeader>
+                                  <PopoverBody>
+                                    <ListGroup>
+                                    {answers && answers.length > 0 && answers.map((answer) => {
+                                      const isCorrect = answer.position === answer.answer
 
-                            return word ? <ListGroupItem>{word.word}</ListGroupItem> : null
+                                      if (isCorrect) {
+                                        return (
+                                          <ListGroupItem color='success'>
+                                            {words.find(ro => ro.position === answer.answer)?.word}
+                                          </ListGroupItem>
+                                        )
+                                      } else {
+                                        return (
+                                          <ListGroupItem color='danger'>
+                                             {words.find(ro => ro.position === answer.answer)?.word}
+                                          </ListGroupItem>
+                                        )
+                                      }
+                                    })}
+                                    {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+                                    </ListGroup>
+
+                                  </PopoverBody>
+                                </UncontrolledPopover>
+                              </>
+                            );
                           })
+
+                          return <span>{elem.map(el => (<span>{el}</span>))}</span>
+                        }
+
+                        return node
                       }
-                    </ListGroup>
-
-                    <span id={`${randKey}-answers`} style={{ marginLeft: 10, marginTop: 20, position: 'absolute' }}>
-                      <Eye size={14} />
-                    </span>
-                    <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
-                      <PopoverHeader>Історія відповідей</PopoverHeader>
-                      <PopoverBody>
-                        <ListGroup>
-                        {myAnswers && myAnswers.length > 0 && myAnswers.map((answer) => {
-                          let isCorrect = answer.propositionIndex === answer.wordPropositionIndex
-                          const word = words.find(w => w.index === answer.wordIndex && w.propositionIndex === answer.propositionIndex)
-
-                          if (!word) {
-                            return null
-                          }
-
-                          if (isCorrect) {
-                            return (
-                              <ListGroupItem color='success'>
-                                {word.word}
-                              </ListGroupItem>
-                            )
-                          } else {
-                            return (
-                              <ListGroupItem color='danger'>
-                                {word.word}
-                              </ListGroupItem>
-                            )
-                          }
-                        })}
-                        {!myAnswers || myAnswers.length < 1 && (<p>Відповідей не додано</p>)}
-                        </ListGroup>
-
-                      </PopoverBody>
-                    </UncontrolledPopover>
-                  </CardBody>
-                </Card>
-              </Col>
-            )
-          })
-        }
-      </Row>
-      
-      <div className='divider'>
-        <div className='divider-text'>
+                    }
+                    )
+                  }
+                </p>
+              )
+            })
+          }
+        </Row>
         
+        <div className='divider'>
+          <div className='divider-text'>
+          
+          </div>
         </div>
-      </div>
       
     </Fragment>
   )
 }
 
-export default SortIntoColumns
+export default FillInTheGapsFromTheBox
