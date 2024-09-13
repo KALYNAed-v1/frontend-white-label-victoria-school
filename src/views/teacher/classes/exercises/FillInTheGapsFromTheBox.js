@@ -1,5 +1,5 @@
 import { Fragment, useState } from "react"
-import { Badge, Button, Card, CardBody, CardText, CardTitle, Col, Input, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover } from "reactstrap"
+import { Badge, Button, Card, CardBody, CardText, CardTitle, Col, Input, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover, UncontrolledTooltip } from "reactstrap"
 import parse from 'html-react-parser'
 import { Eye } from "react-feather"
 import Select from 'react-select'
@@ -125,6 +125,7 @@ const FillInTheGapsFromTheBox = ({
                                     className={
                                       !colors[currentPosition] ? 'react-select--inline' : `react-select--inline border-${colors[currentPosition]}`
                                     }
+                                    id={randKey}
                                     disabled={false}
                                     valid={correctAnswer}
                                     invalid={invalids[currentPosition]}
@@ -138,6 +139,11 @@ const FillInTheGapsFromTheBox = ({
                                     }}
                                     onFocus={onInputClick(currentPosition)}
                                   />
+                                  <UncontrolledTooltip placement='top' target={randKey}>
+                                  {
+                                    words.find(im => im.position === currentPosition)?.word
+                                  }
+                                  </UncontrolledTooltip>
                                 <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
                                   <Eye size={14} />
                                 </span>
