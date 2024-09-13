@@ -67,10 +67,13 @@ const FillInTheGapsFromTheBox = ({
                           const elem = reactStringReplace(node.data, "$select", (match, i) => {
                             currentPosition ++
                             const correctAnswer = false
+                            const randKey = `fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
+
                             
                             return (
                               <>
                                  <Input
+                                    id={randKey}
                                     type="text"
                                     className={
                                       !colors[currentPosition] ? 'react-select--inline' : `react-select--inline border-${colors[currentPosition]}`
@@ -88,6 +91,11 @@ const FillInTheGapsFromTheBox = ({
                                     }}
                                     // onFocus={onInputClick(currentPosition)}
                                   />
+                                  <UncontrolledTooltip placement='top' target={randKey}>
+                                  {
+                                    words.find(im => im.position === currentPosition)?.word
+                                  }
+                                  </UncontrolledTooltip>
                               </>
                             );
                           })

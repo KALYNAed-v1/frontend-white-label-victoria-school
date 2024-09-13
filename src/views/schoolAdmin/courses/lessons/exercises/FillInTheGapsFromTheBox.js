@@ -1,5 +1,5 @@
 import { Fragment, useState } from "react"
-import { Badge, Button, Card, CardBody, CardText, CardTitle, Col, Input, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover } from "reactstrap"
+import { Badge, Button, Card, CardBody, CardText, CardTitle, Col, Input, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover, UncontrolledTooltip } from "reactstrap"
 import parse from 'html-react-parser'
 import { Eye } from "react-feather"
 import Select from 'react-select'
@@ -67,6 +67,7 @@ const FillInTheGapsFromTheBox = ({
                           const elem = reactStringReplace(node.data, "$select", (match, i) => {
                             currentPosition ++
                             const correctAnswer = false
+                            const randKey = `fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
                             
                             return (
                               <>
@@ -86,8 +87,14 @@ const FillInTheGapsFromTheBox = ({
                                     } : {
                                       width: correctAnswer ? words.find(im => im.position === correctAnswer.position).word.length + 7 + 'ch' : '12ch'
                                     }}
+                                    id={randKey}
                                     // onFocus={onInputClick(currentPosition)}
                                   />
+                                  <UncontrolledTooltip placement='top' target={randKey}>
+                                  {
+                                    words.find(im => im.position === currentPosition)?.word
+                                  }
+                                  </UncontrolledTooltip>
                               </>
                             );
                           })
