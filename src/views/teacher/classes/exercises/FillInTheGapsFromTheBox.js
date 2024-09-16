@@ -36,7 +36,7 @@ const FillInTheGapsFromTheBox = ({
     return (e) => {
       e.currentTarget?.blur()
 
-      if (selectedWord) {
+      if (selectedWord && answerFillInGapsFromBox) {
         answerFillInGapsFromBox(exercise, {
           answer: {
             answer: selectedWord.position,
