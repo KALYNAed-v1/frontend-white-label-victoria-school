@@ -759,7 +759,7 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
           exerciseNativeArrayLength={exerciseNativeArrayLength}
           store={store}
           sectionPosition={sectionPosition}
-          answerFillInGapsFromBox={setAnswer}
+          // answerFillInGapsFromBox={setAnswer}
         />
         
       </Fragment>
