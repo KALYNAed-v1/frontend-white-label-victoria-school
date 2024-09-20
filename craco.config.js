@@ -23,6 +23,13 @@ module.exports = {
         type: 'javascript/auto',
       });
 
+      // webpackConfig.module.rules.push({
+      //   test: /\.js$/,
+      //   include: /node_modules/,
+      //   loader: 'url-loader',
+      //   type: 'javascript/auto',
+      // });
+
       return webpackConfig;
     },
     alias: {
@@ -36,5 +43,11 @@ module.exports = {
       '@utils': path.resolve(__dirname, 'src/utility/Utils'),
       '@hooks': path.resolve(__dirname, 'src/utility/hooks')
     }
+  },
+  babel: {
+    plugins: [
+      "@babel/plugin-proposal-nullish-coalescing-operator",
+      "babel-plugin-transform-import-meta"
+    ],
   }
 }

@@ -66,6 +66,7 @@ import { render } from 'react-dom';
 import WordOrder from '../exercises/WordOrder';
 import LabelThePictures from '../exercises/LabelThePictures';
 import SortIntoColumns from '../exercises/SortIntoColumns';
+import VoiceRecording from '../exercises/VoiceRecording';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -700,6 +701,23 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
       <Fragment>
         { renderExerciseHeader(exercise, exerciseIndex) }
         <SortIntoColumns
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          setAnswer={setAnswer}
+          sectionPosition={sectionPosition}
+        />
+      </Fragment>
+    )
+  }
+
+  const renderVoiceRecording = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
+    return (
+      <Fragment>
+        { renderExerciseHeader(exercise, exerciseIndex) }
+        <VoiceRecording
           exercise={exercise}
           exerciseIndex={exerciseIndex}
           exerciseNativeIndex={exerciseNativeIndex}
@@ -2081,27 +2099,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                     }
 
                     if (exercise.type === 'voice_recording') {
-
-                      return (
-                        <Fragment>
-                          { renderExerciseHeader(exercise, exerciseIndex) }
-                          
-                            <Row>
-                              {parse(exercise.data.voice_recording.text)}
-                            </Row>
-                            <Button.Ripple outline color='danger' className='mt-1'>
-                              <Mic size={16} />
-                              <span className='align-middle ms-25'>Почати запис</span>
-                            </Button.Ripple>
-
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          
-                        </Fragment>
-                      )
+                      return renderVoiceRecording(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
                   })}
                 </CardBody>
