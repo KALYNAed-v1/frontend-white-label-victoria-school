@@ -43,6 +43,7 @@ import WordOrder from '../exercises/WordOrder';
 import LabelThePictures from '../exercises/LabelThePictures';
 import SortIntoColumns from '../exercises/SortIntoColumns';
 import FillInTheGapsFromTheBox from '../exercises/FillInTheGapsFromTheBox';
+import VoiceRecording from '../exercises/VoiceRecording';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -420,6 +421,20 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
   const renderLabelThePictures = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <LabelThePictures 
+        exercise={exercise}
+        exerciseIndex={exerciseIndex}
+        exerciseNativeIndex={exerciseNativeIndex}
+        exerciseNativeArrayLength={exerciseNativeArrayLength}
+        store={store}
+        setAnswer={setAnswer}
+        sectionPosition={sectionPosition}
+      />
+    )
+  }
+
+  const renderVoiceRecording = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <VoiceRecording 
         exercise={exercise}
         exerciseIndex={exerciseIndex}
         exerciseNativeIndex={exerciseNativeIndex}
@@ -1284,6 +1299,11 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
 
       case 'test':
         payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'voice_recording':
+        payload.isMultipleAnswers = false
         payload.answer = data.answer
       break;
     }
@@ -2160,29 +2180,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                         return renderExerciseHidden()
                       }
                       
-                      return (
-                        <Fragment>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            <Row>
-                              {parse(exercise.data.voice_recording.text)}
-                            </Row>
-                            <Button.Ripple outline color='danger' className='mt-1'>
-                              <Mic size={16} />
-                              <span className='align-middle ms-25'>Почати запис</span>
-                            </Button.Ripple>
-
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          
-                        </Fragment>
-                      )
+                      return renderVoiceRecording(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
                   })}
                 </CardBody>

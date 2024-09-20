@@ -59,6 +59,7 @@ import reactStringReplace from 'react-string-replace';
 import LabelThePictures from '../exercises/LabelThePictures';
 import WordOrder from '../exercises/WordOrder';
 import SortIntoColumns from '../exercises/SortIntoColumns';
+import VoiceRecording from '../exercises/VoiceRecording';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -233,6 +234,23 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
           exerciseNativeArrayLength={exerciseNativeArrayLength}
           store={store}
           // setAnswer={setAnswer}
+          sectionPosition={sectionPosition}
+        />
+      </Fragment>
+    )
+  }
+
+  const renderVoiceRecording = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
+    return (
+      <Fragment>
+        { renderExerciseHeader(exercise, exerciseIndex) }
+        <VoiceRecording
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          setAnswer={setAnswer}
           sectionPosition={sectionPosition}
         />
       </Fragment>
@@ -1648,66 +1666,7 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
                     }
 
                     if (exercise.type === 'voice_recording') {
-
-                      return (
-                        <Fragment>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                          <span className='d-block text-end mb-1'>
-                              {
-                                store.lesesonSettings && 
-                                store.lesesonSettings.find((ls) => 
-                                  parseInt(ls.classId) === parseInt(store.class.id) &&
-                                  parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                                  parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                                  ls.key === 'hidden' && 
-                                  parseInt(ls.value) === 1
-                                ) ? (
-                                  <Fragment>
-                                    <Unlock style={{ marginLeft: 5 }} size={16} id={`showExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 0
-                                      }
-                                      
-                                    }))} />
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    <Lock style={{ marginLeft: 5 }} size={16} id={`hideExerciseButton-${exercise.id}`} onClick={() => dispatch(changeClassExerciseSetting({
-                                      lessonId: store.class.courseLesson.id,
-                                      exerciseId: exercise.id,
-                                      params: {
-                                        key: 'hidden',
-                                        value: 1
-                                      }
-                                    }))} />
-                                  </Fragment>
-                                )
-                              }
-                            </span>
-                          
-                            <Row>
-                            {parse(exercise.data.voice_recording.text)}
-                            </Row>
-                            <Button.Ripple outline color='danger' className='mt-1'>
-                              <Mic size={16} />
-                              <span className='align-middle ms-25'>Почати запис</span>
-                            </Button.Ripple>
-
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          
-                        </Fragment>
-                      )
+                      return renderVoiceRecording(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
                   })}
                 </CardBody>
