@@ -2073,7 +2073,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                       return renderSortIntoColumns(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
-                    if (exercise.type === 'label_for_pictures') {
+                    if (exercise.type === 'label_the_pictures') {
                       return renderLabelThePictures(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
