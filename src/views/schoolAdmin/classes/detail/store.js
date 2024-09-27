@@ -38,6 +38,12 @@ export const detachCourseLesson = createAsyncThunk('schoolAdmin/classes/detachLe
   return response.data
 })
 
+export const updateRoomLink = createAsyncThunk('schoolAdmin/classes/updateRoomLink', async (payload, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminClassUpdateRoomLink(getState().schoolAdminClass.class.id, payload)
+
+  await dispatch(getClass(getState().schoolAdminClass.class.id))
+  return response.data
+})
 
 export const endPersonalLesson = createAsyncThunk('schoolAdmin/classes/endPersonalLesson', async (payload, { dispatch, getState }) => {
   const response = await useApi.schoolAdminClassesEndPersonalLesson(payload)

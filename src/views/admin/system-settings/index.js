@@ -8,6 +8,7 @@ import { getSystemSettings } from './store'
 import Tabs from './tabs'
 import MaintenanceTabContent from './MaintenanceTabContent'
 import FondyTabContent from './FondyTabContent'
+import CustomLinksTabContent from './CustomLinksTabContent'
 
 const SystemSettings = () => {
   const [activeTab, setActiveTab] = useState('maintenance')
@@ -42,6 +43,9 @@ const SystemSettings = () => {
             </TabPane>
             <TabPane tabId='fondy'>
               <FondyTabContent store={store} />
+            </TabPane>
+            <TabPane tabId='customLinks'>
+              <CustomLinksTabContent store={store} />
             </TabPane>
           </TabContent>
         </Col>

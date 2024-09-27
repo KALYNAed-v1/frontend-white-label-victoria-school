@@ -66,6 +66,7 @@ import miroExerciseImg from '@src/assets/images/courses/exercises/miro.png'
 import learningappsExerciseImg from '@src/assets/images/courses/exercises/learningapps.png'
 import sortIntoColumnsExerciseImg from '@src/assets/images/courses/exercises/sort-into-columns.png'
 import labelThePicturesExerciseImg from '@src/assets/images/courses/exercises/label-the-pictures.png'
+import streamableExerciseImg from '@src/assets/images/courses/exercises/streamable.png'
 
 import draftToHtml from 'draftjs-to-html'
 
@@ -114,6 +115,7 @@ const exerciseTypeOptions = [
   { value: 'notify', label: 'Підказка для вчителя' },
   { value: 'voice_recording', label: 'Запис аудіо' },
   { value: 'external_link', label: 'Зовнішнє посилання' },
+  { value: 'streamable', label: 'Streamable.io' },
   { value: 'wordwall_integration', label: 'Wordwall' },
   { value: 'quizlet_integration', label: 'Quizlet' },
   { value: 'miro_integration', label: 'Miro' },
@@ -151,6 +153,7 @@ const EditLessonExerciseModal = (props) => {
   const [quizletLink, setQuizletLink] = useState(null)
   const [learningAppsLink, setLearningAppsLink] = useState(null)
   const [miroLink, setMiroLink] = useState(null)
+  const [streamableLink, setStreamableLink] = useState(null)
 
   const [notifyText, setNotifyText] = useState(null)
   const [notifyColor, setNotifyColor] = useState('primary')
@@ -289,6 +292,7 @@ const EditLessonExerciseModal = (props) => {
     setChooseCorrectOptionText('')
     setVoiceRecordingText('')
     setVoiceRecordingDuration('30')
+    setStreamableLink('')
     setTestQuestions([{
       index: 0,
       text: '',
@@ -538,6 +542,10 @@ const EditLessonExerciseModal = (props) => {
 
         case 'pdf':
           setPdfUrl(store.editableExercise.data.pdf.url)
+        break;
+
+        case 'streamable':
+          setPdfUrl(store.editableExercise.data.streamable.url)
         break;
 
         case 'notify': {
@@ -1052,6 +1060,12 @@ const EditLessonExerciseModal = (props) => {
         }
       break
 
+      case 'streamable':
+        dataForCreate.data = {
+          streamableUrl: streamableLink
+        }
+      break
+
       case 'external_link':
         dataForCreate.data = {
           externalLink: externalLinkUrl
@@ -1455,6 +1469,21 @@ const EditLessonExerciseModal = (props) => {
                 <Card
                   className='text-black border-0'
                   onClick={() => {
+                    setSelectedExerciseType('streamable')
+                  }}
+                >
+                  <CardImg bottom src={streamableExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Streamable.io
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
                     setSelectedExerciseType('quizlet_integration')
                   }}
                 >
@@ -1537,6 +1566,12 @@ const EditLessonExerciseModal = (props) => {
                   blockType: {
                     inDropdown: false,
                     options: ['Normal'],
+                  },
+                  fontFamily: {
+                    options: ['Montserrat'],
+                    className: undefined,
+                    component: undefined,
+                    dropdownClassName: undefined,
                   },
                   colorPicker: {
                     className: undefined,
@@ -1941,6 +1976,12 @@ const EditLessonExerciseModal = (props) => {
                         inDropdown: false,
                         options: ['Normal'],
                       },
+                      fontFamily: {
+                        options: ['Montserrat'],
+                        className: undefined,
+                        component: undefined,
+                        dropdownClassName: undefined,
+                      },
                       colorPicker: {
                         className: undefined,
                         component: undefined,
@@ -1977,13 +2018,19 @@ const EditLessonExerciseModal = (props) => {
                   editorState={fillInGapsTextFromTheBoxEditorState}
                   onEditorStateChange={data => setFillInGapsTextFromTheBoxEditorState(data)}
                   toolbar={{
-                    options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                    options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                     inline: {
                       options: ['bold', 'italic', 'underline', 'strikethrough'],
                     },
                     blockType: {
                       inDropdown: false,
                       options: ['Normal'],
+                    },
+                    fontFamily: {
+                      options: ['Montserrat'],
+                      className: undefined,
+                      component: undefined,
+                      dropdownClassName: undefined,
                     },
                     colorPicker: {
                       className: undefined,
@@ -2018,13 +2065,19 @@ const EditLessonExerciseModal = (props) => {
                   editorState={fillInGapsTextEditorState}
                   onEditorStateChange={data => setFillInGapsTextEditorState(data)}
                   toolbar={{
-                    options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                    options: ['inline', 'blockType', 'fontFamily', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                     inline: {
                       options: ['bold', 'italic', 'underline', 'strikethrough'],
                     },
                     blockType: {
                       inDropdown: false,
                       options: ['Normal'],
+                    },
+                    fontFamily: {
+                      options: ['Montserrat'],
+                      className: undefined,
+                      component: undefined,
+                      dropdownClassName: undefined,
                     },
                     colorPicker: {
                       className: undefined,
@@ -2060,13 +2113,19 @@ const EditLessonExerciseModal = (props) => {
                   editorState={chooseCorrectOptionTextEditorState}
                   onEditorStateChange={data => setChooseCorrectOptionTextEditorState(data)}
                   toolbar={{
-                    options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                    options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                     inline: {
                       options: ['bold', 'italic', 'underline', 'strikethrough'],
                     },
                     blockType: {
                       inDropdown: false,
                       options: ['Normal'],
+                    },
+                    fontFamily: {
+                      options: ['Montserrat'],
+                      className: undefined,
+                      component: undefined,
+                      dropdownClassName: undefined,
                     },
                     colorPicker: {
                       className: undefined,
@@ -2398,6 +2457,24 @@ const EditLessonExerciseModal = (props) => {
               </Col>
             )}
 
+            {selectedExerciseType === 'streamable' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='streamable'>
+                  Посилання на Streamable.io:
+                </Label>
+                <Controller
+                  name='streamable'
+                  control={control}
+                  render={({ field }) => (
+                    <Input {...field} id='streamable' type="text" onChange={(e) => {
+                      setStreamableLink(e.target.value)
+                    }} invalid={errors.streamable && true} />
+                  )}
+                />
+                {errors.streamable && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
             {selectedExerciseType === 'learningapps_integration' && (
               <Col xs={12}>
                 <Label className='form-label'  for='learningapps_integration'>
@@ -2460,16 +2537,23 @@ const EditLessonExerciseModal = (props) => {
                         Заголовок статті:
                       </Label>
                       <Editor
+                      
                         editorState={articleHeadingEditorState}
                         onEditorStateChange={data => setArticleHeadingEditorState(data)}
                         toolbar={{
-                          options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                          options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                           inline: {
                             options: ['bold', 'italic', 'underline', 'strikethrough'],
                           },
                           blockType: {
                             inDropdown: false,
                             options: ['Normal'],
+                          },
+                          fontFamily: {
+                            options: ['Montserrat'],
+                            className: undefined,
+                            component: undefined,
+                            dropdownClassName: undefined,
                           },
                           colorPicker: {
                             className: undefined,
@@ -2493,13 +2577,19 @@ const EditLessonExerciseModal = (props) => {
                           editorState={articleTextEditorState}
                           onEditorStateChange={data => setArticleTextEditorState(data)}
                           toolbar={{
-                            options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                            options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                             inline: {
                               options: ['bold', 'italic', 'underline', 'strikethrough'],
                             },
                             blockType: {
                               inDropdown: false,
                               options: ['Normal'],
+                            },
+                            fontFamily: {
+                              options: ['Montserrat'],
+                              className: undefined,
+                              component: undefined,
+                              dropdownClassName: undefined,
                             },
                             colorPicker: {
                               className: undefined,
@@ -2528,13 +2618,19 @@ const EditLessonExerciseModal = (props) => {
                         editorState={articleHeadingEditorState}
                         onEditorStateChange={data => setArticleHeadingEditorState(data)}
                         toolbar={{
-                          options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                          options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                           inline: {
                             options: ['bold', 'italic', 'underline', 'strikethrough'],
                           },
                           blockType: {
                             inDropdown: false,
                             options: ['Normal'],
+                          },
+                          fontFamily: {
+                            options: ['Montserrat'],
+                            className: undefined,
+                            component: undefined,
+                            dropdownClassName: undefined,
                           },
                           colorPicker: {
                             className: undefined,
@@ -2558,9 +2654,15 @@ const EditLessonExerciseModal = (props) => {
                           editorState={articleTextEditorState}
                           onEditorStateChange={data => setArticleTextEditorState(data)}
                           toolbar={{
-                            options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                            options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                             inline: {
                               options: ['bold', 'italic', 'underline', 'strikethrough'],
+                            },
+                            fontFamily: {
+                              options: ['Montserrat'],
+                              className: undefined,
+                              component: undefined,
+                              dropdownClassName: undefined,
                             },
                             blockType: {
                               inDropdown: false,
@@ -2648,9 +2750,15 @@ const EditLessonExerciseModal = (props) => {
                     editorState={audioScriptEditorState}
                     onEditorStateChange={data => setAudioScriptEditorState(data)}
                     toolbar={{
-                      options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                      options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                       inline: {
                         options: ['bold', 'italic', 'underline', 'strikethrough'],
+                      },
+                      fontFamily: {
+                        options: ['Montserrat'],
+                        className: undefined,
+                        component: undefined,
+                        dropdownClassName: undefined,
                       },
                       blockType: {
                         inDropdown: false,
@@ -2684,13 +2792,19 @@ const EditLessonExerciseModal = (props) => {
                     editorState={voiceRecordingTextEditorState}
                     onEditorStateChange={data => setVoiceRecordingTextEditorState(data)}
                     toolbar={{
-                      options: ['inline', 'blockType', 'fontSize', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
+                      options: ['inline', 'blockType', 'fontSize', 'fontFamily', 'list', 'textAlign', 'colorPicker', 'emoji', 'remove', 'history'],
                       inline: {
                         options: ['bold', 'italic', 'underline', 'strikethrough'],
                       },
                       blockType: {
                         inDropdown: false,
                         options: ['Normal'],
+                      },
+                      fontFamily: {
+                        options: ['Montserrat'],
+                        className: undefined,
+                        component: undefined,
+                        dropdownClassName: undefined,
                       },
                       colorPicker: {
                         className: undefined,

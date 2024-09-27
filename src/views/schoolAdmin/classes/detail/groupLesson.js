@@ -65,6 +65,7 @@ import LabelThePictures from '../exercises/LabelThePictures';
 import WordOrder from '../exercises/WordOrder';
 import SortIntoColumns from '../exercises/SortIntoColumns';
 import VoiceRecording from '../exercises/VoiceRecording';
+import RoomLinkBlock from './roomLinkBlock';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -1978,6 +1979,26 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                       )
                     }
 
+                    if (exercise.type === 'streamable') {
+                      return (
+                        <Fragment>
+                          {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
+                          <Row>
+                            <iframe width="768" height="432" src={exercise.data.streamable.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
+                            
+                            <div className='divider'>
+                              <div className='divider-text'>
+                              
+                              </div>
+                            </div>
+                          </Row>
+                        </Fragment>
+                      )
+                    }
+
                     if (exercise.type === 'audio') {
                       return (
                         <Fragment>
@@ -2280,6 +2301,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
             </Card>
             
           </Fragment>
+            <RoomLinkBlock store={store} />
             <ClassHomeworkBlock classId={store.class ? store.class.id : null} openHomeworkModal={openHomeworkModal}/>
             <ClassLearnedLessonsBlock classId={store.class ? store.class.id : null} openLearnedLessonsModal={openLearnedLessonsModal}/>
           </Col>

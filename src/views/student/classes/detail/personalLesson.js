@@ -44,6 +44,7 @@ import LabelThePictures from '../exercises/LabelThePictures';
 import SortIntoColumns from '../exercises/SortIntoColumns';
 import FillInTheGapsFromTheBox from '../exercises/FillInTheGapsFromTheBox';
 import VoiceRecording from '../exercises/VoiceRecording';
+import RoomLinkBlock from './roomLinkBlock';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -1667,6 +1668,8 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                       )
                     }
 
+
+
                     if (exercise.type === 'miro_integration') {
                       if (
                         store.lesesonSettings && 
@@ -1691,6 +1694,41 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                          
                           <Row>
                             <iframe width="768" height="432" src={exercise.data.miro_integration.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
+                            
+                            <div className='divider'>
+                              <div className='divider-text'>
+                              
+                              </div>
+                            </div>
+                          </Row>
+                        </Fragment>
+                      )
+                    }
+
+                    if (exercise.type === 'streamable') {
+                      if (
+                        store.lesesonSettings && 
+                        store.lesesonSettings.find((ls) => 
+                          parseInt(ls.classId) === parseInt(store.class.id) &&
+                          parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                          parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                          ls.key === 'hidden' && 
+                          parseInt(ls.value) === 1
+                        )
+                      ) {
+                        return renderExerciseHidden()
+                      }
+
+                      return (
+                        <Fragment>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                              </span>
+                            )}
+                         
+                          <Row>
+                            <iframe width="768" height="432" src={exercise.data.streamable.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
                             
                             <div className='divider'>
                               <div className='divider-text'>
@@ -2241,7 +2279,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
             </Card>
             
           </Fragment>
-
+            <RoomLinkBlock store={store} />
             <ClassLearnedLessonsBlock classId={store.class ? store.class.id : null} openLearnedLessonsModal={openLearnedLessonsModal}/>
             <ClassHomeworkBlock classId={store.class ? store.class.id : null} openHomeworkModal={openHomeworkModal}/>
           </Col>

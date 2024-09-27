@@ -2,7 +2,7 @@
 import { Nav, NavItem, NavLink } from 'reactstrap'
 
 // ** Icons Imports
-import { Tool, CreditCard } from 'react-feather'
+import { Tool, CreditCard, Link } from 'react-feather'
 
 const Tabs = ({ activeTab, toggleTab }) => {
   return (
@@ -17,6 +17,12 @@ const Tabs = ({ activeTab, toggleTab }) => {
         <NavLink active={activeTab === 'fondy'} onClick={() => toggleTab('fondy')}>
           <CreditCard size={18} className='me-50' />
           <span className='fw-bold'>Fondy</span>
+        </NavLink>
+      </NavItem>
+      <NavItem>
+        <NavLink active={activeTab === 'customLinks'} onClick={() => toggleTab('customLinks')}>
+          <Link size={18} className='me-50' />
+          <span className='fw-bold'>Custom links</span>
         </NavLink>
       </NavItem>
     </Nav>

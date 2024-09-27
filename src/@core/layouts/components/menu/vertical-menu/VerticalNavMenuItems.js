@@ -11,6 +11,7 @@ import {
   canViewMenuGroup,
   resolveVerticalNavMenuItemComponent as resolveNavItemComponent
 } from '@layouts/utils'
+import { Circle } from 'react-feather'
 
 const VerticalMenuNavItems = props => {
   // ** Components Object
@@ -21,10 +22,30 @@ const VerticalMenuNavItems = props => {
   }
 
   const user = useSelector(state => state.auth.user)
+  const system = useSelector(state => state.system)
   const isSubscriptionExpired = useSelector((state) => state.auth.isSubscriptionExpired)
+  const customLinks = system.data.find(d => d.key === 'customLinks')
+  let items = props.items
+
+  if (customLinks && customLinks.data.filter(cl => cl.name !== '' && cl.url !== '').length > 0 && ['schoolAdmin', 'teacher'].includes(user.role)) {
+    items = [
+      ...items,
+      ...[{
+        header: 'Наші партнери'
+      }],
+      ...customLinks.data.filter(cl => cl.name !== '' && cl.url !== '').map((cl) => ({
+        id: `custom-link-${cl.index}`,
+        title: cl.name,
+        icon: <Circle size={12} />,
+        navLink: cl.url,
+        newTab: true,
+        subscriptionExpiredDisable: false,
+      }))
+    ]
+  }
 
   // ** Render Nav Menu Items
-  const RenderNavItems = props.items.map((item, index) => {
+  let RenderNavItems = items.map((item, index) => {
     if (item.subscriptionExpiredDisable && isSubscriptionExpired) {
       item.disabled = true
     }
