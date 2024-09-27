@@ -1672,6 +1672,41 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                       )
                     }
 
+                    if (exercise.type === 'streamable') {
+                      if (
+                        store.lesesonSettings && 
+                        store.lesesonSettings.find((ls) => 
+                          parseInt(ls.classId) === parseInt(store.class.id) &&
+                          parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                          parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                          ls.key === 'hidden' && 
+                          parseInt(ls.value) === 1
+                        )
+                      ) {
+                        return renderExerciseHidden()
+                      }
+
+                      return (
+                        <Fragment>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                              </span>
+                            )}
+                         
+                          <Row>
+                            <iframe width="768" height="432" src={exercise.data.streamable.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
+                            
+                            <div className='divider'>
+                              <div className='divider-text'>
+                              
+                              </div>
+                            </div>
+                          </Row>
+                        </Fragment>
+                      )
+                    }
+
                     if (exercise.type === 'audio') {
                       if (
                         store.lesesonSettings && 

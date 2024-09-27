@@ -68,6 +68,7 @@ import WordOrder from '../exercises/WordOrder';
 import SortIntoColumns from '../exercises/SortIntoColumns';
 import FillInTheGapsFromTheBox from '../exercises/FillInTheGapsFromTheBox';
 import VoiceRecording from '../exercises/VoiceRecording';
+import RoomLinkBlock from './roomLinkBlock';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -1734,6 +1735,23 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                       )
                     }
 
+                    if (exercise.type === 'streamable') {
+                      return (
+                        <Fragment>
+                          { renderExerciseHeader(exercise, exerciseIndex) }
+                          <Row>
+                            <iframe width="768" height="432" src={exercise.data.streamable.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
+                            
+                            <div className='divider'>
+                              <div className='divider-text'>
+                              
+                              </div>
+                            </div>
+                          </Row>
+                        </Fragment>
+                      )
+                    }
+
                     if (exercise.type === 'audio') {
                       return (
                         <Fragment>
@@ -2019,6 +2037,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
             </Card>
             
           </Fragment>
+          <RoomLinkBlock store={store} />
           <ClassHomeworkBlock classId={store.class ? store.class.id : null} openHomeworkModal={openHomeworkModal}/>
 
           <ClassLearnedLessonsBlock classId={store.class ? store.class.id : null} openLearnedLessonsModal={openLearnedLessonsModal}/>

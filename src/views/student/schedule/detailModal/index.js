@@ -141,6 +141,17 @@ const CreateGroupModal = (props) => {
               <Button type='submit' className='me-1' color='primary' onClick={() => navigate(`/classes/${store.data.classId}`)}>
                 Увійти в клас
               </Button>
+              
+              {
+                store.data.class.roomLink !== '' && (
+                  <Button className='me-1' color='primary' onClick={() => {
+                    window.open(store.data.class.roomLink, '_blank').focus();
+                  }}>
+                    Перейти до зустрічі
+                  </Button>
+                )
+              }
+              
             </Col>
           </Row>
       </Fragment>

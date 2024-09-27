@@ -1301,6 +1301,37 @@ const CourseLessonView = () => {
                       )
                     }
 
+                    if (exercise.type === 'streamable') {
+                      return (
+                        <Fragment>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+                            <span className='d-block text-start'>
+                              <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                            </span>
+                          )}
+                         { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
+                          <Row>
+                            <iframe width="768" height="432" src={exercise.data.streamable.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
+                            
+                            <div className='divider'>
+                              <div className='divider-text'>
+                              <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  dispatch(openCreateModal())
+                                }}
+                              >
+                                <Plus size={12} />
+                              </Button>
+                              </div>
+                            </div>
+                          </Row>
+                        </Fragment>
+                      )
+                    }
+
                     if (exercise.type === 'audio') {
                       return (
                         <Fragment>

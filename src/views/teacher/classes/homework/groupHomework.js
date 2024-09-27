@@ -1358,6 +1358,26 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
                       )
                     }
 
+                    if (exercise.type === 'streamable') {
+                      return (
+                        <Fragment>
+                          {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                            { renderExerciseHeader(exercise, exerciseIndex)}
+                          </Row>
+                          <Row>
+                            <iframe width="768" height="432" src={exercise.data.streamable.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
+                            
+                            <div className='divider'>
+                              <div className='divider-text'>
+                              
+                              </div>
+                            </div>
+                          </Row>
+                        </Fragment>
+                      )
+                    }
+
                     if (exercise.type === 'audio') {
                       return (
                         <Fragment>

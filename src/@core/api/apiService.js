@@ -212,6 +212,18 @@ export default class ApiService {
     })
   }
 
+  teacherClassUpdateRoomLink(classId, roomLink) {
+    return axios.post(`/teacher/classes/${classId}/roomLink`, {
+      roomLink
+    })
+  }
+
+  schoolAdminClassUpdateRoomLink(classId, roomLink) {
+    return axios.post(`/schoolAdmin/classes/${classId}/roomLink`, {
+      roomLink
+    })
+  }
+
   schoolAdminClassAddAnswer(classId, exerciseId, isMultipleAnswers, answer) {
     return axios.post(`/schoolAdmin/classes/${classId}/answer`, {
       exerciseId,

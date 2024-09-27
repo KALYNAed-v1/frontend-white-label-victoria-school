@@ -7,10 +7,14 @@ import { Badge, Button, Row } from 'reactstrap'
 import Avatar from '@components/avatar'
 import moment from 'moment'
 import { useNavigate } from 'react-router-dom'
+import LessonsRemainingModal from './LessonsRemainingModal'
+import { useState } from 'react'
 
 const Table = ({ store }) => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
+  const [isRemainingModalOpened, setRemainingLessonsOpened] = useState(false)
+  const [remainingLessons, setRemainingLessons] = useState(null)
 
   const progressComponent = () => {
     return (
@@ -107,7 +111,7 @@ const Table = ({ store }) => {
       sortField: null,
       selector: row => row.id,
       cell: row => (
-        <div className='d-flex justify-content-left align-items-center' onClick={() => { navigate(`/classes/${row.id}`) }}>
+        <div className='d-flex justify-content-left align-items-center'>
           <div className='d-flex flex-column'>
             {
               row.nextLesson ? 
@@ -118,6 +122,18 @@ const Table = ({ store }) => {
               row.student && row.student.plans && row.student.plans.find(p => p.schoolPlanDurationId === row.schoolPlanId) && (
                 <small className='text-truncate text-muted mb-0'>
                   {`${row.student.plans.find(p => p.schoolPlanDurationId === row.schoolPlanId).count} уроків`}
+                </small>
+              )
+            }
+            {
+              row.group && row.group.groupUsers && (
+                <small className='text-truncate text-muted mb-0'>
+                  <a onClick={() => {
+                    setRemainingLessons(row.group.groupUsers)
+                    setRemainingLessonsOpened(true)
+                  }}>
+                    Залишок уроків
+                  </a>
                 </small>
               )
             }
@@ -174,6 +190,11 @@ const Table = ({ store }) => {
         subHeaderComponent={
           header()
         }
+      />
+      <LessonsRemainingModal
+        isOpened={isRemainingModalOpened}
+        closeModal={() => setRemainingLessonsOpened(false)}
+        lessons={remainingLessons}
       />
     </div>
   )
