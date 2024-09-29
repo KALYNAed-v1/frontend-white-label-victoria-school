@@ -13,7 +13,7 @@ import LineTo, { SteppedLineTo } from 'react-lineto';
 import parse from 'html-react-parser'
 
 // ** Store & Actions
-import {  Eye, Mic, } from 'react-feather'
+import {  Eye, Mic, PlusSquare, } from 'react-feather'
 
 
 import Select from 'react-select'
@@ -32,6 +32,7 @@ import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import reactStringReplace from 'react-string-replace'
+import SortSentences from './exercises/SortSentences'
 
 
 const CoursesModal = ({ classId }) => {
@@ -325,6 +326,62 @@ const CoursesModal = ({ classId }) => {
       </Row>
       </Fragment>
       
+    )
+  }
+
+  const renderWordlist = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+          </span>
+        )}
+        {exercise.data.wordlist.propositions.map(item => {
+        return (
+          <ListGroupItem className='draggable' key={item.index}>
+            <div className='d-flex align-items-center'>
+              <div>
+                <Button outline>
+                  <PlusSquare size={20} />
+                </Button>
+              </div>
+              <div style={{ marginLeft: 10 }}>
+                <h5 className='mt-0'>{item.word}</h5>
+                {item.translation}
+              </div>
+            </div>
+          </ListGroupItem>
+        )
+      })}
+      <div className='divider'>
+            <div className='divider-text'>
+            
+            </div>
+          </div>
+      </Fragment>
+    )
+  }
+
+  const renderSortSentences = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+          </span>
+        )}
+        
+      <SortSentences
+        exercise={exercise}
+      />
+
+      <div className='divider'>
+            <div className='divider-text'>
+            
+            </div>
+          </div>
+      </Fragment>
     )
   }
 
@@ -1387,6 +1444,14 @@ const CoursesModal = ({ classId }) => {
 
                       if (exercise.type === 'label_the_picture') {
                         return renderLabelThePictures(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                      }
+
+                      if (exercise.type === 'wordlist') {
+                        return renderWordlist(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                      }
+
+                      if (exercise.type === 'sort_sentences') {
+                        return renderSortSentences(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                       }
   
                       if (exercise.type === 'voice_recording') {

@@ -57,6 +57,8 @@ import WordOrder from '../exercises/WordOrder';
 import SortIntoColumns from '../exercises/SortIntoColumns';
 import FillInTheGapsFromTheBox from '../exercises/FillInTheGapsFromTheBox';
 import VoiceRecording from '../exercises/VoiceRecording';
+import Wordlist from '../exercises/Wordlist';
+import SortSentences from '../exercises/SortSentences';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -169,30 +171,35 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
     }
   }
 
-  const addWordToVocabulary = () => {
-    setIsAddingToVocabulary(true)
-
-    useApi.teacherVocabularyCreate({
-      phrase: translationSelectedText,
-      translation: translationText,
-      customTranslation: translateOwnVariant
+  const addToVocabulary = (word, translation, customTranslation, callback) => {
+    useApi.studentVocabularyCreate({
+      phrase: word,
+      translation: translation,
+      customTranslation: customTranslation || ''
     })
       .then((res) => {
-        setIsAddingToVocabulary(false)
-        setIsSelectedAddingToVocabulary(false)
+        if (callback) {
+          callback()
+        }
         toast.success('Успішно додано до словника.', {
           duration: 5000
         })
       })
       .catch(e => {
         console.error(e)
-        setIsAddingToVocabulary(false)
-        setIsSelectedAddingToVocabulary(false)
         toast.error('Сталась помилка. Спробуйте ще раз.', {
           duration: 5000
         })
       })
-      
+  }
+
+  const addWordToVocabulary = () => {
+    setIsAddingToVocabulary(true)
+
+    addToVocabulary(translationSelectedText, translationText, translateOwnVariant, () => {
+      setIsAddingToVocabulary(false)
+      setIsSelectedAddingToVocabulary(false)
+    })  
   }
 
   useEffect(() => {
@@ -304,6 +311,28 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
           />
         </Col>
       </Row>
+    )
+  }
+
+  const renderWordlist = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
+    return (
+      <Fragment>
+        {selectGroupUserRender()}
+        <Row className='mt-1'>
+          { renderExerciseHeader(exercise, exerciseIndex)}
+        </Row>
+        <Wordlist
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          setAnswer={setAnswer}
+          sectionPosition={sectionPosition}
+          addToVocabulary={addToVocabulary}
+        />
+        
+      </Fragment>
     )
   }
 
@@ -705,6 +734,26 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
             
             </div>
           </div>
+        
+      </Fragment>
+    )
+  }
+
+  const renderSortSentences = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
+    return (
+      <Fragment>
+        {selectGroupUserRender()}
+        <Row className='mt-1'>
+          { renderExerciseHeader(exercise, exerciseIndex)}
+        </Row>
+        <SortSentences
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          sectionPosition={sectionPosition}
+        />
         
       </Fragment>
     )
@@ -1712,6 +1761,14 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
                     if (exercise.type === 'voice_recording') {
 
                       return renderVoiceRecording(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'wordlist') {
+                      return renderWordlist(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'sort_sentences') {
+                      return renderSortSentences(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
                   })}
                 </CardBody>

@@ -69,6 +69,8 @@ import SortIntoColumns from '../exercises/SortIntoColumns';
 import FillInTheGapsFromTheBox from '../exercises/FillInTheGapsFromTheBox';
 import VoiceRecording from '../exercises/VoiceRecording';
 import RoomLinkBlock from './roomLinkBlock';
+import Wordlist from '../exercises/Wordlist';
+import SortSentences from '../exercises/SortSentences';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -195,6 +197,11 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
       break;
 
       case 'label_the_pictures':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'sort_sentances':
         payload.isMultipleAnswers = true
         payload.answer = data.answer
       break;
@@ -648,29 +655,35 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
     }
   }
 
-  const addWordToVocabulary = () => {
-    setIsAddingToVocabulary(true)
-
-    useApi.teacherVocabularyCreate({
-      phrase: translationSelectedText,
-      translation: translationText,
-      customTranslation: translateOwnVariant
+  const addToVocabulary = (word, translation, customTranslation, callback) => {
+    useApi.studentVocabularyCreate({
+      phrase: word,
+      translation: translation,
+      customTranslation: customTranslation || ''
     })
       .then((res) => {
-        setIsAddingToVocabulary(false)
-        setIsSelectedAddingToVocabulary(false)
+        if (callback) {
+          callback()
+        }
         toast.success('Успішно додано до словника.', {
           duration: 5000
         })
       })
       .catch(e => {
-        setIsAddingToVocabulary(false)
-        setIsSelectedAddingToVocabulary(false)
+        console.error(e)
         toast.error('Сталась помилка. Спробуйте ще раз.', {
           duration: 5000
         })
       })
-      
+  }
+
+  const addWordToVocabulary = () => {
+    setIsAddingToVocabulary(true)
+
+    addToVocabulary(translationSelectedText, translationText, translateOwnVariant, () => {
+      setIsAddingToVocabulary(false)
+      setIsSelectedAddingToVocabulary(false)
+    })  
   }
 
   useEffect(() => {
@@ -749,6 +762,41 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
           store={store}
           setAnswer={setAnswer}
           sectionPosition={sectionPosition}
+        />
+      </Fragment>
+    )
+  }
+
+  const renderSortSentences = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
+    return (
+      <Fragment>
+        { renderExerciseHeader(exercise, exerciseIndex) }
+        <SortSentences
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          setAnswer={setAnswer}
+          sectionPosition={sectionPosition}
+        />
+      </Fragment>
+    )
+  }
+
+  const renderWordlist = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
+    return (
+      <Fragment>
+        { renderExerciseHeader(exercise, exerciseIndex) }
+        <Wordlist
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          setAnswer={setAnswer}
+          sectionPosition={sectionPosition}
+          addToVocabulary={addToVocabulary}
         />
       </Fragment>
     )
@@ -1979,9 +2027,18 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                       return renderSortIntoColumns(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
+                    if (exercise.type === 'wordlist') {
+                      return renderWordlist(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
                     if (exercise.type === 'voice_recording') {
                       return renderVoiceRecording(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
+
+                    if (exercise.type === 'sort_sentences') {
+                      return renderSortSentences(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
                   })}
                 </CardBody>
               </Card>

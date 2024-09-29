@@ -7,7 +7,7 @@ import parse from 'html-react-parser'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import { ArrowLeft, X, Plus, Mic, ArrowUp, ArrowDown, Edit2 } from 'react-feather'
+import { ArrowLeft, X, Plus, Mic, ArrowUp, ArrowDown, Edit2, PlusSquare } from 'react-feather'
 
 import Select from 'react-select'
 import ReactPlayer from 'react-player'
@@ -27,6 +27,7 @@ import '@styles/react/libs/react-select/_react-select.scss'
 import reactStringReplace from 'react-string-replace';
 import WordOrder from './exercises/WordOrder';
 import FillInTheGapsFromTheBox from './exercises/FillInTheGapsFromTheBox';
+import SortSentences from './exercises/SortSentences';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   if (!string) {
@@ -124,6 +125,48 @@ const CourseLessonView = () => {
     })
 
     return (parts)
+  }
+
+  const renderWordlist = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+          </span>
+        )}
+        {exercise.data.wordlist.propositions.map(item => {
+        return (
+          <ListGroupItem className='draggable' key={item.index}>
+            <div className='d-flex align-items-center'>
+              <div>
+                <Button outline>
+                  <PlusSquare size={20} />
+                </Button>
+              </div>
+              <div style={{ marginLeft: 10 }}>
+                <h5 className='mt-0'>{item.word}</h5>
+                {item.translation}
+              </div>
+            </div>
+          </ListGroupItem>
+        )
+      })}
+      </Fragment>
+    )
+  }
+
+  const renderSortSentances = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+          </span>
+        )}
+        <SortSentences exercise={exercise} />
+      </Fragment>
+    )
   }
 
   const renderTest = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
@@ -1176,6 +1219,14 @@ const CourseLessonView = () => {
                           </Row>
                         </Fragment>
                       )
+                    }
+
+                    if (exercise.type === 'wordlist') {
+                      return renderWordlist(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'sort_sentences') {
+                      return renderSortSentances(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'fill_in_gaps_from_box') {

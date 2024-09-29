@@ -141,7 +141,7 @@ const FillInTheGapsFromTheBox = ({
                                   />
                                 <UncontrolledTooltip placement='top' target={randKey}>
                                   {
-                                    words.find(im => im.position === correctAnswer.position)?.word
+                                    words.find(im => im && correctAnswer && im.position === correctAnswer.position)?.word
                                   }
                                 </UncontrolledTooltip>
                                 <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>

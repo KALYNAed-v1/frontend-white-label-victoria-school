@@ -38,6 +38,8 @@ import CopyLessonExerciseModal from './CopyLessonExerciseModal';
 import MoveLessonExerciseModal from './MoveLessonExerciseModal';
 import WordOrder from './exercises/WordOrder';
 import FillInTheGapsFromTheBox from './exercises/FillInTheGapsFromTheBox';
+import SortSentences from './exercises/SortSentences';
+import Wordlist from './exercises/Wordlist';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   if (!string) {
@@ -1656,6 +1658,68 @@ const CourseLessonView = () => {
                           { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
 
                           <WordOrder exercise={exercise} />
+
+                            <div className='divider'>
+                              <div className='divider-text'>
+                              <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  dispatch(openCreateModal())
+                                }}
+                              >
+                                <Plus size={12} />
+                              </Button>
+                              </div>
+                            </div>
+                          
+                        </Fragment>
+                      )
+                    }
+
+                    if (exercise.type === 'sort_sentences') {
+                      return (
+                        <Fragment>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                              </span>
+                            )}
+                          { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
+
+                          <SortSentences exercise={exercise} />
+
+                            <div className='divider'>
+                              <div className='divider-text'>
+                              <Button
+                                color='primary'
+                                outline
+                                onClick={() => {
+                                  setSelectedPosition(exerciseNativeIndex+1)
+                                  dispatch(openCreateModal())
+                                }}
+                              >
+                                <Plus size={12} />
+                              </Button>
+                              </div>
+                            </div>
+                          
+                        </Fragment>
+                      )
+                    }
+
+                    if (exercise.type === 'wordlist') {
+                      return (
+                        <Fragment>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+                              <span className='d-block text-start'>
+                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                              </span>
+                            )}
+                          { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
+
+                          <Wordlist exercise={exercise} />
 
                             <div className='divider'>
                               <div className='divider-text'>
