@@ -39,6 +39,8 @@ import LabelThePictures from '../exercises/LabelThePictures';
 import SortIntoColumns from '../exercises/SortIntoColumns';
 import FillInTheGapsFromTheBox from '../exercises/FillInTheGapsFromTheBox';
 import VoiceRecording from '../exercises/VoiceRecording';
+import Wordlist from '../exercises/Wordlist';
+import SortSentences from '../exercises/SortSentences';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -142,30 +144,35 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
     }
   }
 
-  const addWordToVocabulary = () => {
-    setIsAddingToVocabulary(true)
-
+  const addToVocabulary = (word, translation, customTranslation, callback) => {
     useApi.studentVocabularyCreate({
-      phrase: translationSelectedText,
-      translation: translationText,
-      customTranslation: translateOwnVariant
+      phrase: word,
+      translation: translation,
+      customTranslation: customTranslation || ''
     })
       .then((res) => {
-        setIsAddingToVocabulary(false)
-        setIsSelectedAddingToVocabulary(false)
+        if (callback) {
+          callback()
+        }
         toast.success('Успішно додано до словника.', {
           duration: 5000
         })
       })
       .catch(e => {
         console.error(e)
-        setIsAddingToVocabulary(false)
-        setIsSelectedAddingToVocabulary(false)
         toast.error('Сталась помилка. Спробуйте ще раз.', {
           duration: 5000
         })
       })
-      
+  }
+
+  const addWordToVocabulary = () => {
+    setIsAddingToVocabulary(true)
+
+    addToVocabulary(translationSelectedText, translationText, translateOwnVariant, () => {
+      setIsAddingToVocabulary(false)
+      setIsSelectedAddingToVocabulary(false)
+    })  
   }
 
   useEffect(() => {
@@ -217,6 +224,21 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
     )
   }
 
+  const renderWordlist = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Wordlist
+        exercise={exercise}
+        exerciseIndex={exerciseIndex}
+        exerciseNativeIndex={exerciseNativeIndex}
+        exerciseNativeArrayLength={exerciseNativeArrayLength}
+        store={store}
+        answerFillInGaps={answerFillInGaps}
+        sectionPosition={sectionPosition}
+        addToVocabulary={addToVocabulary}
+      />
+    )
+  }
+
   const renderSortIntoColums = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <SortIntoColumns
@@ -243,198 +265,6 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
         sectionPosition={sectionPosition}
       />
     )
-    // const propositions = exercise.data.word_order.propositions.map((proposition) => {
-    //   return {
-    //     ...proposition,
-    //     wordsRandom: Object.values(proposition.words).sort(() => Math.random() - 0.5)
-    //   }
-    // })
-
-    // return (
-    //   <Fragment>
-    //     {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-    //       <span className='d-block text-start'>
-    //         <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-    //       </span>
-    //     )}
-        
-    //     {
-    //       propositions.map((proposition, propositionIndex) => {
-    //         const randKey = `word-order-${exercise.id}-${propositionIndex}`
-    //         const isOneOptionSetted = wordOrderSelections[exercise.id]
-    //         const myAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(ma => ma.propositionIndex === propositionIndex) : []
-    //         const isDisabled = myAnswers.length === 3
-
-    //         return (
-    //           <Row style={{ marginTop: 50 }}>
-    //               {
-    //                 proposition.words.map((word, wordPosition) => {
-    //                   return (
-    //                     <div style={{ display: 'inline-block', marginTop: 5, maxWidth: 'max-content'}}>
-    //                       <Select
-    //                         id='type'
-    //                         menuPlacement='auto'
-    //                         isClearable={false}
-    //                         isDisabled={isDisabled}
-    //                         className='react-select--inline'
-    //                         classNamePrefix='select'
-    //                         options={proposition.wordsRandom.map(option => ({
-    //                           value: option,
-    //                           label: option
-    //                         }))}
-    //                         placeholder={''}
-    //                         theme={selectThemeColors}
-    //                         styles={{
-                              
-    //                           boxShadow: 'none',
-    //                           menu: styles => ({ ...styles,                 
-    //                             width: "max-content",
-    //                             minWidth: "100%",
-                                
-    //                             boxShadow: 'none',
-    //                           }),
-    //                           control: styles => ({
-    //                             ...styles,
-                                
-    //                             boxShadow: 'none',
-    //                             "&:hover": {
-                                  
-    //                               boxShadow: 'none',
-    //                             },
-    //                             "&:focus": {
-                                  
-    //                               boxShadow: 'none',
-    //                             }
-    //                           })
-    //                         }}
-    //                         //defaultValue={lastAnswerPropositionValue}
-    //                         value={isDisabled ? { value: proposition.words[wordPosition], label: proposition.words[wordPosition] } : undefined}
-    //                         onChange={(e) => {
-    //                           if (isOneOptionSetted) {
-    //                             const isThisOptionSetted = isOneOptionSetted.find(
-    //                               settedOption => settedOption.propositionIndex === propositionIndex && settedOption.wordPosition === wordPosition
-    //                             )
-
-    //                             if (isThisOptionSetted) {
-    //                               const newValues = isOneOptionSetted.map((settedOption) => {
-    //                                 if (settedOption.propositionIndex === propositionIndex && settedOption.wordPosition === wordPosition) {
-    //                                   settedOption.answer = e.value
-    //                                 }
-  
-    //                                 return settedOption
-    //                               })
-  
-    //                               const newWordOrderSelections = Object.assign({}, wordOrderSelections, {
-    //                                 [exercise.id]: newValues
-    //                               })
-  
-    //                               setWordOrderSelections(newWordOrderSelections)
-    //                             } else {
-    //                               const newValues = Array.from(isOneOptionSetted)
-    //                               newValues.push({
-    //                                 propositionIndex,
-    //                                 wordPosition,
-    //                                 answer: e.value
-    //                               })
-
-    //                               const newWordOrderSelections = Object.assign({}, wordOrderSelections, {
-    //                                 [exercise.id]: newValues
-    //                               })
-  
-    //                               setWordOrderSelections(newWordOrderSelections)
-    //                             }
-    //                           } else {
-    //                             const newWordOrderSelections = Object.assign({}, wordOrderSelections, {
-    //                               [exercise.id]: [{
-    //                                 propositionIndex,
-    //                                 wordPosition,
-    //                                 answer: e.value
-    //                               }]
-    //                             })
-
-    //                             setWordOrderSelections(newWordOrderSelections)
-    //                           }
-    //                         }}
-    //                       />
-    //                     </div>
-    //                   )
-    //                 })
-    //               }
-    //               <Row>
-    //                 <Col sm={11} md={11} lg={11}>
-    //                   <Button outline color='primary' className='mt-1' disabled={isDisabled} onClick={() => {
-    //                     if (!isDisabled && wordOrderSelections[exercise.id]) {
-    //                       const answers = wordOrderSelections[exercise.id].filter((wos) => {
-    //                         return wos.propositionIndex === propositionIndex
-    //                       })
-
-    //                       setAnswer(exercise, {
-    //                         answer: {
-    //                           propositionIndex,
-    //                           answers
-    //                         }
-    //                       })
-    //                     }
-    //                   }}>
-    //                     Перевірити
-    //                   </Button>
-    //                   <span id={`${randKey}-answers`} style={{ marginLeft: 10, marginTop: 20, position: 'absolute' }}>
-    //                     <Eye size={14} />
-    //                 </span>
-    //                 <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
-    //                   <PopoverHeader>Історія відповідей</PopoverHeader>
-    //                   <PopoverBody>
-    //                     <ListGroup>
-    //                     {myAnswers && myAnswers.length > 0 && myAnswers.map((answer) => {
-    //                       let isCorrect = true
-
-    //                       answer.answers.forEach((a, ai) => {
-    //                         if (answer.answers.length !== proposition.words.length || a.answer !== proposition.words[ai]) {
-    //                           isCorrect = false 
-    //                         }
-    //                       })
-
-    //                       if (isCorrect) {
-    //                         return (
-    //                           <ListGroupItem color='success'>
-    //                             {proposition.words.join(' ')}
-    //                           </ListGroupItem>
-    //                         )
-    //                       } else {
-    //                         return (
-    //                           <ListGroupItem color='danger'>
-    //                             {answer.answers.map(a => a.answer).join(' ')}
-    //                           </ListGroupItem>
-    //                         )
-    //                       }
-    //                     })}
-    //                     {!myAnswers || myAnswers.length < 1 && (<p>Відповідей не додано</p>)}
-    //                     </ListGroup>
-
-    //                   </PopoverBody>
-    //                 </UncontrolledPopover>
-    //                 </Col>
-                    
-    //               </Row>
-                  
-                    
-    //           </Row>
-    //         );
-
-    //       })
-    //     }
-        
-          
-          
-
-    //       <div className='divider'>
-    //         <div className='divider-text'>
-            
-    //         </div>
-    //       </div>
-        
-    //   </Fragment>
-    // )
   }
 
   const renderVoiceRecording = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
@@ -1157,6 +987,20 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
     }
   }
 
+  const renderSortSentences = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <SortSentences
+        exercise={exercise}
+        exerciseIndex={exerciseIndex}
+        exerciseNativeIndex={exerciseNativeIndex}
+        exerciseNativeArrayLength={exerciseNativeArrayLength}
+        store={store}
+        setAnswer={setAnswer}
+        sectionPosition={sectionPosition}
+      />
+    )
+  }
+
   const answerFillInGapsFromBox = (exercise, position) => {
     return (e) => {
       setAnswer(exercise, {
@@ -1272,6 +1116,11 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
       break;
 
       case 'word_order':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'sort_sentences':
         payload.isMultipleAnswers = true
         payload.answer = data.answer
       break;
@@ -2033,6 +1882,23 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                       return renderFillInGapsFromBox(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
+                    if (exercise.type === 'wordlist') {
+                      if (
+                        store.lesesonSettings && 
+                        store.lesesonSettings.find((ls) => 
+                          parseInt(ls.classId) === parseInt(store.class.id) &&
+                          parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                          parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                          ls.key === 'hidden' && 
+                          parseInt(ls.value) === 1
+                        )
+                      ) {
+                        return renderExerciseHidden()
+                      }
+
+                      return renderWordlist(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
                     if (exercise.type === 'fill_in_gaps') {
                       if (
                         store.lesesonSettings && 
@@ -2133,6 +1999,23 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                       }
 
                       return renderWordOrder(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'sort_sentences') {
+                      if (
+                        store.lesesonSettings && 
+                        store.lesesonSettings.find((ls) => 
+                          parseInt(ls.classId) === parseInt(store.class.id) &&
+                          parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                          parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                          ls.key === 'hidden' && 
+                          parseInt(ls.value) === 1
+                        )
+                      ) {
+                        return renderExerciseHidden()
+                      }
+
+                      return renderSortSentences(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'sort_into_columns') {

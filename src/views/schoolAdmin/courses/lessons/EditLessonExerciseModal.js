@@ -67,6 +67,8 @@ import learningappsExerciseImg from '@src/assets/images/courses/exercises/learni
 import sortIntoColumnsExerciseImg from '@src/assets/images/courses/exercises/sort-into-columns.png'
 import labelThePicturesExerciseImg from '@src/assets/images/courses/exercises/label-the-pictures.png'
 import streamableExerciseImg from '@src/assets/images/courses/exercises/streamable.png'
+import sortSentencesExerciseImg from '@src/assets/images/courses/exercises/sort-sentences.jpeg'
+import wordlistExerciseImg from '@src/assets/images/courses/exercises/wordlist.jpeg'
 
 import draftToHtml from 'draftjs-to-html'
 
@@ -111,6 +113,8 @@ const exerciseTypeOptions = [
   { value: 'label_the_pictures', label: 'Картинки та слова'},
   { value: 'true_false', label: 'Правда або ні?' },
   { value: 'test', label: 'Тест' },
+  { value: 'sort_sentences', label: 'Порядок речень'},
+  { value: 'wordlist', label: 'Список слів'},
   { value: 'pdf', label: 'PDF з Google Drive' },
   { value: 'notify', label: 'Підказка для вчителя' },
   { value: 'voice_recording', label: 'Запис аудіо' },
@@ -239,6 +243,17 @@ const EditLessonExerciseModal = (props) => {
     }
   ])
 
+  const [sortSentences, setSortSentences] = useState([{
+    index: 0,
+    text: ''
+  }])
+
+  const [wordlist, setWordlist] = useState([{
+    index: 0,
+    word: '',
+    translation: ''
+  }])
+
   const [fillInGapsFromBoxText, setFillInGapsFromBoxText] = useState('')
   const [fillInGapsTextFromTheBoxEditorState, setFillInGapsTextFromTheBoxEditorState] = useState(EditorState.createEmpty())
 
@@ -287,6 +302,15 @@ const EditLessonExerciseModal = (props) => {
     setArticleText('')
     setWordOrderText('')
     setFillInGapsText('')
+    setSortSentences([{
+      index: 0,
+      text: ''
+    }])
+    setWordlist([{
+      index: 0,
+      word: '',
+      translation: ''
+    }])
     setFillInGapsFromBoxText('')
     setSortIntoColumnsText('')
     setChooseCorrectOptionText('')
@@ -492,6 +516,21 @@ const EditLessonExerciseModal = (props) => {
           setWordOrderPropositions(store.editableExercise.data.word_order.propositions.map((wo, woi) => ({
             index: woi,
             text: wo.words.join('/')
+          })))
+        break;
+
+        case 'sort_sentences':
+          setSortSentences(store.editableExercise.data.sort_sentences.propositions.map((wo, woi) => ({
+            index: woi,
+            text: wo.text
+          })))
+        break;
+
+        case 'wordlist':
+          setSortSentences(store.editableExercise.data.wordlist.propositions.map((wo, woi) => ({
+            index: woi,
+            word: wo.word,
+            translation: wo.translation,
           })))
         break;
 
@@ -851,6 +890,79 @@ const EditLessonExerciseModal = (props) => {
     }))
   }
 
+  const changeSortSentences = (index, text) => {
+    setSortSentences(sortSentences.map((wp) => {
+      if (parseInt(wp.index) === parseInt(index)) {
+        wp.text = text
+      }
+
+      return wp;
+    }))
+  }
+
+  const addSortSentences = () => {
+    const maxIndex = sortSentences.reduce((value, current) => {
+      return parseInt(current.index) > parseInt(value) ? parseInt(current.index) : parseInt(value);
+    }, 0)
+
+    setSortSentences(
+      sortSentences.concat([
+        {
+          index: parseInt(maxIndex + 1),
+          text: ''
+        }
+      ])
+    )
+  }
+
+  const removeSortSentences = (index) => {
+    setSortSentences(sortSentences.filter((wp) => {
+      return parseInt(wp.index) !== parseInt(index)
+    }))
+  }
+
+  const changeWordlistWord = (index, word) => {
+    setWordlist(wordlist.map((wp) => {
+      if (parseInt(wp.index) === parseInt(index)) {
+        wp.word = word
+      }
+
+      return wp;
+    }))
+  }
+
+  const changeWordlistTranslation = (index, translation) => {
+    setWordlist(wordlist.map((wp) => {
+      if (parseInt(wp.index) === parseInt(index)) {
+        wp.translation = translation
+      }
+
+      return wp;
+    }))
+  }
+
+  const addWordlist = () => {
+    const maxIndex = wordlist.reduce((value, current) => {
+      return parseInt(current.index) > parseInt(value) ? parseInt(current.index) : parseInt(value);
+    }, 0)
+
+    setWordlist(
+      wordlist.concat([
+        {
+          index: parseInt(maxIndex + 1),
+          word: '',
+          translation: ''
+        }
+      ])
+    )
+  }
+
+  const removeWordlist = (index) => {
+    setWordlist(wordlist.filter((wp) => {
+      return parseInt(wp.index) !== parseInt(index)
+    }))
+  }
+
   const addLabelThePictures = () => {
     const maxIndex = labelThePictures.reduce((value, current) => {
       return parseInt(current.index) > parseInt(value) ? parseInt(current.index) : parseInt(value);
@@ -1032,6 +1144,18 @@ const EditLessonExerciseModal = (props) => {
       case 'word_order':
         dataForCreate.data = {
           propositions: wordOrderPropositions
+        }
+      break
+
+      case 'sort_sentences':
+        dataForCreate.data = {
+          propositions: sortSentences
+        }
+      break
+
+      case 'wordlist':
+        dataForCreate.data = {
+          propositions: wordlist
         }
       break
 
@@ -1386,6 +1510,36 @@ const EditLessonExerciseModal = (props) => {
                   <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
                     <CardTitle className='text-black mb-0' tag='h6'>
                       Тест
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('sort_sentences')
+                  }}
+                >
+                  <CardImg bottom src={sortSentencesExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Порядок речень
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('wordlist')
+                  }}
+                >
+                  <CardImg bottom src={wordlistExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Список слів
                     </CardTitle>
                   </CardImgOverlay>
                 </Card>
@@ -2334,6 +2488,111 @@ const EditLessonExerciseModal = (props) => {
                   )}
                 />
                 {errors.wordOrder && <FormFeedback>Поле заповнено невірно</FormFeedback>} */}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'sort_sentences' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='sortSentences'>Пропозиції:</Label>
+                {
+                  sortSentences.map((wp, wpIndex, wpArray) => {
+                    return (
+                      <Row className='justify-content-between align-items-center'>
+                        <Col md={10} className='mb-md-0 mb-1'>
+                          <Input
+                            type='text'
+                            id={`sort-sentences-${wp.index}`}
+                            placeholder=''
+                            onChange={(e) => {
+                              changeSortSentences(wp.index, e.target.value)
+                            }}
+                            value={wp.text}
+                          />
+                        </Col>
+                        {
+                          wpArray.length > 1 && (
+                            <Col md={2}>
+                              <Button color='danger' className='text-nowrap' onClick={() => removeSortSentences(wp.index)} outline>
+                                <X size={14} />
+                              </Button>
+                            </Col>
+                          )
+                        }
+
+                        <Col sm={12}>
+                          <hr />
+                        </Col>
+                      </Row>
+                    )
+                  })
+                }
+
+                <Row>
+                  <Col sm={12}>
+                    <Button className='btn-icon' color='primary' onClick={() => addSortSentences()}>
+                      <Plus size={14} />
+                      <span className='align-middle ms-25'>Додати елемент</span>
+                    </Button>
+                  </Col>
+                </Row>
+              </Col>
+            )}
+
+            {selectedExerciseType === 'wordlist' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='wordlist'>Слова:</Label>
+                {
+                  wordlist.map((wp, wpIndex, wpArray) => {
+                    return (
+                      <Row className='justify-content-between align-items-center'>
+                        <Col md={5} className='mb-md-0 mb-1'>
+                          <Input
+                            type='text'
+                            id={`wordlist-word-${wp.index}`}
+                            placeholder='Слово'
+                            onChange={(e) => {
+                              changeWordlistWord(wp.index, e.target.value)
+                            }}
+                            value={wp.word}
+                          />
+                        </Col>
+                        <Col md={5} className='mb-md-0 mb-1'>
+                          <Input
+                            type='text'
+                            id={`wordlist-translation-${wp.index}`}
+                            placeholder='Переклад'
+                            onChange={(e) => {
+                              changeWordlistTranslation(wp.index, e.target.value)
+                            }}
+                            value={wp.translation}
+                          />
+                        </Col>
+                        {
+                          wpArray.length > 1 && (
+                            <Col md={2}>
+                              <Button color='danger' className='text-nowrap' onClick={() => removeWordlist(wp.index)} outline>
+                                <X size={14} />
+                              </Button>
+                            </Col>
+                          )
+                        }
+
+                        <Col sm={12}>
+                          <hr />
+                        </Col>
+                      </Row>
+                    )
+                  })
+                }
+
+                <Row>
+                  <Col sm={12}>
+                    <Button className='btn-icon' color='primary' onClick={() => addWordlist()}>
+                      <Plus size={14} />
+                      <span className='align-middle ms-25'>Додати елемент</span>
+                    </Button>
+                  </Col>
+                </Row>
               </Col>
             )}
 
