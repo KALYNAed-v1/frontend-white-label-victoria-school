@@ -325,21 +325,21 @@ const AddLessonExerciseModal = (props) => {
         }
       ]
     }])
-    setWordOrderPropositions({
+    setWordOrderPropositions([{
       index: 0,
       text: ''
-    })
+    }])
     setLabelThePicturesText('')
     setLabelThePictures([{
       index: 0,
       text: '',
       image: ''
     }])
-    setSortIntoColumnsPropositions({
+    setSortIntoColumnsPropositions([{
       index: 0,
       text: '',
       name: ''
-    })
+    }])
     setMatchTheWords([
       {
         index: 0,
@@ -588,7 +588,7 @@ const AddLessonExerciseModal = (props) => {
   }
 
   const changeWordOrderProposition = (index, text) => {
-    setWordOrderPropositions(sortSentences.map((wp) => {
+    setWordOrderPropositions(wordOrderPropositions.map((wp) => {
       if (parseInt(wp.index) === parseInt(index)) {
         wp.text = text
       }

@@ -333,15 +333,15 @@ const EditLessonExerciseModal = (props) => {
         }
       ]
     }])
-    setWordOrderPropositions({
+    setWordOrderPropositions([{
       index: 0,
       text: ''
-    })
-    setSortIntoColumnsPropositions({
+    }])
+    setSortIntoColumnsPropositions([{
       index: 0,
       text: '',
       name: ''
-    })
+    }])
     setLabelThePicturesText('')
     setLabelThePictures([{
       index: 0,

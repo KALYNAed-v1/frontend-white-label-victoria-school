@@ -1,17 +1,34 @@
 import { Fragment } from "react"
 import { Button, ListGroupItem } from "reactstrap"
-import { PlusSquare } from "react-feather"
+import { Play, PlusSquare } from "react-feather"
 
 const Wordlist = ({ exercise }) => {
+  let initAudio = (phrase) => {
+    return () => {
+      if (window.speechSynthesis.paused || window.speechSynthesis.pending || window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel()
+      }
+  
+      const utterThis = new SpeechSynthesisUtterance(phrase);
+      utterThis.voice = window.speechSynthesis.getVoices()[0];
+      window.speechSynthesis.speak(utterThis);
+    }
+  };
+
   return (
     <Fragment>
       {exercise.data.wordlist.propositions.map(item => {
         return (
           <ListGroupItem className='draggable' key={item.index}>
             <div className='d-flex align-items-center'>
-              <div>
+              <div className="me-1">
                 <Button outline>
                   <PlusSquare size={20} />
+                </Button>
+              </div>
+              <div>
+                <Button outline onClick={initAudio(item.word)}>
+                  <Play size={20} />
                 </Button>
               </div>
               <div style={{ marginLeft: 10 }}>
