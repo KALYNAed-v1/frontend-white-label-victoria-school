@@ -1,3 +1,5 @@
+import moment, { duration } from 'moment'
+
 // ** React Imports
 import { Fragment, createRef, useEffect, useState } from 'react'
 
@@ -12,7 +14,8 @@ import {
   Button,
   ModalBody,
   ModalHeader,
-  FormFeedback
+  FormFeedback,
+  Dropdown
 } from 'reactstrap'
 
 // ** Third Party Components
@@ -34,6 +37,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { closeModal } from './store'
 import { getTeacherSchedule } from '../store'
 
+
 const defaultValues = {
   name: '',
   duration: ''
@@ -45,7 +49,6 @@ const options = [
   { value: 0, label: 'Неявка учня (не списувати урок)', color: 'primary' },
   { value: 3, label: 'Неявка учня (списати урок)', color: 'primary' },
 ]
-
 
 const CreateGroupModal = (props) => {
   const show = props.show || false
