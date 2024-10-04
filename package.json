@@ -17,7 +17,6 @@
     "@hookform/resolvers": "^2.8.10",
     "@popperjs/core": "^2.11.8",
     "@reduxjs/toolkit": "^1.2.5",
-    "add-to-calendar-button-react": "^2.6.19",
     "animate.css": "4.1.1",
     "apexcharts": "^3.35.2",
     "apexcharts-clevision": "^3.28.5",
@@ -52,8 +51,6 @@
     "prop-types": "^15.8.1",
     "rc-input-number": "^7.3.4",
     "react": "^18.1.0",
-    "react-add-to-calendar": "^0.1.5",
-    "react-add-to-calendar-hoc": "^1.0.10",
     "react-apexcharts": "^1.4.0",
     "react-audio-voice-recorder": "^2.2.0",
     "react-chartjs-2": "^4.1.0",
@@ -118,7 +115,7 @@
     "lint:fix": "eslint src/**/*.js --fix"
   },
   "devDependencies": {
-    "@babel/core": "^7.25.2",
+    "@babel/core": "^7.18.6",
     "@babel/eslint-parser": "^7.18.2",
     "@babel/plugin-proposal-nullish-coalescing-operator": "^7.18.6",
     "@babel/preset-react": "^7.18.6",
