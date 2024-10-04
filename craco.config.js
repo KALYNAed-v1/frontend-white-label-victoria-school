@@ -45,7 +45,6 @@ module.exports = {
     }
   },
   babel: {
-    "presets": ["@babel/preset-env"],
     plugins: [
       "@babel/plugin-proposal-nullish-coalescing-operator",
       "babel-plugin-transform-import-meta"
