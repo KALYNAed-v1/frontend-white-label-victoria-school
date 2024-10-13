@@ -12,7 +12,7 @@ import { Row, Col, Form, Card, Input, Label, Button, CardBody, CardTitle, CardHe
 import { selectThemeColors } from '@utils'
 
 //import useApi from '@src/api'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import Select from 'react-select'
 import '@styles/react/libs/react-select/_react-select.scss'
 import { updateCourse } from './store'
@@ -27,6 +27,7 @@ const statusOptions = [
 
 const MainInfoTabs = ({ data }) => {
   const dispatch = useDispatch()
+  const { school } = useSelector(state => state.auth)
 
   // ** Hooks
   const defaultValues = {
@@ -92,15 +93,20 @@ const MainInfoTabs = ({ data }) => {
             <div className='me-25'>
               <img className='rounded me-50' src={cover} alt='Generic placeholder image' height='163' width='100' />
             </div>
-            <div className='d-flex align-items-end mt-75 ms-1'>
-              <div>
-                <Button tag={Label} className='mb-75 me-75' size='sm' color='primary'>
-                  Завантажити
-                  <Input type='file' name='image' id='image' onChange={onChange} ref={fileInput} hidden accept='image/*' />
-                </Button>
-                <p className='mb-0'>Дозволені формати JPG, GIF або PNG. Максимальний розмір 800kB</p>
-              </div>
-            </div>
+            {
+              (school.key == 'tec' && data.isKalynaAcademy) || !data.isKalynaAcademy && (
+                <div className='d-flex align-items-end mt-75 ms-1'>
+                  <div>
+                    <Button tag={Label} className='mb-75 me-75' size='sm' color='primary'>
+                      Завантажити
+                      <Input type='file' name='image' id='image' onChange={onChange} ref={fileInput} hidden accept='image/*' />
+                    </Button>
+                    <p className='mb-0'>Дозволені формати JPG, GIF або PNG. Максимальний розмір 800kB</p>
+                  </div>
+                </div>
+              )
+            }
+            
           </div>
           <Form className='mt-2 pt-50' onSubmit={handleSubmit(onSubmit)}>
             <Row>
@@ -144,11 +150,15 @@ const MainInfoTabs = ({ data }) => {
                 />
               </Col>
               
-              <Col className='mt-2' sm='12'>
-                <Button type='submit' className='me-1' color='primary'>
-                  Зберегти зміни
-                </Button>
-              </Col>
+              {
+                (school.key == 'tec' && data.isKalynaAcademy) || !data.isKalynaAcademy && (
+                  <Col className='mt-2' sm='12'>
+                    <Button type='submit' className='me-1' color='primary'>
+                      Зберегти зміни
+                    </Button>
+                  </Col>
+                )
+              }
             </Row>
           </Form>
         </CardBody>

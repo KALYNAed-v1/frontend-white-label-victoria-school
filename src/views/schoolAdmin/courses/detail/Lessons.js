@@ -28,6 +28,7 @@ const MySwal = withReactContent(Swal)
 
 const LessonsTabs = () => {
   const store = useSelector(state => state.schoolAdminCoursesDetail)
+  const { school } = useSelector(state => state.auth)
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
@@ -112,13 +113,18 @@ const LessonsTabs = () => {
 
   return (
     <Fragment>
-      <Row className='mb-1'>
-        <Col md='12' sm='12'>
-          <Button className='me-1' color='primary' onClick={() => setShowCreateModal(true)}>
-            Додати розділ
-          </Button>
-        </Col>
-      </Row>
+      { 
+        (school.key == 'tec' && store.selectedCourse.isKalynaAcademy) || !store.selectedCourse.isKalynaAcademy && (
+          <Row className='mb-1'>
+            <Col md='12' sm='12'>
+              <Button className='me-1' color='primary' onClick={() => setShowCreateModal(true)}>
+                Додати розділ
+              </Button>
+            </Col>
+          </Row>
+        )
+      }
+      
         <ReactSortable
             group={{
               name: 'sections',
@@ -129,7 +135,9 @@ const LessonsTabs = () => {
             list={sections} 
             setList={(currentList, sortable, _store) => {
               if (_store.dragging && _store.dragging.props && JSON.stringify(_store.dragging.props.list) !== JSON.stringify(currentList)) {
-                setSections(currentList)
+                if ((school.key == 'tec' && store.selectedCourse.isKalynaAcademy) || !store.selectedCourse.isKalynaAcademy) {
+                  setSections(currentList)
+                }
               }
             }}
             animation={500}
@@ -149,31 +157,35 @@ const LessonsTabs = () => {
                             <img className='rounded me-50' src={item.cover.originalUrl} alt='Generic placeholder image' height='100' width='100' />
                           </div>
                         </Col>
-                        
-                        <Col
-                          style={{
-                            marginTop: 25,
-                            marginLeft: 50,
-                          }}
-                        >
-                          <Button className='me-1' color='primary' onClick={() => {
-                            setSelectedSection(item.id)
-                            setShowCreateLessonModal(true)
-                          }}>
-                            Додати урок
-                          </Button>
-                          <Button outline className='btn-icon me-1' onClick={() => {
-                            setSelectedSection(item.id)
-                            setShowEditSectionModal(true)
-                          }}>
-                            <Edit className='font-medium-3' />
-                          </Button>
-                          <Button outline color="danger" className='btn-icon me-1' onClick={() => {
-                            handleDeleteClick(store.selectedCourse.id, item.id)
-                          }}>
-                            <X className='font-medium-3' />
-                          </Button>
-                        </Col>
+
+                        {
+                          (school.key == 'tec' && store.selectedCourse.isKalynaAcademy) || !store.selectedCourse.isKalynaAcademy && (
+                            <Col
+                              style={{
+                                marginTop: 25,
+                                marginLeft: 50,
+                              }}
+                            >
+                              <Button className='me-1' color='primary' onClick={() => {
+                                setSelectedSection(item.id)
+                                setShowCreateLessonModal(true)
+                              }}>
+                                Додати урок
+                              </Button>
+                              <Button outline className='btn-icon me-1' onClick={() => {
+                                setSelectedSection(item.id)
+                                setShowEditSectionModal(true)
+                              }}>
+                                <Edit className='font-medium-3' />
+                              </Button>
+                              <Button outline color="danger" className='btn-icon me-1' onClick={() => {
+                                handleDeleteClick(store.selectedCourse.id, item.id)
+                              }}>
+                                <X className='font-medium-3' />
+                              </Button>
+                            </Col>
+                          )
+                        }
                       </Row>
                       <hr />
 

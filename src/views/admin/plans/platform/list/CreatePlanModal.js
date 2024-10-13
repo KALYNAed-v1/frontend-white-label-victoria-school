@@ -48,6 +48,8 @@ const CreateGroupModal = (props) => {
   const [endAt, setEndAt] = useState(null)
   const [planIdAfterExpired, setPlanIdAfterExpired] = useState(null)
   const [isCreating, setIsCreating] = useState(false)
+  const [isKalynaAcademyAccess, setIsKalynaAcademyAccess] = useState(false)
+  const [canCreateOwnCourses, setCanCreateOwnCourses] = useState(false)
 
   const resetForm = () => {
     setName('')
@@ -55,6 +57,8 @@ const CreateGroupModal = (props) => {
     setPrice(0)
     setIsSale(false)
     setIsPublic(false)
+    setIsKalynaAcademyAccess(false)
+    setCanCreateOwnCourses(true)
     setStartAt(null)
     setEndAt(null)
     setPlanIdAfterExpired(null)
@@ -87,7 +91,9 @@ const CreateGroupModal = (props) => {
       endAt,
       planIdAfterExpired,
       type: 'platform',
-      isPublic
+      isPublic,
+      isKalynaAcademyAccess,
+      canCreateOwnCourses
     }
 
     setIsCreating(true)
@@ -176,6 +182,40 @@ const CreateGroupModal = (props) => {
                   setPrice(e.target.value)
                 }}
               />
+            </Col>
+
+            <Col xs={12}>
+              <div className='form-check form-switch'>
+                <Input
+                  type='switch' 
+                  id={`can-create-own-courses`}
+                  name={`canCreateOwnCourses`}
+                  checked={canCreateOwnCourses}
+                  onChange={(e) => {
+                    setCanCreateOwnCourses(e.target.checked)
+                  }}
+                />
+                  <Label for={`can-create-own-courses`} className='form-check-label'>
+                    Школа може створювати свої курси?
+                  </Label>
+                </div>
+            </Col>
+
+            <Col xs={12}>
+              <div className='form-check form-switch'>
+                <Input
+                  type='switch' 
+                  id={`is-kalyna-academy-access`}
+                  name={`isKalynaAcademyAccess`}
+                  checked={isKalynaAcademyAccess}
+                  onChange={(e) => {
+                    setIsKalynaAcademyAccess(e.target.checked)
+                  }}
+                />
+                  <Label for={`is-kalyna-academy-access`} className='form-check-label'>
+                    Школа має доступ до Kalyna Academy?
+                  </Label>
+                </div>
             </Col>
 
             <Col xs={12}>

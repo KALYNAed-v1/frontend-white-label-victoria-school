@@ -30,6 +30,7 @@ import useApi from '@src/api'
 // ** Styles
 import '@styles/react/libs/react-select/_react-select.scss'
 import CreateCourseCropModal from './CreateCourseCropModal'
+import { useSelector } from 'react-redux'
 
 const statusOptions = [
   { value: 'en', label: 'English' }, 
@@ -54,8 +55,10 @@ const CreateCourseModal = (props) => {
   const [avatarName, setAvatarName] = useState('no-image.png')
   const [avatarMime, setAvatarMime] = useState('image/png')
   const [isSections] = useState(true)
+  const [isKalynaAcademy, setKalynaAcademy] = useState(false)
   const [isCropModalOpened, setCropModalOpened] = useState(false)
   const fileInput = createRef()
+  const { school } = useSelector(state => state.auth)
 
   // ** Hooks
   const {
@@ -87,6 +90,7 @@ const CreateCourseModal = (props) => {
       name: avatarName
     }
     data.hasSections = isSections
+    data.isKalynaAcademy = isKalynaAcademy
 
     useApi
       .schoolAdminCreateCourse(data)
@@ -174,6 +178,27 @@ const CreateCourseModal = (props) => {
               />
               
             </Col>
+            {
+              school.key === 'tec' && (
+                <Col xs={12}>
+                  <div className='form-check form-switch'>
+                    <Input
+                      type='switch' 
+                      id={`is-kalyna-academy`}
+                      name={`isKalynaAcademy`}
+                      checked={isKalynaAcademy}
+                      onChange={(e) => {
+                        setKalynaAcademy(e.target.checked)
+                      }}
+                    />
+                      <Label for={`is-kalyna-academy`} className='form-check-label'>
+                        Kalyna Academy
+                      </Label>
+                    </div>
+                </Col>
+              )
+            }
+            
             <Col xs={12} className='text-center mt-2 pt-50'>
               <Button type='submit' className='me-1' color='primary'>
                 Створити

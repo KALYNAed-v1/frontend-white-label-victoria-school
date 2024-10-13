@@ -63,6 +63,7 @@ const CourseLessonView = () => {
 
   // ** Store Vars
   const store = useSelector(state => state.schoolAdminCoursesLessonDetail)
+  const { school } = useSelector(state => state.auth)
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
@@ -355,21 +356,7 @@ const CourseLessonView = () => {
           })
         }
           
-          <div className='divider'>
-            <div className='divider-text'>
-            <Button
-              color='primary'
-              outline
-              onClick={() => {
-                setSelectedPosition(exerciseNativeIndex + 1)
-                dispatch(openCreateModal())
-              }}
-            >
-              <Plus size={12} />
-            </Button>
-            </div>
-          </div>
-        
+        { renderCreateButton(exerciseNativeIndex + 1) }
       </Fragment>
     )
   }
@@ -414,20 +401,7 @@ const CourseLessonView = () => {
             })}
           </Row>
           
-          <div className='divider'>
-            <div className='divider-text'>
-            <Button
-              color='primary'
-              outline
-              onClick={() => {
-                setSelectedPosition(exerciseNativeIndex + 1)
-                dispatch(openCreateModal())
-              }}
-            >
-              <Plus size={12} />
-            </Button>
-            </div>
-          </div>
+          { renderCreateButton(exerciseNativeIndex + 1) }
         
       </Fragment>
     )
@@ -473,20 +447,7 @@ const CourseLessonView = () => {
             })}
           </Row>
           
-          <div className='divider'>
-            <div className='divider-text'>
-            <Button
-              color='primary'
-              outline
-              onClick={() => {
-                setSelectedPosition(exerciseNativeIndex + 1)
-                dispatch(openCreateModal())
-              }}
-            >
-              <Plus size={12} />
-            </Button>
-            </div>
-          </div>
+          { renderCreateButton(exerciseNativeIndex + 1) }
         
       </Fragment>
     )
@@ -562,23 +523,58 @@ const CourseLessonView = () => {
           }
         </Row>
           
-          <div className='divider'>
-            <div className='divider-text'>
-            <Button
-              color='primary'
-              outline
-              onClick={() => {
-                setSelectedPosition(exerciseNativeIndex + 1)
-                dispatch(openCreateModal())
-              }}
-            >
-              <Plus size={12} />
-            </Button>
-            </div>
-          </div>
+        { renderCreateButton(exerciseNativeIndex + 1) }
         
       </Fragment>
     )
+  }
+
+  const renderCreateButton = (newPosition) => {
+    if (school.key !== 'tec' && store.selectedLesson.isKalynaAcademy) {
+      return (
+        <div className='divider'></div>
+      )
+    }
+
+    return (
+      <div className='divider'>
+        <div className='divider-text'>
+        <Button
+          color='primary'
+          outline
+          onClick={() => {
+            setSelectedPosition(newPosition)
+            dispatch(openCreateModal())
+          }}
+        >
+          <Plus size={12} />
+        </Button>
+        </div>
+      </div>
+    )
+  }
+
+  const renderCreateButtonWhenNoExercises = () => {
+    if (school.key !== 'tec' && store.selectedLesson.isKalynaAcademy) {
+      return null
+    }
+
+    if (store.selectedLesson.lesson.sections.find(section => section.id === store.selectedSection) && store.selectedLesson.lesson.sections.find(section => section.id === store.selectedSection).exercises.length === 0) {
+      return (
+        <Button 
+          color='primary'
+          outline
+          onClick={() => {
+            setSelectedPosition(0)
+            dispatch(openCreateModal())
+          }}
+        >
+          Додати вправу
+        </Button>
+      )
+    }
+
+    return null
   }
 
   const renderFillInGapsFromBoxInline = (content) => {
@@ -675,20 +671,7 @@ const CourseLessonView = () => {
           sectionPosition={sectionPosition}
         />
           
-          <div className='divider'>
-            <div className='divider-text'>
-            <Button
-              color='primary'
-              outline
-              onClick={() => {
-                setSelectedPosition(exerciseNativeIndex + 1)
-                dispatch(openCreateModal())
-              }}
-            >
-              <Plus size={12} />
-            </Button>
-            </div>
-          </div>
+          { renderCreateButton(exerciseNativeIndex + 1) }
         
       </Fragment>
     )
@@ -798,20 +781,7 @@ const CourseLessonView = () => {
           }
         </Row>
           
-          <div className='divider'>
-            <div className='divider-text'>
-              <Button
-                color='primary'
-                outline
-                onClick={() => {
-                  setSelectedPosition(exerciseNativeIndex + 1)
-                  dispatch(openCreateModal())
-                }}
-              >
-                <Plus size={12} />
-              </Button>
-            </div>
-          </div>
+        { renderCreateButton(exerciseNativeIndex + 1) }
         
       </Fragment>
     )
@@ -924,20 +894,7 @@ const CourseLessonView = () => {
           })
         }
       </Row>
-        <div className='divider'>
-            <div className='divider-text'>
-            <Button
-              color='primary'
-              outline
-              onClick={() => {
-                setSelectedPosition(exerciseNativeIndex + 1)
-                dispatch(openCreateModal())
-              }}
-            >
-              <Plus size={12} />
-            </Button>
-            </div>
-          </div>
+      { renderCreateButton(exerciseNativeIndex + 1) }
       </Fragment>
       
     )
@@ -974,26 +931,17 @@ const CourseLessonView = () => {
           })
         }
       </Row>
-      <div className='divider'>
-            <div className='divider-text'>
-            <Button
-              color='primary'
-              outline
-              onClick={() => {
-                setSelectedPosition(exerciseNativeIndex + 1)
-                dispatch(openCreateModal())
-              }}
-            >
-              <Plus size={12} />
-            </Button>
-            </div>
-          </div>
+      { renderCreateButton(exerciseNativeIndex + 1) }
       </Fragment>
       
     )
   }
 
   const renderExerciseActions = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    if (school.key !== 'tec' && store.selectedLesson.isKalynaAcademy) {
+      return null
+    }
+
     return (
       <span className='d-block text-end mb-1'>
         <UncontrolledButtonDropdown className='dropdown-icon-wrapper'>
@@ -1093,20 +1041,7 @@ const CourseLessonView = () => {
                           <Row>
                             <img src={ exercise.data.image.url } />
                             
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
+                            { renderCreateButton(exerciseNativeIndex + 1) }
                           </Row>
                         </Fragment>
                         
@@ -1125,20 +1060,7 @@ const CourseLessonView = () => {
                           <Row>
                             <img src={ exercise.data.gif.url } />
 
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
+                            { renderCreateButton(exerciseNativeIndex + 1) }
                           </Row>
                         </Fragment>
                       )
@@ -1160,20 +1082,7 @@ const CourseLessonView = () => {
                               <ReactPlayer  controls={true} url={exercise.data.video.url} width={'100%'} />
                             )}
                             
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
+                            { renderCreateButton(exerciseNativeIndex + 1) }
                           </Row>
                         </Fragment>
                       )
@@ -1191,20 +1100,7 @@ const CourseLessonView = () => {
                           <Row>
                             <iframe src={exercise.data.wordwall_integration.url} width={'100%'} height="480" frameBorder="0" allowfullscreen></iframe>
                             
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
+                            { renderCreateButton(exerciseNativeIndex + 1) }
                           </Row>
                         </Fragment>
                       )
@@ -1222,20 +1118,7 @@ const CourseLessonView = () => {
                           <Row>
                             <iframe src={exercise.data.quizlet_integration.url} width={'100%'} height="500" frameBorder="0" allowfullscreen></iframe>
                             
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
+                            { renderCreateButton(exerciseNativeIndex + 1) }
                           </Row>
                         </Fragment>
                       )
@@ -1253,20 +1136,7 @@ const CourseLessonView = () => {
                           <Row>
                             <iframe src={exercise.data.learningapps_integration.url} style={{border:'0px', width:'100%', height:'500px'}} allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
                             
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
+                            { renderCreateButton(exerciseNativeIndex + 1) }
                           </Row>
                         </Fragment>
                       )
@@ -1284,20 +1154,7 @@ const CourseLessonView = () => {
                           <Row>
                             <iframe width="768" height="432" src={exercise.data.miro_integration.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
                             
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
+                            { renderCreateButton(exerciseNativeIndex + 1) }
                           </Row>
                         </Fragment>
                       )
@@ -1315,20 +1172,7 @@ const CourseLessonView = () => {
                           <Row>
                             <iframe width="768" height="432" src={exercise.data.streamable.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
                             
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
+                            { renderCreateButton(exerciseNativeIndex + 1) }
                           </Row>
                         </Fragment>
                       )
@@ -1381,20 +1225,7 @@ const CourseLessonView = () => {
                             )
                           }
 
-                          <div className='divider'>
-                            <div className='divider-text'>
-                            <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                            </div>
-                          </div>
+                          { renderCreateButton(exerciseNativeIndex + 1) }
                         </Row>
                         </Fragment>
                         
@@ -1415,20 +1246,7 @@ const CourseLessonView = () => {
                               Перейти за посиланням
                             </Button>
 
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
+                            { renderCreateButton(exerciseNativeIndex + 1) }
                           </Row>
                         </Fragment>
                         
@@ -1452,20 +1270,7 @@ const CourseLessonView = () => {
                               
                             </Alert>
 
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
+                            { renderCreateButton(exerciseNativeIndex + 1) }
                           </Row>
                         </Fragment>
                       )
@@ -1489,20 +1294,7 @@ const CourseLessonView = () => {
                                 <Col xs={12}>
                                   {parse(exercise.data.article.text)}
                                 </Col>
-                              <div className='divider'>
-                                <div className='divider-text'>
-                                <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                                </div>
-                              </div>
+                                { renderCreateButton(exerciseNativeIndex + 1) }
                             </Row>
                           </Fragment>
                           
@@ -1525,20 +1317,7 @@ const CourseLessonView = () => {
                                 <Col xs={12}>
                                   {parse(exercise.data.article.text)}
                                 </Col>
-                              <div className='divider'>
-                                <div className='divider-text'>
-                                <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                                </div>
-                              </div>
+                                { renderCreateButton(exerciseNativeIndex + 1) }
                             </Row>
                           </Fragment>
                         )
@@ -1564,20 +1343,7 @@ const CourseLessonView = () => {
                               </Label>
                               <Input type='textarea' id='articleText' rows='5' placeholder='Введіть текст статті'/>
                             </Col>
-                              <div className='divider'>
-                                <div className='divider-text'>
-                                <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                                </div>
-                              </div>
+                            { renderCreateButton(exerciseNativeIndex + 1) }
                             </Row>
                           </Fragment>
                         )
@@ -1596,20 +1362,7 @@ const CourseLessonView = () => {
                           <Row>
                             <iframe src={exercise.data.pdf.url} width="640" height="640" allow="autoplay"></iframe>
 
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
+                            { renderCreateButton(exerciseNativeIndex + 1) }
                           </Row>
                         </Fragment>
                       )
@@ -1659,20 +1412,7 @@ const CourseLessonView = () => {
 
                           <WordOrder exercise={exercise} />
 
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
+                          { renderCreateButton(exerciseNativeIndex + 1) }
                           
                         </Fragment>
                       )
@@ -1690,20 +1430,7 @@ const CourseLessonView = () => {
 
                           <SortSentences exercise={exercise} />
 
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
+                          { renderCreateButton(exerciseNativeIndex + 1) }
                           
                         </Fragment>
                       )
@@ -1721,20 +1448,7 @@ const CourseLessonView = () => {
 
                           <Wordlist exercise={exercise} />
 
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
+                          { renderCreateButton(exerciseNativeIndex + 1) }
                           
                         </Fragment>
                       )
@@ -1759,41 +1473,16 @@ const CourseLessonView = () => {
                               <span className='align-middle ms-25'>Почати запис</span>
                             </Button.Ripple>
 
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              <Button
-                                color='primary'
-                                outline
-                                onClick={() => {
-                                  setSelectedPosition(exerciseNativeIndex+1)
-                                  dispatch(openCreateModal())
-                                }}
-                              >
-                                <Plus size={12} />
-                              </Button>
-                              </div>
-                            </div>
+                            { renderCreateButton(exerciseNativeIndex + 1) }
                           
                         </Fragment>
                       )
                     }
                   })}
 
-                  
-                  {store.selectedLesson.lesson.sections.find(section => section.id === store.selectedSection) && store.selectedLesson.lesson.sections.find(section => section.id === store.selectedSection).exercises.length === 0 && (
-                    <Button 
-                      color='primary'
-                      outline
-                      onClick={() => {
-                        setSelectedPosition(0)
-                        dispatch(openCreateModal())
-                      }}
-                    >
-                      Додати вправу
-                    </Button>
-                  )}
-
-                  
+                  {
+                    renderCreateButtonWhenNoExercises()
+                  }
                 </CardBody>
               </Card>
             </Fragment>
