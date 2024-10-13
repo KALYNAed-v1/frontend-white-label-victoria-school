@@ -28,20 +28,22 @@ const VerticalMenuNavItems = props => {
   let items = props.items
 
   if (customLinks && customLinks.data.filter(cl => cl.name !== '' && cl.url !== '').length > 0 && ['schoolAdmin', 'teacher'].includes(user.role)) {
-    items = [
-      ...items,
-      ...[{
-        header: 'Наші партнери'
-      }],
-      ...customLinks.data.filter(cl => cl.name !== '' && cl.url !== '').map((cl) => ({
-        id: `custom-link-${cl.index}`,
-        title: cl.name,
-        icon: <Circle size={12} />,
-        navLink: cl.url,
-        newTab: true,
-        subscriptionExpiredDisable: false,
-      }))
-    ]
+    if (!props.parentItem) {
+      items = [
+        ...items,
+        ...[{
+          header: 'Наші партнери'
+        }],
+        ...customLinks.data.filter(cl => cl.name !== '' && cl.url !== '').map((cl) => ({
+          id: `custom-link-${cl.index}`,
+          title: cl.name,
+          icon: <Circle size={12} />,
+          navLink: cl.url,
+          newTab: true,
+          subscriptionExpiredDisable: false,
+        }))
+      ]
+    }
   }
 
   // ** Render Nav Menu Items

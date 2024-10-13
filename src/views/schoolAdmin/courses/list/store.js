@@ -33,6 +33,7 @@ export const appUsersSlice = createSlice({
   name: 'schoolAdminCourses',
   initialState: {
     data: [],
+    kalynaAcademy: [],
     total: 0,
     params: {},
     selectedCourse: null
@@ -41,7 +42,9 @@ export const appUsersSlice = createSlice({
   extraReducers: {
     [getData.fulfilled]: (state, action) => {
       console.log('test', action)
-      state.data = action.payload.data
+
+      state.data = action.payload.data.filter(item => !item.isKalynaAcademy)
+      state.kalynaAcademy = action.payload.data.filter(item => item.isKalynaAcademy)
       state.params = action.payload.params
       state.total = action.payload.total
     }
