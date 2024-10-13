@@ -1461,7 +1461,7 @@ const AddLessonExerciseModal = (props) => {
 
   return (
     <Fragment>
-      <Modal isOpen={show} toggle={() => {
+      <Modal backdrop="static" isOpen={show} toggle={() => {
             reset()
             props.closeCreateModal()
           }} className='modal-dialog-centered modal-lg'>
