@@ -530,7 +530,8 @@ const CourseLessonView = () => {
   }
 
   const renderCreateButton = (newPosition) => {
-    return school.key === 'tec' && store.selectedLesson.isKalynaAcademy ? (
+    
+    return (school.key === 'tec' && store.selectedLesson.lesson.isKalynaAcademy) || !store.selectedLesson.lesson.isKalynaAcademy ? (
       <div className='divider'>
         <div className='divider-text'>
         <Button
@@ -549,12 +550,8 @@ const CourseLessonView = () => {
   }
 
   const renderCreateButtonWhenNoExercises = () => {
-    if (school.key !== 'tec' && store.selectedLesson.isKalynaAcademy) {
-      return null
-    }
-
-    if (store.selectedLesson.lesson.sections.find(section => section.id === store.selectedSection) && store.selectedLesson.lesson.sections.find(section => section.id === store.selectedSection).exercises.length === 0) {
-      return (
+    if (store.selectedLesson.lesson.sections.find(section => section.id === store.selectedSection) && store.selectedLesson.lesson.sections.find(section => section.id === store.selectedSection).exercises.length === 0) { 
+      return (school.key === 'tec' && store.selectedLesson.lesson.isKalynaAcademy) || !store.selectedLesson.lesson.isKalynaAcademy ? (
         <Button 
           color='primary'
           outline
@@ -565,7 +562,7 @@ const CourseLessonView = () => {
         >
           Додати вправу
         </Button>
-      )
+      ) : null
     }
 
     return null
@@ -932,7 +929,8 @@ const CourseLessonView = () => {
   }
 
   const renderExerciseActions = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
-    return school.key === 'tec' && store.selectedLesson.isKalynaAcademy ? (
+    console.log(school.key, store.selectedLesson.lesson.isKalynaAcademy)
+    return (school.key === 'tec' && store.selectedLesson.lesson.isKalynaAcademy) || !store.selectedLesson.lesson.isKalynaAcademy ? (
       <span className='d-block text-end mb-1'>
         <UncontrolledButtonDropdown className='dropdown-icon-wrapper'>
           <DropdownToggle color='primary' className='btn-sm' outline caret={true}>
@@ -1491,7 +1489,7 @@ const CourseLessonView = () => {
                       </span>
 
                       {
-                        school.key === 'tec' && store.selectedLesson.isKalynaAcademy && (
+                        (school.key === 'tec' && store.selectedLesson.lesson.isKalynaAcademy) || !store.selectedLesson.lesson.isKalynaAcademy ? (
                           <Fragment>
                             <span>
                             {
@@ -1524,7 +1522,7 @@ const CourseLessonView = () => {
                             )}/>
                           </span>
                           </Fragment>
-                        )
+                        ) : null
                       }
 
                     
@@ -1533,14 +1531,12 @@ const CourseLessonView = () => {
                   ))}
 
                   {
-                    school.key === 'tec' && store.selectedLesson.isKalynaAcademy && (
+                    (school.key === 'tec' && store.selectedLesson.lesson.isKalynaAcademy) || !store.selectedLesson.lesson.isKalynaAcademy ? (
                       <Button color='primary' block className='mt-75' onClick={() => setShowCreateSectionModal(true)}>
                         Додати розділ
                       </Button>
-                    )
+                    ) : null
                   }
-
-                  
                 </ListGroup>
               </CardBody>
             </Card>
