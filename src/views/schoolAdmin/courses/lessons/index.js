@@ -530,13 +530,7 @@ const CourseLessonView = () => {
   }
 
   const renderCreateButton = (newPosition) => {
-    if (school.key !== 'tec' && store.selectedLesson.isKalynaAcademy) {
-      return (
-        <div className='divider'></div>
-      )
-    }
-
-    return (
+    return school.key === 'tec' && store.selectedLesson.isKalynaAcademy ? (
       <div className='divider'>
         <div className='divider-text'>
         <Button
@@ -551,7 +545,7 @@ const CourseLessonView = () => {
         </Button>
         </div>
       </div>
-    )
+    ) : (<div className='divider'></div>)
   }
 
   const renderCreateButtonWhenNoExercises = () => {
@@ -938,11 +932,7 @@ const CourseLessonView = () => {
   }
 
   const renderExerciseActions = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
-    if (school.key !== 'tec' && store.selectedLesson.isKalynaAcademy) {
-      return null
-    }
-
-    return (
+    return school.key === 'tec' && store.selectedLesson.isKalynaAcademy ? (
       <span className='d-block text-end mb-1'>
         <UncontrolledButtonDropdown className='dropdown-icon-wrapper'>
           <DropdownToggle color='primary' className='btn-sm' outline caret={true}>
@@ -978,7 +968,7 @@ const CourseLessonView = () => {
           </DropdownMenu>
         </UncontrolledButtonDropdown>
       </span>
-    )
+    ) : null
   }
 
   let exerciseIndex = 0;
@@ -1500,36 +1490,44 @@ const CourseLessonView = () => {
                         {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }
                       </span>
 
-                    <span>
                       {
-                        store.selectedLesson.lesson.sections.length > 1 && parseInt(section.position) !== 0 && (
-                          <ArrowUp size={16} onClick={() => handeUpSection(
-                            store.selectedLesson.lesson.courseId,
-                            store.selectedLesson.lesson.id,
-                            section.id
-                          )} style={{ marginRight: 5 }}/>
+                        school.key === 'tec' && store.selectedLesson.isKalynaAcademy && (
+                          <Fragment>
+                            <span>
+                            {
+                              store.selectedLesson.lesson.sections.length > 1 && parseInt(section.position) !== 0 && (
+                                <ArrowUp size={16} onClick={() => handeUpSection(
+                                  store.selectedLesson.lesson.courseId,
+                                  store.selectedLesson.lesson.id,
+                                  section.id
+                                )} style={{ marginRight: 5 }}/>
+                              )
+                            }
+
+                            {
+                              store.selectedLesson.lesson.sections.length > 1 && parseInt(section.position) !== store.selectedLesson.lesson.sections.length - 1 && (
+                                <ArrowDown size={16} onClick={() => handeDownSection(
+                                  store.selectedLesson.lesson.courseId,
+                                  store.selectedLesson.lesson.id,
+                                  section.id
+                                )} style={{ marginRight: 5 }}/>
+                              )
+                            }
+                          
+                            <Edit2 size={16} onClick={() => handleEditLessonSectionClick(
+                              section
+                            )} style={{ marginRight: 5 }}/>
+                            <X size={16} onClick={() => handleDeleteLessonSectionClick(
+                              store.selectedLesson.lesson.courseId,
+                              store.selectedLesson.lesson.id,
+                              section.id
+                            )}/>
+                          </span>
+                          </Fragment>
                         )
                       }
 
-                      {
-                        store.selectedLesson.lesson.sections.length > 1 && parseInt(section.position) !== store.selectedLesson.lesson.sections.length - 1 && (
-                          <ArrowDown size={16} onClick={() => handeDownSection(
-                            store.selectedLesson.lesson.courseId,
-                            store.selectedLesson.lesson.id,
-                            section.id
-                          )} style={{ marginRight: 5 }}/>
-                        )
-                      }
                     
-                      <Edit2 size={16} onClick={() => handleEditLessonSectionClick(
-                        section
-                      )} style={{ marginRight: 5 }}/>
-                      <X size={16} onClick={() => handleDeleteLessonSectionClick(
-                        store.selectedLesson.lesson.courseId,
-                        store.selectedLesson.lesson.id,
-                        section.id
-                      )}/>
-                    </span>
                       
                     </ListGroupItem>
                   ))}
