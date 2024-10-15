@@ -1534,9 +1534,15 @@ const CourseLessonView = () => {
                     </ListGroupItem>
                   ))}
 
-                  <Button color='primary' block className='mt-75' onClick={() => setShowCreateSectionModal(true)}>
-                  Додати розділ
-                </Button>
+                  {
+                    school.key === 'tec' && store.selectedLesson.isKalynaAcademy && (
+                      <Button color='primary' block className='mt-75' onClick={() => setShowCreateSectionModal(true)}>
+                        Додати розділ
+                      </Button>
+                    )
+                  }
+
+                  
                 </ListGroup>
               </CardBody>
             </Card>
