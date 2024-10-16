@@ -17,7 +17,7 @@ const SortSentences = ({
   }
 
   const randKey = `sort-sentences-${exercise.id}`
-  const myAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id] : []
+  const myAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : []
   const isDisabled = myAnswers.length === 3
 
   const renderContent = () => {
