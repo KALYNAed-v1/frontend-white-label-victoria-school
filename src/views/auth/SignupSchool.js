@@ -53,7 +53,7 @@ const SignupSchool = () => {
 
   const illustration = skin === 'dark' ? 'login-v2-dark.svg' : 'login-v2.svg',
     source = require(`@src/assets/images/pages/${illustration}`).default,
-    kalyna = require(`@src/assets/images/backgrounds/Kalyna_2x.svg`).default,
+    kalyna = require(`@src/assets/images/backgrounds/Kalyna.png`).default,
     logoPng = require(`@src/assets/images/logo/logo-1.png`).default
 
   const onSubmit = data => {
