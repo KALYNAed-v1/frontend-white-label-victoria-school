@@ -99,6 +99,7 @@ const InviteFinish = () => {
 
   const illustration = skin === 'dark' ? 'login-v2-dark.svg' : 'login-v2.svg',
     source = require(`@src/assets/images/pages/${illustration}`).default,
+    kalyna = require(`@src/assets/images/backgrounds/Kalyna_2x.svg`).default,
     logoPng = require(`@src/assets/images/logo/logo-1.png`).default
 
   const onSubmit = data => {
@@ -159,9 +160,9 @@ const InviteFinish = () => {
         <img src={logoPng} height={32} width={32} />
           <h2 className='brand-text text-primary ms-1'>KALYNA education</h2>
         </Link>
-        <Col className='d-none d-lg-flex align-items-center p-5' lg='8' sm='12'>
-          <div className='w-100 d-lg-flex align-items-center justify-content-center px-5'>
-            <img className='img-fluid' src={source} alt='Login Cover' />
+        <Col style={{ backgroundColor: '#fff' }} className='d-none d-lg-flex align-items-center p-5' lg='8' sm='12'>
+          <div className='w-100 d-lg-flex align-items-center justify-content-center'>
+            <img src={kalyna} alt='Login Cover' />
           </div>
         </Col>
         <Col className='d-flex align-items-center auth-bg px-2 p-lg-5' lg='4' sm='12'>
