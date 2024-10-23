@@ -54,16 +54,16 @@ export const columns = [
   {
     name: 'Дата реєстрації',
     sortable: true,
-    sortField: 'createdAt',
-    selector: row => row.createdAt,
-    cell: row => `${moment(row.createdAt).format('YYYY-MM-DD')}`
+    sortField: 'created_at',
+    selector: row => row.created_at,
+    cell: row => `${moment(row.created_at).format('YYYY-MM-DD')}`
   },
   {
     name: 'Студенти',
     sortable: true,
-    sortField: 'studentsCount',
-    selector: row => row.studentsCount,
-    cell: row => `${row.studentsCount}`
+    sortField: 'students_count',
+    selector: row => row.students_count,
+    cell: row => `${row.students_count}`
   },
   {
     name: 'Телефон',
@@ -75,23 +75,23 @@ export const columns = [
   {
     name: 'Ост. поповнення балансу',
     sortable: true,
-    sortField: 'lastPaymentAmount',
-    selector: row => row.lastPaymentAmount,
-    cell: row => `${row.lastPaymentAmount} UAH`
+    sortField: 'last_payment_amount',
+    selector: row => row.last_payment_amount,
+    cell: row => `${row.last_payment_amount} UAH`
   },
   {
     name: 'Ост. поповнення балансу',
     sortable: true,
-    sortField: 'lastPaymentAt',
-    selector: row => row.lastPaymentAt,
-    cell: row => `${moment(row.lastPaymentAt).isValid() ? moment(row.lastPaymentAt).format('YYYY-MM-DD HH:mm') : '-'}`
+    sortField: 'last_payment_at',
+    selector: row => row.last_payment_at,
+    cell: row => `${moment(row.last_payment_at).isValid() ? moment(row.last_payment_at).format('YYYY-MM-DD HH:mm') : '-'}`
   },
   {
     name: 'Активний до',
     sortable: true,
-    sortField: 'subscriptionEndAt',
-    selector: row => row.subscriptionEndAt,
-    cell: row => `${moment(row.subscriptionEndAt).isValid() ? moment(row.subscriptionEndAt).format('YYYY-MM-DD HH:mm') : '-'}`
+    sortField: 'subscription_end_at',
+    selector: row => row.subscription_end_at,
+    cell: row => `${moment(row.subscription_end_at).isValid() ? moment(row.subscription_end_at).format('YYYY-MM-DD HH:mm') : '-'}`
   },
   {
     name: 'Баланс',
