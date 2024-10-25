@@ -58,7 +58,8 @@ const CreateSchoolsPlansModal = (props) => {
     control,
     //setError,
     handleSubmit,
-    formState: { errors }
+    formState: { errors },
+    reset
   } = useForm({ defaultValues })
 
   const onSubmit = data => {
@@ -68,6 +69,9 @@ const CreateSchoolsPlansModal = (props) => {
       .schoolAdminCreateSchoolsPlans(data)
       .then(() => {
         props.closeCreateModal()
+        setDurations([])
+        setSelectedDuration(null)
+        reset({})
         props.reloadTable()
       })
       .catch(err => {
@@ -191,8 +195,18 @@ const CreateSchoolsPlansModal = (props) => {
 
   return (
     <Fragment>
-      <Modal isOpen={show} toggle={props.closeCreateModal} className='modal-dialog-centered modal-lg'>
-        <ModalHeader className='bg-transparent' toggle={props.closeCreateModal}></ModalHeader>
+      <Modal isOpen={show} toggle={() => { 
+        setDurations([])
+        setSelectedDuration(null)
+        reset({})
+        props.closeCreateModal()
+      }} className='modal-dialog-centered modal-lg'>
+        <ModalHeader className='bg-transparent' toggle={() => { 
+        setDurations([])
+        setSelectedDuration(null)
+        reset({})
+        props.closeCreateModal()
+      }}></ModalHeader>
         <ModalBody className='px-sm-5 mx-50 pb-5'>
           <div className='text-center mb-2'>
             <h1 className='mb-1'>Створення нового тарифу</h1>
@@ -249,7 +263,12 @@ const CreateSchoolsPlansModal = (props) => {
               <Button type='submit' className='me-1' color='primary'>
                 Створити
               </Button>
-              <Button type='reset' color='secondary' outline onClick={props.closeCreateModal}>
+              <Button type='reset' color='secondary' outline onClick={() => { 
+                  setDurations([])
+                  setSelectedDuration(null)
+                  reset({})
+                  props.closeCreateModal()
+                }}>
                 Відмінити
               </Button>
             </Col>
