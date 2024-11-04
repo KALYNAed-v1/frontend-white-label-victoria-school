@@ -30,6 +30,10 @@ const ProductCards = props => {
     }
   }, [courses])
 
+  useEffect(() => {
+    setCourses(items)
+  }, [items])
+
   // ** Renders products
   const renderProducts = () => {
     if (courses && courses.length) {

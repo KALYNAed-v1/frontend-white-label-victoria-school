@@ -40,6 +40,16 @@ export const changeHomeworkStatus = createAsyncThunk('schoolAdmin/classes/homewo
   return response.data
 })
 
+export const removeHomework = createAsyncThunk('schoolAdmin/classes/homework/remove', async (payload, { dispatch, getState }) => {
+  const response = await useApi.schoolAdminClassHomeworkRemove(payload.classId, payload.homeworkId)
+
+  if (payload.callback) {
+    payload.callback()
+  }
+
+  return response.data
+})
+
 
 export const schoolAdminClassHomeworkSlice = createSlice({
   name: 'schoolAdminClassHomework',

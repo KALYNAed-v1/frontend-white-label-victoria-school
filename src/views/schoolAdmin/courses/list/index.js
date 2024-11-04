@@ -45,6 +45,8 @@ const CoursesList = () => {
     )
   }, [dispatch])
 
+  console.log(store.data)
+
   const handleDeleteClick = (id) => {
     return MySwal.fire({
       title: 'Ви впевнені, що хочете видалити?',
@@ -74,62 +76,24 @@ const CoursesList = () => {
       <CoursesHeader
         store={store}
         dispatch={dispatch}
-        openCreateModal={() => setShowCreateModal(true)} />
+        openCreateModal={() => setShowCreateModal(true)} 
+      />
 
-      <Nav className='justify-content-center' tabs>
-        <NavItem>
-          <NavLink
-            active={activeTab === 'ownCourses'}
-            onClick={() => {
-              toggleTab('ownCourses')
-            } }
-          >
-            Мої курси
-          </NavLink>
-        </NavItem>
-        <NavItem>
-          <NavLink
-            active={activeTab === 'kalynaAcademy'}
-            onClick={() => {
-              toggleTab('kalynaAcademy')
-            } }
-          >
-            Kalyna Academy
-          </NavLink>
-      </NavItem>
-    </Nav>
+      <OwnCourses
+        store={store}
+        dispatch={dispatch}
+        getData={getData}
+        items={store.data}
+        deleteCourse={handleDeleteClick}
+        changePosition={changePositionHandle}
+        openCreateModal={() => setShowCreateModal(true)}
+        closeCreateModal={() => setShowCreateModal(false)}
+      />
 
-    <TabContent className='py-50' activeTab={activeTab}>
-      <TabPane tabId='ownCourses'>
-        <OwnCourses
-          store={store}
-          dispatch={dispatch}
-          getData={getData}
-          deleteCourse={handleDeleteClick}
-          changePosition={changePositionHandle}
-          openCreateModal={() => setShowCreateModal(true)}
-          closeCreateModal={() => setShowCreateModal(false)}
-        />
-      </TabPane>
-      <TabPane tabId='kalynaAcademy'>
-        <KalynaAcademy
-          store={store}
-          dispatch={dispatch}
-          getData={getData}
-          deleteCourse={handleDeleteClick}
-          changePosition={changePositionHandle}
-          openCreateModal={() => setShowCreateModal(true)}
-          closeCreateModal={() => setShowCreateModal(false)}
-        />
-      </TabPane>
-    </TabContent>
-    
-    
-    
-    <CreateCourseModal
-      show={showCreateModal}
-      closeCreateModal={() => setShowCreateModal(false)}
-    />
+      <CreateCourseModal
+        show={showCreateModal}
+        closeCreateModal={() => setShowCreateModal(false)}
+      />
     </div>
   )
 }

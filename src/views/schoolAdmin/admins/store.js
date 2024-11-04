@@ -11,7 +11,8 @@ export const getData = createAsyncThunk('schoolAdmin/admins/getData', async para
 
   return {
     params,
-    data: response.data.data,
+    data: response.data.data.rows,
+    permissions: response.data.data.permissions,
     totalPages: response.data['_meta']['pagination']['total'] || 0
   }
 })
@@ -37,6 +38,7 @@ export const appUsersSlice = createSlice({
   name: 'schoolAdminAdmins',
   initialState: {
     data: [],
+    allPermissions: [],
     total: 0,
     params: {},
     selectedUser: null,
@@ -49,6 +51,7 @@ export const appUsersSlice = createSlice({
         state.data = action.payload.data
         state.params = action.payload.params
         state.total = action.payload.totalPages
+        state.allPermissions = action.payload.permissions
       })
       .addCase(getUser.fulfilled, (state, action) => {
         state.selectedUser = action.payload.user,

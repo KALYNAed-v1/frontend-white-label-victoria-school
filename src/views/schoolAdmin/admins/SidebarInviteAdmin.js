@@ -3,10 +3,12 @@ import Sidebar from '@components/sidebar'
 import { useForm, Controller } from 'react-hook-form'
 
 // ** Reactstrap Imports
-import { Button, Label, Form, Input } from 'reactstrap'
+import { Button, Label, Form, Input, Col, ListGroup, ListGroupItem } from 'reactstrap'
 
 import useApi from '@src/api'
 import toast from 'react-hot-toast'
+import { useEffect, useState } from 'react'
+import { useSelector } from 'react-redux'
 
 const defaultValues = {
   email: ''
@@ -17,12 +19,17 @@ const checkIsValid = data => {
 }
 
 const SidebarInviteAdmin = ({ open, toggleSidebar }) => {
-  // ** States
-  //const [data, setData] = useState(null)
+  const store = useSelector(state => state.schoolAdminAdmins)
+  const [userPermissions, setUserPermissions] = useState([])
+  const permissions = store.allPermissions
 
-  // ** Store Vars
-  
-  // ** Vars
+  useEffect(() => {
+    if (store.allPermissions) {
+      setUserPermissions(store.allPermissions.map((ap) => ({ key: ap.key, value: false })))
+    }
+  }, [store.allPermissions])
+
+
   const {
     control,
     setValue,
@@ -36,7 +43,10 @@ const SidebarInviteAdmin = ({ open, toggleSidebar }) => {
   const onSubmit = data => {
     //setData(data)
     if (checkIsValid(data)) {
-      useApi.schoolAdminInviteAdmin(data.email).then(() => {
+      useApi.schoolAdminInviteAdmin({
+        email: data.email,
+        permissions: userPermissions
+      }).then(() => {
         reset()
         toggleSidebar()
 
@@ -101,10 +111,50 @@ const SidebarInviteAdmin = ({ open, toggleSidebar }) => {
           />
         </div>
 
-        <Button type='submit' className='me-1' color='primary'>
+        {permissions && permissions.length > 0 && (
+          <Col xs={12}>
+            <Label className='form-label' for='balance'>
+              Права доступу
+            </Label>
+            <ListGroup flush>
+              {permissions.map((permission) => (
+                <ListGroupItem className='d-flex'>
+                  <div className='form-check form-switch'>
+                  <Input
+                    type='switch' 
+                    defaultChecked={false}
+                    id={`switch-permission=${permission.key}`}
+                    name={`permissions[${permission.key}]`}
+                    checked={userPermissions.find(up => up.key === permission.key)?.value}
+                    onChange={(e) => {
+                      setUserPermissions([
+                        ...userPermissions.map((up) => {
+                          if (up.key === permission.key) {
+                            return {
+                              key: permission.key,
+                              value: e.target.checked
+                            }
+                          }
+
+                          return up
+                        })
+                      ])
+                    }}
+                  />
+                    <Label for={`switch-permission=${permission.key}`} className='form-check-label'>
+                      {permission.name.uk}
+                    </Label>
+                  </div>
+                  </ListGroupItem>
+              ))}
+            </ListGroup>
+          </Col>
+        )}
+
+        <Button type='submit' className='me-1 mt-1' color='primary'>
           Запросити
         </Button>
-        <Button type='reset' color='secondary' outline onClick={toggleSidebar}>
+        <Button type='reset' className='mt-1' color='secondary' outline onClick={toggleSidebar}>
           Відміна
         </Button>
       </Form>

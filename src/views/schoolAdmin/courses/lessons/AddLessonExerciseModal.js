@@ -82,6 +82,12 @@ const articleTypes = [
   { value: 'custom_text', label: 'Написання' }
 ]
 
+const audioTypes = [
+  { value: 'file', label: 'Файл' },
+  { value: 'google_drive', label: 'Google Drive' },
+  { value: 'link', label: 'Посилання на MP3/WAV файл' }
+]
+
 const trueFalseSelectOptions = [
   { value: 1, label: 'Правильно' },
   { value: 0, label: 'Неправильно' },
@@ -141,6 +147,9 @@ const AddLessonExerciseModal = (props) => {
   const [audioFileName, setAudioFileName] = useState(null)
   const [audioFileMime, setAudioFileMime] = useState(null)
   const [audioScript, setAudioScript] = useState(null)
+  const [audioType, setAudioType] = useState('file')
+  const [audioUrl, setAudioUrl] = useState(null)
+
   const [audioScriptEditorState, setAudioScriptEditorState] = useState(EditorState.createEmpty())
 
   const [videoUrl, setVideoUrl] = useState(null)
@@ -277,6 +286,8 @@ const AddLessonExerciseModal = (props) => {
     setAudioFileName(null)
     setAudioFileMime(null)
     setAudioScript(null)
+    setAudioType('file')
+    setAudioUrl(null)
     setVideoUrl(null)
     setQuizletLink(null)
     setLearningAppsLink(null)
@@ -767,7 +778,6 @@ const AddLessonExerciseModal = (props) => {
     }
   }
 
-  
   const onChangeImageFileInput = (e) => {
     const reader = new FileReader(),
       files = e.target.files
@@ -859,6 +869,8 @@ const AddLessonExerciseModal = (props) => {
           mime: audioFileMime,
           content: audioFile,
           name: audioFileName,
+          url: audioUrl,
+          type: audioType,
           script: audioScriptHtml
         }
       }
@@ -1508,16 +1520,6 @@ const AddLessonExerciseModal = (props) => {
                   }
                 }}
               />
-
-
-              {/* <Controller
-                name='name'
-                control={control}
-                render={({ field }) => (
-                  <Input {...field} id='name' placeholder='Напишіть інструкцію' invalid={errors.name && true} />
-                )}
-              />
-              {errors.name && <FormFeedback>Поле заповнено невірно</FormFeedback>} */}
             </Col>
             <Col xs={12}>
               <Label className='form-label' for='type'>
@@ -2751,18 +2753,80 @@ const AddLessonExerciseModal = (props) => {
             {selectedExerciseType === 'audio' && (
               <Fragment>
                 <Col xs={12}>
-                  <Label className='form-label' for='audioFile'>
-                    Файл:
+                  <Label className='form-label' for='audioType'>
+                    Тип аудіо:
                   </Label>
-                  <Controller
-                    name='audioFile'
-                    control={control}
-                    render={({ field }) => (
-                      <Input {...field} id='audioFile' type="file" ref={audioFileInputRef} onChange={onChangeAudioFileInput} invalid={errors.audioFile && true} />
-                    )}
+                  <Select
+                    id='audioType'
+                    isClearable={false}
+                    className='react-select'
+                    classNamePrefix='select'
+                    options={audioTypes}
+                    theme={selectThemeColors}
+                    defaultValue={audioTypes[0]}
+                    onChange={(data) => {
+                      setAudioType(data.value)
+                      setAudioUrl(null)
+                    }}
                   />
-                  {errors.audioFile && <FormFeedback>Поле заповнено невірно</FormFeedback>}
                 </Col>
+
+                {
+                  audioType === 'file' && (
+                    <Col xs={12}>
+                      <Label className='form-label' for='audioFile'>
+                        Файл:
+                      </Label>
+                      <Controller
+                        name='audioFile'
+                        control={control}
+                        render={({ field }) => (
+                          <Input {...field} id='audioFile' type="file" ref={audioFileInputRef} onChange={onChangeAudioFileInput} invalid={errors.audioFile && true} />
+                        )}
+                      />
+                      {errors.audioFile && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                    </Col>
+                  )
+                }
+
+                {
+                  audioType === 'google_drive' && (
+                    <Col xs={12}>
+                      <Label className='form-label' for='audioGoogleDrive'>
+                        Embedded посилання Google Drive:
+                      </Label>
+                      <Input
+                        type='text'
+                        id={`audioGoogleDrive`}
+                        placeholder='https://drive.google.com/file/d/...'
+                        onChange={(e) => {
+                          setAudioUrl(e.target.value)
+                        }}
+                        value={audioUrl}
+                      />
+                    </Col>
+                  )
+                }
+
+                {
+                  audioType === 'link' && (
+                    <Col xs={12}>
+                      <Label className='form-label' for='audioLink'>
+                        Посилання на MP3/WAV файл:
+                      </Label>
+                      <Input
+                        type='text'
+                        id={`audioLink`}
+                        placeholder='https://...'
+                        onChange={(e) => {
+                          setAudioUrl(e.target.value)
+                        }}
+                        value={audioUrl}
+                      />
+                    </Col>
+                  )
+                }
+
                 <Col xs={12}>
                   <Label className='form-label' for='audioScript'>
                     Скрипт:
@@ -2798,14 +2862,6 @@ const AddLessonExerciseModal = (props) => {
                       }
                     }}
                   />
-                  {/* <Controller
-                    name='audioScript'
-                    control={control}
-                    render={({ field }) => (
-                      <Input {...field} onChange={(e) => setAudioScript(e.target.value)} type='textarea' id='audioScript' rows='5' placeholder='Введіть скрипт' invalid={errors.audioScript && true} />
-                    )}
-                  /> */}
-                  
                 </Col>
               </Fragment>
             )}
