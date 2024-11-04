@@ -71,6 +71,7 @@ import VoiceRecording from '../exercises/VoiceRecording';
 import RoomLinkBlock from './roomLinkBlock';
 import Wordlist from '../exercises/Wordlist';
 import SortSentences from '../exercises/SortSentences';
+import FillInTheGaps from '../exercises/FillInTheGaps';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -248,20 +249,6 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
           answer: e.value
         }
       })
-    }
-  }
-
-  const answerFillInGaps = (exercise, sentenceIndex, position) => {
-    return (e) => {
-      if (e.target.value !== '') {
-        setAnswer(exercise, {
-          answer: {
-            position,
-            sentenceIndex,
-            answer: e.target.value
-          }
-        })
-      }
     }
   }
 
@@ -656,10 +643,11 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
   }
 
   const addToVocabulary = (word, translation, customTranslation, callback) => {
-    useApi.studentVocabularyCreate({
+    useApi.teacherVocabularyCreate({
       phrase: word,
       translation: translation,
-      customTranslation: customTranslation || ''
+      customTranslation: customTranslation || '',
+      classId: store.class.id,
     })
       .then((res) => {
         if (callback) {
@@ -1136,196 +1124,34 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
     )
   }
 
+  const answerFillInGaps = (exercise, sentenceIndex, position) => {
+    return (e) => {
+      if (e.target.value !== '') {
+        setAnswer(exercise, {
+          answer: {
+            position,
+            sentenceIndex,
+            answer: e.target.value
+          }
+        })
+      }
+    }
+  }
+
   const renderFillInGaps = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
         { renderExerciseHeader(exercise, exerciseIndex) }
 
-        <Row style={{
-          lineHeight: '30px',
-          textAlign: 'justify'
-        }}>
-          {
-            exercise.data.fill_in_gaps.sentences.map((sentence, sentenceIndex) => {
-              let currentPosition = -1;
-
-              return (
-                <p style={{ lineHeight: '40px' }}>
-                  { parse(
-                    sentence.text, 
-                    { 
-                      replace: (node) => {
-                        if (node.type === 'text' && node.data.includes('$input')) {
-                          
-
-                          const elem = reactStringReplace(node.data, "$input", (match, i) => {
-                            currentPosition ++
-                            
-                            const randKey = `fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
-                      
-                            const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
-                            let lastAnswerValue = null
-                            let isDisabled = false
-                            let valid = undefined
-                            let invalid = undefined
-                      
-                            if (answers) {
-                              if (answers.length > 0) {
-                                lastAnswerValue = answers[answers.length-1]
-                              }
-                      
-                              if (answers.length > 2) {
-                                isDisabled = true
-                              }
-                            }
-                      
-                            const correctAnswer = sentence.words.find(sw => sw.position === currentPosition)
-                      
-                            if (lastAnswerValue) {
-                              if (correctAnswer.words[0].toLowerCase().trim() === '' || correctAnswer.words[0].toLowerCase().trim() === ' ') {
-                                valid = undefined
-                                invalid = undefined
-                              } else {
-                                let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
-                                let cleanLastAnswer = lastAnswerValue.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
-                      
-                                if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {
-                                  cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                                }
-                      
-                                if (cleanLastAnswer[cleanLastAnswer.length-1] === ".") {
-                                  cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                                }
-                      
-                                if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "?") {
-                                  cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                                }
-                      
-                                if (cleanLastAnswer[cleanLastAnswer.length-1] === "?") {
-                                  cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                                }
-                      
-                                if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "!") {
-                                  cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                                }
-                      
-                                if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
-                                  cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                                }
-
-                                console.log(cleanLastAnswer, cleanCorrectAnswer)
-                      
-                                if (cleanLastAnswer === cleanCorrectAnswer) {
-                                  valid = true
-                                } else {
-                                  invalid = true
-                                }
-                              }
-                            }
-                      
-                            return (
-                              <>
-                                <Input
-                                  type='text'
-                                  size={'sm'}
-                                  valid={valid}
-                                  invalid={invalid}
-                                  isDisabled={false}
-                                  defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
-                                  style={{
-                                    width: 100,
-                                    display: 'inline-block',
-                                    marginLeft: 8,
-                                    marginRight: 8
-                                  }}
-                                  id={randKey}
-                                  onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
-                                />
-                                
-                                <UncontrolledTooltip placement='top' target={randKey}>
-                                  {
-                                    sentence.words[currentPosition].hint !== '' ? 
-                                    sentence.words[currentPosition].hint :
-                                    sentence.words[currentPosition].words[0]
-                                  }
-                                </UncontrolledTooltip>
-                                <span id={`${randKey}-answers`}>
-                                  <Eye size={14} />
-                                </span>{' '}
-                                <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
-                                  <PopoverHeader>Історія відповідей</PopoverHeader>
-                                  <PopoverBody>
-                                    <ListGroup>
-                                    {answers && answers.length > 0 && answers.map((answer) => {
-                                      let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
-                                      let cleanLastAnswer = answer.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
-                      
-                                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {
-                                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                                      }
-                      
-                                      if (cleanLastAnswer[cleanLastAnswer.length-1] === ".") {
-                                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                                      }
-                      
-                                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "?") {
-                                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                                      }
-                      
-                                      if (cleanLastAnswer[cleanLastAnswer.length-1] === "?") {
-                                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                                      }
-                      
-                                      if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "!") {
-                                        cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
-                                      }
-                      
-                                      if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
-                                        cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
-                                      }
-                      
-                                      const isCorrect = cleanLastAnswer === cleanCorrectAnswer
-                      
-                                      if (isCorrect) {
-                                        return (
-                                          <ListGroupItem color='success'>
-                                            {answer.answer}
-                                          </ListGroupItem>
-                                        )
-                                      } else {
-                                        return (
-                                          <ListGroupItem color='danger'>
-                                            {answer.answer}
-                                          </ListGroupItem>
-                                        )
-                                      }
-                                    })}
-                                    {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
-                                    </ListGroup>
-                      
-                                  </PopoverBody>
-                                </UncontrolledPopover>
-                              </>
-                            );
-                          })
-
-                          return <span>{elem.map(el => (<span>{el}</span>))}</span>
-                        }
-
-                        return node
-                      }
-                    }
-                    )
-                  }
-                </p>
-              )
-            })
-          }
-        </Row>
-          
-        <div className='divider'>
-          <div className='divider-text'></div>
-        </div>
+        <FillInTheGaps
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          sectionPosition={sectionPosition}
+          answerFillInGaps={answerFillInGaps}
+        />
         
       </Fragment>
     )

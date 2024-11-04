@@ -18,6 +18,7 @@ import schoolAdminAdmins from '@src/views/schoolAdmin/admins/store'
 import schoolAdminTeachers from '@src/views/schoolAdmin/teachers/store'
 import schoolAdminStudents from '@src/views/schoolAdmin/students/store'
 import schoolAdminCourses from '@src/views/schoolAdmin/courses/list/store'
+import schoolAdminCoursesKalynaAcademy from '@src/views/schoolAdmin/kalynaAcademy/list/store'
 import schoolAdminCoursesDetail from '@src/views/schoolAdmin/courses/detail/store'
 import schoolAdminCoursesLessonDetail from '@src/views/schoolAdmin/courses/lessons/store'
 import schoolAdminSchoolsPlans from '@src/views/schoolAdmin/schoolSettings/schoolsPlans/store'
@@ -115,6 +116,7 @@ import studentScheduleDetailModal from '@src/views/student/schedule/detailModal/
 
 import teacherCalendar from '@src/views/teacher/calendar/store'
 import teacherCourses from '@src/views/teacher/courses/list/store'
+import teacherCoursesKalynaAcademy from '@src/views/teacher/kalynaAcademy/list/store'
 import teacherCoursesDetail from '@src/views/teacher/courses/detail/store'
 import teacherCoursesLessonDetail from '@src/views/teacher/courses/lessons/store'
 import teacherClasses from '@src/views/teacher/classes/list/store'
@@ -170,6 +172,7 @@ const rootReducer = {
   adminAnalyticsNewRegistrations,
   adminAnalyticsNewCoursesAndLessons,
   adminAnalyticsTopSchoolsByProfit,
+  schoolAdminCoursesKalynaAcademy,
   adminAnalyticsStudents,
   adminAnalytics,
   adminAdmins,
@@ -198,6 +201,7 @@ const rootReducer = {
   studentNotifications,
   teacherCalendar,
   teacherCourses,
+  teacherCoursesKalynaAcademy,
   teacherCoursesDetail,
   teacherCoursesLessonDetail,
   schoolAdminSchoolSettings,

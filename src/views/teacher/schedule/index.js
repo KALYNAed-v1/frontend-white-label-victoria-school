@@ -35,6 +35,7 @@ const TeacherSchedule = () => {
   const [calendarApi, setCalendarApi] = useState(null)
   const [addSidebarOpen, setAddSidebarOpen] = useState(false)
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(false)
+  const [currentDate, setCurrentDate] = useState(new Date())
 
   useEffect(() => {
     dispatch(getTeacherSchedule())
@@ -107,6 +108,8 @@ const TeacherSchedule = () => {
             selectEvent={(ev) => {
               console.log(ev)
             }}
+            currentDate={currentDate}
+            setCurrentDate={setCurrentDate}
             updateEvent={() => {}}
             calendarsColor={calendarsColor}
             setCalendarApi={setCalendarApi}

@@ -7,10 +7,14 @@ import { useTranslation } from 'react-i18next'
 
 // ** Reactstrap Imports
 import { Badge } from 'reactstrap'
+import { useSelector } from 'react-redux'
 
 const VerticalNavMenuLink = ({ item, activeItem }) => {
   // ** Conditional Link Tag, if item has newTab or externalLink props use <a> tag else use NavLink
   const LinkTag = item.externalLink ? 'a' : NavLink
+
+  const { user } = useSelector(state => state.auth)
+  const { selectedCourse } = useSelector(state => user.role === 'schoolAdmin' ? state.schoolAdminCoursesDetail : state.teacherCoursesDetail) 
 
   // ** Hooks
   const { t } = useTranslation()
@@ -34,7 +38,17 @@ const VerticalNavMenuLink = ({ item, activeItem }) => {
           : {
               to: item.navLink || '/',
               className: ({ isActive }) => {
-                if (isActive && !item.disabled) {
+                let magicIsActive = isActive
+
+                if (magicIsActive && item.id === 'courses' && selectedCourse && selectedCourse.isKalynaAcademy) {
+                  magicIsActive = false
+                }
+
+                if (item.id === 'kalynaAcademy' && selectedCourse && selectedCourse.isKalynaAcademy) {
+                  magicIsActive = true
+                }
+
+                if (magicIsActive && !item.disabled) {
                   return 'd-flex align-items-center active'
                 }
               }

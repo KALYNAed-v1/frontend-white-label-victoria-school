@@ -119,9 +119,9 @@ const Table = ({ store }) => {
               (' - ')
             }
             {
-              row.student && row.student.plans && row.student.plans.find(p => p.schoolPlanDurationId === row.schoolPlanId) && (
+              row.student && row.student.plans && row.student.plans.find(p => p.schoolPlanDurationId === row.schoolPlanDurationId) && (
                 <small className='text-truncate text-muted mb-0'>
-                  {`${row.student.plans.find(p => p.schoolPlanDurationId === row.schoolPlanId).count} уроків`}
+                  {`${row.student.plans.find(p => p.schoolPlanDurationId === row.schoolPlanDurationId).count} уроків`}
                 </small>
               )
             }
@@ -132,7 +132,7 @@ const Table = ({ store }) => {
                     setRemainingLessons(row.group.groupUsers)
                     setRemainingLessonsOpened(true)
                   }}>
-                    Залишок уроків
+                    <u>Залишок уроків</u>
                   </a>
                 </small>
               )

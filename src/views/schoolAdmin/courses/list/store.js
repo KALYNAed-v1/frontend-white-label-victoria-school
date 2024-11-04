@@ -3,7 +3,7 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 
 import useApi from '@src/api'
 
-export const getData = createAsyncThunk('schoolAdmin/courses/getData', async params => {
+export const getData = createAsyncThunk('schoolAdmin/courses/getCourses', async params => {
   const response = await useApi.schoolAdminGetCourses(params)
   return {
     params,
@@ -39,15 +39,17 @@ export const appUsersSlice = createSlice({
     selectedCourse: null
   },
   reducers: {},
-  extraReducers: {
-    [getData.fulfilled]: (state, action) => {
+  extraReducers: (builder) => {
+    
+    builder.addCase(getData.fulfilled, (state, action) => {
       console.log('test', action)
 
       state.data = action.payload.data.filter(item => !item.isKalynaAcademy)
       state.kalynaAcademy = action.payload.data.filter(item => item.isKalynaAcademy)
       state.params = action.payload.params
       state.total = action.payload.total
-    }
+    })
+    
   }
 })
 

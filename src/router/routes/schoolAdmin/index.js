@@ -10,6 +10,7 @@ import AdminsRoutes from './Admins'
 import TeachersRoutes from './Teachers'
 import StudentsRoutes from './Students'
 import CoursesRoutes from './Courses'
+import CoursesKalynaAcademyRoutes from './CoursesKalynaAcademy'
 import SchoolSettingsRoutes from './SchoolSettings'
 import ScheduleRoutes from './Schedule'
 import ScheduleMyRoutes from './ScheduleMy'
@@ -55,6 +56,7 @@ const Routes = [
   ...ClassesRoutes,
   ...StudentsRoutes,
   ...CoursesRoutes,
+  ...CoursesKalynaAcademyRoutes,
   ...SchoolSettingsRoutes,
   ...ScheduleRoutes,
   ...ScheduleMyRoutes,

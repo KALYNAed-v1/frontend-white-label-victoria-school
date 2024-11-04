@@ -125,6 +125,10 @@ const Calendar = props => {
 
     allDaySlot: false,
 
+    datesSet: (data) => {
+      console.log(data)
+    },
+
     /*
       Enable resizing event from start
       ? Docs: https://fullcalendar.io/docs/eventResizableFromStart
@@ -221,7 +225,7 @@ const Calendar = props => {
     slotMinTime: '07:00:00',
     slotMaxTime: '22:00:00',
     dateIncrement(di) {
-      console.log(di)
+      console.log('increment', di)
     }
   }
 

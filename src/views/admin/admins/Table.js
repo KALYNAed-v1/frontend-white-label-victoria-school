@@ -73,10 +73,6 @@ const CustomHeader = ({ toogleSidebarInviteAdmin, toggleSidebar, handlePerPage, 
           </div>
 
           <div className='d-flex align-items-center table-header-actions'>
-            <Button className='me-1' color='primary' onClick={toogleSidebarInviteAdmin}>
-              Запросити
-            </Button>
-
             <Button className='add-new-user' color='primary' onClick={toggleSidebar}>
               Створити
             </Button>

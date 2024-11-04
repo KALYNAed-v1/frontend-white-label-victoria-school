@@ -178,26 +178,6 @@ const CreateCourseModal = (props) => {
               />
               
             </Col>
-            {
-              school.key === 'tec' && (
-                <Col xs={12}>
-                  <div className='form-check form-switch'>
-                    <Input
-                      type='switch' 
-                      id={`is-kalyna-academy`}
-                      name={`isKalynaAcademy`}
-                      checked={isKalynaAcademy}
-                      onChange={(e) => {
-                        setKalynaAcademy(e.target.checked)
-                      }}
-                    />
-                      <Label for={`is-kalyna-academy`} className='form-check-label'>
-                        Kalyna Academy
-                      </Label>
-                    </div>
-                </Col>
-              )
-            }
             
             <Col xs={12} className='text-center mt-2 pt-50'>
               <Button type='submit' className='me-1' color='primary'>

@@ -7,5 +7,6 @@ import lessons from './lessons'
 import handbook from './handbook'
 import teacher from './teacher'
 import marathons from './marathons'
+import kalynaAcademy from './kalynaAcademy'
 
-export default [...analytics, ...schedule, ...lessons, ...marathons, ...courses, ...admins, ...handbook, ...settings, ...teacher]
+export default [...analytics, ...schedule, ...lessons, ...marathons, ...courses, ...kalynaAcademy, ...admins, ...handbook, ...settings, ...teacher]

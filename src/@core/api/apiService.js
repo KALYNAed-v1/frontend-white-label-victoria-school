@@ -300,6 +300,14 @@ export default class ApiService {
     return axios.delete(`/teacher/classes/${classId}/homework/${homeworkId}/exercises/${exerciseId}`, { params })
   }
 
+  teacherClassHomeworkRemove(classId, homeworkId) {
+    return axios.delete(`/teacher/classes/${classId}/homework/${homeworkId}`)
+  }
+
+  schoolAdminClassHomeworkRemove(classId, homeworkId) {
+    return axios.delete(`/schoolAdmin/classes/${classId}/homework/${homeworkId}`)
+  }
+
   studentClassHomeworkGet(classId, homeworkId, params) {
     return axios.get(`/student/classes/${classId}/homework/${homeworkId}`, { params })
   }
@@ -600,8 +608,8 @@ export default class ApiService {
     return axios.get(`/schoolAdmin/lessons/students/plans`, { params })
   }
 
-  schoolAdminInviteAdmin(email) {
-    return axios.post('/schoolAdmin/admins/invite', { email })
+  schoolAdminInviteAdmin(data) {
+    return axios.post('/schoolAdmin/admins/invite', data)
   }
 
   schoolAdminCreateAdmin(params) {
@@ -816,6 +824,10 @@ export default class ApiService {
     return axios.get('/schoolAdmin/courses', { params })
   }
 
+  schoolAdminGetCoursesKalynaAcademy(params) {
+    return axios.get('/schoolAdmin/courses-kalyna-academy', { params })
+  }
+
   schoolAdminGetCourse(id) {
     return axios.get(`/schoolAdmin/courses/${id}`)
   }
@@ -854,6 +866,10 @@ export default class ApiService {
 
   teacherGetCourses(params) {
     return axios.get('/teacher/courses', { params })
+  }
+
+  teacherGetCoursesKalynaAcademy(params) {
+    return axios.get('/teacher/courses-kalyna-academy', { params })
   }
 
   teacherGetCourse(id) {

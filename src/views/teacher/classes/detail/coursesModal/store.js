@@ -33,6 +33,7 @@ export const teacherClassesSlice = createSlice({
     isLoading: false,
     isLessonLoading: false,
     data: [],
+    kalynaAcademy: [],
     total: 0,
     params: {
       itemsPerPage: 10,
@@ -84,7 +85,8 @@ export const teacherClassesSlice = createSlice({
       state.isLessonLoading = true
     })
     builder.addCase(getClassCourses.fulfilled, (state, action) => {
-      state.data = action.payload.data
+      state.data = action.payload.data.filter((item) => !item.isKalynaAcademy)
+      state.kalynaAcademy = action.payload.data.filter((item) => item.isKalynaAcademy)
       state.total = action.payload._meta.pagination.total
       state.isLoading = false
     })

@@ -84,6 +84,12 @@ const articleTypes = [
   { value: 'custom_text', label: 'Написання' }
 ]
 
+const audioTypes = [
+  { value: 'file', label: 'Файл' },
+  { value: 'google_drive', label: 'Google Drive' },
+  { value: 'link', label: 'Посилання на MP3/WAV файл' }
+]
+
 const trueFalseSelectOptions = [
   { value: 1, label: 'Правильно' },
   { value: 0, label: 'Неправильно' },
@@ -148,6 +154,8 @@ const EditLessonExerciseModal = (props) => {
   const [audioFileName, setAudioFileName] = useState(null)
   const [audioFileMime, setAudioFileMime] = useState(null)
   const [audioScript, setAudioScript] = useState(null)
+  const [audioType, setAudioType] = useState('file')
+  const [audioUrl, setAudioUrl] = useState(null)
   const [audioScriptEditorState, setAudioScriptEditorState] = useState(EditorState.createEmpty())
 
   const [videoUrl, setVideoUrl] = useState(null)
@@ -285,6 +293,8 @@ const EditLessonExerciseModal = (props) => {
     setAudioFileName(null)
     setAudioFileMime(null)
     setAudioScript(null)
+    setAudioType('file')
+    setAudioUrl(null)
     setVideoUrl(null)
     setQuizletLink(null)
     setLearningAppsLink(null)
@@ -427,6 +437,13 @@ const EditLessonExerciseModal = (props) => {
           const contentState = ContentState.createFromBlockArray(contentBlocks, entityMap);
           const editorState = EditorState.createWithContent(contentState);
           setAudioScriptEditorState(editorState)
+
+          if (!store.editableExercise.data.audio.type || store.editableExercise.data.audio.type === 'file') {
+            setAudioType('file')
+          } else if (['link', 'google_drive'].includes(store.editableExercise.data.audio.type)) {
+            setAudioType(store.editableExercise.data.audio.type)
+            setAudioUrl(store.editableExercise.data.audio.url)
+          }
         }
         break;
 
@@ -1108,6 +1125,8 @@ const EditLessonExerciseModal = (props) => {
           content: audioFile,
           name: audioFileName,
           script: draftToHtml(convertToRaw(audioScriptEditorState.getCurrentContent())).toString(),
+          url: audioUrl,
+          type: audioType,
         }
       break
 
@@ -2989,18 +3008,80 @@ const EditLessonExerciseModal = (props) => {
             {selectedExerciseType === 'audio' && (
               <Fragment>
                 <Col xs={12}>
-                  <Label className='form-label' for='audioFile'>
-                    Файл:
+                  <Label className='form-label' for='audioType'>
+                    Тип аудіо:
                   </Label>
-                  <Controller
-                    name='audioFile'
-                    control={control}
-                    render={({ field }) => (
-                      <Input {...field} id='audioFile' type="file" ref={audioFileInputRef} onChange={onChangeAudioFileInput} invalid={errors.audioFile && true} />
-                    )}
+                  <Select
+                    id='audioType'
+                    isClearable={false}
+                    className='react-select'
+                    classNamePrefix='select'
+                    options={audioTypes}
+                    theme={selectThemeColors}
+                    defaultValue={audioTypes.find(at => at.value === audioType)}
+                    onChange={(data) => {
+                      setAudioType(data.value)
+                      setAudioUrl(null)
+                    }}
                   />
-                  {errors.audioFile && <FormFeedback>Поле заповнено невірно</FormFeedback>}
                 </Col>
+
+                {
+                  audioType === 'file' && (
+                    <Col xs={12}>
+                      <Label className='form-label' for='audioFile'>
+                        Файл:
+                      </Label>
+                      <Controller
+                        name='audioFile'
+                        control={control}
+                        render={({ field }) => (
+                          <Input {...field} id='audioFile' type="file" ref={audioFileInputRef} onChange={onChangeAudioFileInput} invalid={errors.audioFile && true} />
+                        )}
+                      />
+                      {errors.audioFile && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                    </Col>
+                  )
+                }
+
+                {
+                  audioType === 'google_drive' && (
+                    <Col xs={12}>
+                      <Label className='form-label' for='audioGoogleDrive'>
+                        Embedded посилання Google Drive:
+                      </Label>
+                      <Input
+                        type='text'
+                        id={`audioGoogleDrive`}
+                        placeholder='https://drive.google.com/file/d/...'
+                        onChange={(e) => {
+                          setAudioUrl(e.target.value)
+                        }}
+                        value={audioUrl}
+                      />
+                    </Col>
+                  )
+                }
+
+                {
+                  audioType === 'link' && (
+                    <Col xs={12}>
+                      <Label className='form-label' for='audioLink'>
+                        Посилання на MP3/WAV файл:
+                      </Label>
+                      <Input
+                        type='text'
+                        id={`audioLink`}
+                        placeholder='https://...'
+                        onChange={(e) => {
+                          setAudioUrl(e.target.value)
+                        }}
+                        value={audioUrl}
+                      />
+                    </Col>
+                  )
+                }
+
                 <Col xs={12}>
                   <Label className='form-label' for='audioScript'>
                     Скрипт:

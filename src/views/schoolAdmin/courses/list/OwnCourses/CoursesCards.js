@@ -20,6 +20,10 @@ const ProductCards = props => {
   const [courses, setCourses] = useState(items)
 
   useEffect(() => {
+    setCourses(items)
+  }, [items])
+
+  useEffect(() => {
     if (JSON.stringify(items) !== JSON.stringify(courses)) {
       const newPositions = [];
 

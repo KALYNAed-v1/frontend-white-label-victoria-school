@@ -7,6 +7,7 @@ import DashboardRoutes from './Dashboard'
 import SettingsRoutes from './Settings'
 import ScheduleRoutes from './Schedule'
 import CoursesRoutes from './Courses'
+import CoursesKalynaAcademyRoutes from './CoursesKalynaAcademy'
 import AnalyticsRoutes from './Analytics'
 import ClassesRoutes from './Classes'
 import VocabularyRoutes from './Vocabulary'
@@ -42,6 +43,7 @@ const Routes = [
   ...ScheduleRoutes,
   ...DashboardRoutes,
   ...CoursesRoutes,
+  ...CoursesKalynaAcademyRoutes,
   ...SettingsRoutes,
   ...AnalyticsRoutes,
   ...ClassesRoutes,
