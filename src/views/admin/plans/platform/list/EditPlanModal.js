@@ -50,6 +50,7 @@ const CreateGroupModal = (props) => {
   const [isCreating, setIsCreating] = useState(false)
   const [isKalynaAcademyAccess, setIsKalynaAcademyAccess] = useState(false)
   const [canCreateOwnCourses, setCanCreateOwnCourses] = useState(false)
+  const [isWhiteLabel, setIsWhiteLabel] = useState(false)
 
   const resetForm = () => {
     setName('')
@@ -62,6 +63,7 @@ const CreateGroupModal = (props) => {
     setPlanIdAfterExpired(null)
     setIsKalynaAcademyAccess(false)
     setCanCreateOwnCourses(true)
+    setIsWhiteLabel(false)
   }
 
   useEffect(() => {
@@ -76,6 +78,7 @@ const CreateGroupModal = (props) => {
       setPlanIdAfterExpired(props.selectedPlan.planIdAfterExpired)
       setCanCreateOwnCourses(props.selectedPlan.canCreateOwnCourses)
       setIsKalynaAcademyAccess(props.selectedPlan.hasKalynaAcademyAccess)
+      setIsWhiteLabel(props.selectedPlan.isWhiteLabel)
     } else {
       resetForm()
     }
@@ -110,7 +113,8 @@ const CreateGroupModal = (props) => {
       type: 'platform',
       isKalynaAcademyAccess,
       canCreateOwnCourses,
-      isPublic
+      isPublic,
+      isWhiteLabel
     }
 
     setIsCreating(true)
@@ -231,6 +235,23 @@ const CreateGroupModal = (props) => {
                 />
                   <Label for={`is-kalyna-academy-access`} className='form-check-label'>
                     Школа має доступ до Kalyna Academy?
+                  </Label>
+                </div>
+            </Col>
+
+            <Col xs={12}>
+              <div className='form-check form-switch'>
+                <Input
+                  type='switch' 
+                  id={`is-white-label`}
+                  name={`isWhiteLabel`}
+                  checked={isWhiteLabel}
+                  onChange={(e) => {
+                    setIsWhiteLabel(e.target.checked)
+                  }}
+                />
+                  <Label for={`is-white-label`} className='form-check-label'>
+                    Включає White Label?
                   </Label>
                 </div>
             </Col>

@@ -226,8 +226,8 @@ const CreateGroupModal = (props) => {
                 <Input
                   type='switch' 
                   id={`is-white-label`}
-                  name={`isKalynaAcademyAccess`}
-                  checked={isKalynaAcademyAccess}
+                  name={`isWhiteLabel`}
+                  checked={isWhiteLabel}
                   onChange={(e) => {
                     setIsWhiteLabel(e.target.checked)
                   }}
