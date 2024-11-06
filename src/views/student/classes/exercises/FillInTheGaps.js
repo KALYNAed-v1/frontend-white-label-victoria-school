@@ -73,12 +73,20 @@ const FillInTheGaps = ({
 
         if (isDisabled) {
           if (correctAnswer) {
-            sentenceWidths[i] = correctAnswer.words[0].length + 2
+            if (correctAnswer.words[0].length > 15) {
+              sentenceWidths[i] = correctAnswer.words[0].length + 4
+            } else {
+              sentenceWidths[i] = 17
+            }
           } else {
             sentenceWidths[i] = 15
           }
         } else {
-          sentenceWidths[i] = lastAnswerValue.answer.length + 2
+          if (lastAnswerValue.answer.length > 15) {
+            sentenceWidths[i] = lastAnswerValue.answer.length + 4
+          } else {
+            sentenceWidths[i] = 17
+          }
         }
       } else {
         sentenceWidths[i] = 15
@@ -192,7 +200,15 @@ const FillInTheGaps = ({
                             }
                           }
 
-                          console.log(sentenceIndex, currentPosition)
+                          if (isDisabled) {
+                            inputWidth = correctAnswer && correctAnswer.words[0].length > 15 ? correctAnswer.words[0].length + 4 +'ch' : 17 + 'ch'
+                          } else {
+                            if (widths[sentenceIndex]) {
+                              inputWidth = widths[sentenceIndex][currentPosition] + 'ch'
+                            } else {
+                              inputWidth = '17ch'
+                            }
+                          }
                     
                           return (
                             <>
