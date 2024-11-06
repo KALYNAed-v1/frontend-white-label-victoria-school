@@ -200,6 +200,8 @@ const FillInTheGaps = ({
                             }
                           }
 
+                          let inputWidth = 17
+
                           if (isDisabled) {
                             inputWidth = correctAnswer && correctAnswer.words[0].length > 15 ? correctAnswer.words[0].length + 4 +'ch' : 17 + 'ch'
                           } else {

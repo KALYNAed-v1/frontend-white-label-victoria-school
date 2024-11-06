@@ -51,6 +51,7 @@ const CreateGroupModal = (props) => {
   const [isKalynaAcademyAccess, setIsKalynaAcademyAccess] = useState(false)
   const [canCreateOwnCourses, setCanCreateOwnCourses] = useState(false)
   const [isWhiteLabel, setIsWhiteLabel] = useState(false)
+  const [showPartners, setShowPartners] = useState(true)
 
   const resetForm = () => {
     setName('')
@@ -64,6 +65,7 @@ const CreateGroupModal = (props) => {
     setIsKalynaAcademyAccess(false)
     setCanCreateOwnCourses(true)
     setIsWhiteLabel(false)
+    setShowPartners(true)
   }
 
   useEffect(() => {
@@ -79,6 +81,7 @@ const CreateGroupModal = (props) => {
       setCanCreateOwnCourses(props.selectedPlan.canCreateOwnCourses)
       setIsKalynaAcademyAccess(props.selectedPlan.hasKalynaAcademyAccess)
       setIsWhiteLabel(props.selectedPlan.isWhiteLabel)
+      setShowPartners(props.selectedPlan.showPartners)
     } else {
       resetForm()
     }
@@ -114,7 +117,8 @@ const CreateGroupModal = (props) => {
       isKalynaAcademyAccess,
       canCreateOwnCourses,
       isPublic,
-      isWhiteLabel
+      isWhiteLabel,
+      showPartners
     }
 
     setIsCreating(true)
@@ -252,6 +256,23 @@ const CreateGroupModal = (props) => {
                 />
                   <Label for={`is-white-label`} className='form-check-label'>
                     Включає White Label?
+                  </Label>
+                </div>
+            </Col>
+
+            <Col xs={12}>
+              <div className='form-check form-switch'>
+                <Input
+                  type='switch' 
+                  id={`show-partners`}
+                  name={`showPartners`}
+                  checked={showPartners}
+                  onChange={(e) => {
+                    setShowPartners(e.target.checked)
+                  }}
+                />
+                  <Label for={`show-partners`} className='form-check-label'>
+                    Показувати партнерів в меню?
                   </Label>
                 </div>
             </Col>
