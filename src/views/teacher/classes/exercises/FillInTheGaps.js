@@ -12,8 +12,7 @@ const FillInTheGaps = ({
     let sentenceWidths = []
 
     for (let i = 0; i < sentence.text.split('$input').length; i++) {
-      console.log(store.userAnswers[exercise.id])
-      const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer && answer.position === i && answer.sentenceIndex === sentenceIndex) : []
+      const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer.position === i && answer.sentenceIndex === sentenceIndex) : []
       let lastAnswerValue = null
       let isDisabled = false
       let valid = undefined
@@ -74,12 +73,20 @@ const FillInTheGaps = ({
 
         if (isDisabled) {
           if (correctAnswer) {
-            sentenceWidths[i] = correctAnswer.words[0].length + 2
+            if (correctAnswer.words[0].length > 15) {
+              sentenceWidths[i] = correctAnswer.words[0].length + 4
+            } else {
+              sentenceWidths[i] = 17
+            }
           } else {
             sentenceWidths[i] = 15
           }
         } else {
-          sentenceWidths[i] = lastAnswerValue.answer.length + 2
+          if (lastAnswerValue.answer.length > 15) {
+            sentenceWidths[i] = lastAnswerValue.answer.length + 4
+          } else {
+            sentenceWidths[i] = 17
+          }
         }
       } else {
         sentenceWidths[i] = 15
@@ -187,7 +194,17 @@ const FillInTheGaps = ({
                             }
                           }
 
-                          console.log(sentenceIndex, currentPosition)
+                          let inputWidth = 17
+
+                          if (isDisabled) {
+                            inputWidth = correctAnswer && correctAnswer.words[0].length > 15 ? correctAnswer.words[0].length + 4 +'ch' : 17 + 'ch'
+                          } else {
+                            if (widths[sentenceIndex]) {
+                              inputWidth = widths[sentenceIndex][currentPosition] + 'ch'
+                            } else {
+                              inputWidth = '17ch'
+                            }
+                          }
                     
                           return (
                             <>
@@ -202,7 +219,7 @@ const FillInTheGaps = ({
                                     disabled={isDisabled}
                                     value={correctAnswer ? correctAnswer.words[0] : ''}
                                     style={{
-                                      width: correctAnswer && correctAnswer.words[0].length > 15 ? correctAnswer.words[0].length + 4 +'ch' : 17 + 'ch',
+                                      width: inputWidth,
                                       display: 'inline-block',
                                       marginLeft: 8,
                                       marginRight: 8,
@@ -222,7 +239,7 @@ const FillInTheGaps = ({
                                     className="disable-translate"
                                     defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
                                     style={{
-                                      width: widths[sentenceIndex] ? widths[sentenceIndex][currentPosition] +'ch' : '15ch',
+                                      width: inputWidth,
                                       display: 'inline-block',
                                       textAlign: 'center',
                                       marginLeft: 8,
