@@ -1,5 +1,5 @@
 import { Fragment, useState } from "react";
-import { Badge, Input, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover } from "reactstrap";
+import { Badge, Input, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover, UncontrolledTooltip } from "reactstrap";
 import parse from 'html-react-parser'
 import reactStringReplace from 'react-string-replace';
 import { Eye } from "react-feather";
@@ -252,6 +252,10 @@ const FillInTheGaps = ({
                                   />
                                 )
                               }
+
+                              <UncontrolledTooltip placement='top' target={randKey}>
+                                { correctAnswer && correctAnswer.words && correctAnswer.words[0] ? correctAnswer.words[0] : '' }
+                              </UncontrolledTooltip>
                               
                               <span id={`${randKey}-answers`}>
                                 <Eye size={14} />
