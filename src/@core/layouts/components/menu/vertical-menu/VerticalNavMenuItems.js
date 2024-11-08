@@ -21,7 +21,7 @@ const VerticalMenuNavItems = props => {
     VerticalNavMenuSectionHeader
   }
 
-  const user = useSelector(state => state.auth.user)
+  const { user, school } = useSelector(state => state.auth)
   const system = useSelector(state => state.system)
   const isSubscriptionExpired = useSelector((state) => state.auth.isSubscriptionExpired)
   const customLinks = system.data.find(d => d.key === 'customLinks')
@@ -29,20 +29,24 @@ const VerticalMenuNavItems = props => {
 
   if (customLinks && customLinks.data.filter(cl => cl.name !== '' && cl.url !== '').length > 0 && ['schoolAdmin', 'teacher'].includes(user.role)) {
     if (!props.parentItem) {
-      items = [
-        ...items,
-        ...[{
-          header: 'Наші партнери'
-        }],
-        ...customLinks.data.filter(cl => cl.name !== '' && cl.url !== '').map((cl) => ({
-          id: `custom-link-${cl.index}`,
-          title: cl.name,
-          icon: <Circle size={12} />,
-          navLink: cl.url,
-          newTab: true,
-          subscriptionExpiredDisable: false,
-        }))
-      ]
+      if (school.platformPlan && school.platformPlan.platformPlan && !school.platformPlan.platformPlan.showPartners) {
+        items = items
+      } else {
+        items = [
+          ...items,
+          ...[{
+            header: 'Наші партнери'
+          }],
+          ...customLinks.data.filter(cl => cl.name !== '' && cl.url !== '').map((cl) => ({
+            id: `custom-link-${cl.index}`,
+            title: cl.name,
+            icon: <Circle size={12} />,
+            navLink: cl.url,
+            newTab: true,
+            subscriptionExpiredDisable: false,
+          }))
+        ]
+      }
     }
   }
 
