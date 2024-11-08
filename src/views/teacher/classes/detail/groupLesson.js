@@ -996,7 +996,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                             className=""
                             tag='span'
                           >
-                            ПРАВДА
+                            TRUE
                           </CardTitle>
                         </CardBody>
                       </Card>
@@ -1020,7 +1020,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                           <CardTitle
                             tag='span'
                           >
-                            НЕПРАВДА
+                            FALSE
                           </CardTitle>
                         </CardBody>
                       </Card>

@@ -374,7 +374,7 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
                             className=""
                             tag='span'
                           >
-                            ПРАВДА
+                            TRUE
                           </CardTitle>
                         </CardBody>
                       </Card>
@@ -387,7 +387,7 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
                           <CardTitle
                             tag='span'
                           >
-                            НЕПРАВДА
+                            FALSE
                           </CardTitle>
                         </CardBody>
                       </Card>

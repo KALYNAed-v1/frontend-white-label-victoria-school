@@ -401,7 +401,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                             className=""
                             tag='span'
                           >
-                            ПРАВДА
+                            TRUE
                           </CardTitle>
                         </CardBody>
                       </Card>
@@ -425,7 +425,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                           <CardTitle
                             tag='span'
                           >
-                            НЕПРАВДА
+                            FALSE
                           </CardTitle>
                         </CardBody>
                       </Card>

@@ -461,7 +461,7 @@ const GroupLessonView = ({ store, lessonId }) => {
                             className=""
                             tag='span'
                           >
-                            ПРАВДА
+                            TRUE
                           </CardTitle>
                         </CardBody>
                       </Card>
@@ -485,7 +485,7 @@ const GroupLessonView = ({ store, lessonId }) => {
                           <CardTitle
                             tag='span'
                           >
-                            НЕПРАВДА
+                            FALSE
                           </CardTitle>
                         </CardBody>
                       </Card>
