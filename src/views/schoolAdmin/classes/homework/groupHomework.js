@@ -331,7 +331,7 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
           exerciseNativeIndex={exerciseNativeIndex}
           exerciseNativeArrayLength={exerciseNativeArrayLength}
           store={store}
-          setAnswer={setAnswer}
+          setAnswer={() => {}}
           sectionPosition={sectionPosition}
           addToVocabulary={addToVocabulary}
         />
@@ -415,7 +415,7 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
           exerciseNativeIndex={exerciseNativeIndex}
           exerciseNativeArrayLength={exerciseNativeArrayLength}
           store={store}
-          setAnswer={setAnswer}
+          setAnswer={() => {}}
           sectionPosition={sectionPosition}
         />
       </Fragment>
