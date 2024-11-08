@@ -384,14 +384,14 @@ const CourseLessonView = () => {
                     <Col md={4}>
                       <Card className={`bg-transparent justify-content-center border-${parseInt(prediction.state) === 1 ? 'success' : 'secondary'} shadow-none`}>
                         <CardBody>
-                          <CardTitle className="" tag='span'>ПРАВДА</CardTitle>
+                          <CardTitle className="" tag='span'>TRUE</CardTitle>
                         </CardBody>
                       </Card>
                     </Col>
                     <Col md={4}>
                       <Card className={`bg-transparent border-${parseInt(prediction.state) === 0 ? 'success' : 'secondary'} shadow-none`}>
                         <CardBody>
-                          <CardTitle tag='span'>НЕПРАВДА</CardTitle>
+                          <CardTitle tag='span'>FALSE</CardTitle>
                         </CardBody>
                       </Card>
                     </Col>
