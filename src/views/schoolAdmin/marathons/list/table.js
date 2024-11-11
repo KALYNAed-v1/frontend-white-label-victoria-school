@@ -54,7 +54,7 @@ const Table = ({ store, openCreateModal }) => {
       cell: row => (
         <div className='d-flex justify-content-left align-items-center'>
           <div className='d-flex flex-column'>
-            <span className='fw-bolder'>{moment(row.endAt).format('DD.MM.YYYY HH:mm')}</span>
+            <span className='fw-bolder'>{ row.endType === 1 ? moment(row.endAt).format('DD.MM.YYYY HH:mm') : '-'}</span>
           </div>
         </div>
       )
@@ -67,7 +67,7 @@ const Table = ({ store, openCreateModal }) => {
       cell: row => (
         <div className='d-flex justify-content-left align-items-center'>
           <div className='d-flex flex-column'>
-            <span className='fw-bolder'>{row.membersLimit}</span>
+            <span className='fw-bolder'>{row.membersLimit} учасників</span>
           </div>
         </div>
       )
