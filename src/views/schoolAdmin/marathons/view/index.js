@@ -1,29 +1,29 @@
 import { Fragment, useEffect, useState } from "react" 
 import { useDispatch, useSelector } from 'react-redux'
-import { useNavigate, useParams, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
+import { Row, Col, Card, CardBody, Alert, Nav, NavLink, TabContent, TabPane } from 'reactstrap'
+
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
-import { Row, Col, Card, CardHeader, CardTitle, CardBody, Button, Alert, Nav, NavItem, NavLink, TabContent, TabPane } from 'reactstrap'
 
 import '@styles/react/libs/editor/editor.scss'
 import '@styles/base/plugins/forms/form-quill-editor.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import '@styles/react/apps/app-users.scss'
 
-import { getMarathons } from "./store";
-import InfoCard from "./InfoCard"
+import { getMarathons } from "./store"
+
+import GeneralTab from "./GeneralTab"
 import UsersTab from "./UsersTab"
-import { UserCheck, Users } from "react-feather"
 import TeachersTab from "./TeachersTab"
-import UpdateModal from "./UpdateModal"
+import CoursesTab from "./CoursesTab"
+
 
 const SchoolAdminViewMarathons = () => {
   const dispatch = useDispatch()
-  const navigate = useNavigate()
   const store = useSelector((state) => state.schoolAdminMarathonsView)
   const { id } = useParams()
 
-  const [activeTab, setActiveTab] = useState('members')
-  const [isUpdateModalOpened, setIsUpdateModalOpened] = useState(false)
+  const [activeTab, setActiveTab] = useState('general')
 
   // ** Get suer on mount
   useEffect(() => {
@@ -52,32 +52,38 @@ const SchoolAdminViewMarathons = () => {
     <Fragment>
       <div className='app-user-view'>
         <Row>
-          <Col xl='4' lg='5' xs={{ order: 1 }} md={{ order: 0, size: 5 }}>
-            <InfoCard marathon={store.data} openUpdateModal={() => setIsUpdateModalOpened(true) }/>
-          </Col>
-          <Col xl='8' lg='7' xs={{ order: 0 }} md={{ order: 1, size: 7 }}>
+          <Col xs={12}>
             <Nav pills className='mb-2'>
+              <NavLink active={activeTab === 'general'} onClick={() => setActiveTab('general')}>
+                <span className='fw-bold'>Основна інформація</span>
+              </NavLink>
+              <NavLink active={activeTab === 'courses'} onClick={() => setActiveTab('courses')}>
+                <span className='fw-bold'>Матеріали</span>
+              </NavLink>
               <NavLink active={activeTab === 'members'} onClick={() => setActiveTab('members')}>
-                <Users size={18} className='me-50' />
                 <span className='fw-bold'>Учасники</span>
               </NavLink>
               <NavLink active={activeTab === 'teachers'} onClick={() => setActiveTab('teachers')}>
-                <UserCheck size={18} className='me-50' />
                 <span className='fw-bold'>Вчителі</span>
               </NavLink>
             </Nav>
             <TabContent activeTab={activeTab}>
+              <TabPane tabId='general'>
+                <GeneralTab store={store} />
+              </TabPane>
               <TabPane tabId='members'>
                 <UsersTab marathonId={store.data ? store.data.id : null} />
               </TabPane>
               <TabPane tabId='teachers'>
                 <TeachersTab marathonId={store.data ? store.data.id : null} />
               </TabPane>
+              <TabPane tabId='courses'>
+                <CoursesTab marathonId={store.data ? store.data.id : null} />
+              </TabPane>
             </TabContent>
           </Col>
         </Row>
       </div>
-      <UpdateModal store={store} show={isUpdateModalOpened} closeModal={() => setIsUpdateModalOpened(false) } />
     </Fragment>
     
   ) : (
