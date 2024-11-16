@@ -162,11 +162,6 @@ const Router = () => {
       children: [{ path: '/auth/invite/:inviteId/:inviteCode', element: <InviteFinish /> }]
     },
     {
-      path: '/auth/signup/school',
-      element: <BlankLayout />,
-      children: [{ path: '/auth/signup/school', element: <SignupSchool /> }]
-    },
-    {
       path: '/maintenance',
       element: <BlankLayout />,
       children: [{ path: '/maintenance', element: <Maintenance /> }]

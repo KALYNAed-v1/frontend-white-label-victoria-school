@@ -157,8 +157,8 @@ const InviteFinish = () => {
     <div className='auth-wrapper auth-cover'>
       <Row className='auth-inner m-0'>
         <Link className='brand-logo' to='/' onClick={e => e.preventDefault()}>
-        <img src={logoPng} height={32} width={32} />
-          <h2 className='brand-text text-primary ms-1'>KALYNA education</h2>
+        <img src={logoPng} height={60} />
+          
         </Link>
         <Col style={{ backgroundColor: '#fff' }} className='d-none d-lg-flex align-items-center p-5' lg='8' sm='12'>
           <div className='w-100 d-lg-flex align-items-center justify-content-center'>
@@ -168,7 +168,7 @@ const InviteFinish = () => {
         <Col className='d-flex align-items-center auth-bg px-2 p-lg-5' lg='4' sm='12'>
           <Col className='px-xl-2 mx-auto' sm='8' md='6' lg='12'>
             <CardTitle tag='h2' className='fw-bold mb-1'>
-              Вітаємо в KALYNA education! 👋
+              Вітаємо в PSY Sense! 👋
             </CardTitle>
             <CardText className='mb-2'>Для завершення реєстрації заповніть форму нижче</CardText>
             <Form className='auth-login-form mt-2' onSubmit={handleSubmit(onSubmit)}>
