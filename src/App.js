@@ -18,14 +18,6 @@ const App = () => {
   const authStore = useSelector(state => state.auth)
   const systemStore = useSelector(state => state.system)
 
-  setTimeout(() => {
-    if (authStore && authStore.school && authStore.school.platformPlan) {
-      if (moment().isAfter(moment(authStore.school.platformPlan.expiredAt), 'day')) {
-        dispatch(setExpireSubscription(true))
-      }
-    }
-  }, 30000)
-
   useEffect(() => {
     WS.connect()
   }, [])
