@@ -111,6 +111,10 @@ const CoursesModal = ({ classId }) => {
   const renderLessons = () => {
     const selectedCourse = store.data.find(item => item.id === store.selectedCourse)
     
+    if (!selectedCourse) {
+      return null
+    }
+
     return selectedCourse.courseSections
         .slice()
         .sort((a, b) => {
