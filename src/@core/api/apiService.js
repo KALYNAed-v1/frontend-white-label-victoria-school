@@ -252,6 +252,15 @@ export default class ApiService {
     return axios.delete(`/teacher/vocabulary/${id}`)
   }
 
+  schoolAdminAllClassesList(params) {
+    return axios.get('/schoolAdmin/all-classes', { params })
+  }
+
+  schoolAdminAllClassesGet(id) {
+    return axios.get(`/schoolAdmin/all-classes/${id}`)
+  }
+
+
   teacherClassesList(params) {
     return axios.get('/teacher/classes', { params })
   }
@@ -278,6 +287,10 @@ export default class ApiService {
 
   teacherClassLearnedLessonsList(classId, params) {
     return axios.get(`/teacher/classes/${classId}/learnedCourses`, { params })
+  }
+
+  schoolAdminAllClassesLearnedLessonsList(classId, params) {
+    return axios.get(`/schoolAdmin/all-classes/${classId}/learnedCourses`, { params })
   }
 
   studentClassLearnedLessonsList(classId, params) {
@@ -330,6 +343,14 @@ export default class ApiService {
 
   schoolAdminClassHomeworkGet(classId, homeworkId, params) {
     return axios.get(`/schoolAdmin/classes/${classId}/homework/${homeworkId}`, { params })
+  }
+
+  schoolAdminAllClassesHomeworkList(classId, params) {
+    return axios.get(`/schoolAdmin/all-classes/${classId}/homework`, { params })
+  }
+
+  schoolAdminAllClassesHomeworkGet(classId, homeworkId, params) {
+    return axios.get(`/schoolAdmin/all-classes/${classId}/homework/${homeworkId}`, { params })
   }
 
   schoolAdminClassHomeworkDelete(classId, homeworkId, exerciseId, params) {
@@ -940,6 +961,14 @@ export default class ApiService {
     return axios.get(`/schoolAdmin/handbook/${id}`)
   }
 
+  teacherHandbookList(params) {
+    return axios.get('/teacher/handbook', { params })
+  }
+
+  teacherHandbookGet(id) {
+    return axios.get(`/teacher/handbook/${id}`)
+  }
+
   schoolAdminAnalytics(params) {
     return axios.get(`/schoolAdmin/analytics`, { params })
   }
@@ -1219,5 +1248,17 @@ export default class ApiService {
 
   schoolAdminMarathonsTeachersDelete(id, userId, params) {
     return axios.delete(`/schoolAdmin/marathons/${id}/teachers/${userId}`, { params })
+  }
+
+  schoolAdminMarathonsCoursesToAdd(id, params) {
+    return axios.get(`/schoolAdmin/marathons/${id}/coursesToAdd`, { params })
+  }
+
+  schoolAdminMarathonsCourses(id, params) {
+    return axios.get(`/schoolAdmin/marathons/${id}/courses`, { params })
+  }
+
+  schoolAdminMarathonsCoursesAdd(id, params) {
+    return axios.post(`/schoolAdmin/marathons/${id}/courses`, params)
   }
 }

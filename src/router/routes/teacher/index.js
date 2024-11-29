@@ -11,6 +11,7 @@ import CoursesKalynaAcademyRoutes from './CoursesKalynaAcademy'
 import AnalyticsRoutes from './Analytics'
 import ClassesRoutes from './Classes'
 import VocabularyRoutes from './Vocabulary'
+import HandbookRoutes from './Handbook'
 import SubscriptionExpiredRoutes from './SubscriptionExpired'
 import InactiveRoutes from './Inactive'
 
@@ -48,6 +49,7 @@ const Routes = [
   ...AnalyticsRoutes,
   ...ClassesRoutes,
   ...VocabularyRoutes,
+  ...HandbookRoutes,
   ...SubscriptionExpiredRoutes,
   ...InactiveRoutes
 ]

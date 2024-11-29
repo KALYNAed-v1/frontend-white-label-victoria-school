@@ -1,0 +1,99 @@
+import { useDispatch, useSelector } from "react-redux"
+
+import Spinner from '@src/@core/components/spinner/Loading-spinner'
+import { Alert } from "reactstrap"
+import { Link, useParams } from "react-router-dom"
+import { Fragment, useEffect, useState } from "react"
+import { getClass } from "./store"
+import PersonalLessonView from "./personalLesson"
+import GroupLessonView from "./groupLesson"
+import WS from '../../../../@core/ws'
+import { addAnswer } from "./store"
+import IrregularVerbsModal from "./irregularVerbsModal"
+import ClassVocabularyModal from "./vocabularyModal"
+import HomeWorkModal from "./homeworkModal"
+import LearnedLessonsModal from "./learnedLessonsModal"
+
+
+const ClassDetail = () => {
+  const dispatch = useDispatch()
+  const store = useSelector((state) => state.schoolAdminAllClassesView)
+  const [irregularVerbsModalOpened, setIrregularVerbsModalOpened] = useState(false)
+  const [vocabullaryModalOpened, setVocabularyModalOpened] = useState(false)
+  const [homeworkModalOpened, setHomeworkModalOpened] = useState(false)
+  const [learnedLessonsModalOpened, setLearnedLessonsModalOpened] = useState(false)
+  const { id } = useParams()
+  
+  useEffect(() => {
+    dispatch(getClass(parseInt(id)))
+  }, [id])
+
+  useEffect(() => {
+    WS.getConnection().on('class:newUserAnswer', (data) => {
+      
+      if (parseInt(id) === parseInt(data.classId)) {
+        dispatch(addAnswer(data))
+      }
+    })
+
+    return () => {
+      WS.getConnection().off('class:newUserAnswer')
+    }
+  }, [id])
+
+  if (store.isLoading) {
+    return (
+      <Spinner />
+    )
+  }
+
+  if (!store.isLoading && !store.class) {
+    return (
+      <Alert color='danger'>
+        <h4 className='alert-heading'>Класу не існує</h4>
+        <div className='alert-body'>
+          Класу з ідентифікатором: {id} не існує. Перейти до списку всіх груп: <Link to='/classes'>Список класів</Link>
+        </div>
+      </Alert>
+    )
+  }
+
+  if (!store.isLoading && store.class) {
+    if (store.class.type === 'personal') {
+      return (
+        <Fragment>
+          <PersonalLessonView
+            store={store} 
+            openIrregularVerbs={() => setIrregularVerbsModalOpened(true)} 
+            openVocabulary={() => setVocabularyModalOpened(true)} 
+            openHomeworkModal={() => setHomeworkModalOpened(true)}
+            openLearnedLessonsModal={() => setLearnedLessonsModalOpened(true)}
+          />
+          <HomeWorkModal classId={store.class.id} opened={homeworkModalOpened} close={() => setHomeworkModalOpened(false)} />
+          <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
+          <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
+          <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
+        </Fragment>
+      )
+    } else {
+      return (
+        <Fragment>
+          <GroupLessonView 
+            store={store} 
+            openIrregularVerbs={() => setIrregularVerbsModalOpened(true)}
+            openVocabulary={() => setVocabularyModalOpened(true)} 
+            openHomeworkModal={() => setHomeworkModalOpened(true)}
+            openLearnedLessonsModal={() => setLearnedLessonsModalOpened(true)}
+          />
+          <HomeWorkModal classId={store.class.id} opened={homeworkModalOpened} close={() => setHomeworkModalOpened(false)} />
+          
+          <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
+          <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
+          <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
+        </Fragment>
+      )
+    }
+  }
+}
+
+export default ClassDetail

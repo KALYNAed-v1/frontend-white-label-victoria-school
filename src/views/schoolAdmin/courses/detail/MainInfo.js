@@ -22,7 +22,13 @@ const statusOptions = [
   { value: 'en', label: 'English' }, 
   { value: 'pl', label: 'Polish' }, 
   { value: 'fr', label: 'French' },
-  { value: 'es', label: 'Spanish'}
+  { value: 'es', label: 'Spanish'},
+  { value: 'uk', label: 'Ukrainian' },
+  { value: 'de', label: 'German' },
+  { value: 'nl', label: 'Dutch' },
+  { value: 'it', label: 'Italian' },
+  { value: 'ja', label: 'Japanese' },
+  { value: 'zh', label: 'Chinese' },
 ]
 
 const MainInfoTabs = ({ data }) => {
