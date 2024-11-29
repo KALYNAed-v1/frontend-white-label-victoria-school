@@ -115,6 +115,10 @@ const CoursesModal = ({ classId }) => {
       return null
     }
     
+    if (!selectedCourse) {
+      return null
+    }
+
     return selectedCourse.courseSections
         .slice()
         .sort((a, b) => {

@@ -110,6 +110,10 @@ const CoursesModal = ({ classId }) => {
 
   const renderLessons = () => {
     const selectedCourse = store.data.find(item => item.id === store.selectedCourse)
+
+    if (!selectedCourse) {
+      return null
+    }
     
     if (!selectedCourse) {
       return null
