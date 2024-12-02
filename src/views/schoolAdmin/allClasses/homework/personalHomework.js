@@ -62,6 +62,7 @@ import VoiceRecording from '../exercises/VoiceRecording';
 import Wordlist from '../exercises/Wordlist';
 import SortSentences from '../exercises/SortSentences';
 import FillInTheGaps from '../exercises/FillInTheGaps';
+import LabelThePictures from '../exercises/LabelThePictures';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
