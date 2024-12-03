@@ -18,11 +18,14 @@ import useApi from '@src/api'
 const LessonsStudentsDetail = () => {
   const dispatch = useDispatch()
   const store = useSelector((state) => state.schoolAdminLessonsStudentsDetail)
+  const { school } = useSelector(state => state.auth)
+  
   const { id } = useParams()
   const [activeTab, setActiveTab] = useState('classes')
   const [isEditModalOpened, setEditModalOpened] = useState(false)
   const [isSetPlanModalOpened, setIsSetPlanModalOpened] = useState(false)
   const [chargeOffPlan, setChargeOffPlan] = useState(null)
+
 
   // ** Get suer on mount
   useEffect(() => {
@@ -144,18 +147,28 @@ const LessonsStudentsDetail = () => {
               <NavItem>
                 <NavLink active={activeTab === 'classes'} onClick={() => setActiveTab('classes')}>Класи</NavLink>
               </NavItem>
-              <NavItem>
-                <NavLink active={activeTab === 'plans'} onClick={() => setActiveTab('plans')}>Пакети уроків</NavLink>
-              </NavItem>
+
+              {
+                school.plansType !== 0 && (
+                  <NavItem>
+                    <NavLink active={activeTab === 'plans'} onClick={() => setActiveTab('plans')}>Пакети уроків</NavLink>
+                  </NavItem>
+                )
+              }
+              
             </Nav>
             <TabContent activeTab={activeTab}>
               <TabPane tabId='classes'>
                 <StudentsClasses studentId={store.student.id} />
               </TabPane>
-              <TabPane tabId='plans'>
-                <Button color='primary' outline onClick={() => setIsSetPlanModalOpened(true)} style={{ marginBottom: '20px' }}>Додати тариф</Button>
-                {store.student.plans.map(plan => renderPlan(plan))}
-              </TabPane>
+              {
+                school.plansType !== 0 && (
+                  <TabPane tabId='plans'>
+                    <Button color='primary' outline onClick={() => setIsSetPlanModalOpened(true)} style={{ marginBottom: '20px' }}>Додати тариф</Button>
+                    {store.student.plans.map(plan => renderPlan(plan))}
+                  </TabPane>
+                )
+              }
             </TabContent>
               
             </Col>

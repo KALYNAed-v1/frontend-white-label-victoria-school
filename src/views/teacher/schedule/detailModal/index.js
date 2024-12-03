@@ -62,6 +62,7 @@ const CreateGroupModal = (props) => {
 
   const [lessonStart, setLessonStart] = useState(null)
   const [lessonStatus, setLessonStatus] = useState(null)
+  const [duration, setDuration] = useState(60)
 
   const fileInput = createRef()
 
@@ -79,6 +80,7 @@ const CreateGroupModal = (props) => {
     if (store.data) {
       setLessonStart(store.data.startAt)
       setLessonStatus(store.data.status)
+      setDuration(store.data.duration)
     }
   }, [store.data])
 
@@ -101,6 +103,7 @@ const CreateGroupModal = (props) => {
     data.lessonStart = lessonStart
     data.lessonStatus = lessonStatus
     data.lessonId = store.data.id
+    data.duration = duration
 
     useApi
       .teacherScheduleUpdateLesson(data)
@@ -160,6 +163,24 @@ const CreateGroupModal = (props) => {
                 }}
               />
             </Col>
+
+            {
+              school.plansType === 0 && (
+                <Col xs={12}>
+                  <Label className='form-label' for='username'>
+                    Тривалість уроку (хв.)
+                  </Label>
+                  <Input
+                    id='duration' 
+                    placeholder='Введіть тривалість уроку' 
+                    value={duration}
+                    onChange={(e) => {
+                      setDuration(e.target.value)
+                    }}
+                  />
+                </Col>
+              )
+            }
 
             <Col xs={12}>
               <Label className='form-label' for='label'>
