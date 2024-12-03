@@ -60,6 +60,10 @@ const VerticalMenuNavItems = props => {
 
     let userCanView = user && (!item.permission || (user.permissions && user.permissions.find(p => p.permission.key === item.permission)))
 
+    if (item.id === 'plans' && user.role === 'student') {
+      userCanView = user.role === 'student' && school.plansType === 1 && userCanView
+    }
+
     if (item.children) {
       return canViewMenuGroup(item) && <TagName item={item} index={index} key={item.id} {...props} />
     }

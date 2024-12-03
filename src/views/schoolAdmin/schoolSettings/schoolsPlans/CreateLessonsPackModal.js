@@ -13,8 +13,13 @@ import {
 } from 'reactstrap'
 
 import { useForm, Controller } from 'react-hook-form'
+import { useSelector } from 'react-redux'
 
 const CreateLessonsPackModal = (props) => {
+  const schoolSettings = useSelector((state) => state.schoolAdminSchoolSettings)
+
+  console.log(schoolSettings)
+
   const show = props.show || false
   console.log(props)
 
@@ -73,19 +78,21 @@ const CreateLessonsPackModal = (props) => {
               {errors.count && <FormFeedback>Поле заповнено невірно</FormFeedback>}
             </Col>
 
-            <Col xs={12}>
-              <Label className='form-label' for='amount'>
-                Вартість (грн.):
-              </Label>
-              <Controller
-                name='amount'
-                control={control}
-                render={({ field }) => (
-                  <Input {...field} type='number' name='amount' id='amount' placeholder='100' invalid={errors.amount && true} />
-                )}
-              />
-              {errors.amount && <FormFeedback>Поле заповнено невірно</FormFeedback>}
-            </Col>
+            { schoolSettings && schoolSettings.data && schoolSettings.data.settings.account.plansType === 1 ? (
+              <Col xs={12}>
+                <Label className='form-label' for='amount'>
+                  Вартість (грн.):
+                </Label>
+                <Controller
+                  name='amount'
+                  control={control}
+                  render={({ field }) => (
+                    <Input {...field} type='number' name='amount' id='amount' placeholder='100' invalid={errors.amount && true} />
+                  )}
+                />
+                {errors.amount && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            ) : null }
 
             <Col xs={12}>
               <Label className='form-label' for='expire'>
