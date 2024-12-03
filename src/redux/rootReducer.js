@@ -52,11 +52,16 @@ import schoolAdminScheduleCreateLessonModal from '@src/views/schoolAdmin/schedul
 
 import schoolAdminHandbookList from '@src/views/schoolAdmin/handbook/list/store'
 import schoolAdminHandbookView from '@src/views/schoolAdmin/handbook/view/store'
+import teacherHandbookList from '@src/views/teacher/handbook/list/store'
+import teacherHandbookView from '@src/views/teacher/handbook/view/store'
 import schoolAdminClasses from '@src/views/schoolAdmin/classes/list/store'
 import schoolAdminClass from '@src/views/schoolAdmin/classes/detail/store'
 import schoolAdminClassCourses from '@src/views/schoolAdmin/classes/detail/coursesModal/store'
 import schoolAdminClassHomeworkBlock from '@src/views/schoolAdmin/classes/detail/homeworkBlock/store'
 import schoolAdminClassHomeworkModal from '@src/views/schoolAdmin/classes/detail/homeworkModal/store'
+
+import schoolAdminAllClassesHomeworkBlock from '@src/views/schoolAdmin/allClasses/detail/homeworkBlock/store'
+import schoolAdminAllClassesHomeworkModal from '@src/views/schoolAdmin/allClasses/detail/homeworkModal/store'
 
 import schoolAdminClassHomework from '@src/views/schoolAdmin/classes/homework/store'
 
@@ -64,6 +69,7 @@ import schoolAdminMarathonsList from '@src/views/schoolAdmin/marathons/list/stor
 import schoolAdminMarathonsView from '@src/views/schoolAdmin/marathons/view/store'
 import schoolAdminMarathonsViewMembers from '@src/views/schoolAdmin/marathons/view/UsersTab/store'
 import schoolAdminMarathonsViewTeachers from '@src/views/schoolAdmin/marathons/view/TeachersTab/store'
+import schoolAdminMarathonsViewCourses from '@src/views/schoolAdmin/marathons/view/CoursesTab/store'
 
 import schoolAdminScheduleMy from '@src/views/schoolAdmin/scheduleMy/store'
 import schoolAdminScheduleMyDetailModal from '@src/views/schoolAdmin/scheduleMy/detailModal/store'
@@ -73,6 +79,9 @@ import schoolAdminLessonsGroupsDetailClassesSchedule from '@src/views/schoolAdmi
 import schoolAdminVocabulary from '@src/views/schoolAdmin/vocabulary/store'
 import schoolAdminClassLearnedLessonsBlock from '@src/views/schoolAdmin/classes/detail/learnedLessonsBlock/store'
 import schoolAdminClassLearnedLessonsModal from '@src/views/schoolAdmin/classes/detail/learnedLessonsModal/store'
+
+import schoolAdminAllClassesLearnedLessonsBlock from '@src/views/schoolAdmin/allClasses/detail/learnedLessonsBlock/store'
+import schoolAdminAllClassesLearnedLessonsModal from '@src/views/schoolAdmin/allClasses/detail/learnedLessonsModal/store'
 
 import adminAdmins from '@src/views/admin/admins/store'
 import adminAnalytics from '@src/views/admin/analytics/store'
@@ -120,6 +129,8 @@ import teacherCoursesKalynaAcademy from '@src/views/teacher/kalynaAcademy/list/s
 import teacherCoursesDetail from '@src/views/teacher/courses/detail/store'
 import teacherCoursesLessonDetail from '@src/views/teacher/courses/lessons/store'
 import teacherClasses from '@src/views/teacher/classes/list/store'
+import schoolAdminAllClassesList from '@src/views/schoolAdmin/allClasses/list/store'
+import schoolAdminAllClassesView from '@src/views/schoolAdmin/allClasses/detail/store'
 import teacherSchedule from '@src/views/teacher/schedule/store'
 import teacherScheduleDetailModal from '@src/views/teacher/schedule/detailModal/store'
 import teacherScheduleCreateLessonModal from '@src/views/teacher/schedule/createLessonModal/store'
@@ -131,6 +142,7 @@ import teacherVocabulary from '@src/views/teacher/vocabulary/store'
 import teacherClassHomeworkBlock from '@src/views/teacher/classes/detail/homeworkBlock/store'
 import teacherClassHomeworkModal from '@src/views/teacher/classes/detail/homeworkModal/store'
 import teacherClassHomework from '@src/views/teacher/classes/homework/store'
+import schoolAdminAllClassesHomework from '@src/views/schoolAdmin/allClasses/homework/store'
 import teacherClassLearnedLessonsBlock from '@src/views/teacher/classes/detail/learnedLessonsBlock/store'
 import teacherClassLearnedLessonsModal from '@src/views/teacher/classes/detail/learnedLessonsModal/store'
 import studentClassLearnedLessonsBlock from '@src/views/student/classes/detail/learnedLessonsBlock/store'
@@ -157,13 +169,21 @@ const rootReducer = {
   adminSchoolsPlans,
   schoolAdminHandbookList,
   schoolAdminHandbookView,
+  teacherHandbookList,
+  teacherHandbookView,
   teacherClassHomeworkBlock,
   teacherClassLearnedLessonsBlock,
   teacherClassHomeworkModal,
+  schoolAdminAllClassesHomeworkBlock,
+  schoolAdminAllClassesHomeworkModal,
   teacherClassLearnedLessonsModal,
   studentClassLearnedLessonsModal,
   studentClassLearnedLessonsBlock,
+  schoolAdminAllClassesLearnedLessonsBlock,
+  schoolAdminAllClassesLearnedLessonsModal,
   studentScheduleDetailModal,
+  schoolAdminAllClassesHomework,
+  schoolAdminAllClassesView,
   teacherClassHomework,
   studentClassHomework,
   adminSchoolsTeachers,
@@ -192,6 +212,7 @@ const rootReducer = {
   schoolAdminMarathonsView,
   schoolAdminMarathonsViewMembers,
   schoolAdminMarathonsViewTeachers,
+  schoolAdminMarathonsViewCourses,
   schoolAdminClassLearnedLessonsBlock,
   schoolAdminClassLearnedLessonsModal,
   schoolAdminSchoolsPlans,
@@ -242,6 +263,7 @@ const rootReducer = {
   studentVocabulary,
   studentClassCourses,
   teacherClasses,
+  schoolAdminAllClassesList,
   teacherSchedule,
   teacherScheduleDetailModal,
   teacherScheduleCreateLessonModal,

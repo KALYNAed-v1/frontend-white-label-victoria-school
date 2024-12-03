@@ -114,7 +114,7 @@ const LessonsTabs = () => {
   return (
     <Fragment>
       { 
-        (school.key == 'tec' && store.selectedCourse.isKalynaAcademy) || !store.selectedCourse.isKalynaAcademy && (
+        (school.key == 'tec' && store.selectedCourse.isKalynaAcademy) || !store.selectedCourse.isKalynaAcademy ? (
           <Row className='mb-1'>
             <Col md='12' sm='12'>
               <Button className='me-1' color='primary' onClick={() => setShowCreateModal(true)}>
@@ -122,7 +122,7 @@ const LessonsTabs = () => {
               </Button>
             </Col>
           </Row>
-        )
+        ) : null
       }
       
         <ReactSortable
@@ -159,7 +159,7 @@ const LessonsTabs = () => {
                         </Col>
 
                         {
-                          (school.key == 'tec' && store.selectedCourse.isKalynaAcademy) || !store.selectedCourse.isKalynaAcademy && (
+                          (school.key == 'tec' && store.selectedCourse.isKalynaAcademy) || !store.selectedCourse.isKalynaAcademy ? (
                             <Col
                               style={{
                                 marginTop: 25,
@@ -184,7 +184,7 @@ const LessonsTabs = () => {
                                 <X className='font-medium-3' />
                               </Button>
                             </Col>
-                          )
+                          ) : null
                         }
                       </Row>
                       <hr />

@@ -15,22 +15,26 @@ import {
 
 import toast from 'react-hot-toast'
 import useApi from '@src/api'
+import { useDispatch } from 'react-redux'
+import { getMarathonsMembers } from './store'
 
 
 const InviteModal = (props) => {
   const show = props.show || false
+  const dispatch = useDispatch()
   const [email, setEmail] = useState('')
 
 
   const onSubmit = () => {
     useApi
-      .schoolAdminMarathonsInvite(props.marathonId, { email})
+      .schoolAdminMarathonsInvite(props.marathonId, { email })
       .then(res => {
         props.closeModal()
         setEmail('')
         toast.success('Запрошення успішно відправлено', {
           duration: 5000
         })
+        dispatch(getMarathonsMembers(payload.marathonId))
       })
       .catch(err => {
         toast.error(err.response.data.message || err, {

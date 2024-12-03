@@ -52,12 +52,14 @@ const options = [
 const CreateLessonModal = (props) => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
+  const { school } = useSelector(state => state.auth)
   const [selectedTeacher, setSelectedTeacher] = useState(null)
   const [selectedClass, setSelectedClass] = useState(null)
   const [selectedType, setSelectedType] = useState(null)
   const store = useSelector(store => store.schoolAdminScheduleCreateLessonModal)
 
   const [lessonStart, setLessonStart] = useState(null)
+  const [duration, setDuration] = useState(60)
 
   // ** Hooks
   const {
@@ -110,6 +112,7 @@ const CreateLessonModal = (props) => {
     data.lessonStart = lessonStart
     data.teacherId = selectedTeacher
     data.classId = selectedClass
+    data.duration = duration
 
     useApi
       .schoolAdminScheduleCreateLesson(data)
@@ -192,6 +195,25 @@ const CreateLessonModal = (props) => {
                 }}
               />
             </Col>
+
+            {
+              school.plansType === 0 && (
+                <Col xs={12}>
+                  <Label className='form-label' for='username'>
+                    Тривалість уроку (хв.)
+                  </Label>
+                  <Input
+                    id='duration' 
+                    placeholder='Введіть тривалість уроку' 
+                    value={duration}
+                    type={'number'}
+                    onChange={(e) => {
+                      setDuration(e.target.value)
+                    }}
+                  />
+                </Col>
+              )
+            }
 
             <Col xs={12}>
               <Label className='form-label' for='label'>

@@ -22,7 +22,13 @@ const statusOptions = [
   { value: 'en', label: 'English' }, 
   { value: 'pl', label: 'Polish' }, 
   { value: 'fr', label: 'French' },
-  { value: 'es', label: 'Spanish'}
+  { value: 'es', label: 'Spanish'},
+  { value: 'uk', label: 'Ukrainian' },
+  { value: 'de', label: 'German' },
+  { value: 'nl', label: 'Dutch' },
+  { value: 'it', label: 'Italian' },
+  { value: 'ja', label: 'Japanese' },
+  { value: 'zh', label: 'Chinese' },
 ]
 
 const MainInfoTabs = ({ data }) => {
@@ -94,7 +100,7 @@ const MainInfoTabs = ({ data }) => {
               <img className='rounded me-50' src={cover} alt='Generic placeholder image' height='163' width='100' />
             </div>
             {
-              (school.key == 'tec' && data.isKalynaAcademy) || !data.isKalynaAcademy && (
+              (school.key == 'tec' && data.isKalynaAcademy) || !data.isKalynaAcademy ? (
                 <div className='d-flex align-items-end mt-75 ms-1'>
                   <div>
                     <Button tag={Label} className='mb-75 me-75' size='sm' color='primary'>
@@ -104,7 +110,7 @@ const MainInfoTabs = ({ data }) => {
                     <p className='mb-0'>Дозволені формати JPG, GIF або PNG. Максимальний розмір 800kB</p>
                   </div>
                 </div>
-              )
+              ) : null
             }
             
           </div>
@@ -151,13 +157,13 @@ const MainInfoTabs = ({ data }) => {
               </Col>
               
               {
-                (school.key == 'tec' && data.isKalynaAcademy) || !data.isKalynaAcademy && (
+                (school.key == 'tec' && data.isKalynaAcademy) || !data.isKalynaAcademy ? (
                   <Col className='mt-2' sm='12'>
                     <Button type='submit' className='me-1' color='primary'>
                       Зберегти зміни
                     </Button>
                   </Col>
-                )
+                ) : null
               }
             </Row>
           </Form>

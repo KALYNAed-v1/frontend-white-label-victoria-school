@@ -27,7 +27,7 @@ import useApi from '@src/api'
 
 // ** Styles
 import '@styles/react/libs/react-select/_react-select.scss'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { getLessonsStudentsDetailClasses } from './store'
 
 const defaultValues = {
@@ -37,6 +37,7 @@ const defaultValues = {
 
 
 const CreateClassModal = (props) => {
+  const { school } = useSelector(state => state.auth)
   const show = props.show || false
   const studentId = props.studentId || null
   const [selectedTeacher, setSelectedTeacher] = useState(null)
@@ -180,47 +181,52 @@ const CreateClassModal = (props) => {
                 }}
               />
             </Col>
+            {
+              school.plansType !== 0 && (
+                <Fragment>
+                  <Col xs={12}>
+                    <Label className='form-label' for='username'>
+                      Оберіть тариф
+                    </Label>
+                    <AsyncSelect
+                      defaultOptions
+                      isClearable={false}
+                      name='db-react-select'
+                      className='react-select'
+                      classNamePrefix='select'
+                      onChange={(v) => {
+                        setSelectedPlan(v.id) 
+                        setPlansDurations(v.durations || [])
+                        setValue('duration', v.durations[0].id || '')
+                      }}
+                      theme={selectThemeColors}
+                      loadOptions={(q) => loadPlans(q)}
+                      components={{
+                        Option: PlanComponent
+                      }}
+                    />
+                  </Col>
 
-            <Col xs={12}>
-              <Label className='form-label' for='username'>
-                Оберіть тариф
-              </Label>
-              <AsyncSelect
-                defaultOptions
-                isClearable={false}
-                name='db-react-select'
-                className='react-select'
-                classNamePrefix='select'
-                onChange={(v) => {
-                  setSelectedPlan(v.id) 
-                  setPlansDurations(v.durations || [])
-                  setValue('duration', v.durations[0].id || '')
-                }}
-                theme={selectThemeColors}
-                loadOptions={(q) => loadPlans(q)}
-                components={{
-                  Option: PlanComponent
-                }}
-              />
-            </Col>
-
-            <Col xs={12}>
-              <Label className='form-label' for='duration'>
-                Тривалість уроку
-              </Label>
-              <Controller
-                name='duration'
-                control={control}
-                render={({ field }) => (
-                  <Input {...field} type='select' name='duration' id='duration' placeholder='Трив. уроку' invalid={errors.duration && true}>
-                    {plansDurations.map((ld, i) => (
-                      <option value={ld.id}>{ld.duration} хвилин</option>
-                    ))}
-                  </Input>
-                )}
-              />
-              {errors.duration && <FormFeedback>Поле заповнено невірно</FormFeedback>}
-            </Col>
+                  <Col xs={12}>
+                    <Label className='form-label' for='duration'>
+                      Тривалість уроку
+                    </Label>
+                    <Controller
+                      name='duration'
+                      control={control}
+                      render={({ field }) => (
+                        <Input {...field} type='select' name='duration' id='duration' placeholder='Трив. уроку' invalid={errors.duration && true}>
+                          {plansDurations.map((ld, i) => (
+                            <option value={ld.id}>{ld.duration} хвилин</option>
+                          ))}
+                        </Input>
+                      )}
+                    />
+                    {errors.duration && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                  </Col>
+                </Fragment>
+              )              
+            }
             
             <Col xs={12} className='text-center mt-2 pt-50'>
               <Button type='submit' className='me-1' color='primary'>

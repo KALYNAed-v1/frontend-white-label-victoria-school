@@ -14,11 +14,14 @@ import {
 } from 'reactstrap'
 
 import toast from 'react-hot-toast'
+import { useDispatch } from 'react-redux'
 import useApi from '@src/api'
+import { getMarathonsTeachers } from './store'
 
 
 const InviteModal = (props) => {
   const show = props.show || false
+  const dispatch = useDispatch()
   const [email, setEmail] = useState('')
 
 
@@ -31,6 +34,8 @@ const InviteModal = (props) => {
         toast.success('Запрошення успішно відправлено', {
           duration: 5000
         })
+
+        dispatch(getMarathonsTeachers(props.marathonId))
       })
       .catch(err => {
         toast.error(err.response.data.message || err, {
