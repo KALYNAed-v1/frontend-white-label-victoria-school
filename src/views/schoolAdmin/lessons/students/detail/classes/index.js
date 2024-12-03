@@ -17,6 +17,7 @@ const StudentsClasses = ({ studentId }) => {
   const dispatch = useDispatch()
   const store = useSelector((state) => state.schoolAdminLessonsStudentsDetailClasses)
   const userStore = useSelector((state) => state.schoolAdminLessonsStudentsDetail)
+  const { school } = useSelector(state => state.auth)
   const [showModal, setShowModal] = useState(false)
   const [isCreateModalOpened, setIsCreateModalOpened] = useState(false)
   const [selectedClassToChangeTeacher, setSelectedClassTochangeTeacher] = useState(null)
@@ -164,14 +165,17 @@ const StudentsClasses = ({ studentId }) => {
                           >
                             Змінити вчителя
                           </DropdownItem>
-                          <DropdownItem
-                            tag='a'
-                            onClick={() => {
-                              setSelectedClassToChangePlan(schoolClass)
-                            }}
-                          >
-                            Змінити тариф
-                          </DropdownItem>
+
+                          {school.plansType !== 0 && (
+                            <DropdownItem
+                              tag='a'
+                              onClick={() => {
+                                setSelectedClassToChangePlan(schoolClass)
+                              }}
+                            >
+                              Змінити тариф
+                            </DropdownItem>
+                          )}
                           <DropdownItem
                             tag='a'
                             onClick={() => {
@@ -239,9 +243,9 @@ const StudentsClasses = ({ studentId }) => {
             <TabPane tabId={i}>
                 {renderTeacher(item)}
                 {
-                  userStore.student.plans.filter(
+                  school.plansType !== 0 ? userStore.student.plans.filter(
                     plan => plan.schoolPlanId === item.schoolPlanId && plan.schoolPlanDurationId === item.schoolPlanDurationId
-                  ).map(plan => renderPlan(plan))
+                  ).map(plan => renderPlan(plan)) : null
                 }
                 <Calendar userId={userStore.student.id} classId={item.id} />
             </TabPane>

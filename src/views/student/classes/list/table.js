@@ -2,7 +2,7 @@ import DataTable from 'react-data-table-component'
 import { ChevronDown } from 'react-feather'
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { changeParams, getClasses } from './store'
 import { Badge, Button, Col, Input, Row } from 'reactstrap'
 import ReactPaginate from 'react-paginate'
@@ -13,6 +13,7 @@ import { useNavigate } from 'react-router-dom'
 const Table = ({ store }) => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
+  const { school } = useSelector(state => state.auth)
 
   const progressComponent = () => {
     return (
@@ -135,10 +136,20 @@ const Table = ({ store }) => {
               (<span className='fw-bolder'>{moment(row.nextLesson.startAt).format('DD.MM.YYYY HH:mm')}</span>) :
               (' - ')
             }
+
+            {
+              school.plansType !== 0 ? (
+                <small className='text-truncate text-muted mb-0'>
+                  {row.schoolPlanDuration ? row.schoolPlanDuration.duration : row.duration} хв. / {row.myPlans.reduce((total, myPlan) => total + myPlan.count, 0)} уроків
+                </small>
+              ) : (
+                <small className='text-truncate text-muted mb-0'>
+                  {row.duration} хв.
+                </small>
+              )
+            }
             
-            <small className='text-truncate text-muted mb-0'>
-              {row.schoolPlanDuration.duration} хв. / {row.myPlans.reduce((total, myPlan) => total + myPlan.count, 0)} уроків
-            </small>
+            
           </div>
         </div>
       )
