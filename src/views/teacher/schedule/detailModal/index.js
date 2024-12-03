@@ -174,6 +174,7 @@ const CreateGroupModal = (props) => {
                     id='duration' 
                     placeholder='Введіть тривалість уроку' 
                     value={duration}
+                    type={'number'}
                     onChange={(e) => {
                       setDuration(e.target.value)
                     }}
