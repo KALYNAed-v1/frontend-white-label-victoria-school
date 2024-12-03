@@ -1,5 +1,5 @@
 // ** React Imports
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 
 import { useForm, Controller } from 'react-hook-form'
 import 'cleave.js/dist/addons/cleave-phone.us'
@@ -10,8 +10,16 @@ import { Row, Col, Form, Card, Input, Label, Button, CardBody, CardTitle, CardHe
 import CropAvatarModal from './CropAvatarModal'
 import { useDispatch } from 'react-redux'
 import { updateSchoolSettings } from './store'
+import { selectThemeColors } from '@utils'
+import Select from 'react-select'
 
 const defaultAvatar = require('@src/assets/images/avatars/avatar-blank.png').default
+
+const statusOptions = [
+  { value: 1, label: 'З тарифами та оплатою' },
+  { value: 2, label: 'З тарифами, але без оплати' },
+  { value: 0, label: 'Без тарифів' }
+]
 
 const AccountTabs = ({ data }) => {
   const dispatch = useDispatch()
@@ -30,6 +38,7 @@ const AccountTabs = ({ data }) => {
   // ** States
   const [tmpLogo, setTmpLogo] = useState(null)
   const [isCropAvatarModalOpened, setCropAvatarModalOpened] = useState(false)
+  const [planType, setPlanType] = useState(1)
 
   const onChange = e => {
     const reader = new FileReader(),
@@ -41,8 +50,17 @@ const AccountTabs = ({ data }) => {
     reader.readAsDataURL(files[0])
   }
 
+  useEffect(() => {
+    if (data && data.settings) {
+      setPlanType(data.settings.account.plansType)
+    }
+  }, [data])
+
   const onSubmit = newData => {
-    dispatch(updateSchoolSettings(newData))
+    dispatch(updateSchoolSettings({
+      ...newData,
+      plansType: planType
+    }))
   }
 
   return (
@@ -86,6 +104,24 @@ const AccountTabs = ({ data }) => {
                   )}
                 />
                 {errors && errors.name && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+
+              <Col sm='6' className='mb-1'>
+                <Label className='form-label' for='name'>
+                  Тип оплати для студентів
+                </Label>
+                <Select
+                  id='planType'
+                  isClearable={false}
+                  className='react-select'
+                  classNamePrefix='select'
+                  options={statusOptions}
+                  theme={selectThemeColors}
+                  value={statusOptions[statusOptions.findIndex(i => i.value === planType)]}
+                  onChange={(e) => {
+                    setPlanType(e.value)
+                  }}
+                />
               </Col>
               
               <Col className='mt-2' sm='12'>

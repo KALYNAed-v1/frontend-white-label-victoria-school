@@ -27,7 +27,7 @@ const AccountSettings = () => {
   const paymentMethod = new URLSearchParams(search).get('paymentMethod');
   const [activeTab, setActiveTab] = useState('1')
   const store = useSelector(state => state.auth)
-  const { user } = store
+  const { user, school } = store
 
   const toggleTab = tab => {
     setActiveTab(tab)
@@ -43,7 +43,7 @@ const AccountSettings = () => {
     <Fragment>
       <Row>
         <Col xs={12}>
-          <Tabs className='mb-2' activeTab={activeTab} toggleTab={toggleTab} />
+          <Tabs className='mb-2' activeTab={activeTab} toggleTab={toggleTab} user={user} school={school}/>
 
           <TabContent activeTab={activeTab}>
             <TabPane tabId='1'>
@@ -52,9 +52,15 @@ const AccountSettings = () => {
             <TabPane tabId='2'>
               <SecurityTabContent />
             </TabPane>
-            <TabPane tabId='3'>
-              <BillingTabContent store={store} paymentMethod={paymentMethod} />
-            </TabPane>
+
+            {
+              user.role === 'student' && school.plansType === 1 ? (
+                <TabPane tabId='3'>
+                  <BillingTabContent store={store} paymentMethod={paymentMethod} />
+                </TabPane>
+              ) : null
+            }
+            
           </TabContent>
         </Col>
       </Row>

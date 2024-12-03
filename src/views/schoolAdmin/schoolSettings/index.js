@@ -69,7 +69,7 @@ const AccountSettings = () => {
       }
       <Row>
         <Col xs={12}>
-          <Tabs className='mb-2' activeTab={activeTab} toggleTab={toggleTab} />
+          <Tabs className='mb-2' activeTab={activeTab} toggleTab={toggleTab} data={schoolSettings} />
 
           <TabContent activeTab={activeTab}>
             <TabPane tabId='1'>

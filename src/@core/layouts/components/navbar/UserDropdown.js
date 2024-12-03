@@ -56,6 +56,8 @@ const UserDropdown = () => {
   } else if (user.role === 'schoolAdmin') {
     fullName = school['name'] || 'N/A'
     balance = `Баланс: ${(parseInt(school['balance']) / 100).toFixed(2)} UAH`
+  } else if (user.role === 'student' && school.plansType !== 1) {
+    balance = 'Студент'
   }
 
   return (
