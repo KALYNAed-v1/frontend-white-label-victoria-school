@@ -453,6 +453,14 @@ export default class ApiService {
     return axios.put('/schoolAdmin/schedule-my/lesson', params)
   }
 
+  schoolAdminScheduleUpdateLesson(params) {
+    return axios.put('/schoolAdmin/schedule/lesson', params)
+  }
+
+  schoolAdminScheduleDeleteLesson(id) {
+    return axios.delete(`/schoolAdmin/schedule/lesson/${id}`)
+  }
+
   schoolAdminScheduleMyDeleteLesson(id) {
     return axios.delete(`/schoolAdmin/schedule-my/lesson/${id}`)
   }

@@ -17,6 +17,8 @@ export const schoolAdminScheduleDetailSlice = createSlice({
   initialState: {
     isLoading: false,
     isModalOpened: false,
+    isEditModalOpened: false,
+    selectedLesson: null,
     data: [],
     params: {
       
@@ -32,6 +34,18 @@ export const schoolAdminScheduleDetailSlice = createSlice({
     closeModal(state, action) {
       state.isModalOpened = false
     },
+    openEditModal(state, action) {
+      state.isEditModalOpened = true
+    },
+    closeEditModal(state, action) {
+      state.isEditModalOpened = false
+      state.isModalOpened = false
+      state.selectedLesson = null
+    },
+    setLesson(state, action) {
+      state.selectedLesson = action.payload
+      state.isEditModalOpened = true
+    }
   },
   extraReducers: (builder) => {
     builder.addCase(getSchoolAdminScheduleDetail.pending, (state) => {
@@ -46,6 +60,6 @@ export const schoolAdminScheduleDetailSlice = createSlice({
   }
 })
 
-export const { changeParams, closeModal } = schoolAdminScheduleDetailSlice.actions
+export const { changeParams, closeModal, openEditModal, closeEditModal, setLesson } = schoolAdminScheduleDetailSlice.actions
 
 export default schoolAdminScheduleDetailSlice.reducer
