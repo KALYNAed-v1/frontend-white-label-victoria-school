@@ -709,6 +709,10 @@ export default class ApiService {
     return axios.get(`/schoolAdmin/students/${id}/getSchoolPlanPack`)
   }
 
+  schoolAdminStudentsPlansHistoryList(id, { params }) {
+    return axios.get(`/schoolAdmin/lessons/students/${id}/plansHistory`, { params })
+  }
+
   schoolAdminStudentSetSchoolPlan(id, planPackId) {
     return axios.post(`/schoolAdmin/students/${id}/setSchoolPlanPack`, { planPackId })
   }
