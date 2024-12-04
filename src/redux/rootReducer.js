@@ -34,6 +34,8 @@ import schoolAdminLessonsGroupsDetailStudents from '@src/views/schoolAdmin/lesso
 import schoolAdminLessonsTeacherDetail from '@src/views/schoolAdmin/lessons/teachers/detail/store'
 import schoolAdminLessonsTeacherDetailClasses from '@src/views/schoolAdmin/lessons/teachers/detail/classes/store'
 import schoolAdminLessonsStudentsDetailClassesSchedule from '@src/views/schoolAdmin/lessons/students/detail/classes/schedule/store'
+import schoolAdminStudentsPlansHistory from '@src/views/schoolAdmin/lessons/students/detail/plansHistory/store'
+
 
 import schoolAdminLessonsStudentsDetail from '@src/views/schoolAdmin/lessons/students/detail/store'
 import schoolAdminLessonsStudentsDetailClasses from '@src/views/schoolAdmin/lessons/students/detail/classes/store'
@@ -166,6 +168,7 @@ const rootReducer = {
   schoolAdminAdmins,
   schoolAdminTeachers,
   schoolAdminStudents,
+  schoolAdminStudentsPlansHistory,
   adminSchoolsPlans,
   schoolAdminHandbookList,
   schoolAdminHandbookView,
