@@ -156,7 +156,7 @@ const Table = ({ groupId, store, openModal }) => {
         forcePage={store.params.currentPage !== 0 ? store.params.currentPage - 1 : 0}
         onPageChange={page => {
           dispatch(changeParams({
-            currentPage: page
+            currentPage: page.selected + 1
           }))
           dispatch(getLessonsGroupsDetailStudents(groupId))
         }}
