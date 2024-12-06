@@ -20,7 +20,7 @@ const RoomLinkBlock = ({ store }) => {
               <Input
                 name='roomLink'
                 type='text'
-                disabled={true}
+                disabled={false}
                 defaultValue={roomLink}
                 onChange={(e) => {
                   setRoomLink(e.target.value)
