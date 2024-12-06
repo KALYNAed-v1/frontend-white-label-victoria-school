@@ -14,6 +14,7 @@ import SetSchoolPlanModal from './setSchoolPlanModal'
 import ChargeOffSchoolPlanModal from './chargeOffSchoolPlanModal'
 
 import useApi from '@src/api'
+import StudentPlansHistory from './plansHistory'
 
 const LessonsStudentsDetail = () => {
   const dispatch = useDispatch()
@@ -155,6 +156,14 @@ const LessonsStudentsDetail = () => {
                   </NavItem>
                 )
               }
+
+              {
+                school.plansType !== 0 && (
+                  <NavItem>
+                    <NavLink active={activeTab === 'plansHistory'} onClick={() => setActiveTab('plansHistory')}>Історія нарахувань</NavLink>
+                  </NavItem>
+                )
+              }
               
             </Nav>
             <TabContent activeTab={activeTab}>
@@ -169,7 +178,12 @@ const LessonsStudentsDetail = () => {
                   </TabPane>
                 )
               }
+
+            <TabPane tabId='plansHistory'>
+              <StudentPlansHistory studentId={store.student.id} />
+            </TabPane>
             </TabContent>
+            
               
             </Col>
           </Row>

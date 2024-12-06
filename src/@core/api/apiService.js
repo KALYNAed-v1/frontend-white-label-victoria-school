@@ -453,6 +453,14 @@ export default class ApiService {
     return axios.put('/schoolAdmin/schedule-my/lesson', params)
   }
 
+  schoolAdminScheduleUpdateLesson(params) {
+    return axios.put('/schoolAdmin/schedule/lesson', params)
+  }
+
+  schoolAdminScheduleDeleteLesson(id) {
+    return axios.delete(`/schoolAdmin/schedule/lesson/${id}`)
+  }
+
   schoolAdminScheduleMyDeleteLesson(id) {
     return axios.delete(`/schoolAdmin/schedule-my/lesson/${id}`)
   }
@@ -699,6 +707,10 @@ export default class ApiService {
 
   schoolAdminStudentGetSchoolPlansToSet(id) {
     return axios.get(`/schoolAdmin/students/${id}/getSchoolPlanPack`)
+  }
+
+  schoolAdminStudentsPlansHistoryList(id, { params }) {
+    return axios.get(`/schoolAdmin/lessons/students/${id}/plansHistory`, { params })
   }
 
   schoolAdminStudentSetSchoolPlan(id, planPackId) {
