@@ -6,8 +6,11 @@ import { Card, CardBody, Button, Badge } from 'reactstrap'
 
 // ** Styles
 import '@styles/react/libs/react-select/_react-select.scss'
+import { useDispatch } from 'react-redux'
+import { activateMarathons, payMarathons } from '../store'
 
 const InfoCard = ({ marathon, openUpdateModal }) => {
+  const dispatch = useDispatch()
 
   let status = null
   let paymentStatus = null
@@ -83,17 +86,47 @@ const InfoCard = ({ marathon, openUpdateModal }) => {
                 <li className='mb-75'>
                   <span className='fw-bolder me-25'>Статус оплати:</span>
                   {paymentStatus}
-                </li>     
+                </li>
+
+                { marathon.paymentStatus === 'paid' && (
+                    <li className='mb-75'>
+                      <span className='fw-bolder me-25'>Оплачений до:</span>
+                      <span>{ moment(marathon.expiredAt).format('DD.MM.YYYY HH:mm') }</span>
+                    </li>
+                  )
+                }   
               </ul>
             ) : null}
           </div>
           <div className='d-flex justify-content-center pt-2'>
-            <Button color='primary' onClick={() => openUpdateModal()}>
-              Редагувати
-            </Button>
-            <Button className='ms-1' color='danger' outline onClick={() => {}}>
-              Оплатити
-            </Button>
+            {
+              marathon.paymentStatus !== 'paid' && (
+                <Button color='primary' onClick={() => openUpdateModal()}>
+                  Редагувати
+                </Button>
+              )
+            }
+
+            {
+              marathon.paymentStatus !== 'paid' && (
+                <Button className='ms-1' color='danger' outline onClick={() => {
+                  dispatch(payMarathons(marathon.id))
+                }}>
+                  Оплатити
+                </Button>
+              )
+            }
+
+            {
+              marathon.paymentStatus === 'paid' && marathon.status !== 'active' ? (
+                <Button className='ms-1' color='danger' outline onClick={() => {
+                  dispatch(activateMarathons(marathon.id))
+                }}>
+                  Запустити
+                </Button>
+              ) : null
+            }
+            
             <Button className='ms-1' color='danger' outline onClick={() => {}}>
               Видалити
             </Button>

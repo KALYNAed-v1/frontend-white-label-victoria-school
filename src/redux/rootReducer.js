@@ -73,6 +73,11 @@ import schoolAdminMarathonsViewMembers from '@src/views/schoolAdmin/marathons/vi
 import schoolAdminMarathonsViewTeachers from '@src/views/schoolAdmin/marathons/view/TeachersTab/store'
 import schoolAdminMarathonsViewCourses from '@src/views/schoolAdmin/marathons/view/CoursesTab/store'
 
+import studentMarathonsList from '@src/views/student/marathons/list/store'
+import studentMarathonsView from '@src/views/student/marathons/view/store'
+import studentMarathonsViewCourses from '@src/views/student/marathons/view/CoursesTab/store'
+import studentMarathonLesson from '@src/views/student/marathons/lesson/store'
+
 import schoolAdminScheduleMy from '@src/views/schoolAdmin/scheduleMy/store'
 import schoolAdminScheduleMyDetailModal from '@src/views/schoolAdmin/scheduleMy/detailModal/store'
 import schoolAdminScheduleMyCreateLessonModal from '@src/views/schoolAdmin/scheduleMy/createLessonModal/store'
@@ -166,9 +171,12 @@ const rootReducer = {
   dataTables,
   permissions,
   schoolAdminAdmins,
+  studentMarathonsList,
+  studentMarathonsView,
   schoolAdminTeachers,
   schoolAdminStudents,
   schoolAdminStudentsPlansHistory,
+  studentMarathonLesson,
   adminSchoolsPlans,
   schoolAdminHandbookList,
   schoolAdminHandbookView,
@@ -179,6 +187,7 @@ const rootReducer = {
   teacherClassHomeworkModal,
   schoolAdminAllClassesHomeworkBlock,
   schoolAdminAllClassesHomeworkModal,
+  studentMarathonsViewCourses,
   teacherClassLearnedLessonsModal,
   studentClassLearnedLessonsModal,
   studentClassLearnedLessonsBlock,

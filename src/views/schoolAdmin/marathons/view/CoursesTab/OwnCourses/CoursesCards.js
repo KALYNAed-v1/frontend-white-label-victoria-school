@@ -1,13 +1,16 @@
 // ** React Imports
+import { useDispatch } from 'react-redux'
 import { Link, useNavigate } from 'react-router-dom'
 
 // ** Third Party Components
 
 // ** Reactstrap Imports
 import { Card, CardBody, CardText, Col, CardTitle, CardLink, Row } from 'reactstrap'
+import { setSelectedCourse } from '../store'
 
 const ProductCards = props => {
   const navigate = useNavigate()
+  const dispatch = useDispatch()
   // ** Props
   const { items } = props
 
@@ -16,11 +19,11 @@ const ProductCards = props => {
     if (items && items.length) {
       return items.map((item) => {
         return (
-          <Col md='2' className='draggable' key={`${item.id}${Date.now()}`}>
+          <Col md='3' className='draggable' key={`${item.id}${Date.now()}`}>
             <Card className={`draggable-cards`}>
               <img
                 className='img-fluid card-img-top' 
-                onClick={() => navigate(`/courses/${item.id}`)} 
+                onClick={() => dispatch(setSelectedCourse(item))} 
                 src={item.cover.originalUrl} alt='Card cap'
                 style={{
                   //maxHeight: '325px', height: '325px'
@@ -30,14 +33,7 @@ const ProductCards = props => {
                 
               />
               <CardBody>
-                <CardTitle onClick={() => navigate(`/courses/${item.id}`)} tag='h6'>{item.name}</CardTitle>
-                
-                {/* <CardLink href='/' onClick={e => {
-                  e.preventDefault()
-                  deleteCourse(item.id)
-                }}>
-                  Видалити
-                </CardLink> */}
+                <CardTitle onClick={() => dispatch(setSelectedCourse(item))} tag='h6'>{item.name}</CardTitle>
               </CardBody>
             </Card>
           </Col>

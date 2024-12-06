@@ -204,6 +204,14 @@ export default class ApiService {
     })
   }
 
+  studentClassAddAnswer(marathonId, lessonId, exerciseId, isMultipleAnswers, answer) {
+    return axios.post(`/student/classes/${marathonId}/lessons/${lessonId}/setAnswer`, {
+      exerciseId,
+      isMultipleAnswers,
+      answer
+    })
+  }
+
   teacherClassAddAnswer(classId, exerciseId, isMultipleAnswers, answer) {
     return axios.post(`/teacher/classes/${classId}/answer`, {
       exerciseId,
@@ -1206,6 +1214,10 @@ export default class ApiService {
     return axios.delete(`/admin/handbook/${id}`)
   }
 
+  studentMarathonsList(params) {
+    return axios.get('/student/marathons', { params })
+  }
+
   schoolAdminMarathonsList(params) {
     return axios.get('/schoolAdmin/marathons', { params })
   }
@@ -1216,6 +1228,18 @@ export default class ApiService {
 
   schoolAdminMarathonsGet(id) {
     return axios.get(`/schoolAdmin/marathons/${id}`)
+  }
+
+  schoolAdminMarathonsPay(id) {
+    return axios.post(`/schoolAdmin/marathons/${id}/pay`)
+  }
+
+  schoolAdminMarathonsActivate(id) {
+    return axios.post(`/schoolAdmin/marathons/${id}/activate`)
+  }
+
+  studentMarathonsGet(id) {
+    return axios.get(`/student/marathons/${id}`)
   }
 
   schoolAdminMarathonsCreate(params) {
@@ -1266,8 +1290,20 @@ export default class ApiService {
     return axios.get(`/schoolAdmin/marathons/${id}/coursesToAdd`, { params })
   }
 
+  schoolAdminMarathonsCoursesLessonsToogle(id, params) {
+    return axios.post(`/schoolAdmin/marathons/${id}/courseLessonShowToggle`, params)
+  }
+
   schoolAdminMarathonsCourses(id, params) {
     return axios.get(`/schoolAdmin/marathons/${id}/courses`, { params })
+  }
+
+  studentMarathonsCourses(id, params) {
+    return axios.get(`/student/marathons/${id}/courses`, { params })
+  }
+
+  studentMarathonsLessonGet(id, lessonId, params) {
+    return axios.get(`/student/marathons/${id}/lessons/${lessonId}`, { params })
   }
 
   schoolAdminMarathonsCoursesAdd(id, params) {

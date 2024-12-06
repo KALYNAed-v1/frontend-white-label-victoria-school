@@ -109,7 +109,7 @@ const ForgotPassword = () => {
         </Link>
         <Col style={{ backgroundColor: '#fff' }} className='d-none d-lg-flex align-items-center p-5' lg='8' sm='12'>
           <div className='w-100 d-lg-flex align-items-center justify-content-center'>
-            <img src={kalyna} alt='Login Cover' />
+            <img src={kalyna} alt='Login Cover' style={{ scale: '70%'}} />
           </div>
         </Col>
         <Col className='d-flex align-items-center auth-bg px-2 p-lg-5' lg='4' sm='12'>
