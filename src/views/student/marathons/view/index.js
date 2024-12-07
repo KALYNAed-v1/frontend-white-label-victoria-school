@@ -13,12 +13,14 @@ import '@styles/react/apps/app-users.scss'
 import { getMarathons } from "./store"
 
 import CoursesTab from "./CoursesTab"
+import EventsTab from "./EventsTab"
 
 
 const StudentViewMarathons = () => {
   const dispatch = useDispatch()
   const store = useSelector((state) => state.studentMarathonsView)
   const { id } = useParams()
+  const [activeTab, setActiveTab] = useState('courses')
 
   // ** Get suer on mount
   useEffect(() => {
@@ -48,7 +50,22 @@ const StudentViewMarathons = () => {
       <div className='app-user-view'>
         <Row>
           <Col xs={12}>
-            <CoursesTab marathonId={store.data ? store.data.id : null} />
+            <Nav pills className='mb-2'>
+              <NavLink active={activeTab === 'courses'} onClick={() => setActiveTab('courses')}>
+                <span className='fw-bold'>Курси</span>
+              </NavLink>
+              <NavLink active={activeTab === 'events'} onClick={() => setActiveTab('events')}>
+                <span className='fw-bold'>Події</span>
+              </NavLink>
+            </Nav>
+            <TabContent activeTab={activeTab}>
+              <TabPane tabId='courses'>
+                <CoursesTab marathonId={store.data ? store.data.id : null} />
+              </TabPane>
+              <TabPane tabId='events'>
+                <EventsTab marathonId={store.data ? store.data.id : null} />
+              </TabPane>
+            </TabContent>
           </Col>
         </Row>
       </div>

@@ -70,13 +70,16 @@ import schoolAdminClassHomework from '@src/views/schoolAdmin/classes/homework/st
 import schoolAdminMarathonsList from '@src/views/schoolAdmin/marathons/list/store'
 import schoolAdminMarathonsView from '@src/views/schoolAdmin/marathons/view/store'
 import schoolAdminMarathonsViewMembers from '@src/views/schoolAdmin/marathons/view/UsersTab/store'
+import schoolAdminMarathonsViewMembersModules from '@src/views/schoolAdmin/marathons/view/UsersTab/ModulesModal/store'
 import schoolAdminMarathonsViewTeachers from '@src/views/schoolAdmin/marathons/view/TeachersTab/store'
 import schoolAdminMarathonsViewCourses from '@src/views/schoolAdmin/marathons/view/CoursesTab/store'
+import schoolAdminMarathonsViewEvents from '@src/views/schoolAdmin/marathons/view/EventsTab/store'
 
 import studentMarathonsList from '@src/views/student/marathons/list/store'
 import studentMarathonsView from '@src/views/student/marathons/view/store'
 import studentMarathonsViewCourses from '@src/views/student/marathons/view/CoursesTab/store'
 import studentMarathonLesson from '@src/views/student/marathons/lesson/store'
+import studentMarathonsViewEvents from '@src/views/student/marathons/view/EventsTab/store'
 
 import schoolAdminScheduleMy from '@src/views/schoolAdmin/scheduleMy/store'
 import schoolAdminScheduleMyDetailModal from '@src/views/schoolAdmin/scheduleMy/detailModal/store'
@@ -187,6 +190,8 @@ const rootReducer = {
   teacherClassHomeworkModal,
   schoolAdminAllClassesHomeworkBlock,
   schoolAdminAllClassesHomeworkModal,
+  schoolAdminMarathonsViewEvents,
+  studentMarathonsViewEvents,
   studentMarathonsViewCourses,
   teacherClassLearnedLessonsModal,
   studentClassLearnedLessonsModal,
@@ -205,6 +210,7 @@ const rootReducer = {
   adminAnalyticsNewCoursesAndLessons,
   adminAnalyticsTopSchoolsByProfit,
   schoolAdminCoursesKalynaAcademy,
+  schoolAdminMarathonsViewMembersModules,
   adminAnalyticsStudents,
   adminAnalytics,
   adminAdmins,

@@ -16,6 +16,7 @@ import GeneralTab from "./GeneralTab"
 import UsersTab from "./UsersTab"
 import TeachersTab from "./TeachersTab"
 import CoursesTab from "./CoursesTab"
+import EventsTab from "./EventsTab"
 
 
 const SchoolAdminViewMarathons = () => {
@@ -66,6 +67,9 @@ const SchoolAdminViewMarathons = () => {
               <NavLink active={activeTab === 'teachers'} onClick={() => setActiveTab('teachers')}>
                 <span className='fw-bold'>Вчителі</span>
               </NavLink>
+              <NavLink active={activeTab === 'events'} onClick={() => setActiveTab('events')}>
+                <span className='fw-bold'>Події</span>
+              </NavLink>
             </Nav>
             <TabContent activeTab={activeTab}>
               <TabPane tabId='general'>
@@ -79,6 +83,9 @@ const SchoolAdminViewMarathons = () => {
               </TabPane>
               <TabPane tabId='courses'>
                 <CoursesTab marathonId={store.data ? store.data.id : null} />
+              </TabPane>
+              <TabPane tabId='events'>
+                <EventsTab marathonId={store.data ? store.data.id : null} />
               </TabPane>
             </TabContent>
           </Col>

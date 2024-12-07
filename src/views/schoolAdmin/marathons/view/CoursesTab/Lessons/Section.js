@@ -34,7 +34,7 @@ const Section = (props) => {
                                   courseSectionId: props.sectionId
                                 }))
                             }}>
-                                { lesson.isOpened ? <EyeOff className='font-medium-3' /> : <Eye className='font-medium-3' /> }
+                                { lesson.isOpened ? 'Приховати' : 'Відкрити' }
                             </Button>
                         </div>
                     }

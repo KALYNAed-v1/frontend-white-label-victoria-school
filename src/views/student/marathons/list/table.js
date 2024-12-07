@@ -23,12 +23,24 @@ const Table = ({ store }) => {
       cell: row => (
         <div className='d-flex justify-content-left align-items-center'>
           <div className='d-flex flex-column'>
-            <Link
-              to={`/marathons/${row.id}`}
-              className='text-truncate text-body'
-            >
-              <span className='fw-bolder'>{row.name}</span>
-            </Link>
+            {
+              row.status === 'active' && moment(row.startAt).isSameOrBefore(moment(), 'minutes') ? (
+                <Link
+                  to={`/marathons/${row.id}`}
+                  className='text-truncate text-body'
+                >
+                  <span className='fw-bolder'>{row.name}</span>
+                </Link>
+              ) : (
+                <Link
+                  to={`#`}
+                  className='text-truncate text-body'
+                >
+                  <span className='fw-bolder'>{row.name}</span>
+                </Link>
+              )
+            }
+            
           </div>
         </div>
       )

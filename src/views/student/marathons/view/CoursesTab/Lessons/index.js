@@ -24,7 +24,7 @@ const Lessons = ({ selectedCourse, marathonId }) => {
         </Col>
       </Row>
 
-      { selectedCourse.courseSections.map((item) => {
+      { selectedCourse.courseSections.filter(item => item.isOpened).map((item) => {
         return (
             <Row key={`${item.id}${Date.now()}`}>
               <Col md='12' sm='12'>

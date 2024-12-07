@@ -1,16 +1,17 @@
 import { useDispatch, useSelector } from "react-redux"
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
-import { Alert,  } from "reactstrap"
-import { Link, useParams, useLocation } from "react-router-dom"
+import { Alert, Button, Col, Row,  } from "reactstrap"
+import { Link, useParams, useLocation, useNavigate } from "react-router-dom"
 import { Fragment, useEffect } from "react"
-import WS from '../../../../@core/ws'
 import { getMarathonWithLesson } from "./store"
 import PersonalLessonView from "./personalLesson"
+import { ArrowLeft } from "react-feather"
 
 
 const ClassDetail = () => {
   const dispatch = useDispatch()
+  const navigate = useNavigate()
   const store = useSelector((state) => state.studentMarathonLesson)
 
   const { id, lessonId } = useParams()
@@ -27,41 +28,6 @@ const ClassDetail = () => {
     }
   }, [lessonId, id])
 
-  // useEffect(() => {
-  //   WS.getConnection().on('class:courseChanged', (data) => {
-  //     if (parseInt(id) == parseInt(data.classId)) {
-  //       dispatch(getClass(parseInt(id)))
-  //     }
-  //   })
-  //   WS.getConnection().on('class:changeExerciseSetting', (data) => {
-  //     if (parseInt(id) == parseInt(data.classId)) {
-  //       dispatch(changeExerciseSetting(data))
-  //     }
-  //   })
-
-  //   WS.getConnection().on('class:clearExerciseAnswers', (data) => {
-  //     if (parseInt(id) == parseInt(data.classId) && parseInt(user.id) === parseInt(data.params.userId)) {
-  //       dispatch(clearExerciseAnswersState(data))
-  //     }
-  //   })
-
-  //   WS.getConnection().on('class:newTeacherAnswer', (data) => {
-      
-  //     if (parseInt(id) === parseInt(data.classId)) {
-  //       dispatch(addAnswer(data))
-  //     }
-  //   })
-
-  //   return () => {
-  //     WS.getConnection().off('class:courseChanged')
-  //     WS.getConnection().off('class:changeExerciseSetting')
-  //     WS.getConnection().off('class:clearExerciseAnswers')
-  //     WS.getConnection().off('class:newTeacherAnswer')
-  //   }
-  // }, [id])
-
-  console.log(store)
-
   if (store.isLoading) {
     return (
       <Spinner />
@@ -71,9 +37,9 @@ const ClassDetail = () => {
   if (store.error) {
     return (
       <Alert color='danger'>
-        <h4 className='alert-heading'>Класу не існує</h4>
+        <h4 className='alert-heading'>Марафону не існує</h4>
         <div className='alert-body'>
-          {store.error}. Перейти до списку всіх груп: <Link to='/marathons'>Список марафонів</Link>
+          {store.error}. Перейти до списку всіх марафонів: <Link to='/marathons'>Список марафонів</Link>
         </div>
       </Alert>
     )
@@ -82,7 +48,7 @@ const ClassDetail = () => {
   if (!store.isLoading && !store.marathon) {
     return (
       <Alert color='danger'>
-        <h4 className='alert-heading'>Класу не існує</h4>
+        <h4 className='alert-heading'>Марафону не існує</h4>
         <div className='alert-body'>
           Марафону з ідентифікатором: {id} не існує. Перейти до списку всіх марафонів: <Link to='/marathons'>Список марафонів</Link>
         </div>
@@ -93,6 +59,15 @@ const ClassDetail = () => {
   if (!store.isLoading && store.marathon) {
     return (
       <Fragment>
+        <Row className='mb-1'>
+          <Col xs={12}>
+            <Button.Ripple className='btn-icon' outline color='primary' onClick={() => {
+              navigate(`/marathons/${id}`)
+            }}>
+              <ArrowLeft size={16} />
+            </Button.Ripple>
+          </Col>
+        </Row>
         <PersonalLessonView
           store={store}
           lessonId={lessonId}

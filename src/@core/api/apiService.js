@@ -78,6 +78,10 @@ export default class ApiService {
     return axios.get(`/auth/invite/${inviteId}/${inviteCode}`)
   }
 
+  authSessionCheck(userId, session) {
+    return axios.post(`/auth/session`, { userId, session })
+  }
+
   authInviteFinish(inviteId, inviteCode, lastName, firstName, password, passwordConfirm) {
     return axios.post(`/auth/invite/${inviteId}/${inviteCode}`, {
       lastName, firstName, password, passwordConfirm
@@ -1230,6 +1234,10 @@ export default class ApiService {
     return axios.get(`/schoolAdmin/marathons/${id}`)
   }
 
+  schoolAdminMarathonsCreateUser(marathonId, params) {
+    return axios.post(`/schoolAdmin/marathons/${marathonId}/memberCreate`, params)
+  }
+
   schoolAdminMarathonsPay(id) {
     return axios.post(`/schoolAdmin/marathons/${id}/pay`)
   }
@@ -1264,6 +1272,30 @@ export default class ApiService {
 
   schoolAdminMarathonsMembers(id, params) {
     return axios.get(`/schoolAdmin/marathons/${id}/members`, { params })
+  }
+
+  schoolAdminMarathonsMembersModules(id, memberId, params) {
+    return axios.get(`/schoolAdmin/marathons/${id}/members/${memberId}/modules`, { params })
+  }
+
+  schoolAdminMarathonsMembersModulesToggle(id, memberId, sectionId, params) {
+    return axios.put(`/schoolAdmin/marathons/${id}/members/${memberId}/modules/${sectionId}/toggle`, { params })
+  }
+
+  studentMarathonsEvents(id, params) {
+    return axios.get(`/student/marathons/${id}/events`, { params })
+  }
+
+  schoolAdminMarathonsEvents(id, params) {
+    return axios.get(`/schoolAdmin/marathons/${id}/events`, { params })
+  }
+
+  schoolAdminMarathonsCreateEvent(id, params) {
+    return axios.post(`/schoolAdmin/marathons/${id}/events`, params)
+  }
+
+  schoolAdminMarathonsDeleteEvent(id, eventId, params) {
+    return axios.delete(`/schoolAdmin/marathons/${id}/events/${eventId}`, { params })
   }
 
   schoolAdminMarathonsMembersDelete(id, userId, params) {
