@@ -137,9 +137,9 @@ const InfoCard = ({ marathon, openUpdateModal }) => {
               ) : null
             }
             
-            <Button className='ms-1' color='danger' outline onClick={() => {}}>
+            {/* <Button className='ms-1' color='danger' outline onClick={() => {}}>
               Видалити
-            </Button>
+            </Button> */}
           </div>
         </CardBody>
       </Card>
