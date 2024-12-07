@@ -7,7 +7,7 @@ import { Card, CardBody, Button, Badge } from 'reactstrap'
 // ** Styles
 import '@styles/react/libs/react-select/_react-select.scss'
 import { useDispatch } from 'react-redux'
-import { activateMarathons, payMarathons } from '../store'
+import { activateMarathons, deactivateMarathons, payMarathons } from '../store'
 
 const InfoCard = ({ marathon, openUpdateModal }) => {
   const dispatch = useDispatch()
@@ -39,7 +39,7 @@ const InfoCard = ({ marathon, openUpdateModal }) => {
     break;
 
     case 'paid':
-      paymentStatus = <Badge color="success">Активний</Badge>
+      paymentStatus = <Badge color="success">Оплачений</Badge>
     break;
   }
 
@@ -67,10 +67,10 @@ const InfoCard = ({ marathon, openUpdateModal }) => {
                   <span className='fw-bolder me-25'>Початок марафону:</span>
                   <span>{ moment(marathon.startAt).format('DD.MM.YYYY HH:mm') }</span>
                 </li>
-                <li className='mb-75'>
+                {/* <li className='mb-75'>
                   <span className='fw-bolder me-25'>Закінчення марафону:</span>
                   <span>{ moment(marathon.endAt).format('DD.MM.YYYY HH:mm') }</span>
-                </li>
+                </li> */}
                 <li className='mb-75'>
                   <span className='fw-bolder me-25'>Статус:</span>
                   {status}
@@ -123,6 +123,16 @@ const InfoCard = ({ marathon, openUpdateModal }) => {
                   dispatch(activateMarathons(marathon.id))
                 }}>
                   Запустити
+                </Button>
+              ) : null
+            }
+
+            {
+              marathon.paymentStatus === 'paid' && marathon.status === 'active' ? (
+                <Button className='ms-1' color='danger' outline onClick={() => {
+                  dispatch(deactivateMarathons(marathon.id))
+                }}>
+                  Призупинити
                 </Button>
               ) : null
             }

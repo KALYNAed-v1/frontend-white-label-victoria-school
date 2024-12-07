@@ -1246,6 +1246,10 @@ export default class ApiService {
     return axios.post(`/schoolAdmin/marathons/${id}/activate`)
   }
 
+  schoolAdminMarathonsDeactivate(id) {
+    return axios.post(`/schoolAdmin/marathons/${id}/deactivate`)
+  }
+
   studentMarathonsGet(id) {
     return axios.get(`/student/marathons/${id}`)
   }

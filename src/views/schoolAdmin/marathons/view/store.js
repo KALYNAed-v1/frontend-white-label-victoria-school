@@ -25,7 +25,22 @@ export const activateMarathons = createAsyncThunk('schoolAdmin/marathons/activat
   try {
     const response = await useApi.schoolAdminMarathonsActivate(payload)
     
-    await dispatch(getMarathons(payload.marathonId))
+    await dispatch(getMarathons(payload))
+
+    return response.data
+  } catch (e) {
+    const message =
+        (e.response.data.message) ||
+        e.toString();
+      return rejectWithValue(message);
+  }
+})
+
+export const deactivateMarathons = createAsyncThunk('schoolAdmin/marathons/deactivate', async (payload, { dispatch, getState }) => {
+  try {
+    const response = await useApi.schoolAdminMarathonsDeactivate(payload)
+    
+    await dispatch(getMarathons(payload))
 
     return response.data
   } catch (e) {
@@ -40,7 +55,7 @@ export const payMarathons = createAsyncThunk('schoolAdmin/marathons/pay', async 
   try {
     const response = await useApi.schoolAdminMarathonsPay(payload)
     
-    await dispatch(getMarathons(payload.marathonId))
+    await dispatch(getMarathons(payload))
 
     return response.data
   } catch (e) {
@@ -83,6 +98,10 @@ export const schoolAdminMarathonsSlice = createSlice({
     })
 
     builder.addCase(activateMarathons.rejected, (state, action) => {
+      toast.error(action.payload)
+    })
+
+    builder.addCase(deactivateMarathons.rejected, (state, action) => {
       toast.error(action.payload)
     })
   }
