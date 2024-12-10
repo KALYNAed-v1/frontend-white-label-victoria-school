@@ -1051,22 +1051,22 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
               )
             })}
             {leftWords.map((word, i) => {
-              // const onClickLeft = answerMatchTheWords(exercise, word.index)
-              // const onClickRight = answerMatchTheWords(exercise, rightWords[i].index)
+              const onClickLeft = answerMatchTheWords(exercise, word.index)
+              const onClickRight = answerMatchTheWords(exercise, rightWords[i].index)
               const randKey = `match-the-words-${exercise.id}-${exerciseNativeIndex}-${i}`
 
               let activeLeftColor = 'secondary'
               let activeRightColor = 'secondary'
 
-              // if (selectedMatchTheWord) {
-              //   if (selectedMatchTheWord.index === word.index) {
-              //     if (selectedMatchTheWord.type === 'left') {
-              //       activeLeftColor = 'info'
-              //     } else {
-              //       activeRightColor = 'info'
-              //     }
-              //   }
-              // }
+              if (selectedMatchTheWord) {
+                if (selectedMatchTheWord.index === word.index) {
+                  if (selectedMatchTheWord.type === 'left') {
+                    activeLeftColor = 'info'
+                  } else {
+                    activeRightColor = 'info'
+                  }
+                }
+              }
 
               return (
                 <Fragment>
@@ -1079,7 +1079,11 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                               <Eye size={14} />
                             </span>
                           </CardHeader>
-                          <CardBody>
+                          <CardBody
+                            onClick={() => {
+                              onClickLeft('left', word)
+                            }}
+                          >
                             <CardTitle tag='h6'>{word.word}</CardTitle>
                           </CardBody>
                         </Card>
@@ -1117,7 +1121,9 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                     <Col md='6' xl='6'>
                       <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-right`}>
                         <CardBody
-                          
+                          onClick={() => {
+                            onClickRight('right', rightWords[i])
+                          }}
                         >
                           <CardTitle tag='h6'>{rightWords[i].word}</CardTitle>
                         </CardBody>
