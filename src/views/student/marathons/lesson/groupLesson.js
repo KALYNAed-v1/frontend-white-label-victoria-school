@@ -1912,7 +1912,7 @@ const GroupLessonView = ({ store, lessonId }) => {
                   <ListGroup block className='mb-75'>
                     { store
                       .class
-                      .courseLesson && store.class.courseLesson.sections.map((section) => (
+                      .courseLesson && store.class.courseLesson.sections.filter(section => !section.isHomework).map((section) => (
                       <ListGroupItem className='d-flex justify-content-between align-items-center'>
                         <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
                           {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }

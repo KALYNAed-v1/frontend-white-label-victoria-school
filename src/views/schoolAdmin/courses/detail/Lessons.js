@@ -2,7 +2,7 @@
 import { Fragment, useEffect, useState } from 'react'
 
 // ** Reactstrap Imports
-import { Row, Col, Card, CardBody, CardTitle, CardHeader, CardText, Button, Input, Label } from 'reactstrap'
+import { Row, Col, Card, CardBody, CardTitle, CardHeader, CardText, Button, Input, Label, UncontrolledTooltip } from 'reactstrap'
 
 import CardAction from '@components/card-actions'
 import { Check, ChevronDown, Link, RotateCw, X, Eye, Edit } from 'react-feather'
@@ -172,17 +172,23 @@ const LessonsTabs = () => {
                               }}>
                                 Додати урок
                               </Button>
-                              <Button outline className='btn-icon me-1' onClick={() => {
+                              <Button outline className='btn-icon me-1' id={`school-admin-courses-sections-edit-${item.id}`} onClick={() => {
                                 setSelectedSection(item.id)
                                 setShowEditSectionModal(true)
                               }}>
                                 <Edit className='font-medium-3' />
                               </Button>
-                              <Button outline color="danger" className='btn-icon me-1' onClick={() => {
+                              <UncontrolledTooltip placement='top' target={`school-admin-courses-sections-edit-${item.id}`}>
+                                Редагувати
+                              </UncontrolledTooltip>
+                              <Button outline color="danger" className='btn-icon me-1' id={`school-admin-courses-sections-delete-${item.id}`} onClick={() => {
                                 handleDeleteClick(store.selectedCourse.id, item.id)
                               }}>
                                 <X className='font-medium-3' />
                               </Button>
+                              <UncontrolledTooltip placement='top' target={`school-admin-courses-sections-delete-${item.id}`}>
+                                Видалити
+                              </UncontrolledTooltip>
                             </Col>
                           ) : null
                         }

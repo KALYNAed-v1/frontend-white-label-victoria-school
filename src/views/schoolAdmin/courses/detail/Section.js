@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 
 import { ReactSortable } from 'react-sortablejs'
-import { Button } from 'reactstrap'
+import { Button, UncontrolledTooltip } from 'reactstrap'
 
 import { changeLessonPosition } from "./store"
 import { Clipboard, Edit, Eye, Upload, X } from "react-feather"
@@ -77,40 +77,58 @@ const Section = (props) => {
                   {
                     (school.key == 'tec' && props.selectedCourse.isKalynaAcademy) || !props.selectedCourse.isKalynaAcademy ? (
                       <div className='mt-50 mt-sm-0'>
-                        <Button outline className='btn-icon me-1' onClick={() => {
+                        <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-view-${lesson.id}`} onClick={() => {
                           navigate(`/courses/${props.selectedCourse.id}/lessons/${lesson.id}`)
                         }}>
                           <Eye className='font-medium-3' />
                         </Button>
-                        <Button outline className='btn-icon me-1' onClick={() => {
+                        <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-view-${lesson.id}`}>
+                          Переглянути
+                        </UncontrolledTooltip>
+                        <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-copy-${lesson.id}`}onClick={() => {
                           props.setSelectedLessonCopy(lesson.id)
                         }}>
                           <Clipboard className='font-medium-3' />
                         </Button>
-                        <Button outline className='btn-icon me-1' onClick={() => {
+                        <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-copy-${lesson.id}`}>
+                          Копіювати
+                        </UncontrolledTooltip>
+                        <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-move-${lesson.id}`} onClick={() => {
                           props.setSelectedLessonMove(lesson.id)
                         }}>
                           <Upload className='font-medium-3' />
                         </Button>
-                        <Button outline className='btn-icon me-1' onClick={() => {
+                        <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-move-${lesson.id}`}>
+                          Перемістити
+                        </UncontrolledTooltip>
+                        <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-edit-${lesson.id}`}onClick={() => {
                           props.setSelectedLesson(lesson.id)
                           props.setShowEditLessonModal(true)
                         }}>
                           <Edit className='font-medium-3' />
                         </Button>
-                        <Button outline color="danger" className='btn-icon' onClick={() => {
+                        <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-edit-${lesson.id}`}>
+                          Редагувати
+                        </UncontrolledTooltip>
+                        <Button outline color="danger" className='btn-icon' id={`school-admin-courses-lessons-delete-${lesson.id}`} onClick={() => {
                           props.handleDeleteLessonClick(props.selectedCourse.id, lesson.id)
                         }}>
                           <X className='font-medium-3' />
                         </Button>
+                        <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-delete-${lesson.id}`}>
+                          Видалити
+                        </UncontrolledTooltip>
                       </div>
                     ) : (
                       <div className='mt-50 mt-sm-0'>
-                        <Button outline className='btn-icon me-1' onClick={() => {
+                        <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-view-${lesson.id}`} onClick={() => {
                           navigate(`/courses/${props.selectedCourse.id}/lessons/${lesson.id}`)
                         }}>
                           <Eye className='font-medium-3' />
                         </Button>
+                        <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-view-${lesson.id}`}>
+                          Переглянути
+                        </UncontrolledTooltip>
                       </div>
                     )
                   }

@@ -1324,7 +1324,7 @@ const CourseLessonView = () => {
                 
                 <ListGroup block className='mb-75'>
                   
-                  {store.selectedLesson.lesson.sections.map((section, i) => (
+                  {store.selectedLesson.lesson.sections.filter(section => !section.isHomework).map((section, i) => (
                     <ListGroupItem className='d-flex justify-content-between align-items-center'>
                       <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
                         {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }
@@ -1341,6 +1341,27 @@ const CourseLessonView = () => {
             </Card>
             
           </Fragment>
+          <Fragment>
+              <Card className='invoice-action-wrapper'>
+                <CardBody>
+                  
+                  <ListGroup block className='mb-75'>
+                    {store.selectedLesson && store.selectedLesson.sections.filter(section => section.isHomework).map((section) => (
+                      <ListGroupItem className='d-flex justify-content-between align-items-center'>
+                        <span onClick={() => { 
+                          dispatch(setSelectedLessonSection(section.id)) 
+                        }}>
+                          {store.selectedLessonSection === section.id ? <b>{section.name}</b> : section.name }
+                        </span>
+                        
+                      </ListGroupItem>
+                    ))}
+  
+                  </ListGroup>
+                </CardBody>
+              </Card>
+              
+            </Fragment>
           </Col>
         </Row>
       </div>

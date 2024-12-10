@@ -1894,7 +1894,7 @@ const PersonalLessonView = ({ store, lessonId }) => {
                   <ListGroup block className='mb-75'>
                     { store
                       .marathon
-                      .courseLesson && store.marathon.courseLesson.sections.map((section) => (
+                      .courseLesson && store.marathon.courseLesson.sections.filter(section => !section.isHomework).map((section) => (
                       <ListGroupItem className='d-flex justify-content-between align-items-center'>
                         <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
                           {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }

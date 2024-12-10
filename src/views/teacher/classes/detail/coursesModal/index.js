@@ -158,7 +158,7 @@ const CoursesModal = ({ classId }) => {
                             </div>
                             
                             <div className='mt-50 mt-sm-0'>
-                              <Button outline color="danger" className='btn-icon me-1' onClick={() => {
+                              <Button outline color="danger" className='btn-icon me-1' id={`teacher-classes-lessons-view-${lesson.id}`} onClick={() => {
                                 dispatch(getClassCourseLesson({
                                   lessonId: lesson.id,
                                   courseId: selectedCourse.id
@@ -166,6 +166,9 @@ const CoursesModal = ({ classId }) => {
                               }}>
                                 <Eye size={18} />
                               </Button>
+                              <UncontrolledTooltip placement='top' target={`teacher-classes-lessons-view-${lesson.id}`}>
+                                Переглянути
+                              </UncontrolledTooltip>
                               <Button outline color="danger" className='btn-icon me-1' onClick={() => dispatch(classCourseShare({
                                 classId,
                                 type: 'lesson',
@@ -1624,7 +1627,28 @@ const CoursesModal = ({ classId }) => {
                 <CardBody>
                   
                   <ListGroup block className='mb-75'>
-                    {store.selectedLesson && store.selectedLesson.sections.map((section) => (
+                    {store.selectedLesson && store.selectedLesson.sections.filter(section => !section.isHomework).map((section) => (
+                      <ListGroupItem className='d-flex justify-content-between align-items-center'>
+                        <span onClick={() => { 
+                          dispatch(setSelectedLessonSection(section.id)) 
+                        }}>
+                          {store.selectedLessonSection === section.id ? <b>{section.name}</b> : section.name }
+                        </span>
+                        
+                      </ListGroupItem>
+                    ))}
+  
+                  </ListGroup>
+                </CardBody>
+              </Card>
+              
+            </Fragment>
+            <Fragment>
+              <Card className='invoice-action-wrapper'>
+                <CardBody>
+                  
+                  <ListGroup block className='mb-75'>
+                    {store.selectedLesson && store.selectedLesson.sections.filter(section => section.isHomework).map((section) => (
                       <ListGroupItem className='d-flex justify-content-between align-items-center'>
                         <span onClick={() => { 
                           dispatch(setSelectedLessonSection(section.id)) 
