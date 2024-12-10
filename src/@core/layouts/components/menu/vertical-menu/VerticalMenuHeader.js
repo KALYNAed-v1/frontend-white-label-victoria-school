@@ -8,8 +8,6 @@ import { Disc, X, Circle } from 'react-feather'
 // ** Config
 import themeConfig from '@configs/themeConfig'
 
-const logo = require('@src/assets/images/logo/white-label-logo.png').default
-
 // ** Utils
 // import { getUserData } from '@utils'
 
@@ -52,9 +50,15 @@ const VerticalMenuHeader = props => {
     <div className='navbar-header'>
       <ul className='nav navbar-nav flex-row'>
         <li className='nav-item me-auto'>
-          <NavLink to={'/'} className='navbar-brand' style={{ marginTop: '0.3rem' }}>
-            <img src={logo} height={50} />
+          <NavLink to={'/'} className='navbar-brand'>
+            KALYNA education
           </NavLink>
+        </li>
+        <li className='nav-item nav-toggle'>
+          <div className='nav-link modern-nav-toggle cursor-pointer'>
+            <Toggler />
+            <X onClick={() => setMenuVisibility(false)} className='toggle-icon icon-x d-block d-xl-none' size={20} />
+          </div>
         </li>
       </ul>
     </div>

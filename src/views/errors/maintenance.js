@@ -21,7 +21,7 @@ const Maintenance = () => {
     <div className='misc-wrapper'>
       <a className='brand-logo' href='/'>
         <img src={logoPng} height={32} width={32} />
-        <h2 className='brand-text text-primary ms-1'>PSY SENSE</h2>
+        <h2 className='brand-text text-primary ms-1'>KALYNA education</h2>
       </a>
       <div className='misc-inner p-2 p-sm-3'>
         <div className='w-100 text-center'>

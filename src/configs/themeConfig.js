@@ -3,7 +3,7 @@
 //Template config options
 const themeConfig = {
   app: {
-    appName: 'PSY SENSE',
+    appName: 'KALYNA education',
     appLogoImage: require('@src/assets/images/logo/logo.svg').default
   },
   layout: {

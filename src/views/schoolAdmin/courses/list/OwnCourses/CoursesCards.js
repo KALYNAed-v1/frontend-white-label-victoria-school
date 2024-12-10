@@ -57,7 +57,7 @@ const ProductCards = props => {
             {
               courses.map((item) => {
                 return (
-                  <Col md='3' className='draggable' key={`${item.id}${Date.now()}`}>
+                  <Col md='2' className='draggable' key={`${item.id}${Date.now()}`}>
                     <Card className={`draggable-cards`}>
                       <img
                         className='img-fluid card-img-top' 
