@@ -98,18 +98,18 @@ const Login = () => {
       <Row className='auth-inner m-0'>
         <Link className='brand-logo' to='/' onClick={e => e.preventDefault()}>
             
-            <img src={logoPng} height={32} width={32} />
-          <h2 className='brand-text text-primary ms-1'>KALYNA education</h2>
+            <img src={logoPng} height={60} />
+          
         </Link>
         <Col style={{ backgroundColor: '#fff' }} className='d-none d-lg-flex align-items-center' lg='8' sm='12'>
           <div className='w-100 d-lg-flex align-items-center justify-content-center px-5'>
-            <img src={kalyna} alt='Login Cover' />
+            <img src={kalyna} alt='Login Cover' style={{ scale: '70%'}}/>
           </div>
         </Col>
         <Col className='d-flex align-items-center auth-bg px-2 p-lg-5' lg='4' sm='12'>
           <Col className='px-xl-2 mx-auto' sm='8' md='6' lg='12'>
             <CardTitle tag='h2' className='fw-bold mb-1'>
-              Вітаємо в KALYNA education! 👋
+              Вітаємо в PSY SENSE! 👋
             </CardTitle>
             <CardText className='mb-2'>Для продовження необхідно авторизуватись</CardText>
             <Form className='auth-login-form mt-2' onSubmit={handleSubmit(onSubmit)}>
@@ -160,23 +160,6 @@ const Login = () => {
                 Авторизація
               </Button>
             </Form>
-            <p className='text-center mt-2'>
-              <span className='me-25'>Представник школи?</span>
-              <Link to='/auth/signup/school'>
-                <span>Створити обліковий запис</span>
-              </Link>
-            </p>
-            <p className='text-center mt-2'>
-              <a target="_blank" href='https://docs.google.com/document/d/1z4otssLmUennsD9wMFQuSApPcSqzy-Kh5yYtaY-FBEM'>
-                <span>Політика конфіденційності</span>
-              </a>
-            </p>
-            <p className='text-center mt-2'>
-              <a target="_blank" href='https://docs.google.com/document/d/12_jHk0owdy4SDNKFTDEKo0mGfPsVPfN0ikc_1pB9_oA'>
-                <span>Публічна оферта</span>
-              </a>
-            </p>
-            
           </Col>
         </Col>
       </Row>
