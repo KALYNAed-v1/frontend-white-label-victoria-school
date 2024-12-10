@@ -196,14 +196,18 @@ export const schoolAdminClassSlice = createSlice({
       state.isEndGroupLessonModalOpened = action.payload
     },
     clearExerciseAnswersState(state, action) {
+      try {
       if (state.class.type === 'personal') {
         state.userAnswers[action.payload.exerciseId] = undefined
       } else {
-        state.allAnswers[payload.params.userId][action.payload.exerciseId] = undefined
+        state.allAnswers[action.payload.params.userId][action.payload.exerciseId] = undefined
 
         if (parseInt(action.payload.params.userId) === parseInt(state.selectedGroupUser)) {
           state.userAnswers[action.payload.exerciseId] = undefined
         }
+      }
+      } catch (e) {
+        console.log(e)
       }
     },
     changeExerciseSetting(state, action) {
