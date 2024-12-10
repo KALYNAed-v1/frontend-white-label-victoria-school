@@ -96,9 +96,8 @@ const Login = () => {
   return (
     <div className='auth-wrapper auth-cover'>
       <Row className='auth-inner m-0'>
-        <Link className='brand-logo' to='/' onClick={e => e.preventDefault()}>
-            
-            <img src={logoPng} height={32} width={32} />
+        <Link className='brand-logo' to='/' onClick={e => e.preventDefault()}>   
+          <img src={logoPng} height={32} width={32} />
           <h2 className='brand-text text-primary ms-1'>KALYNA education</h2>
         </Link>
         <Col style={{ backgroundColor: '#fff' }} className='d-none d-lg-flex align-items-center' lg='8' sm='12'>
@@ -176,7 +175,7 @@ const Login = () => {
                 <span>Публічна оферта</span>
               </a>
             </p>
-            
+
           </Col>
         </Col>
       </Row>

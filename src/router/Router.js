@@ -31,6 +31,7 @@ const ForgotPassword = lazy(() => import('../views/auth/ForgotPassword'))
 const ForgotPasswordFinish = lazy(() => import('../views/auth/ForgotPasswordFinish'))
 const SignupSchool = lazy(() => import('../views/auth/SignupSchool'))
 const InviteFinish = lazy(() => import('../views/auth/InviteFinish'))
+const Session = lazy(() => import('../views/auth/Session'))
 const NotAuthorized = lazy(() => import('../views/pages/misc/NotAuthorized'))
 
 
@@ -68,6 +69,10 @@ const Router = () => {
 
         if (user.status === 'not_active') {
           return '/inactive'
+        }
+
+        if (!user.isStudent) {
+          return '/marathons'
         }
 
         return '/classes'
@@ -162,14 +167,19 @@ const Router = () => {
       children: [{ path: '/auth/invite/:inviteId/:inviteCode', element: <InviteFinish /> }]
     },
     {
-      path: '/auth/signup/school',
+      path: '/auth/session/:userId/:session',
       element: <BlankLayout />,
-      children: [{ path: '/auth/signup/school', element: <SignupSchool /> }]
+      children: [{ path: '/auth/session/:userId/:session', element: <Session /> }]
     },
     {
       path: '/maintenance',
       element: <BlankLayout />,
       children: [{ path: '/maintenance', element: <Maintenance /> }]
+    },
+    {
+      path: '/auth/signup/school',
+      element: <BlankLayout />,
+      children: [{ path: '/auth/signup/school', element: <SignupSchool /> }]
     },
     {
       path: '*',

@@ -1,5 +1,5 @@
 import DataTable from 'react-data-table-component'
-import { ChevronDown, CreditCard, Trash } from 'react-feather'
+import { ChevronDown, CreditCard, Lock, Trash, Unlock } from 'react-feather'
 
 import Avatar from '@components/avatar'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
@@ -9,6 +9,8 @@ import { Col, Input, Row, Button, Badge } from 'reactstrap'
 import ReactPaginate from 'react-paginate'
 import { Fragment, useEffect, useState } from 'react'
 import InviteModal from './InviteModal'
+import CreateModal from './CreateModal'
+import ModulesModal from './ModulesModal'
 
 const renderUser = row => {
   return (
@@ -25,6 +27,8 @@ const UsersTab = ({ marathonId }) => {
   const dispatch = useDispatch()
   const store = useSelector((state) => state.schoolAdminMarathonsViewMembers)
   const [isInviteModalOpened, setIsInviteModalOpened] = useState(false)
+  const [isCreateModalOpened, setIsCreateModalOpened] = useState(false)
+  const [selectedMember, setSelectedMember] = useState(null)
 
   useEffect(() => {
     if (marathonId) {
@@ -50,20 +54,20 @@ const UsersTab = ({ marathonId }) => {
       )
     },
     {
-      name: 'Статус оплати',
+      name: 'Статус доступу',
       sortable: false,
       sortField: null,
       selector: row => row.id,
       cell: row => {
-        let status = <Badge color="warning">Оплата відсутня</Badge>
+        let status = <Badge color="warning">Доступ заборонено</Badge>
 
         switch (row.marathonUser.paymentStatus) {
           case 'pending':
-            status = <Badge color="warning">Оплата відсутня</Badge>
+            status = <Badge color="warning">Доступ заборонено</Badge>
           break;
 
           case 'paid':
-            status = <Badge color="success">Активний</Badge>
+            status = <Badge color="success">Доступ надано</Badge>
           break;
         }
 
@@ -77,18 +81,22 @@ const UsersTab = ({ marathonId }) => {
       selector: row => row.id,
       cell: row => (
         <div className='d-flex justify-content-left align-items-center'>
-          {
-            row.marathonUser.paymentStatus !== 'paid' && (
-              <Button onClick={() => {
-                dispatch(makePaymentMarathonsMember({
-                  marathonId,
-                  memberId: row.id
-                }))
-              }} className='me-1' color='primary'>
-                <CreditCard size={14} />
-              </Button>
-            )
-          }
+          <Button onClick={() => {
+            setSelectedMember(row.id)
+          }} className='me-1' color='primary'>
+            Доступ до модулів
+          </Button>
+
+          <Button onClick={() => {
+            dispatch(makePaymentMarathonsMember({
+              marathonId,
+              memberId: row.id
+            }))
+          }} className='me-1' color='primary'>
+            { 
+              (row.marathonUser.paymentStatus !== 'paid') ? (<Unlock size={14} />) : (<Lock size={14} />)
+            }
+          </Button>
 
           <Button onClick={() => {
             dispatch(deleteMarathonsMember({
@@ -161,8 +169,12 @@ const UsersTab = ({ marathonId }) => {
               />
             </div>
             <div className='d-flex align-items-center table-header-actions'>
-              <Button className='add-new-marathon' color='primary' onClick={ () => setIsInviteModalOpened(true)}>
+              <Button className='add-new-marathon me-1' color='primary' onClick={ () => setIsInviteModalOpened(true)}>
                 Запросити
+              </Button>
+
+              <Button className='add-new-marathon' color='primary' onClick={ () => setIsCreateModalOpened(true)}>
+                Створити
               </Button>
             </div>
           </Col>
@@ -183,7 +195,7 @@ const UsersTab = ({ marathonId }) => {
         forcePage={store.params.currentPage !== 0 ? store.params.currentPage - 1 : 0}
         onPageChange={page => {
           dispatch(changeParams({
-            currentPage: page
+            currentPage: page.selected + 1
           }))
           dispatch(getMarathonsMembers(marathonId))
         }}
@@ -222,6 +234,8 @@ const UsersTab = ({ marathonId }) => {
         />
       </div>
       <InviteModal marathonId={marathonId} show={isInviteModalOpened} closeModal={() => setIsInviteModalOpened(false)} />
+      <CreateModal marathonId={marathonId} show={isCreateModalOpened} closeModal={() => setIsCreateModalOpened(false)} />
+      <ModulesModal marathonId={marathonId} userId={selectedMember} closeModal={() => { setSelectedMember(null) }}/>
     </Fragment>
     
   )

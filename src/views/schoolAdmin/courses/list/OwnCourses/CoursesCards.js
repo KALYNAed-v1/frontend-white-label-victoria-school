@@ -72,19 +72,6 @@ const ProductCards = props => {
                       />
                       <CardBody>
                         <CardTitle onClick={() => navigate(`/courses/${item.id}`)} tag='h6'>{item.name}</CardTitle>
-                        {/* <hr/>
-                        <CardLink href='/' onClick={(e) => {
-                          e.preventDefault()
-                          navigate(`/courses/${item.id}`) 
-                        }}>
-                          Перейти
-                        </CardLink> */}
-                        {/* <CardLink href='/' onClick={e => {
-                          e.preventDefault()
-                          deleteCourse(item.id)
-                        }}>
-                          Видалити
-                        </CardLink> */}
                       </CardBody>
                     </Card>
                   </Col>

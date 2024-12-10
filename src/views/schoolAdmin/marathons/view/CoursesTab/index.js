@@ -4,6 +4,7 @@ import AddCourseModal from "./AddCourseModal"
 import { useDispatch, useSelector } from "react-redux"
 import { getMarathonsCourses } from "./store"
 import OwnCourses from "./OwnCourses"
+import Lessons from "./Lessons"
 
 const CoursesTab = ({ marathonId }) => {
   const dispatch = useDispatch()
@@ -16,6 +17,12 @@ const CoursesTab = ({ marathonId }) => {
       dispatch(getMarathonsCourses(marathonId))
     }
   }, [marathonId])
+
+  if (store.selectedCourse) {
+    return (
+      <Lessons selectedCourse={store.selectedCourse} marathonId={marathonId} />
+    )
+  }
 
   return (
     <Fragment>

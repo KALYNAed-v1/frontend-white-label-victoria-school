@@ -21,12 +21,49 @@ export const updateMarathons = createAsyncThunk('schoolAdmin/marathons/edit', as
   return response.data
 })
 
-export const payMarathons = createAsyncThunk('schoolAdmin/marathons/pay', async (payload, { dispatch, getState }) => {
-  const response = await useApi.schoolAdminMarathonsPay(payload.marathonId)
-  
-  await dispatch(getMarathons(payload.marathonId))
+export const activateMarathons = createAsyncThunk('schoolAdmin/marathons/activate', async (payload, { dispatch, getState }) => {
+  try {
+    const response = await useApi.schoolAdminMarathonsActivate(payload)
+    
+    await dispatch(getMarathons(payload))
 
-  return response.data
+    return response.data
+  } catch (e) {
+    const message =
+        (e.response.data.message) ||
+        e.toString();
+      return rejectWithValue(message);
+  }
+})
+
+export const deactivateMarathons = createAsyncThunk('schoolAdmin/marathons/deactivate', async (payload, { dispatch, getState }) => {
+  try {
+    const response = await useApi.schoolAdminMarathonsDeactivate(payload)
+    
+    await dispatch(getMarathons(payload))
+
+    return response.data
+  } catch (e) {
+    const message =
+        (e.response.data.message) ||
+        e.toString();
+      return rejectWithValue(message);
+  }
+})
+
+export const payMarathons = createAsyncThunk('schoolAdmin/marathons/pay', async (payload, { dispatch, getState, rejectWithValue }) => {
+  try {
+    const response = await useApi.schoolAdminMarathonsPay(payload)
+    
+    await dispatch(getMarathons(payload))
+
+    return response.data
+  } catch (e) {
+    const message =
+        (e.response.data.message) ||
+        e.toString();
+      return rejectWithValue(message);
+  }
 })
 
 
@@ -54,6 +91,18 @@ export const schoolAdminMarathonsSlice = createSlice({
     })
     builder.addCase(updateMarathons.rejected, (state, action) => {
       state.isUpdating = false
+    })
+
+    builder.addCase(payMarathons.rejected, (state, action) => {
+      toast.error(action.payload)
+    })
+
+    builder.addCase(activateMarathons.rejected, (state, action) => {
+      toast.error(action.payload)
+    })
+
+    builder.addCase(deactivateMarathons.rejected, (state, action) => {
+      toast.error(action.payload)
     })
   }
 })
