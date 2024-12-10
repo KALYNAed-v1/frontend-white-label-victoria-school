@@ -19,6 +19,16 @@ export const updateCourse = createAsyncThunk('schoolAdmin/courses/updateCourse',
   return response.data.data
 })
 
+export const deleteCourse = createAsyncThunk('schoolAdmin/courses/deleteCourse', async (payload, { dispatch }) => {
+  const response = await useApi.schoolAdminDeleteCourse(payload.courseId)
+
+  setTimeout(() => {
+    window.location.href = `/courses`
+  }, 50)
+
+  return response.data
+})
+
 export const createCourseSection = createAsyncThunk('schoolAdmin/courses/sections/createSection', async (payload, { dispatch }) => {
   const response = await useApi.schoolAdminCreateCourseSection(payload.courseId, payload.params)
   await dispatch(getCourse(payload.courseId))

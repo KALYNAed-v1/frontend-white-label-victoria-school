@@ -45,7 +45,8 @@ import {
   UncontrolledButtonDropdown,
   DropdownToggle,
   DropdownMenu,
-  DropdownItem
+  DropdownItem,
+  CardSubtitle
 } from 'reactstrap'
 
 import { changeClassExerciseSetting, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, clearExerciseAnswers, addTeacherAnswer, addAnswerApi } from './store'
@@ -1366,6 +1367,14 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
         <Row className='invoice-add'>
           <Col xl={8} md={8} sm={12}>
             <Fragment>
+            <Card>
+              <CardBody className='invoice-padding translation-area'>
+                { store.class && (<CardTitle tag='h4'>{ store.class.name }</CardTitle>) }
+                { store.class && store.class.courseLesson 
+                  ? (<CardSubtitle className='mb-1'>Урок: {`${store.class.courseLesson.course.name} | ${store.class.courseLesson.courseSection.name} | ${store.class.courseLesson.name}`}</CardSubtitle>) 
+                  : null }
+                </CardBody>
+              </Card>
               <Card className='invoice-preview-card'>
                   {
                     isTranslateModalOpened && (
@@ -1876,7 +1885,26 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
               <CardBody>
                 
                 <ListGroup block className='mb-75'>
-                  {store.class.courseLesson && store.class.courseLesson.sections.map((section) => (
+                  {store.class.courseLesson && store.class.courseLesson.sections.filter(section => !section.isHomework).map((section) => (
+                    <ListGroupItem className='d-flex justify-content-between align-items-center'>
+                      <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
+                        {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }
+                      </span>
+                      
+                    </ListGroupItem>
+                  ))}
+
+                </ListGroup>
+              </CardBody>
+            </Card>
+            
+          </Fragment>
+          <Fragment>
+            <Card className='invoice-action-wrapper'>
+              <CardBody>
+                
+                <ListGroup block className='mb-75'>
+                  {store.class.courseLesson && store.class.courseLesson.sections.filter(section => section.isHomework).map((section) => (
                     <ListGroupItem className='d-flex justify-content-between align-items-center'>
                       <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
                         {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }

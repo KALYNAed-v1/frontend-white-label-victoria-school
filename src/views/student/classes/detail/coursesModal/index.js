@@ -139,7 +139,7 @@ const CoursesModal = ({ classId }) => {
               {store.data.length > 0 && !store.selectedCourse && renderCourses()}
               {store.data.length > 0 && store.selectedCourse && !store.selectedLesson && !store.isLessonLoading && renderLessons()}
               {store.data.length > 0 && store.selectedCourse && !store.selectedLesson && store.isLessonLoading && renderLessonLoading()}
-              {store.data.length > 0 && store.selectedCourse && store.selectedLesson && renderLesson()}
+              {/* {store.data.length > 0 && store.selectedCourse && store.selectedLesson && renderLesson()} */}
           </Fragment>
         </ModalBody>
         <ModalFooter>

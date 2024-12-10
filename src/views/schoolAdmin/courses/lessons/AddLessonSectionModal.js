@@ -46,6 +46,7 @@ const AddLessonSectionModal = (props) => {
   } = useForm({ defaultValues })
 
   const onSubmit = data => {
+    data.isHomework = false
 
     useApi
       .schoolAdminCreateLessonSection(props.lesson.courseId, props.lesson.id, data)

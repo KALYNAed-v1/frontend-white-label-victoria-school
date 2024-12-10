@@ -15,7 +15,7 @@ import { selectThemeColors } from '@utils'
 import { useDispatch, useSelector } from 'react-redux'
 import Select from 'react-select'
 import '@styles/react/libs/react-select/_react-select.scss'
-import { updateCourse } from './store'
+import { deleteCourse, updateCourse } from './store'
 import EditCourseCropModal from './EditCourseCropModal'
 
 const statusOptions = [
@@ -38,7 +38,8 @@ const MainInfoTabs = ({ data }) => {
   // ** Hooks
   const defaultValues = {
     name: data.name || '',
-    description: data.description || ''
+    description: data.description || '',
+    //language: 'en',
   }
   const {
     control,
@@ -81,6 +82,12 @@ const MainInfoTabs = ({ data }) => {
           name: coverName
         }
       }
+    }))
+  }
+
+  const onDelete = () => {
+    dispatch(deleteCourse({
+      courseId: data.id
     }))
   }
 
@@ -161,6 +168,9 @@ const MainInfoTabs = ({ data }) => {
                   <Col className='mt-2' sm='12'>
                     <Button type='submit' className='me-1' color='primary'>
                       Зберегти зміни
+                    </Button>
+                    <Button onClick={onDelete} outline className='me-1' color='primary'>
+                      Видалити курс
                     </Button>
                   </Col>
                 ) : null

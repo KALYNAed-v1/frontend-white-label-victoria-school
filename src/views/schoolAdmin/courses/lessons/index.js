@@ -30,6 +30,7 @@ import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import AddLessonSectionModal from './AddLessonSectionModal'
+import AddLessonSectionHomeworkModal from './AddLessonSectionHomeworkModal'
 import AddLessonExerciseModal from './AddLessonExerciseModal'
 import EditLessonSectionModal from './EditLessonSectionModal'
 import EditLessonExerciseModal from './EditLessonExerciseModal';
@@ -55,6 +56,7 @@ const MySwal = withReactContent(Swal)
 
 const CourseLessonView = () => {
   const [showCreateSectionModal, setShowCreateSectionModal] = useState(false)
+  const [showCreateSectionHomeworkModal, setShowCreateSectionHomeworkModal] = useState(false)
   const [showCreateExerciseModal, setShowCreateExerciseModal] = useState(false)
   const [showEditSectionModal, setShowEditSectionModal] = useState(false)
   const [selectedPosition, setSelectedPosition] = useState(0)
@@ -1479,78 +1481,130 @@ const CourseLessonView = () => {
             </Fragment>
           </Col>
           <Col xl={4} md={4} sm={12}>
-          <Fragment>
-            <Card className='invoice-action-wrapper'>
-              <CardBody>
-                
-                <ListGroup block className='mb-75'>
+            <Fragment>
+              <Card className='invoice-action-wrapper'>
+                <CardBody>
                   
-                  {store.selectedLesson.lesson.sections.map((section, i) => (
-                    <ListGroupItem className='d-flex justify-content-between align-items-center'>
-                      <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
-                        {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }
-                      </span>
-
-                      {
-                        (school.key === 'tec' && store.selectedLesson.lesson.isKalynaAcademy) || !store.selectedLesson.lesson.isKalynaAcademy ? (
-                          <Fragment>
-                            <span>
-                            {
-                              store.selectedLesson.lesson.sections.length > 1 && parseInt(section.position) !== 0 && (
-                                <ArrowUp size={16} onClick={() => handeUpSection(
-                                  store.selectedLesson.lesson.courseId,
-                                  store.selectedLesson.lesson.id,
-                                  section.id
-                                )} style={{ marginRight: 5 }}/>
-                              )
-                            }
-
-                            {
-                              store.selectedLesson.lesson.sections.length > 1 && parseInt(section.position) !== store.selectedLesson.lesson.sections.length - 1 && (
-                                <ArrowDown size={16} onClick={() => handeDownSection(
-                                  store.selectedLesson.lesson.courseId,
-                                  store.selectedLesson.lesson.id,
-                                  section.id
-                                )} style={{ marginRight: 5 }}/>
-                              )
-                            }
-                          
-                            <Edit2 size={16} onClick={() => handleEditLessonSectionClick(
-                              section
-                            )} style={{ marginRight: 5 }}/>
-                            <X size={16} onClick={() => handleDeleteLessonSectionClick(
-                              store.selectedLesson.lesson.courseId,
-                              store.selectedLesson.lesson.id,
-                              section.id
-                            )}/>
-                          </span>
-                          </Fragment>
-                        ) : null
-                      }
-
+                  <ListGroup block className='mb-75'>
                     
-                      
-                    </ListGroupItem>
-                  ))}
+                    {store.selectedLesson.lesson.sections.filter(section => !section.isHomework).map((section, i) => (
+                      <ListGroupItem className='d-flex justify-content-between align-items-center'>
+                        <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
+                          {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }
+                        </span>
 
-                  {
-                    (school.key === 'tec' && store.selectedLesson.lesson.isKalynaAcademy) || !store.selectedLesson.lesson.isKalynaAcademy ? (
-                      <Button color='primary' block className='mt-75' onClick={() => setShowCreateSectionModal(true)}>
-                        Додати розділ
-                      </Button>
-                    ) : null
-                  }
-                </ListGroup>
-              </CardBody>
-            </Card>
-            
-          </Fragment>
+                        {
+                          (school.key === 'tec' && store.selectedLesson.lesson.isKalynaAcademy) || !store.selectedLesson.lesson.isKalynaAcademy ? (
+                            <Fragment>
+                              <span>
+                              {
+                                store.selectedLesson.lesson.sections.filter(section => !section.isHomework).length > 1 && parseInt(section.position) !== 0 && (
+                                  <ArrowUp size={16} onClick={() => handeUpSection(
+                                    store.selectedLesson.lesson.courseId,
+                                    store.selectedLesson.lesson.id,
+                                    section.id
+                                  )} style={{ marginRight: 5 }}/>
+                                )
+                              }
+
+                              {
+                                store.selectedLesson.lesson.sections.filter(section => !section.isHomework).length > 1 && parseInt(section.position) !== store.selectedLesson.lesson.sections.length - 1 && (
+                                  <ArrowDown size={16} onClick={() => handeDownSection(
+                                    store.selectedLesson.lesson.courseId,
+                                    store.selectedLesson.lesson.id,
+                                    section.id
+                                  )} style={{ marginRight: 5 }}/>
+                                )
+                              }
+                            
+                              <Edit2 size={16} onClick={() => handleEditLessonSectionClick(
+                                section
+                              )} style={{ marginRight: 5 }}/>
+                              <X size={16} onClick={() => handleDeleteLessonSectionClick(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                section.id
+                              )}/>
+                            </span>
+                            </Fragment>
+                          ) : null
+                        }
+
+                      
+                        
+                      </ListGroupItem>
+                    ))}
+
+                    {
+                      (school.key === 'tec' && store.selectedLesson.lesson.isKalynaAcademy) || !store.selectedLesson.lesson.isKalynaAcademy ? (
+                        <Button color='primary' block className='mt-75' onClick={() => setShowCreateSectionModal(true)}>
+                          Додати розділ
+                        </Button>
+                      ) : null
+                    }
+                  </ListGroup>
+                </CardBody>
+              </Card>
+              
+            </Fragment>
+            <Fragment>
+              <Card className='invoice-action-wrapper'>
+                <CardBody>
+                  
+                  <ListGroup block className='mb-75'>
+                    
+                    {store.selectedLesson.lesson.sections.filter(section => section.isHomework).map((section, i) => (
+                      <ListGroupItem className='d-flex justify-content-between align-items-center'>
+                        <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
+                          {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }
+                        </span>
+
+                        {
+                          (school.key === 'tec' && store.selectedLesson.lesson.isKalynaAcademy) || !store.selectedLesson.lesson.isKalynaAcademy ? (
+                            <Fragment>
+                              <span>
+                              <Edit2 size={16} onClick={() => handleEditLessonSectionClick(
+                                section
+                              )} style={{ marginRight: 5 }}/>
+                              <X size={16} onClick={() => handleDeleteLessonSectionClick(
+                                store.selectedLesson.lesson.courseId,
+                                store.selectedLesson.lesson.id,
+                                section.id
+                              )}/>
+                            </span>
+                            </Fragment>
+                          ) : null
+                        }
+
+                      
+                        
+                      </ListGroupItem>
+                    ))}
+
+                    {
+                      ((school.key === 'tec' && store.selectedLesson.lesson.isKalynaAcademy) || !store.selectedLesson.lesson.isKalynaAcademy) && store.selectedLesson.lesson.sections.filter(section => section.isHomework).length === 0 ? (
+                        <Button color='primary' block className='mt-75' onClick={() => setShowCreateSectionHomeworkModal(true)}>
+                          Додати домашню роботу
+                        </Button>
+                      ) : null
+                    }
+                  </ListGroup>
+                </CardBody>
+              </Card>
+              
+            </Fragment>
           </Col>
         </Row>
       </div>
       <AddLessonSectionModal
         show={showCreateSectionModal}
         closeCreateModal={() => setShowCreateSectionModal(false)}
+        //createCourseSection={createCourseSection}
+        lesson={store.selectedLesson.lesson}
+      />
+      <AddLessonSectionHomeworkModal
+        show={showCreateSectionHomeworkModal}
+        closeCreateModal={() => setShowCreateSectionHomeworkModal(false)}
         //createCourseSection={createCourseSection}
         lesson={store.selectedLesson.lesson}
       />
