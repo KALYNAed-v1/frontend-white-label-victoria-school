@@ -208,7 +208,7 @@ export default class ApiService {
     })
   }
 
-  studentClassAddAnswer(marathonId, lessonId, exerciseId, isMultipleAnswers, answer) {
+  studentMarathonAddAnswer(marathonId, lessonId, exerciseId, isMultipleAnswers, answer) {
     return axios.post(`/student/classes/${marathonId}/lessons/${lessonId}/setAnswer`, {
       exerciseId,
       isMultipleAnswers,
