@@ -53,7 +53,6 @@ const CreateLessonsPackModal = (props) => {
     props.closeModal()
   }
 
-
   return (
     <Fragment>
       <Modal isOpen={show} toggle={props.closeModal} className='modal-dialog-centered modal-sm'>
@@ -78,7 +77,7 @@ const CreateLessonsPackModal = (props) => {
               {errors.count && <FormFeedback>Поле заповнено невірно</FormFeedback>}
             </Col>
 
-            { schoolSettings && schoolSettings.data && schoolSettings.data.settings.account.plansType === 1 ? (
+            { schoolSettings && schoolSettings.settings.account.plansType === 1 ? (
               <Col xs={12}>
                 <Label className='form-label' for='amount'>
                   Вартість (грн.):
