@@ -151,6 +151,57 @@ export const createHomework = createAsyncThunk('teacher/classes/homework/create'
   return null
 })
 
+export const createHomeworkFromSection = createAsyncThunk('teacher/classes/homework/createFromSection', async (payload, { dispatch, getState }) => {
+  try {
+    const section = getState().teacherClass.class.courseLesson.sections.find(s => s.isHomework)
+
+    if (!section) {
+      toast.error('Вправ для домашньої роботи не знайдено', {
+        duration: 5000
+      })
+
+      return null
+    }
+    const exercises = section.exercises.map(ex => ex.id)
+
+    if (exercises.length === 0) {
+      toast.error('Вправ для домашньої роботи не знайдено', {
+        duration: 5000
+      })
+
+      return null
+    }
+
+    const response = await useApi.teacherClassCreateHomework(payload.classId, {
+      exercises
+    })
+  
+    if (response.data.success) {
+      toast.success('Домашню роботу додано', {
+        duration: 5000
+      })
+  
+      if (typeof payload.callback === 'function') {
+        payload.callback()
+      }
+  
+      await dispatch(getClass(getState().teacherClass.class.id))
+    }
+  } catch (err) {
+    if (err && err.response && err.response.data && err.response.data.message) {
+      toast.error(err.response.data.message, {
+        duration: 5000
+      })
+    } else {
+      toast.error('Сталась помилка. Спробуйте ще раз.', {
+        duration: 5000
+      })
+    }
+  }
+  
+  return null
+})
+
 
 export const teacherClassSlice = createSlice({
   name: 'teacherClass',
@@ -395,6 +446,16 @@ export const teacherClassSlice = createSlice({
       state.isHomeWorkCreating = false
     })
     builder.addCase(createHomework.fulfilled, (state, action) => {
+      state.isHomeWorkCreating = false
+    })
+
+    builder.addCase(createHomeworkFromSection.pending, (state) => {
+      state.isHomeWorkCreating = true
+    })
+    builder.addCase(createHomeworkFromSection.rejected, (state, action) => {
+      state.isHomeWorkCreating = false
+    })
+    builder.addCase(createHomeworkFromSection.fulfilled, (state, action) => {
       state.isHomeWorkCreating = false
     })
   }

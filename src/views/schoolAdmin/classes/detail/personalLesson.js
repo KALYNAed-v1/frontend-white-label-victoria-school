@@ -49,7 +49,7 @@ import {
   CardSubtitle
 } from 'reactstrap'
 
-import { changeClassExerciseSetting, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, clearExerciseAnswers, addTeacherAnswer, addAnswerApi } from './store'
+import { changeClassExerciseSetting, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, clearExerciseAnswers, addTeacherAnswer, addAnswerApi, createHomeworkFromSection } from './store'
 
 import useApi from '@src/api'
 
@@ -1921,6 +1921,13 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                       </ListGroupItem>
                     ))}
   
+                  </ListGroup>
+                  <ListGroup block className='mb-75'>
+                    <ListGroupItem className='d-flex justify-content-between align-items-center'>
+                      <Button
+                        onClick={() => dispatch(createHomeworkFromSection({ classId: store.class.id }))}
+                      >Додати до виконання</Button>
+                    </ListGroupItem>
                   </ListGroup>
                 </CardBody>
               </Card>
