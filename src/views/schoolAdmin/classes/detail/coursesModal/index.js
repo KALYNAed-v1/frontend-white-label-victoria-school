@@ -1621,7 +1621,28 @@ const CoursesModal = ({ classId }) => {
                 <CardBody>
                   
                   <ListGroup block className='mb-75'>
-                    {store.selectedLesson && store.selectedLesson.sections.map((section) => (
+                    {store.selectedLesson && store.selectedLesson.sections.filter(section => !section.isHomework).map((section) => (
+                      <ListGroupItem className='d-flex justify-content-between align-items-center'>
+                        <span onClick={() => { 
+                          dispatch(setSelectedLessonSection(section.id)) 
+                        }}>
+                          {store.selectedLessonSection === section.id ? <b>{section.name}</b> : section.name }
+                        </span>
+                        
+                      </ListGroupItem>
+                    ))}
+  
+                  </ListGroup>
+                </CardBody>
+              </Card>
+              
+            </Fragment>
+            <Fragment>
+              <Card className='invoice-action-wrapper'>
+                <CardBody>
+                  
+                  <ListGroup block className='mb-75'>
+                    {store.selectedLesson && store.selectedLesson.sections.filter(section => section.isHomework).map((section) => (
                       <ListGroupItem className='d-flex justify-content-between align-items-center'>
                         <span onClick={() => { 
                           dispatch(setSelectedLessonSection(section.id)) 
