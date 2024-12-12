@@ -86,6 +86,12 @@ export const authSlice = createSlice({
         localStorage.setItem('schoolData', JSON.stringify(action.payload.school))
       }
     },
+    setSchoolData: (state, action) => {
+      if (action.payload.school) {
+        state.school = action.payload.school
+        localStorage.setItem('schoolData', JSON.stringify(action.payload.school))
+      }
+    },
     handleLogout: state => {
       state.user = null
       state.school = null
@@ -101,6 +107,6 @@ export const authSlice = createSlice({
   }
 })
 
-export const { handleLogin, handleLogout, handleSetData, setExpireSubscription } = authSlice.actions
+export const { handleLogin, handleLogout, handleSetData, setExpireSubscription, setSchoolData } = authSlice.actions
 
 export default authSlice.reducer
