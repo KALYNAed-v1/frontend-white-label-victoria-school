@@ -14,6 +14,19 @@ const ClassVocabularyModal = ({ store, open, close }) => {
   const vocabularyEndRef = createRef(null)
   const { vocabulary } = store
 
+  const [audio, setAudio] = useState(null)
+
+  useEffect(() => {
+    if (audio) {
+      audio.play()
+      setAudio(null)
+    }
+  }, audio)
+
+  let playAudio = (url) => {
+    setAudio(new Audio(url))
+  }
+
   useEffect(() => {
     if (open) {
       dispatch(changeVocabulary({
@@ -114,7 +127,11 @@ const ClassVocabularyModal = ({ store, open, close }) => {
               <div 
                 className="avatar rounded me-1 bg-light-primary"
                 onClick={(e) => {
-                  initAudio(word.phrase)
+                  if (word.audioUrl) {
+                    playAudio(word.audioUrl)
+                  } else {
+                    initAudio(word.phrase)
+                  }
                 }
               }>
               <span className="avatar-content">

@@ -6,9 +6,24 @@ import { useDispatch } from 'react-redux'
 import { Badge, Button, Col, Input, Row } from 'reactstrap'
 import ReactPaginate from 'react-paginate'
 import { changeParams, deleteVocabulary, getVocabulary, toggleCreateModal } from './store'
+import { useEffect } from 'react'
+import { useState } from 'react'
 
 const Table = ({ data, params, total, isLoading }) => {
   const dispatch = useDispatch()
+
+  const [audio, setAudio] = useState(null)
+
+  useEffect(() => {
+    if (audio) {
+      audio.play()
+      setAudio(null)
+    }
+  }, audio)
+
+  let playAudio = (url) => {
+    setAudio(new Audio(url))
+  }
 
   const progressComponent = () => {
     return (
@@ -38,7 +53,15 @@ const Table = ({ data, params, total, isLoading }) => {
           <div className='d-flex justify-content-left align-items-center'>
           
             <div className='d-flex flex-column'>
-              <Button color='secondary' onClick={() => initAudio(row.phrase)}>
+              <Button color='secondary'
+                onClick={() => {
+                  if (row.audioUrl) {
+                    playAudio(row.audioUrl)
+                  } else {
+                    initAudio(row.phrase)
+                  }
+                }}
+              >
                 <Volume2 size={14} />
               </Button>
             </div>
