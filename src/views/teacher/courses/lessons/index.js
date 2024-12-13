@@ -28,6 +28,7 @@ import reactStringReplace from 'react-string-replace';
 import WordOrder from './exercises/WordOrder';
 import FillInTheGapsFromTheBox from './exercises/FillInTheGapsFromTheBox';
 import SortSentences from './exercises/SortSentences';
+import ImageSet from './exercises/ImageSet';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   if (!string) {
@@ -165,6 +166,19 @@ const CourseLessonView = () => {
           </span>
         )}
         <SortSentences exercise={exercise} />
+      </Fragment>
+    )
+  }
+
+  const renderImageSet = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+          </span>
+        )}
+        <ImageSet exercise={exercise} />
       </Fragment>
     )
   }
@@ -1223,6 +1237,10 @@ const CourseLessonView = () => {
 
                     if (exercise.type === 'wordlist') {
                       return renderWordlist(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'image_set') {
+                      return renderImageSet(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'sort_sentences') {

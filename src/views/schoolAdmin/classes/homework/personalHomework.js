@@ -64,6 +64,7 @@ import Wordlist from '../exercises/Wordlist';
 import SortSentences from '../exercises/SortSentences';
 import FillInTheGaps from '../exercises/FillInTheGaps';
 import LabelThePictures from '../exercises/LabelThePictures';
+import ImageSet from '../exercises/ImageSet';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -265,6 +266,23 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
           sectionPosition={sectionPosition}
           addToVocabulary={addToVocabulary}
         />
+      </Fragment>
+    )
+  }
+
+  const renderImageSet = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        { renderExerciseHeader(exercise, exerciseIndex) }
+        
+        <ImageSet exercise={exercise} />
+          
+        <div className='divider'>
+            <div className='divider-text'>
+              
+            </div>
+        </div>
+        
       </Fragment>
     )
   }
@@ -1374,6 +1392,10 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
                         </Fragment>
                       )
                     }
+
+                    if (exercise.type === 'image_set') {
+                      return renderImageSet(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                     }
 
                     if (exercise.type === 'fill_in_gaps_from_box') {
                       return renderFillInGapsFromBox(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)

@@ -64,6 +64,7 @@ import Wordlist from '../exercises/Wordlist';
 import SortSentences from '../exercises/SortSentences';
 import FillInTheGaps from '../exercises/FillInTheGaps';
 import LabelThePictures from '../exercises/LabelThePictures';
+import ImageSet from '../exercises/ImageSet';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -246,6 +247,24 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
           store={store}
           // setAnswer={setAnswer}
           sectionPosition={sectionPosition}
+        />
+      </Fragment>
+    )
+  }
+
+  const renderImageSet = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
+    return (
+      <Fragment>
+        { renderExerciseHeader(exercise, exerciseIndex) }
+        <ImageSet
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          setAnswer={() => {}}
+          sectionPosition={sectionPosition}
+          addToVocabulary={addToVocabulary}
         />
       </Fragment>
     )
@@ -1421,6 +1440,10 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
 
                     if (exercise.type === 'sort_sentences') {
                       return renderSortSentences(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'image_set') {
+                      return renderImageSet(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
                   })}
                 </CardBody>

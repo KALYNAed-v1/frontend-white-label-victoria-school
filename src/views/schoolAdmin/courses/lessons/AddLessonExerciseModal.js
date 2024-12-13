@@ -19,7 +19,9 @@ import {
   CardImgOverlay,
   CardTitle,
   CardText,
-  CardFooter
+  CardFooter,
+  ListGroup,
+  ListGroupItem
 } from 'reactstrap'
 
 // ** Third Party Components
@@ -39,10 +41,13 @@ import '@styles/react/libs/editor/editor.scss'
 import { selectThemeColors } from '@utils'
 import { useDispatch, useSelector } from 'react-redux'
 import { createLessonExercise } from './store'
-import { HelpCircle, Plus, X } from 'react-feather'
+import { HelpCircle, Plus, X, FileText, DownloadCloud } from 'react-feather'
 import { Editor } from 'react-draft-wysiwyg'
 import { EditorState, convertToRaw } from 'draft-js'
 import draftToHtml from 'draftjs-to-html';
+import { useDropzone } from 'react-dropzone'
+
+import toast from 'react-hot-toast'
 
 import imageExerciseImg from '@src/assets/images/courses/exercises/image.png'
 import gifExerciseImg from '@src/assets/images/courses/exercises/gif.png'
@@ -104,6 +109,7 @@ const voiceRecordingDurationOptions = [
 
 const exerciseTypeOptions = [
   { value: 'image', label: 'Ілюстрація' },
+  { value: 'image_set', label: 'Сет картинок' },
   { value: 'gif', label: 'GIF' },
   { value: 'video', label: 'Відео' },
   { value: 'audio', label: 'Аудіо файл' },
@@ -140,6 +146,9 @@ const AddLessonExerciseModal = (props) => {
   const [imageFile, setImageFile] = useState(null)
   const [imageFileName, setImageFileName] = useState(null)
   const [imageFileMime, setImageFileMime] = useState(null)
+
+  const [imageSetFiles, setImageSetFiles] = useState([])
+
   const [gifFile, setGifFile] = useState(null)
   const [gifFileName, setGifFileName] = useState(null)
   const [gifFileMime, setGifFileMime] = useState(null)
@@ -274,7 +283,22 @@ const AddLessonExerciseModal = (props) => {
   const audioFileInputRef = createRef()
   const articleImageFileInputRef = createRef()
 
+  const { getRootProps, getInputProps } = useDropzone({
+    accept: {
+      'image/*': ['.png', '.jpg', '.jpeg']
+    },
+
+    onDrop: (acceptedFiles, rejectedFiles) => {
+      if (rejectedFiles.length) {
+        toast.error('You can only upload image Files!.')
+      } else {
+        setImageSetFiles([...imageSetFiles, ...acceptedFiles.map(file => Object.assign(file))])
+      }
+    }
+  })
+
   function reset() {
+    setImageSetFiles([])
     setSelectedExerciseType(null)
     setImageFile(null)
     setImageFileName(null)
@@ -389,6 +413,38 @@ const AddLessonExerciseModal = (props) => {
     formState: { errors },
     reset: resetForm
   } = useForm({ defaultValues })
+
+  const renderFilePreview = file => {
+    if (file.type.startsWith('image')) {
+      return <img className='rounded' alt={file.name} src={URL.createObjectURL(file)} height='28' width='28' />
+    } else {
+      return <FileText size='28' />
+    }
+  }
+
+  const handleRemoveFile = file => {
+    const uploadedFiles = imageSetFiles
+    const filtered = uploadedFiles.filter(i => i.name !== file.name)
+    setImageSetFiles([...filtered])
+  }
+
+  const fileList = imageSetFiles.map((file, index) => (
+    <ListGroupItem key={`${file.name}-${index}`} className='d-flex align-items-center justify-content-between'>
+      <div className='file-details d-flex align-items-center'>
+        <div className='file-preview me-1'>{renderFilePreview(file)}</div>
+        <div>
+          <p className='file-name mb-0'>{file.name}</p>
+        </div>
+      </div>
+      <Button color='danger' outline size='sm' className='btn-icon' onClick={() => handleRemoveFile(file)}>
+        <X size={14} />
+      </Button>
+    </ListGroupItem>
+  ))
+
+  const handleRemoveAllFiles = () => {
+    setImageSetFiles([])
+  }
 
   const addTrueFalse = () => {
     const maxIndex = trueFalse.reduce((value, current) => {
@@ -837,7 +893,21 @@ const AddLessonExerciseModal = (props) => {
     reader.readAsDataURL(files[0])
   }
 
-  const onSubmit = (data) => {
+  function readFile(file){
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();  
+      fr.onload = () => {
+        resolve({
+          ...file,
+          content: fr.result 
+        })
+      };
+      fr.onerror = reject;
+      fr.readAsDataURL(file);
+    });
+  }
+
+  const onSubmit = async (data) => {
     const dataForCreate = {
       type: selectedExerciseType,
       name: data.name || null,
@@ -852,6 +922,10 @@ const AddLessonExerciseModal = (props) => {
           content: imageFile,
           name: imageFileName
         }
+      break
+
+      case 'image_set':
+        dataForCreate.data = await Promise.all(imageSetFiles.map(readFile))
       break
 
       case 'gif':
@@ -1096,6 +1170,23 @@ const AddLessonExerciseModal = (props) => {
                   <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
                     <CardTitle className='text-black mb-0' tag='h6'>
                       Ілюстрація
+                    </CardTitle>
+                  </CardImgOverlay>
+                  
+                  
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('image_set')
+                  }}
+                >
+                  <CardImg bottom src={imageExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      Сет картинок
                     </CardTitle>
                   </CardImgOverlay>
                   
@@ -1551,6 +1642,30 @@ const AddLessonExerciseModal = (props) => {
                 </Label>
                 <Input id='imageFile' type="file" accept='image/*' ref={imageFileInputRef} onChange={onChangeImageFileInput} invalid={errors.imageFile && true} />
                 {errors.imageFile && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'image_set' && (
+              <Col xs={12}>
+                <div {...getRootProps({ className: 'dropzone' })}>
+                  <input {...getInputProps()} />
+                  <div className='d-flex align-items-center justify-content-center flex-column'>
+                    <DownloadCloud size={64} />
+                    
+                    <p className='text-secondary'>
+                    Перенесіть файли сюди або клікніть{' '}
+                      <a href='/' onClick={e => e.preventDefault()}>
+                        обрати
+                      </a>{' '}
+                      для завантаження
+                    </p>
+                  </div>
+                </div>
+                {imageSetFiles.length ? (
+                  <Fragment>
+                    <ListGroup className='my-2'>{fileList}</ListGroup>
+                  </Fragment>
+                ) : null}
               </Col>
             )}
 

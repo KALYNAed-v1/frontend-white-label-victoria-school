@@ -71,6 +71,7 @@ import RoomLinkBlock from './roomLinkBlock';
 import Wordlist from '../exercises/Wordlist';
 import SortSentences from '../exercises/SortSentences';
 import FillInTheGaps from '../exercises/FillInTheGaps';
+import ImageSet from '../exercises/ImageSet';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -801,6 +802,27 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
           { renderExerciseHeader(exercise, exerciseIndex)}
         </Row>
         <SortSentences
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          setAnswer={setAnswer}
+          sectionPosition={sectionPosition}
+        />
+        
+      </Fragment>
+    )
+  }
+
+  const renderImageSet = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
+    return (
+      <Fragment>
+        {selectGroupUserRender()}
+        <Row className='mt-1'>
+          { renderExerciseHeader(exercise, exerciseIndex)}
+        </Row>
+        <ImageSet
           exercise={exercise}
           exerciseIndex={exerciseIndex}
           exerciseNativeIndex={exerciseNativeIndex}
@@ -2004,6 +2026,10 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
 
                     if (exercise.type === 'sort_sentences') {
                       return renderSortSentences(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'image_set') {
+                      return renderImageSet(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
                   })}
                 </CardBody>
