@@ -1,8 +1,25 @@
 import { Fragment } from "react"
 import { Button, ListGroupItem } from "reactstrap"
 import { Play, PlusSquare } from "react-feather"
+import { useState } from "react"
+import { useEffect } from "react"
 
 const Wordlist = ({ exercise }) => {
+  const [audio, setAudio] = useState(null)
+
+  useEffect(() => {
+    if (audio) {
+      audio.play()
+      setAudio(null)
+    }
+  }, audio)
+
+  let playAudio = (url) => {
+    return () => {
+      setAudio(new Audio(url))
+    }
+  }
+
   let initAudio = (phrase) => {
     return () => {
       if (window.speechSynthesis.paused || window.speechSynthesis.pending || window.speechSynthesis.speaking) {
@@ -27,7 +44,9 @@ const Wordlist = ({ exercise }) => {
                 </Button>
               </div>
               <div>
-                <Button outline onClick={initAudio(item.word)}>
+                <Button outline
+                  onClick={item.audioUrl ? playAudio(item.audioUrl) : initAudio(item.word) }
+                >
                   <Play size={20} />
                 </Button>
               </div>
