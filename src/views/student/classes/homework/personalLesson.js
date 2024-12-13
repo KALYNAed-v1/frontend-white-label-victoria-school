@@ -41,6 +41,7 @@ import FillInTheGapsFromTheBox from '../exercises/FillInTheGapsFromTheBox';
 import VoiceRecording from '../exercises/VoiceRecording';
 import Wordlist from '../exercises/Wordlist';
 import SortSentences from '../exercises/SortSentences';
+import ImageSet from '../exercises/ImageSet';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -235,6 +236,18 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
         answerFillInGaps={answerFillInGaps}
         sectionPosition={sectionPosition}
         addToVocabulary={addToVocabulary}
+      />
+    )
+  }
+
+  const renderImageSet = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <ImageSet
+        exercise={exercise}
+        exerciseIndex={exerciseIndex}
+        exerciseNativeIndex={exerciseNativeIndex}
+        exerciseNativeArrayLength={exerciseNativeArrayLength}
+        sectionPosition={sectionPosition}
       />
     )
   }
@@ -1897,6 +1910,23 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary }) => 
                       }
 
                       return renderWordlist(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                    }
+
+                    if (exercise.type === 'image_set') {
+                      if (
+                        store.lesesonSettings && 
+                        store.lesesonSettings.find((ls) => 
+                          parseInt(ls.classId) === parseInt(store.class.id) &&
+                          parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+                          parseInt(ls.exerciseId) === parseInt(exercise.id) &&
+                          ls.key === 'hidden' && 
+                          parseInt(ls.value) === 1
+                        )
+                      ) {
+                        return renderExerciseHidden()
+                      }
+
+                     return renderImageSet(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
 
                     if (exercise.type === 'fill_in_gaps') {

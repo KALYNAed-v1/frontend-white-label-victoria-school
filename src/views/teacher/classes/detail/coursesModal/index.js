@@ -33,6 +33,7 @@ import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import reactStringReplace from 'react-string-replace'
 import SortSentences from './exercises/SortSentences'
+import ImageSet from './exercises/ImageSet'
 
 
 const CoursesModal = ({ classId }) => {
@@ -368,6 +369,24 @@ const CoursesModal = ({ classId }) => {
         )}
         <SortSentences exercise={exercise} />
       <div className='divider'>
+            <div className='divider-text'>
+            
+            </div>
+          </div>
+      </Fragment>
+    )
+  }
+
+  const renderImageSet = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+          </span>
+        )}
+        <ImageSet exercise={exercise} />
+          <div className='divider'>
             <div className='divider-text'>
             
             </div>
@@ -1582,6 +1601,10 @@ const CoursesModal = ({ classId }) => {
 
                       if (exercise.type === 'wordlist') {
                         return renderWordlist(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                      }
+
+                      if (exercise.type === 'image_set') {
+                        return renderImageSet(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                       }
 
                       if (exercise.type === 'sort_sentences') {

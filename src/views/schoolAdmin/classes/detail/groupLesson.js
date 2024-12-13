@@ -71,6 +71,7 @@ import RoomLinkBlock from './roomLinkBlock';
 import Wordlist from '../exercises/Wordlist';
 import SortSentences from '../exercises/SortSentences';
 import FillInTheGaps from '../exercises/FillInTheGaps';
+import ImageSet from '../exercises/ImageSet';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -788,6 +789,23 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
           setAnswer={setAnswer}
           sectionPosition={sectionPosition}
         />
+        
+      </Fragment>
+    )
+  }
+
+  const renderImageSet = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        { renderExerciseHeader(exercise, exerciseIndex) }
+        
+        <ImageSet exercise={exercise} />
+          
+        <div className='divider'>
+            <div className='divider-text'>
+              
+            </div>
+        </div>
         
       </Fragment>
     )
@@ -1976,6 +1994,10 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                     if (exercise.type === 'match_the_words') {
                       return renderMatchTheWords(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
+
+                    if (exercise.type === 'image_set') {
+                      return renderImageSet(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                     }
 
                     if (exercise.type === 'true_false') {
                       return renderTrueFalse(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)

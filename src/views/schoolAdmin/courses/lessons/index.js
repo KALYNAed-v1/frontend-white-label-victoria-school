@@ -41,6 +41,7 @@ import WordOrder from './exercises/WordOrder';
 import FillInTheGapsFromTheBox from './exercises/FillInTheGapsFromTheBox';
 import SortSentences from './exercises/SortSentences';
 import Wordlist from './exercises/Wordlist';
+import ImageSet from './exercises/ImageSet';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   if (!string) {
@@ -524,6 +525,24 @@ const CourseLessonView = () => {
             })
           }
         </Row>
+          
+        { renderCreateButton(exerciseNativeIndex + 1) }
+        
+      </Fragment>
+    )
+  }
+
+  const renderImageSet = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <Fragment>
+        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+          <span className='d-block text-start'>
+            <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+          </span>
+        )}
+        { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength)}
+        
+        <ImageSet exercise={exercise} />
           
         { renderCreateButton(exerciseNativeIndex + 1) }
         
@@ -1368,6 +1387,10 @@ const CourseLessonView = () => {
                     if (exercise.type === 'fill_in_gaps') {
                      return renderFillInGaps(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
+
+                    if (exercise.type === 'image_set') {
+                      return renderImageSet(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                     }
 
                     if (exercise.type === 'choose_correct_option') {
                       return renderChooseCorrectOption(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
