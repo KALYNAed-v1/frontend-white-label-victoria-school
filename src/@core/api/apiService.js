@@ -92,6 +92,10 @@ export default class ApiService {
     return axios.post('/auth/signup/school', { email, name, key, phone })
   }
 
+  translate(text) {
+    return axios.post('/translate', { text })
+  }
+
   studentSettingsSetInfo(firstName, lastName, email, phone) {
     return axios.put('/student/settings/info', { firstName, lastName, email, phone })
   }

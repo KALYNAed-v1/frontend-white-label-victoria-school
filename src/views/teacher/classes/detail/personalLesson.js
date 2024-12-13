@@ -101,6 +101,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
   const [selectedMatchTheWord, setSelectedMatchTheWord] = useState(null)
   const [sectionPosition, setSectionPoosition] = useState(1)
   const [wordOrderSelections, setWordOrderSelections] = useState({})
+  const [translationAudio, setTranslationAudio] = useState(null)
 
   // ** Hooks
 
@@ -592,10 +593,16 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
     )
   }
 
+  const playTranslationAudio = () => {
+    if (translationAudio) {
+      translationAudio.play()
+    }
+  }
+
   const translate = (e) => {
     const selection = window.getSelection()
 
-    if (e && e.target && typeof e.target.className?.includes === 'function' && !e.target.className?.includes('add-to-vocabulary-btn') && selection && selection.focusNode && selection.focusNode.parentElement.closest(".translation-area") && !isSelectedAddingToVocabulary) {
+    if (e && e.target && typeof e.target.className?.includes === 'function' && !e.target.className?.includes('add-to-vocabulary-btn') && !e.target.className?.includes('disable-translate') && selection && selection.focusNode && selection.focusNode.parentElement.closest(".translation-area") && !isSelectedAddingToVocabulary) {
       if (selection.toString().trim().length > 0 && !translationText) {
         selection.getRangeAt(0).expand('word')
         setRangeRect(selection.getRangeAt(0))
@@ -610,28 +617,41 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
         } else {
           setTranslationLoading(true)
           setTranslationSelectedText(selection.toString())
-          axios
-            .post(
-              'https://translation.googleapis.com/language/translate/v2',
-              {},
-              {
-                params: {
-                  q: selection.toString(),
-                  target: 'uk',
-                  key: 'AIzaSyAThtaFjcjjJoUetbVA7URXqlbCLZr7TD4'
-                }
-              }
-            )
-            .then((response) => {
-              setTranslationErrorText(null)
-              setTranslationText(response.data.data.translations[0].translatedText)
-              setTranslationLoading(false)
+
+          useApi.translate(selection.toString()).then((response) => {
+            setTranslationErrorText(null)
+            setTranslationText(response.data.data.translation)
+            setTranslationAudio(new Audio(response.data.data.signedUrl))
+            setTranslationLoading(false)
+            
+          })
+          .catch((err) => {
+            setTranslationErrorText(err)
+            
+          })
+
+          // axios
+          //   .post(
+          //     'https://translation.googleapis.com/language/translate/v2',
+          //     {},
+          //     {
+          //       params: {
+          //         q: selection.toString(),
+          //         target: 'uk',
+          //         key: 'AIzaSyAThtaFjcjjJoUetbVA7URXqlbCLZr7TD4'
+          //       }
+          //     }
+          //   )
+          //   .then((response) => {
+          //     setTranslationErrorText(null)
+          //     setTranslationText(response.data.data.translations[0].translatedText)
+          //     setTranslationLoading(false)
               
-            })
-            .catch((err) => {
-              setTranslationErrorText(err)
+          //   })
+          //   .catch((err) => {
+          //     setTranslationErrorText(err)
               
-            })
+          //   })
         }
       } else {
         setRangeRect(null)
@@ -639,6 +659,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
         setTranslateModalOpened(false)
         setTranslationErrorText(null)
         setTranslationText(null)
+        setTranslationAudio(null)
         //setIsSelectedAddingToVocabulary(false)
       }
     }
@@ -1417,7 +1438,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                                   <div class="d-flex">
                                     <div class="avatar rounded me-1 bg-light-primary" onClick={(e) => {
                                       //e.preventDefault()
-                                          initAudio(translationSelectedText)
+                                          playTranslationAudio()
                                         }}>
                                       <span class="avatar-content">
                                         <Play size={14} />
