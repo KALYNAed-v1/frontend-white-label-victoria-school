@@ -15,6 +15,7 @@ import ChargeOffSchoolPlanModal from './chargeOffSchoolPlanModal'
 
 import useApi from '@src/api'
 import StudentPlansHistory from './plansHistory'
+import StudentDocuments from './documents'
 
 const LessonsStudentsDetail = () => {
   const dispatch = useDispatch()
@@ -164,6 +165,10 @@ const LessonsStudentsDetail = () => {
                   </NavItem>
                 )
               }
+
+              <NavItem>
+                <NavLink active={activeTab === 'documents'} onClick={() => setActiveTab('documents')}>Документи</NavLink>
+              </NavItem>
               
             </Nav>
             <TabContent activeTab={activeTab}>
@@ -181,6 +186,10 @@ const LessonsStudentsDetail = () => {
 
             <TabPane tabId='plansHistory'>
               <StudentPlansHistory studentId={store.student.id} />
+            </TabPane>
+
+            <TabPane tabId='documents'>
+              <StudentDocuments userId={store.student.id} />
             </TabPane>
             </TabContent>
             

@@ -489,7 +489,6 @@ export default class ApiService {
     return axios.get('/schoolAdmin/schedule-my/lesson/students-groups', { params })
   }
 
-
   teacherScheduleGet(params) {
     return axios.get('/teacher/schedule', { params })
   }
@@ -568,6 +567,18 @@ export default class ApiService {
 
   schoolAdminLessonsStudentsDetailClassesScheduleGet(userId, id, params) {
     return axios.get(`/schoolAdmin/lessons/students/${userId}/classes/${id}/schedule`, { params })
+  }
+
+  schoolAdminLessonsStudentsDocumentsList(id, params) {
+    return axios.get(`/schoolAdmin/lessons/students/${id}/documents`, { params })
+  }
+
+  schoolAdminLessonsStudentsDocumentsCreate(id, params) {
+    return axios.post(`/schoolAdmin/lessons/students/${id}/documents`, params)
+  }
+
+  schoolAdminLessonsStudentsDocumentsDelete(userId, documentId, params) {
+    return axios.delete(`/schoolAdmin/lessons/students/${userId}/documents/${documentId}`, { params })
   }
 
   schoolAdminLessonsGroupsDetailClassesScheduleGet(groupId, params) {
