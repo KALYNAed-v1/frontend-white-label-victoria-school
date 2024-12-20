@@ -1956,7 +1956,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                     {store.class.courseLesson && store.class.courseLesson.sections.filter(section => section.isHomework).map((section) => (
                       <ListGroupItem className='d-flex justify-content-between align-items-center'>
                         <span onClick={() => { 
-                          dispatch(setSelectedLessonSection(section.id)) 
+                          dispatch(setActiveCourseLessonSection(section.id)) 
                         }}>
                           {store.selectedLessonSection === section.id ? <b>{section.name}</b> : section.name }
                         </span>
