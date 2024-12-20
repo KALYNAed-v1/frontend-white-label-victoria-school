@@ -2081,7 +2081,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                 <CardBody>
                   
                   <ListGroup block className='mb-75'>
-                    {store.selectedLesson && store.class.courseLesson.sections.filter(section => section.isHomework).map((section) => (
+                    {store.class.courseLesson && store.class.courseLesson.sections.filter(section => section.isHomework).map((section) => (
                       <ListGroupItem className='d-flex justify-content-between align-items-center'>
                         <span onClick={() => { 
                           dispatch(setSelectedLessonSection(section.id)) 
