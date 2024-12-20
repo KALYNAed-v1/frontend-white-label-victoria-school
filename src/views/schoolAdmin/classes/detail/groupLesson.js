@@ -2086,7 +2086,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                         <span onClick={() => { 
                           dispatch(setActiveCourseLessonSection(section.id)) 
                         }}>
-                          {store.selectedLessonSection === section.id ? <b>{section.name}</b> : section.name }
+                          {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }
                         </span>
                         
                       </ListGroupItem>
