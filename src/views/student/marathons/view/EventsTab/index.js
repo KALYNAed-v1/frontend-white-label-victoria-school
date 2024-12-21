@@ -56,9 +56,9 @@ const EventsTab = ({ marathonId }) => {
       cell: row => (
         <div className='d-flex justify-content-left align-items-center'>
           <Button
-            disabled={!moment(row.date).isSameOrBefore(moment(), 'minutes')}
+            disabled={!moment(row.date).isSameOrBefore(moment().add(10, 'minutes'), 'minutes')}
               onClick={() => {
-                if(moment(row.date).isSameOrBefore(moment(), 'minutes')) {
+                if(moment(row.date).isSameOrBefore(moment().add(10, 'minutes'), 'minutes')) {
                   window.open(row.link, '_blank').focus()
                 }
               }} 
