@@ -57,6 +57,14 @@ const EventsTab = ({ marathonId }) => {
       selector: row => row.id,
       cell: row => (
         <div className='d-flex justify-content-left align-items-center'>
+          { 
+            row.link && row.link !== '' ? <Button onClick={() => {
+              window.open(row.link, '_blank').focus();
+            }} className='me-1' color='primary'>
+              Перейти
+            </Button> : null
+        }
+
           <Button onClick={() => {
             dispatch(deleteMarathonsEvent({
               marathonId,
