@@ -6,10 +6,11 @@ import { Alert, Col, Nav, NavItem, NavLink, Row, TabContent, TabPane } from "rea
 import { Link, useParams } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { getLessonsTeacher } from "./store"
-import { Calendar, Users } from "react-feather"
+import { Calendar, Star, Users } from "react-feather"
 import TeacherClasses from "./classes"
 import CalendarComponent from "./schedule"
 import TeacherInfoCard from "./TeacherInfoCard"
+import TeacherFeedbacks from "./feedbacks"
 
 const LessonsTeacherDetail = () => {
   const dispatch = useDispatch()
@@ -60,6 +61,12 @@ const LessonsTeacherDetail = () => {
                 <span className='fw-bold'>Класи</span>
               </NavLink>
             </NavItem>
+            <NavItem>
+              <NavLink active={activeTab === '3'} onClick={() => setActiveTab('3')}>
+                <Star size={18} className='me-50' />
+                <span className='fw-bold'>Відгуки</span>
+              </NavLink>
+            </NavItem>
           </Nav>
           <TabContent activeTab={activeTab}>
             <TabPane tabId='1'>
@@ -67,6 +74,9 @@ const LessonsTeacherDetail = () => {
             </TabPane>
             <TabPane tabId='2'>
               <TeacherClasses teacherId={store.teacher.id} />
+            </TabPane>
+            <TabPane tabId='3'>
+              <TeacherFeedbacks teacherId={store.teacher.id} />
             </TabPane>
           </TabContent>
         </Col>
