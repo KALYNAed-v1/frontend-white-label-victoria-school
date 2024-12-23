@@ -11,6 +11,7 @@ const UploadDocument = ({ userId, show, closeModal, reloadTable }) => {
   const [fileName, setFileName] = useState(null)
   const [fileMime, setFileMime] = useState(null)
   const [isUploading, setUploading] = useState(false)
+  const [openForStudent, setOpenForStudent] = useState(false)
 
   const fileInputRef = createRef()
 
@@ -35,7 +36,8 @@ const UploadDocument = ({ userId, show, closeModal, reloadTable }) => {
       .schoolAdminLessonsStudentsDocumentsCreate(userId, {
         mimeType: fileMime,
         content: file,
-        name
+        name,
+        openForUser: openForStudent
       })
       .then(res => {
         if (res.data.success) {
@@ -85,6 +87,36 @@ const UploadDocument = ({ userId, show, closeModal, reloadTable }) => {
                 Оберіть файл
               </Label>
               <Input id='file' type="file" ref={fileInputRef} onChange={onChangeFileInput} />
+            </Col>
+
+            <Col xs={12}>
+              <div className='form-check mb-1'>
+                <Input
+                  type='radio'
+                  value='card'
+                  id='card-radio'
+                  name='openForStudent'
+                  checked={!openForStudent}
+                  onChange={() => setOpenForStudent(false)}
+                  disabled={false}
+                />
+                <Label className='form-check-label' for='card-radio'>
+                  Прихований від студента
+                </Label>
+              </div>
+              <div className='form-check mb-1'>
+                <Input
+                  type='radio'
+                  value='bank-account'
+                  id='bank-account-radio'
+                  name='openForStudent'
+                  checked={openForStudent}
+                  onChange={() => setOpenForStudent(true)}
+                />
+                <Label className='form-check-label' for='bank-account-radio'>
+                  Відкритий для студента
+                </Label>
+              </div>
             </Col>
             
             <Col xs={12} className='text-center mt-2 pt-50'>
