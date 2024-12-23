@@ -48,12 +48,20 @@ export const updateRoomLink = createAsyncThunk('teacher/classes/updateRoomLink',
 export const endPersonalLesson = createAsyncThunk('teacher/classes/endPersonalLesson', async (payload, { dispatch, getState }) => {
   const response = await useApi.teacherClassesEndPersonalLesson(payload)
 
+  WS.getConnection().emit('class:lessonEnded', {
+    classId: getState().teacherClass.class.id
+  })
+
   await dispatch(getClass(getState().teacherClass.class.id))
   return response.data
 })
 
 export const endGroupLesson = createAsyncThunk('teacher/classes/endGroupLesson', async (payload, { dispatch, getState }) => {
   const response = await useApi.teacherClassesEndGroupLesson(payload.classId, payload.students)
+
+  WS.getConnection().emit('class:lessonEnded', {
+    classId: getState().teacherClass.class.id
+  })
 
   await dispatch(getClass(getState().teacherClass.class.id))
   return response.data

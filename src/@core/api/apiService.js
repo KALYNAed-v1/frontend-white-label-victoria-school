@@ -980,6 +980,10 @@ export default class ApiService {
     return axios.post(`/schoolAdmin/schoolSettings/students/deactivate`, data)
   }
 
+  studentClassCreateLessonFeedback(classId, data) {
+    return axios.post(`/student/classes/${classId}/createLessonFeedback`, data)
+  }
+
   schoolAdminUploadSchoolLogo(data) {
     return axios.post(`/schoolAdmin/schoolSettings/logo`, data)
   }
