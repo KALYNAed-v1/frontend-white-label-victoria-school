@@ -976,6 +976,10 @@ export default class ApiService {
     return axios.post(`/schoolAdmin/schoolSettings/paymentSettings`, data)
   }
 
+  schoolAdminSchoolSettingsStudentsDeactivate(data) {
+    return axios.post(`/schoolAdmin/schoolSettings/students/deactivate`, data)
+  }
+
   schoolAdminUploadSchoolLogo(data) {
     return axios.post(`/schoolAdmin/schoolSettings/logo`, data)
   }

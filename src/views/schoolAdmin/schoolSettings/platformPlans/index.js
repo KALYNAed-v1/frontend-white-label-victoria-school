@@ -6,6 +6,7 @@ import Swal from 'sweetalert2'
 import withReactContent from 'sweetalert2-react-content'
 
 import useApi from '@src/api'
+
 import { Card, CardBody, Row, Col, Badge, Progress, Button, InputGroup, Input, Label } from 'reactstrap'
 import StudentsModal from './studentsModal'
 
@@ -21,6 +22,46 @@ const PlatformPlans = ({ store }) => {
       setStudentsCount(store.settings.studentsCount)
     }
   }, [store.settings])
+
+  const onDeactivateStudents = () => {
+    MySwal.fire({
+      title: 'Ви впевнені, що хочете зменшити кількість?',
+      text: "Увага! Всі студенти будуть переведені в статус 'Деактивовані'!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Так, продовжити!',
+      cancelButtonText: 'Відміна',
+      customClass: {
+        confirmButton: 'btn btn-primary',
+        cancelButton: 'btn btn-outline-danger ms-1'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        useApi.schoolAdminSchoolSettingsStudentsDeactivate({})
+        .then((response) => {
+          if (response.data.success) {
+            toast.success('Студентів успішно деактивовано', {
+              duration: 5000
+            })
+  
+            setTimeout(() => {
+              window.location.reload()
+            }, 1000)
+          } else {
+            toast.error('Щось пішло не так... Спробуйте ще раз.', {
+              duration: 5000
+            })
+          }
+        })
+        .catch((err) => {
+          toast.error(err?.response?.data?.message || err, {
+            duration: 5000
+          })
+        })
+      }
+    })
+  }
 
   const renderMyPlatformPlan = (plan) => {
     if (!plan) {
@@ -88,6 +129,9 @@ const PlatformPlans = ({ store }) => {
                 </Button>
                 <Button color='primary' className='me-1 mt-1' onClick={() => setIsChangeStudentsModalOpened(true)}>
                   Змінити кількість студентів
+                </Button>
+                <Button color='primary' className='me-1 mt-1' onClick={onDeactivateStudents}>
+                  Деактивувати студентів
                 </Button>
                 </Col>
              </Col>
