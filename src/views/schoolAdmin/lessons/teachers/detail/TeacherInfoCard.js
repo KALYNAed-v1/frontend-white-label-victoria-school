@@ -193,6 +193,14 @@ const TeacherInfoCard = ({ teacher }) => {
                   {statusOptions.find(so => so.value === teacher.status)?.label}
                   </Badge>
                 </li>
+                {
+                  teacher.mark > 0 && (
+                    <li className='mb-75'>
+                      <span className='fw-bolder me-25'>Рейтинг:</span>
+                      <span><b>{teacher.mark} / 5</b></span>
+                    </li>
+                  )
+                }
               </ul>
             ) : null}
           </div>
