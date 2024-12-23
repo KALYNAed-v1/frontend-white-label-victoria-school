@@ -13,6 +13,7 @@ import IrregularVerbsModal from "./irregularVerbsModal"
 import ClassVocabularyModal from "./vocabularyModal"
 import HomeWorkModal from "./homeworkModal"
 import LearnedLessonsModal from "./learnedLessonsModal"
+import FeedbackModal from "./feedbackModal"
 
 
 const ClassDetail = () => {
@@ -23,6 +24,7 @@ const ClassDetail = () => {
   const [vocabullaryModalOpened, setVocabularyModalOpened] = useState(false)
   const [homeworkModalOpened, setHomeworkModalOpened] = useState(false)
   const [learnedLessonsModalOpened, setLearnedLessonsModalOpened] = useState(false)
+  const [feedbackModalOpened, setFeedbackModalOpened] = useState(false)
 
   const { id } = useParams()
   const search = useLocation().search;
@@ -64,15 +66,25 @@ const ClassDetail = () => {
       }
     })
 
+    WS.getConnection().on('class:lessonEnded', (data) => {
+      
+      if (parseInt(id) === parseInt(data.classId)) {
+        setFeedbackModalOpened(true)
+      }
+    })
+
     return () => {
       WS.getConnection().off('class:courseChanged')
       WS.getConnection().off('class:changeExerciseSetting')
       WS.getConnection().off('class:clearExerciseAnswers')
       WS.getConnection().off('class:newTeacherAnswer')
+      WS.getConnection().off('class:lessonEnded')
     }
   }, [id])
 
   console.log(store)
+
+  // studentClassCreateLessonFeedback
 
   if (store.isLoading) {
     return (
@@ -119,6 +131,7 @@ const ClassDetail = () => {
           <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
           <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
+          <FeedbackModal classId={store.class.id} show={feedbackModalOpened} closeModal={() => setFeedbackModalOpened(false)} />
         </Fragment>
       )
     } else {
@@ -136,6 +149,7 @@ const ClassDetail = () => {
           <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
           <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
+          <FeedbackModal classId={store.class.id} show={feedbackModalOpened} closeModal={() => setFeedbackModalOpened(false)} />
         </Fragment>
       )
     }
