@@ -49,7 +49,7 @@ export const endPersonalLesson = createAsyncThunk('schoolAdmin/classes/endPerson
   const response = await useApi.schoolAdminClassesEndPersonalLesson(payload)
 
   WS.getConnection().emit('class:lessonEnded', {
-    classId: getState().teacherClass.class.id
+    classId: getState().schoolAdminClass.class.id
   })
 
   await dispatch(getClass(getState().schoolAdminClass.class.id))
@@ -60,7 +60,7 @@ export const endGroupLesson = createAsyncThunk('schoolAdmin/classes/endGroupLess
   const response = await useApi.schoolAdminClassesEndGroupLesson(payload.classId, payload.students)
 
   WS.getConnection().emit('class:lessonEnded', {
-    classId: getState().teacherClass.class.id
+    classId: getState().schoolAdminClass.class.id
   })
 
   await dispatch(getClass(getState().schoolAdminClass.class.id))
