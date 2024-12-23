@@ -4,7 +4,7 @@ import parse from 'html-react-parser'
 import { Eye } from "react-feather"
 
 const LabelThePictures = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition
+    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition, commentsButton
 }) => {
   const [images, setImages] = useState(exercise.data.label_the_pictures.images)
   const [words, setWords] = useState(Object.values(exercise.data.label_the_pictures.words).sort(() => Math.random() - 0.5))
@@ -50,6 +50,7 @@ const LabelThePictures = ({
   
   return (
     <Fragment>
+      { commentsButton ? commentsButton : null }
       {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
         <span className='d-block text-start'>
           <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>

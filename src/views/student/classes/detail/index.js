@@ -14,6 +14,7 @@ import ClassVocabularyModal from "./vocabularyModal"
 import HomeWorkModal from "./homeworkModal"
 import LearnedLessonsModal from "./learnedLessonsModal"
 import FeedbackModal from "./feedbackModal"
+import ExerciseCommentsModal from "./exerciseCommentsModal"
 
 
 const ClassDetail = () => {
@@ -25,6 +26,7 @@ const ClassDetail = () => {
   const [homeworkModalOpened, setHomeworkModalOpened] = useState(false)
   const [learnedLessonsModalOpened, setLearnedLessonsModalOpened] = useState(false)
   const [feedbackModalOpened, setFeedbackModalOpened] = useState(false)
+  const [selectedExerciseComments, setSelectedExerciseComments] = useState(null)
 
   const { id } = useParams()
   const search = useLocation().search;
@@ -125,6 +127,7 @@ const ClassDetail = () => {
             openVocabulary={() => setVocabularyModalOpened(true)} 
             openHomeworkModal={() => setHomeworkModalOpened(true)}
             openLearnedLessonsModal={() => setLearnedLessonsModalOpened(true)}
+            openExerciseCommentsModal={setSelectedExerciseComments}
           />
           <CoursesModal classId={store.class.id} lessonId={lessonId} />
           <HomeWorkModal classId={store.class.id} opened={homeworkModalOpened} close={() => setHomeworkModalOpened(false)} />
@@ -132,6 +135,7 @@ const ClassDetail = () => {
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
           <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
           <FeedbackModal classId={store.class.id} show={feedbackModalOpened} closeModal={() => setFeedbackModalOpened(false)} />
+          <ExerciseCommentsModal classId={store.class.id} lessonId={lessonId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
         </Fragment>
       )
     } else {
@@ -143,6 +147,7 @@ const ClassDetail = () => {
             openIrregularVerbs={() => setIrregularVerbsModalOpened(true)} 
             openVocabulary={() => setVocabularyModalOpened(true)} 
             openHomeworkModal={() => setHomeworkModalOpened(true)}
+            openExerciseCommentsModal={setSelectedExerciseComments}
           />
           <HomeWorkModal classId={store.class.id} opened={homeworkModalOpened} close={() => setHomeworkModalOpened(false)} />
           <CoursesModal classId={store.class.id} lessonId={lessonId} />
@@ -150,6 +155,7 @@ const ClassDetail = () => {
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
           <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
           <FeedbackModal classId={store.class.id} show={feedbackModalOpened} closeModal={() => setFeedbackModalOpened(false)} />
+          <ExerciseCommentsModal classId={store.class.id} lessonId={lessonId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
         </Fragment>
       )
     }
