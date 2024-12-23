@@ -8,6 +8,7 @@ import CalendarRoutes from './Calendar'
 import ClassesRoutes from './Classes'
 import MarathonsRoutes from './Marathons'
 import NotificationsRoutes from './Notifications'
+import DocumentsRoutes from './Documents'
 import SettingsRoutes from './Settings'
 import PlansRoutes from './Plans'
 import ScheduleRoutes from './Schedule'
@@ -45,6 +46,7 @@ const Routes = [
   ...CalendarRoutes,
   ...ClassesRoutes,
   ...MarathonsRoutes,
+  ...DocumentsRoutes,
   ...NotificationsRoutes,
   ...SettingsRoutes,
   ...PlansRoutes,

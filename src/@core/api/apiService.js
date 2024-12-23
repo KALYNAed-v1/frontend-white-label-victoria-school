@@ -569,6 +569,10 @@ export default class ApiService {
     return axios.get(`/schoolAdmin/lessons/students/${userId}/classes/${id}/schedule`, { params })
   }
 
+  studentLessonsStudentsDocumentsList(params) {
+    return axios.get(`/student/documents`, { params })
+  }
+
   schoolAdminLessonsStudentsDocumentsList(id, params) {
     return axios.get(`/schoolAdmin/lessons/students/${id}/documents`, { params })
   }
