@@ -10,7 +10,7 @@ import Avatar from '@components/avatar'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import {  Book, Eye, FileText, Mic, Play, Unlock, Lock, EyeOff, MoreVertical } from 'react-feather'
+import {  Book, Eye, FileText, Mic, Play, Unlock, Lock, EyeOff, MoreVertical, MessageSquare } from 'react-feather'
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import useApi from '@src/api'
@@ -79,7 +79,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal }) => {
+const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal, openExerciseCommentsModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
 
@@ -758,6 +758,9 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
       <Fragment>
         <Row>
           <span className='d-block text-end mb-1'>
+            <Button.Ripple className='btn-sm btn-icon me-1' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+              <MessageSquare size={16} />
+            </Button.Ripple>
             { content }
           </span>
         </Row>

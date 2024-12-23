@@ -10,7 +10,7 @@ import '@styles/react/libs/react-select/_react-select.scss'
 import { selectThemeColors } from '@utils'
 
 const FillInTheGapsFromTheBox = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, answerFillInGapsFromBox, sectionPosition
+    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, answerFillInGapsFromBox, sectionPosition, commentsButton
 }) => {
   const [sentences, setPropositions] = useState(exercise.data.fill_in_gaps_from_box.text.replace(/<br\s*\/?>/mg,"\n").split('\n'))
   const [words, setWords] = useState(Object.values(exercise.data.fill_in_gaps_from_box.words).sort(() => Math.random() - 0.5))
@@ -67,6 +67,7 @@ const FillInTheGapsFromTheBox = ({
 
   return (
     <Fragment>
+      { commentsButton ? commentsButton : null }
       {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
         <span className='d-block text-start'>
           <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>

@@ -6,7 +6,7 @@ import { useState } from "react"
 import { useEffect } from "react"
 
 const Wordlist = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition, addToVocabulary
+    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition, addToVocabulary, commentsButton
 }) => {
   const [audio, setAudio] = useState(null)
 
@@ -43,6 +43,7 @@ const Wordlist = ({
 
   return (
     <Fragment>
+      { commentsButton ? commentsButton : null }
       {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
         <span className='d-block text-start'>
           <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>

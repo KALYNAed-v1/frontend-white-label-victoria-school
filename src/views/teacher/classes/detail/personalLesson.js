@@ -11,7 +11,7 @@ import axios from 'axios';
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import {  Book, Eye, EyeOff, FileText, Lock, Mic, Play, Unlock, MoreVertical } from 'react-feather'
+import {  Book, Eye, EyeOff, FileText, Lock, Mic, Play, Unlock, MoreVertical, MessageSquare } from 'react-feather'
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
@@ -81,7 +81,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal }) => {
+const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal, openExerciseCommentsModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
 
@@ -578,9 +578,13 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
       <Fragment>
         <Row>
           <span className='d-block text-end mb-1'>
+            <Button.Ripple className='btn-sm btn-icon me-1' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+              <MessageSquare size={16} />
+            </Button.Ripple>
             { content }
           </span>
         </Row>
+        
         <Row>
           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
             <span className='d-block text-start'>

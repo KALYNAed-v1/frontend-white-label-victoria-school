@@ -984,6 +984,30 @@ export default class ApiService {
     return axios.post(`/student/classes/${classId}/createLessonFeedback`, data)
   }
 
+  studentClassExerciseComments(classId, exerciseId, params) {
+    return axios.get(`/student/classes/${classId}/exerciseComments/${exerciseId}`, { params })
+  }
+
+  studentClassExerciseCommentsCreate(classId, exerciseId, data) {
+    return axios.post(`/student/classes/${classId}/exerciseComments/${exerciseId}`, data)
+  }
+
+  teacherClassExerciseComments(classId, exerciseId, params) {
+    return axios.get(`/teacher/classes/${classId}/exerciseComments/${exerciseId}`, { params })
+  }
+
+  teacherClassExerciseCommentsCreate(classId, exerciseId, data) {
+    return axios.post(`/teacher/classes/${classId}/exerciseComments/${exerciseId}`, data)
+  }
+
+  schoolAdminClassExerciseComments(classId, exerciseId, params) {
+    return axios.get(`/schoolAdmin/classes/${classId}/exerciseComments/${exerciseId}`, { params })
+  }
+
+  schoolAdminClassExerciseCommentsCreate(classId, exerciseId, data) {
+    return axios.post(`/schoolAdmin/classes/${classId}/exerciseComments/${exerciseId}`, data)
+  }
+
   schoolAdminUploadSchoolLogo(data) {
     return axios.post(`/schoolAdmin/schoolSettings/logo`, data)
   }
