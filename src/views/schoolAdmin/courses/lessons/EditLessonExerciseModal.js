@@ -544,7 +544,7 @@ const EditLessonExerciseModal = (props) => {
         break;
 
         case 'wordlist':
-          setSortSentences(store.editableExercise.data.wordlist.propositions.map((wo, woi) => ({
+          setWordlist(store.editableExercise.data.wordlist.propositions.map((wo, woi) => ({
             index: woi,
             word: wo.word,
             translation: wo.translation,
