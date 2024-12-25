@@ -1397,6 +1397,14 @@ export default class ApiService {
     return axios.get(`/student/marathons/${id}/lessons/${lessonId}`, { params })
   }
 
+  studentMarathonsLearnLesson(id, lessonId, params) {
+    return axios.post(`/student/marathons/${id}/lessons/${lessonId}/learnLesson`, params)
+  }
+
+  studentMarathonsLessonSetAnswer(id, lessonId, params) {
+    return axios.post(`/student/marathons/${id}/lessons/${lessonId}/setAnswer`, params)
+  }
+
   schoolAdminMarathonsCoursesAdd(id, params) {
     return axios.post(`/schoolAdmin/marathons/${id}/courses`, params)
   }

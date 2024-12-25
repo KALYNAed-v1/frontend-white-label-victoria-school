@@ -24,7 +24,7 @@ const Lessons = ({ selectedCourse, marathonId }) => {
         </Col>
       </Row>
 
-      { selectedCourse.courseSections.filter(item => item.isOpened).map((item) => {
+      { selectedCourse.courseSections.sort((a, b) => parseInt(a.position) - parseInt(b.position)).filter(item => item.isOpened).map((item, index, arr) => {
         return (
             <Row key={`${item.id}${Date.now()}`}>
               <Col md='12' sm='12'>
@@ -41,9 +41,11 @@ const Lessons = ({ selectedCourse, marathonId }) => {
 
                     <Section
                       lessons={item.courseLessons}
-                      selectedCourse={store.selectedCourse}
+                      selectedCourse={selectedCourse}
                       marathonId={marathonId}
                       sectionId={item.id}
+                      isLearned={item.isLearned}
+                      isPreviousLearned={arr[index-1] ? arr[index-1].isLearned : true }
                     />
                     
                   </CardBody>

@@ -9,7 +9,20 @@ export const getMarathonWithLesson = createAsyncThunk('student/marathons/lesson'
 })
 
 export const addAnswerApi = createAsyncThunk('student/marathons/addAnswer', async (payload, { dispatch, getState }) => {
-  const response = await useApi.studentClassAddAnswer(payload.marathonId, payload.lessonId, payload.exerciseId, payload.isMultipleAnswers, payload.answer)
+  const response = await useApi.studentMarathonsLessonSetAnswer(
+    payload.marathonId,
+    payload.lessonId,
+    {
+      exerciseId: payload.exerciseId,
+      isMultipleAnswers: payload.isMultipleAnswers,
+      answer: payload.answer
+    }
+  )
+  return response.data
+})
+
+export const learnLessonApi = createAsyncThunk('student/marathons/learnLesson', async (payload, { dispatch, getState }) => {
+  const response = await useApi.studentMarathonsLearnLesson(payload.marathonId, payload.lessonId, {})
   return response.data
 })
 
@@ -24,6 +37,7 @@ export const studentClassSlice = createSlice({
     total: 0,
     params: {},
     lesesonSettings: [],
+    learningLesson: false
   },
   reducers: {
     changeParams(state, action) {
@@ -112,6 +126,22 @@ export const studentClassSlice = createSlice({
     builder.addCase(getMarathonWithLesson.rejected, (state, action) => {
       state.error = 'На жаль доступ до цього уроку обмежений'
       state.isLoading = false
+    })
+
+    builder.addCase(learnLessonApi.pending, (state, action) => {
+      state.learningLesson = true
+    })
+    builder.addCase(learnLessonApi.fulfilled, (state, action) => {
+      state.learningLesson = false
+
+      if (action.payload.data.nextLesson) {
+        window.location.href = `/marathons/${state.marathon.id}/lessons/${nextLesson.id}?course=${nextLesson.courseId}`
+      } else {
+        window.location.href = `/marathons/${state.marathon.id}`
+      }
+    })
+    builder.addCase(learnLessonApi.rejected, (state, action) => {
+      state.learningLesson = false
     })
   }
 })
