@@ -9,7 +9,17 @@ const Section = (props) => {
   const dispatch = useDispatch()
 
   return (
-    props.lessons.filter(l => l.isOpened).map((lesson, index2) => {
+    props.lessons.sort((a, b) => parseInt(a.position) - parseInt(b.position)).filter(l => l.isOpened).map((lesson, index2, arr) => {
+        let disabled = false
+
+        if (props.selectedCourse.stepByStep) {
+            if (props.isPreviousLearned) {
+                disabled = arr[index2-1] ? !arr[index2-1].isLearned : true
+            } else {
+                disabled = true
+            }
+        }
+
         return (
         <div className='draggable'>
             <div key={index2} className='d-flex mt-2 draggable-cards'>
@@ -22,10 +32,12 @@ const Section = (props) => {
                     <span>{lesson.description || ''}</span>
                     </div>
 
-                    {
+                    { 
                         <div className='mt-50 mt-sm-0'>
-                            <Button outline className='btn-icon me-1' onClick={() => {
-                                navigate(`/marathons/${props.marathonId}/lesson/${lesson.id}?course=${lesson.courseId}`)
+                            <Button outline className='btn-icon me-1' disabled={disabled} onClick={() => {
+                                if (!disabled) {
+                                    navigate(`/marathons/${props.marathonId}/lesson/${lesson.id}?course=${lesson.courseId}`)
+                                } 
                             }}>
                                 <Eye className='font-medium-3' />
                             </Button>

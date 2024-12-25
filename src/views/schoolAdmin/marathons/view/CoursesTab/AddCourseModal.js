@@ -37,6 +37,7 @@ const AddCourseModal = (props) => {
   const show = props.show || false
   const dispatch = useDispatch()
 
+  const [stepByStep, setStepByStep] = useState(false)
   const [selectedCourse, setSelectedCourse] = useState(null)
   const [courses, setCourses] = useState([])
 
@@ -56,7 +57,8 @@ const AddCourseModal = (props) => {
 
   const onSubmit = data => {
     const sendData = {
-      courseId: selectedCourse
+      courseId: selectedCourse,
+      stepByStep
     }
 
     useApi
@@ -139,6 +141,20 @@ const AddCourseModal = (props) => {
                   Option: CourseOptionComponent
                 }}
               />
+            </Col>
+
+            <Col xs={12}>
+              <div className='form-check form-check-inline'>
+                <Input
+                  type='checkbox'
+                  id='basic-cb-unchecked'
+                  value={stepByStep}
+                  onChange={(e) => setStepByStep(e.target.checked)}
+                />
+                <Label for='basic-cb-unchecked' className='form-check-label'>
+                  Уроки "крок за кроком"
+                </Label>
+              </div>
             </Col>
 
             <Col xs={12} className='text-center mt-2 pt-50'>

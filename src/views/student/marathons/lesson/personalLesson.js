@@ -26,7 +26,7 @@ import { usePopper } from 'react-popper';
 
 // ** Reactstrap Imports
 import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, Modal, ModalHeader, ModalBody, ModalFooter, Popover, PopoverHeader, PopoverBody, UncontrolledPopover } from 'reactstrap'
-import { addAnswer, addAnswerApi, setActiveCourseLessonSection } from './store'
+import { addAnswer, addAnswerApi, learnLessonApi, setActiveCourseLessonSection } from './store'
 
 import useApi from '@src/api'
 
@@ -984,6 +984,64 @@ const PersonalLessonView = ({ store, lessonId }) => {
     window.speechSynthesis.speak(utterThis);
   };
 
+  const renderNextButton = () => {
+    let content = null
+
+    store.marathon.courseLesson && store.marathon.courseLesson.sections.filter(section => !section.isHomework)
+                      
+    
+    if (store.marathon.courseLesson) {
+      const currentSection = store
+        .marathon
+        .courseLesson
+        .sections.find(section => section.id === store.selectedSection)
+
+      let nextSections = store
+        .marathon
+        .courseLesson
+        .sections
+        .filter(section => !section.isHomework && section.position > currentSection.position)
+        .slice()
+        .sort((a, b) => {
+          return parseInt(a.position) - parseInt(b.position);
+        })
+
+      if (nextSections.length > 0) {
+        content = (
+          <div className='divider'>
+            <div className='divider-text'>
+              <Button color='primary'
+                onClick={() => dispatch(setActiveCourseLessonSection(nextSections[0].id))}
+              >
+                Наступний розділ
+              </Button>
+            </div>
+          </div>
+        )
+      } else {
+        content = (
+          <div className='divider'>
+            <div className='divider-text'>
+              <Button
+                disabled={store.isLearning}
+                color='primary'
+                onClick={() => dispatch(learnLessonApi({
+                  marathonId: store.marathon.id,
+                  lessonId: store.marathon.courseLesson.id
+                }))}
+              >
+                Наступний урок
+              </Button>
+            </div>
+          </div>
+        )
+      }
+    }
+
+    return content
+  }
+
+
   let exerciseIndex = 0;
 
   return (
@@ -1915,6 +1973,8 @@ const PersonalLessonView = ({ store, lessonId }) => {
                       return renderSortSentences(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
                     }
                   })}
+
+                  { renderNextButton() }
                 </CardBody>
               </Card>
             </Fragment>
@@ -1927,7 +1987,12 @@ const PersonalLessonView = ({ store, lessonId }) => {
                   <ListGroup block className='mb-75'>
                     { store
                       .marathon
-                      .courseLesson && store.marathon.courseLesson.sections.filter(section => !section.isHomework).map((section) => (
+                      .courseLesson && store.marathon.courseLesson.sections.filter(section => !section.isHomework)
+                      .slice()
+                      .sort((a, b) => {
+                        return parseInt(a.position) - parseInt(b.position);
+                      })
+                      .map((section) => (
                       <ListGroupItem className='d-flex justify-content-between align-items-center'>
                         <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
                           {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }
