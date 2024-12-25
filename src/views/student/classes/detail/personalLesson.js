@@ -11,6 +11,8 @@ import parse from 'html-react-parser'
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
+import Avatar from '@components/avatar'
+
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
 import {  Mic, Eye, Play, FileText, Book, MessageSquare, } from 'react-feather'
@@ -1331,6 +1333,40 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
     window.speechSynthesis.speak(utterThis);
   };
 
+  const renderTeacherInfo = () => {
+    let content = null
+    
+    if (store.class && store.class.teacher) {
+      const status = store.usersOnline.includes(store.class.teacher.id) ? 'online' : 'offline';
+      content = (
+        <Card className='invoice-preview-card' >
+          <CardBody>
+            <div className='d-flex justify-content-left align-items-center'>
+              {
+                store.class.teacher.avatar ? (
+                  <Avatar className='me-1' img={store.class.teacher.avatar.originalUrl} width='32' height='32' status={status} />
+                ) : (
+                  <Avatar
+                    initials
+                    className='me-1'
+                    color={'light-primary'}
+                    content={`${store.class.teacher.firstName} ${store.class.teacher.lastName}`} status={status}
+                  />
+                )
+              }
+              <div className='d-flex flex-column'>
+                <span className='fw-bolder'>{store.class.teacher.firstName} {store.class.teacher.lastName}</span>
+                <small className='text-truncate text-muted mb-0'>{store.class.teacher.email}</small>
+              </div>
+            </div>
+          </CardBody>
+        </Card>
+      )
+    }
+
+    return content
+  }
+
   let exerciseIndex = 0;
 
   return (
@@ -1339,6 +1375,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
         <Row className='invoice-add'>
           <Col xl={8} md={8} sm={12}>
             <Fragment>
+              { renderTeacherInfo() }
               <Card className='invoice-preview-card' >
                   {
                     isTranslateModalOpened && (

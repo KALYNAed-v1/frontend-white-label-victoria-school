@@ -211,6 +211,7 @@ export const createHomeworkFromSection = createAsyncThunk('schoolAdmin/classes/h
 export const schoolAdminClassSlice = createSlice({
   name: 'schoolAdminClass',
   initialState: {
+    usersOnline: [],
     selectedGroupUser: null,
     selectedSection: null,
     isLoading: false,
@@ -243,6 +244,20 @@ export const schoolAdminClassSlice = createSlice({
         ...state.vocabulary,
         ...action.payload
       }
+    },
+    addUsersOnline(state, action) {
+      state.usersOnline = [
+        ...state.usersOnline,
+        ...action.payload,
+      ]
+    },
+    removeUsersOnline(state, action) {
+      state.usersOnline = [
+        ...state.usersOnline.filter(uo => !action.payload.includes(uo))
+      ]
+    },
+    setUsersOnline(state, action) {
+      state.usersOnline = [...action.payload]
     },
     setActiveCourseLessonSection(state, action) {
       state.selectedSection = action.payload
@@ -473,6 +488,6 @@ export const schoolAdminClassSlice = createSlice({
   }
 })
 
-export const { changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened, addAnswer, addTeacherAnswer, changeExerciseSetting, changeVocabulary, clearExerciseAnswersState } = schoolAdminClassSlice.actions
+export const { addUsersOnline, removeUsersOnline, setUsersOnline, changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened, addAnswer, addTeacherAnswer, changeExerciseSetting, changeVocabulary, clearExerciseAnswersState } = schoolAdminClassSlice.actions
 
 export default schoolAdminClassSlice.reducer

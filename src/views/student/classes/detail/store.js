@@ -26,6 +26,7 @@ export const getVocabulary = createAsyncThunk('student/classes/vocabulary', asyn
 export const studentClassSlice = createSlice({
   name: 'studentClass',
   initialState: {
+    usersOnline: [],
     selectedSection: null,
     isLoading: false,
     class: null,
@@ -55,6 +56,20 @@ export const studentClassSlice = createSlice({
         ...state.vocabulary,
         ...action.payload
       }
+    },
+    addUsersOnline(state, action) {
+      state.usersOnline = [
+        ...state.usersOnline,
+        ...action.payload,
+      ]
+    },
+    removeUsersOnline(state, action) {
+      state.usersOnline = [
+        ...state.usersOnline.filter(uo => !action.payload.includes(uo))
+      ]
+    },
+    setUsersOnline(state, action) {
+      state.usersOnline = [...action.payload]
     },
     setActiveCourseLessonSection(state, action) {
       state.selectedSection = action.payload
@@ -187,6 +202,6 @@ export const studentClassSlice = createSlice({
   }
 })
 
-export const { changeParams, setActiveCourseLessonSection, addAnswer, changeExerciseSetting, changeVocabulary, clearExerciseAnswersState } = studentClassSlice.actions
+export const { addUsersOnline, removeUsersOnline, setUsersOnline, changeParams, setActiveCourseLessonSection, addAnswer, changeExerciseSetting, changeVocabulary, clearExerciseAnswersState } = studentClassSlice.actions
 
 export default studentClassSlice.reducer

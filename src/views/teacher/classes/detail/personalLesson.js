@@ -15,7 +15,7 @@ import {  Book, Eye, EyeOff, FileText, Lock, Mic, Play, Unlock, MoreVertical, Me
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
-
+import Avatar from '@components/avatar'
 import Select from 'react-select'
 
 import ReactPlayer from 'react-player'
@@ -1406,6 +1406,41 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
     window.speechSynthesis.speak(utterThis);
   };
 
+  const renderStudentInfo = () => {
+    let content = null
+    
+    if (store.class && store.class.student) {
+      const status = store.usersOnline.includes(store.class.student.id) ? 'online' : 'offline';
+
+      content = (
+        <Card className='invoice-preview-card' >
+          <CardBody>
+            <div className='d-flex justify-content-left align-items-center'>
+              {
+                store.class.student.avatar ? (
+                  <Avatar className='me-1' img={store.class.student.avatar.originalUrl} width='32' height='32' status={status} />
+                ) : (
+                  <Avatar
+                    initials
+                    className='me-1'
+                    color={'light-primary'}
+                    content={`${store.class.student.firstName} ${store.class.student.lastName}`} status={status}
+                  />
+                )
+              }
+              <div className='d-flex flex-column'>
+                <span className='fw-bolder'>{store.class.student.firstName} {store.class.student.lastName}</span>
+                <small className='text-truncate text-muted mb-0'>{store.class.student.email}</small>
+              </div>
+            </div>
+          </CardBody>
+        </Card>
+      )
+    }
+
+    return content
+  }
+
   let exerciseIndex = 0;
 
   return (
@@ -1414,6 +1449,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
         <Row className='invoice-add'>
           <Col xl={8} md={8} sm={12}>
             <Fragment>
+              { renderStudentInfo() }
             <Card>
               <CardBody className='invoice-padding translation-area'>
                 { store.class && (<CardTitle tag='h4'>{ store.class.name }</CardTitle>) }
