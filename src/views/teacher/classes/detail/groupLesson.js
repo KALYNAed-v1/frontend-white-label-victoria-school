@@ -414,12 +414,14 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
   }, []);
 
   const GroupUserComponent = ({ data, ...props }) => {
+    const status = store.usersOnline.includes(data.id) ? 'online' : 'offline';
+
     return (
       <components.Option {...props}>
         <div className='d-flex flex-wrap align-items-center'>
           { data.avatar ? 
-            (<Avatar className='my-0 me-1' size='sm' img={data.avatar.originalUrl} />) :
-            (<Avatar className='my-0 me-1' size='sm' initials content={`${data.firstName} ${data.lastName}`} />)
+            (<Avatar className='my-0 me-1' size='sm' img={data.avatar.originalUrl} status={status} />) :
+            (<Avatar className='my-0 me-1' size='sm' initials content={`${data.firstName} ${data.lastName}`} status={status} />)
           }
           <div>{`${data.firstName} ${data.lastName}`}</div>
         </div>

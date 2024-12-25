@@ -5,7 +5,7 @@ import { Alert, Col, Nav, NavItem, NavLink, Row, TabContent, TabPane } from "rea
 import { Link, useParams, useLocation } from "react-router-dom"
 import { Fragment, useEffect, useState } from "react"
 import WS from '../../../../@core/ws'
-import { addAnswer, changeExerciseSetting, clearExerciseAnswersState, getClass, getClassWithLesson } from "./store"
+import { addAnswer, addUsersOnline, changeExerciseSetting, clearExerciseAnswersState, getClass, getClassWithLesson, removeUsersOnline, setUsersOnline } from "./store"
 import PersonalLessonView from "./personalLesson"
 import GroupLessonView from "./groupLesson"
 import CoursesModal from "./coursesModal"
@@ -75,18 +75,35 @@ const ClassDetail = () => {
       }
     })
 
+    WS.getConnection().on('class:getOnline', (data) => {
+      dispatch(setUsersOnline(data.users))
+    })
+
+    WS.getConnection().on('online', (data) => {
+      dispatch(addUsersOnline(data.users))
+    })
+
+    WS.getConnection().on('offline', (data) => {
+      dispatch(removeUsersOnline(data.users))
+    })
+
     return () => {
       WS.getConnection().off('class:courseChanged')
       WS.getConnection().off('class:changeExerciseSetting')
       WS.getConnection().off('class:clearExerciseAnswers')
       WS.getConnection().off('class:newTeacherAnswer')
       WS.getConnection().off('class:lessonEnded')
+      WS.getConnection().off('class:getOnline')
+      WS.getConnection().off('online')
+      WS.getConnection().off('offline')
     }
   }, [id])
 
-  console.log(store)
-
-  // studentClassCreateLessonFeedback
+  useEffect(() => {
+    if (store.class && store.class.teacher) {
+      WS.getConnection().emit('class:getOnline', { users: [store.class.teacher.id] })
+    }
+  }, [store.class])
 
   if (store.isLoading) {
     return (
