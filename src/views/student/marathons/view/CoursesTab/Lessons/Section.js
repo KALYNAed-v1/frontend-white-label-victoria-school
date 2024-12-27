@@ -9,7 +9,7 @@ const Section = (props) => {
   const dispatch = useDispatch()
 
   return (
-    props.lessons.sort((a, b) => parseInt(a.position) - parseInt(b.position)).filter(l => l.isOpened).map((lesson, index2, arr) => {
+    props.lessons.slice().sort((a, b) => parseInt(a.position) - parseInt(b.position)).filter(l => l.isOpened).map((lesson, index2, arr) => {
         let disabled = false
 
         if (props.selectedCourse.stepByStep) {
