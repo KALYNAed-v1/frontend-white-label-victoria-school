@@ -12,6 +12,8 @@ const Lessons = ({ selectedCourse, marathonId }) => {
   const dispatch = useDispatch()
   const store = useSelector((state) => state.schoolAdminMarathonsViewCourses)
 
+  console.log(selectedCourse)
+
   return (
     <Fragment>
       <Row className='mb-1'>
@@ -24,7 +26,7 @@ const Lessons = ({ selectedCourse, marathonId }) => {
         </Col>
       </Row>
 
-      { selectedCourse.courseSections.sort((a, b) => parseInt(a.position) - parseInt(b.position)).filter(item => item.isOpened).map((item, index, arr) => {
+      { selectedCourse.courseSections.slice().sort((a, b) => parseInt(a.position) - parseInt(b.position)).filter(item => item.isOpened).map((item, index, arr) => {
         return (
             <Row key={`${item.id}${Date.now()}`}>
               <Col md='12' sm='12'>
