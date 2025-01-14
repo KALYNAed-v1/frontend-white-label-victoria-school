@@ -441,16 +441,16 @@ export default class ApiService {
     return axios.get(!lessonId ? `/student/classes/${id}` : `/student/classes/${id}?lessonId=${lessonId}`)
   }
 
-  teacherClassesEndPersonalLesson(classId) {
-    return axios.get(`/teacher/classes/${classId}/endPersonalLesson`)
+  teacherClassesEndPersonalLesson(data) {
+    return axios.get(`/teacher/classes/${data.classId}/endPersonalLesson?mark=${data.mark}`)
   }
 
-  teacherClassesEndGroupLesson(classId, students) {
-    return axios.post(`/teacher/classes/${classId}/endGroupLesson`, { students })
+  teacherClassesEndGroupLesson(classId, students, marks) {
+    return axios.post(`/teacher/classes/${classId}/endGroupLesson`, { students, marks })
   }
 
-  schoolAdminClassesEndPersonalLesson(classId) {
-    return axios.get(`/schoolAdmin/classes/${classId}/endPersonalLesson`)
+  schoolAdminClassesEndPersonalLesson(data) {
+    return axios.get(`/schoolAdmin/classes/${data.classId}/endPersonalLesson?mark=${data.mark}`)
   }
 
   schoolAdminClassesEndGroupLesson(classId, students) {

@@ -15,6 +15,8 @@ import ClassVocabularyModal from "./vocabularyModal"
 import HomeWorkModal from "./homeworkModal"
 import LearnedLessonsModal from "./learnedLessonsModal"
 import ExerciseCommentsModal from "./exerciseCommentsModal"
+import EndGroupLessonModal from "./endGroupLessonModal"
+import EndPersonalLessonModal from "./endPersonalLessonModal"
 
 
 const ClassDetail = () => {
@@ -106,6 +108,7 @@ const ClassDetail = () => {
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
           <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
           <ExerciseCommentsModal classId={store.class.id} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
+          <EndPersonalLessonModal store={store} />
         </Fragment>
       )
     } else {
@@ -125,6 +128,7 @@ const ClassDetail = () => {
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
           <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
           <ExerciseCommentsModal classId={store.class.id} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
+          <EndGroupLessonModal store={store} />
         </Fragment>
       )
     }

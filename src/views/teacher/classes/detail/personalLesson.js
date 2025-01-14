@@ -49,7 +49,7 @@ import {
   CardSubtitle
 } from 'reactstrap'
 
-import { changeClassExerciseSetting, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, clearExerciseAnswers, addTeacherAnswer, addAnswerApi, createHomeworkFromSection } from './store'
+import { changeClassExerciseSetting, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, clearExerciseAnswers, addTeacherAnswer, addAnswerApi, createHomeworkFromSection, setEndPersonalLessonModalOpened } from './store'
 
 import useApi from '@src/api'
 
@@ -2034,7 +2034,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                     </ListGroupItem>
                     <ListGroupItem className='d-flex justify-content-between align-items-center'>
                       
-                      <Button onClick={() => dispatch(endPersonalLesson(store.class.id))}>Завершити урок</Button>
+                      <Button onClick={() => dispatch(setEndPersonalLessonModalOpened(true))}>Завершити урок</Button>
                       
                     </ListGroupItem>
                 </ListGroup>

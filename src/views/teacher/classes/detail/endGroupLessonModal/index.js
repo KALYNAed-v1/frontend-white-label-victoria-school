@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from "react"
 import { useDispatch, } from "react-redux"
-import { Button, Card, CardBody, Input, Modal, ModalBody, ModalFooter, ModalHeader } from "reactstrap"
+import { Button, ButtonGroup, Card, CardBody, CardText, Col, Input, Modal, ModalBody, ModalFooter, ModalHeader, Row } from "reactstrap"
 import Avatar from '@components/avatar'
 
 import { endGroupLesson, setEndGroupLessonModalOpened } from '../store'
@@ -8,10 +8,12 @@ import { endGroupLesson, setEndGroupLessonModalOpened } from '../store'
 const EndGroupLessonModal = ({ store }) => {
   const dispatch = useDispatch()
   const [selectedUsers, setSelectedUsers] = useState([])
+  const [marks, setMarks] = useState({})
 
   useEffect(() => {
     if (!store.isEndGroupLessonModalOpened) {
       setSelectedUsers([])
+      setMarks({})
     }
   }, [store.isEndGroupLessonModalOpened])
 
@@ -25,11 +27,21 @@ const EndGroupLessonModal = ({ store }) => {
     }
   }
 
+  const setUserMark = (userId, mark) => {
+    return (e) => {
+      setMarks({
+        ...marks,
+        [userId]: mark
+      })
+    }
+  }
+
   return (
     <Modal
         isOpen={store.isEndGroupLessonModalOpened}
         toggle={() => dispatch(setEndGroupLessonModalOpened(false))}
-        className={`modal-dialog-centered modal-sm`}
+        className={`modal-dialog-centered modal-lg`}
+        scrollable
       >
         <ModalHeader toggle={() => dispatch(setEndGroupLessonModalOpened(false))}>
           Відмітьте учнів, що були присутніми
@@ -38,15 +50,10 @@ const EndGroupLessonModal = ({ store }) => {
           <Card className='card-employee-task'>
             <CardBody>
               {store.class.group.groupUsers.map((gu) => {
-
                 return (
-                  <div key={`${gu.user.id}`} className='employee-task d-flex justify-content-between align-items-center'>
+                  <Fragment>
+                    <div key={`${gu.user.id}`} className='employee-task d-flex justify-content-between align-items-center'>
                     <div className='d-flex'>
-                      { gu.user.avatar ? 
-                        (<Avatar imgClassName='rounded' className='me-75' imgHeight='42' imgWidth='42' img={gu.user.avatar.originalUrl} />) :
-                        (<Avatar imgClassName='rounded' className='me-75' imgHeight='42' imgWidth='42' initials content={`${gu.user.firstName} ${gu.user.lastName}`} />)
-                      }
-                      
                       <div className='my-auto'>
                         <h6 className='mb-0'>{`${gu.user.firstName} ${gu.user.lastName}`}</h6>
                         <small>{gu.user.email}</small>
@@ -58,6 +65,33 @@ const EndGroupLessonModal = ({ store }) => {
                       </div>
                     </div>
                   </div>
+                  {
+                    selectedUsers.includes(gu.user.id) && (
+                      <Row className='gy-1'>
+                        <Col xs='12'>
+                          <CardText>Оцініть роботу учня:</CardText>
+                          <ButtonGroup className='mb-1'>
+                            <Button color='primary' outline onClick={() => setUserMark(gu.user.id, 1)} active={marks[gu.user.id] && marks[gu.user.id] === 1}>
+                              1
+                            </Button>
+                            <Button color='primary' outline onClick={() => setUserMark(gu.user.id, 2)} active={marks[gu.user.id] && marks[gu.user.id] === 2}>
+                              2
+                            </Button>
+                            <Button color='primary' outline onClick={() => setUserMark(gu.user.id, 3)} active={marks[gu.user.id] && marks[gu.user.id] === 3}>
+                              3
+                            </Button>
+                            <Button color='primary' outline onClick={() => setUserMark(gu.user.id, 4)} active={marks[gu.user.id] && marks[gu.user.id] === 4}>
+                              4
+                            </Button>
+                            <Button color='primary' outline onClick={() => setUserMark(gu.user.id, 5)} active={marks[gu.user.id] && marks[gu.user.id] === 5}>
+                              5
+                            </Button>
+                          </ButtonGroup>
+                        </Col>
+                      </Row>
+                    )
+                  }
+                  </Fragment>
                 )
               })}
             </CardBody>
@@ -66,7 +100,7 @@ const EndGroupLessonModal = ({ store }) => {
         <ModalFooter>
           <Button
             color='primary'
-            onClick={() => dispatch(endGroupLesson({ classId: store.class.id, students: selectedUsers }))}
+            onClick={() => dispatch(endGroupLesson({ classId: store.class.id, students: selectedUsers, marks }))}
             outline
           >
             Завершити урок
