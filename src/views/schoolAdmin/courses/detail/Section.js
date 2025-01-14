@@ -62,6 +62,90 @@ const Section = (props) => {
     >
       {
         lessons.map((lesson, index2) => {
+          let content = null
+
+          if ((school.key == 'tec' && props.selectedCourse.isKalynaAcademy) || !props.selectedCourse.isKalynaAcademy) {
+            content = (
+              <div className='mt-50 mt-sm-0'>
+                <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-view-${lesson.id}`} onClick={() => {
+                  navigate(`/courses/${props.selectedCourse.id}/lessons/${lesson.id}`)
+                }}>
+                  <Eye className='font-medium-3' />
+                </Button>
+                <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-view-${lesson.id}`}>
+                  Переглянути
+                </UncontrolledTooltip>
+                <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-copy-${lesson.id}`}onClick={() => {
+                  props.setSelectedLessonCopy(lesson.id)
+                }}>
+                  <Clipboard className='font-medium-3' />
+                </Button>
+                <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-copy-${lesson.id}`}>
+                  Копіювати
+                </UncontrolledTooltip>
+                <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-move-${lesson.id}`} onClick={() => {
+                  props.setSelectedLessonMove(lesson.id)
+                }}>
+                  <Upload className='font-medium-3' />
+                </Button>
+                <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-move-${lesson.id}`}>
+                  Перемістити
+                </UncontrolledTooltip>
+                <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-edit-${lesson.id}`}onClick={() => {
+                  props.setSelectedLesson(lesson.id)
+                  props.setShowEditLessonModal(true)
+                }}>
+                  <Edit className='font-medium-3' />
+                </Button>
+                <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-edit-${lesson.id}`}>
+                  Редагувати
+                </UncontrolledTooltip>
+                <Button outline color="danger" className='btn-icon' id={`school-admin-courses-lessons-delete-${lesson.id}`} onClick={() => {
+                  props.handleDeleteLessonClick(props.selectedCourse.id, lesson.id)
+                }}>
+                  <X className='font-medium-3' />
+                </Button>
+                <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-delete-${lesson.id}`}>
+                  Видалити
+                </UncontrolledTooltip>
+              </div>
+            )
+          } else if (school.key != 'tec' && props.selectedCourse.isKalynaAcademy && school.canCopyFromKalynaAcademy) {
+            content = (
+              <div className='mt-50 mt-sm-0'>
+                <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-view-${lesson.id}`} onClick={() => {
+                  navigate(`/courses/${props.selectedCourse.id}/lessons/${lesson.id}`)
+                }}>
+                  <Eye className='font-medium-3' />
+                </Button>
+                <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-view-${lesson.id}`}>
+                  Переглянути
+                </UncontrolledTooltip>
+                <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-copy-${lesson.id}`}onClick={() => {
+                  props.setSelectedLessonCopy(lesson.id)
+                }}>
+                  <Clipboard className='font-medium-3' />
+                </Button>
+                <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-copy-${lesson.id}`}>
+                  Копіювати
+                </UncontrolledTooltip>
+              </div>
+            )
+          } else if (school.key != 'tec' && props.selectedCourse.isKalynaAcademy && !school.canCopyFromKalynaAcademy) {
+            content = (
+              <div className='mt-50 mt-sm-0'>
+                <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-view-${lesson.id}`} onClick={() => {
+                  navigate(`/courses/${props.selectedCourse.id}/lessons/${lesson.id}`)
+                }}>
+                  <Eye className='font-medium-3' />
+                </Button>
+                <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-view-${lesson.id}`}>
+                  Переглянути
+                </UncontrolledTooltip>
+              </div>
+            )
+          }
+
           return (
             <div className='draggable'>
               <div key={index2} className='d-flex mt-2 draggable-cards'>
@@ -74,64 +158,7 @@ const Section = (props) => {
                     <span>{lesson.description || ''}</span>
                   </div>
 
-                  {
-                    (school.key == 'tec' && props.selectedCourse.isKalynaAcademy) || !props.selectedCourse.isKalynaAcademy ? (
-                      <div className='mt-50 mt-sm-0'>
-                        <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-view-${lesson.id}`} onClick={() => {
-                          navigate(`/courses/${props.selectedCourse.id}/lessons/${lesson.id}`)
-                        }}>
-                          <Eye className='font-medium-3' />
-                        </Button>
-                        <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-view-${lesson.id}`}>
-                          Переглянути
-                        </UncontrolledTooltip>
-                        <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-copy-${lesson.id}`}onClick={() => {
-                          props.setSelectedLessonCopy(lesson.id)
-                        }}>
-                          <Clipboard className='font-medium-3' />
-                        </Button>
-                        <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-copy-${lesson.id}`}>
-                          Копіювати
-                        </UncontrolledTooltip>
-                        <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-move-${lesson.id}`} onClick={() => {
-                          props.setSelectedLessonMove(lesson.id)
-                        }}>
-                          <Upload className='font-medium-3' />
-                        </Button>
-                        <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-move-${lesson.id}`}>
-                          Перемістити
-                        </UncontrolledTooltip>
-                        <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-edit-${lesson.id}`}onClick={() => {
-                          props.setSelectedLesson(lesson.id)
-                          props.setShowEditLessonModal(true)
-                        }}>
-                          <Edit className='font-medium-3' />
-                        </Button>
-                        <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-edit-${lesson.id}`}>
-                          Редагувати
-                        </UncontrolledTooltip>
-                        <Button outline color="danger" className='btn-icon' id={`school-admin-courses-lessons-delete-${lesson.id}`} onClick={() => {
-                          props.handleDeleteLessonClick(props.selectedCourse.id, lesson.id)
-                        }}>
-                          <X className='font-medium-3' />
-                        </Button>
-                        <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-delete-${lesson.id}`}>
-                          Видалити
-                        </UncontrolledTooltip>
-                      </div>
-                    ) : (
-                      <div className='mt-50 mt-sm-0'>
-                        <Button outline className='btn-icon me-1' id={`school-admin-courses-lessons-view-${lesson.id}`} onClick={() => {
-                          navigate(`/courses/${props.selectedCourse.id}/lessons/${lesson.id}`)
-                        }}>
-                          <Eye className='font-medium-3' />
-                        </Button>
-                        <UncontrolledTooltip placement='top' target={`school-admin-courses-lessons-view-${lesson.id}`}>
-                          Переглянути
-                        </UncontrolledTooltip>
-                      </div>
-                    )
-                  }
+                  { content }
                   
                 </div>
               </div>

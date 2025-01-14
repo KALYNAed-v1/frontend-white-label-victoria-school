@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState, Fragment } from 'react'
+import { useState, Fragment, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 // ** Reactstrap Imports
 import { Row, Col, Card, Form, CardBody, Button, Badge, Modal, Input, Label, ModalBody, ModalHeader } from 'reactstrap'
@@ -49,6 +49,7 @@ const MySwal = withReactContent(Swal)
 const UserInfoCard = ({ selectedUser }) => {
   // ** State
   const [show, setShow] = useState(false)
+  const [notifyAboutBalance, setNotifyAboutBalance] = useState(false)
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
@@ -69,6 +70,12 @@ const UserInfoCard = ({ selectedUser }) => {
       balance: (selectedUser.balance / 100).toFixed(2)
     }
   })
+
+  useEffect(() => {
+    if (selectedUser) {
+      setNotifyAboutBalance(selectedUser.notifyAboutBalance)
+    }
+  }, [selectedUser])
 
   // ** render user img
   const renderUserImg = () => {
@@ -105,6 +112,8 @@ const UserInfoCard = ({ selectedUser }) => {
   }
 
   const onSubmit = data => {
+    data.notifyAboutBalance = notifyAboutBalance
+
     if (Object.values(data).every(field => field.length > 0)) {
       useApi
         .schoolAdminUpdateStudent(selectedUser.id, data)
@@ -335,6 +344,22 @@ const UserInfoCard = ({ selectedUser }) => {
                     <Input {...field} id='notes' type='textarea' placeholder='' invalid={errors.notes && true} />
                   )}
                 />
+              </Col>
+              <Col xs={12}>
+                <div className='form-check form-switch'>
+                  <Input
+                    type='switch' 
+                    id={`is-kalyna-academy-can-copy`}
+                    name={`notifyAboutBalance`}
+                    checked={notifyAboutBalance}
+                    onChange={(e) => {
+                      setNotifyAboutBalance(e.target.checked)
+                    }}
+                  />
+                    <Label for={`is-kalyna-academy-can-copy`} className='form-check-label'>
+                      Нагадувати про необхідність продовжити тариф?
+                    </Label>
+                  </div>
               </Col>
               <Col xs={12} className='text-center mt-2 pt-50'>
                 <Button type='submit' className='me-1' color='primary'>
