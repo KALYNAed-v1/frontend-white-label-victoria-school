@@ -57,12 +57,13 @@ export const endPersonalLesson = createAsyncThunk('teacher/classes/endPersonalLe
 })
 
 export const endGroupLesson = createAsyncThunk('teacher/classes/endGroupLesson', async (payload, { dispatch, getState }) => {
-  const response = await useApi.teacherClassesEndGroupLesson(payload.classId, payload.students)
+  const response = await useApi.teacherClassesEndGroupLesson(payload.classId, payload.students, payload.marks)
 
   WS.getConnection().emit('class:lessonEnded', {
     classId: getState().teacherClass.class.id
   })
 
+  dispatch(setEndGroupLessonModalOpened(false))
   await dispatch(getClass(getState().teacherClass.class.id))
   return response.data
 })
@@ -219,6 +220,7 @@ export const teacherClassSlice = createSlice({
     selectedSection: null,
     isLoading: false,
     isEndGroupLessonModalOpened: false,
+    isEndPersonalLessonModalOpened: false,
     isHomeWorkCreating: false,
     userAnswers: {},
     allAnswers: {},
@@ -268,6 +270,9 @@ export const teacherClassSlice = createSlice({
     setSelectedGroupUser(state, action) {
       state.selectedGroupUser = action.payload
       state.userAnswers =  state.allAnswers[action.payload]
+    },
+    setEndPersonalLessonModalOpened(state, action) {
+      state.isEndPersonalLessonModalOpened = action.payload
     },
     setEndGroupLessonModalOpened(state, action) {
       state.isEndGroupLessonModalOpened = action.payload
@@ -484,6 +489,6 @@ export const teacherClassSlice = createSlice({
   }
 })
 
-export const { addUsersOnline, removeUsersOnline, setUsersOnline, changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened, addAnswer, addTeacherAnswer, changeExerciseSetting, changeVocabulary, clearExerciseAnswersState } = teacherClassSlice.actions
+export const { addUsersOnline, removeUsersOnline, setEndPersonalLessonModalOpened, setUsersOnline, changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened, addAnswer, addTeacherAnswer, changeExerciseSetting, changeVocabulary, clearExerciseAnswersState } = teacherClassSlice.actions
 
 export default teacherClassSlice.reducer

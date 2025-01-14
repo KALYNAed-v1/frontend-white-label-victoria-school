@@ -49,7 +49,7 @@ import {
 
 import CardAction from '@components/card-actions'
 
-import { addAnswerApi, addTeacherAnswer, changeClassExerciseSetting, clearExerciseAnswers, createHomework, createHomeworkFromSection, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, setSelectedGroupUser } from './store'
+import { addAnswerApi, addTeacherAnswer, changeClassExerciseSetting, clearExerciseAnswers, createHomework, createHomeworkFromSection, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, setEndGroupLessonModalOpened, setSelectedGroupUser } from './store'
 
 import '@styles/react/libs/flatpickr/flatpickr.scss'
 import 'react-h5-audio-player/lib/styles.css'
@@ -2130,7 +2130,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                     </ListGroupItem>
                     <ListGroupItem className='d-flex justify-content-between align-items-center'>
                       
-                      <Button onClick={() => dispatch(endPersonalLesson(store.class.id))}>Завершити урок</Button>
+                      <Button onClick={() => dispatch(setEndGroupLessonModalOpened(true))}>Завершити урок</Button>
                       
                     </ListGroupItem>
                 </ListGroup>

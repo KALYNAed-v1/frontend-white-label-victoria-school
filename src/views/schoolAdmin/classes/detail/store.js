@@ -52,6 +52,8 @@ export const endPersonalLesson = createAsyncThunk('schoolAdmin/classes/endPerson
     classId: getState().schoolAdminClass.class.id
   })
 
+  dispatch(setEndGroupLessonModalOpened(false))
+
   await dispatch(getClass(getState().schoolAdminClass.class.id))
   return response.data
 })
@@ -62,6 +64,8 @@ export const endGroupLesson = createAsyncThunk('schoolAdmin/classes/endGroupLess
   WS.getConnection().emit('class:lessonEnded', {
     classId: getState().schoolAdminClass.class.id
   })
+
+  dispatch(setEndGroupLessonModalOpened(false))
 
   await dispatch(getClass(getState().schoolAdminClass.class.id))
   return response.data
@@ -216,6 +220,7 @@ export const schoolAdminClassSlice = createSlice({
     selectedSection: null,
     isLoading: false,
     isEndGroupLessonModalOpened: false,
+    isEndPersonalLessonModalOpened: false,
     isHomeWorkCreating: false,
     userAnswers: {},
     allAnswers: {},
@@ -265,6 +270,9 @@ export const schoolAdminClassSlice = createSlice({
     setSelectedGroupUser(state, action) {
       state.selectedGroupUser = action.payload
       state.userAnswers =  state.allAnswers[action.payload]
+    },
+    setEndPersonalLessonModalOpened(state, action) {
+      state.isEndPersonalLessonModalOpened = action.payload
     },
     setEndGroupLessonModalOpened(state, action) {
       state.isEndGroupLessonModalOpened = action.payload
@@ -488,6 +496,6 @@ export const schoolAdminClassSlice = createSlice({
   }
 })
 
-export const { addUsersOnline, removeUsersOnline, setUsersOnline, changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened, addAnswer, addTeacherAnswer, changeExerciseSetting, changeVocabulary, clearExerciseAnswersState } = schoolAdminClassSlice.actions
+export const { addUsersOnline, setEndPersonalLessonModalOpened, removeUsersOnline, setUsersOnline, changeParams, setActiveCourseLessonSection, setSelectedGroupUser, setEndGroupLessonModalOpened, addAnswer, addTeacherAnswer, changeExerciseSetting, changeVocabulary, clearExerciseAnswersState } = schoolAdminClassSlice.actions
 
 export default schoolAdminClassSlice.reducer
