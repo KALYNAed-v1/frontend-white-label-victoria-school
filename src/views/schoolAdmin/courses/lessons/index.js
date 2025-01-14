@@ -951,43 +951,65 @@ const CourseLessonView = () => {
 
   const renderExerciseActions = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     console.log(school.key, store.selectedLesson.lesson.isKalynaAcademy)
-    return (school.key === 'tec' && store.selectedLesson.lesson.isKalynaAcademy) || !store.selectedLesson.lesson.isKalynaAcademy ? (
-      <span className='d-block text-end mb-1'>
-        <UncontrolledButtonDropdown className='dropdown-icon-wrapper'>
-          <DropdownToggle color='primary' className='btn-sm' outline caret={true}>
-            <MoreVertical size={16} />
-          </DropdownToggle>
-          <DropdownMenu>
-            {exerciseNativeIndex !== 0 && (
-              <DropdownItem tag='a' onClick={() => handeUpExercise(
-                store.selectedLesson.lesson.courseId,
-                store.selectedLesson.lesson.id,
-                store.selectedSection,
-                exercise.id
-              )}>Перемістити вгору</DropdownItem>
-            )}
-            {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
-              <DropdownItem tag='a' onClick={() => handeDownExercise(
-                store.selectedLesson.lesson.courseId,
-                store.selectedLesson.lesson.id,
-                store.selectedSection,
-                exercise.id
-              )}>Перемістити вниз</DropdownItem>
-            )}
 
-            <DropdownItem tag='a' onClick={() => { setSelectedExercise(exercise.id)} }>Копіювати</DropdownItem>
-            <DropdownItem tag='a' onClick={() => { setSelectedExerciseMove(exercise.id)} }>Перемістити</DropdownItem>
-            <DropdownItem tag='a' onClick={() => dispatch(editExercise(exercise)) }>Редагувати</DropdownItem>
-            <DropdownItem tag='a' onClick={() => handleDeleteLessonExerciseClick(
-              store.selectedLesson.lesson.courseId,
-              store.selectedLesson.lesson.id,
-              store.selectedSection,
-              exercise.id
-            ) }>Видалити</DropdownItem>
-          </DropdownMenu>
-        </UncontrolledButtonDropdown>
-      </span>
-    ) : null
+    let content = null
+
+    if ((school.key === 'tec' && store.selectedLesson.lesson.isKalynaAcademy) || !store.selectedLesson.lesson.isKalynaAcademy) {
+      content = (
+        <span className='d-block text-end mb-1'>
+          <UncontrolledButtonDropdown className='dropdown-icon-wrapper'>
+            <DropdownToggle color='primary' className='btn-sm' outline caret={true}>
+              <MoreVertical size={16} />
+            </DropdownToggle>
+            <DropdownMenu>
+              {exerciseNativeIndex !== 0 && (
+                <DropdownItem tag='a' onClick={() => handeUpExercise(
+                  store.selectedLesson.lesson.courseId,
+                  store.selectedLesson.lesson.id,
+                  store.selectedSection,
+                  exercise.id
+                )}>Перемістити вгору</DropdownItem>
+              )}
+              {exerciseNativeIndex !== (exerciseNativeArrayLength) - 1 && (
+                <DropdownItem tag='a' onClick={() => handeDownExercise(
+                  store.selectedLesson.lesson.courseId,
+                  store.selectedLesson.lesson.id,
+                  store.selectedSection,
+                  exercise.id
+                )}>Перемістити вниз</DropdownItem>
+              )}
+
+              <DropdownItem tag='a' onClick={() => { setSelectedExercise(exercise.id)} }>Копіювати</DropdownItem>
+              <DropdownItem tag='a' onClick={() => { setSelectedExerciseMove(exercise.id)} }>Перемістити</DropdownItem>
+              <DropdownItem tag='a' onClick={() => dispatch(editExercise(exercise)) }>Редагувати</DropdownItem>
+              <DropdownItem tag='a' onClick={() => handleDeleteLessonExerciseClick(
+                store.selectedLesson.lesson.courseId,
+                store.selectedLesson.lesson.id,
+                store.selectedSection,
+                exercise.id
+              ) }>Видалити</DropdownItem>
+            </DropdownMenu>
+          </UncontrolledButtonDropdown>
+        </span>
+      )
+    }
+
+    if (school.key !== 'tec' && store.selectedLesson.lesson.isKalynaAcademy && school.canCopyFromKalynaAcademy) {
+      content = (
+        <span className='d-block text-end mb-1'>
+          <UncontrolledButtonDropdown className='dropdown-icon-wrapper'>
+            <DropdownToggle color='primary' className='btn-sm' outline caret={true}>
+              <MoreVertical size={16} />
+            </DropdownToggle>
+            <DropdownMenu>
+              <DropdownItem tag='a' onClick={() => { setSelectedExercise(exercise.id)} }>Копіювати</DropdownItem>
+            </DropdownMenu>
+          </UncontrolledButtonDropdown>
+        </span>
+      )
+    }
+
+    return content
   }
 
   let exerciseIndex = 0;

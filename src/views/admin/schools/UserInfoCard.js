@@ -32,6 +32,7 @@ const UserInfoCard = ({ selectedSchool, platformPlans }) => {
   const [platformPlan, setSetPlatformPlan] = useState(null)
   const [studentsLimit, setStudentsLimit] = useState(0)
   const [expiredAt, setExpiredAt] = useState(null)
+  const [canCopyFromKalynaAcademy, setCanCopyFromKalynaAcademy] = useState(false)
   
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -101,6 +102,7 @@ const UserInfoCard = ({ selectedSchool, platformPlans }) => {
     data.platformPlan = platformPlan
     data.studentsLimit = studentsLimit
     data.expiredAt = expiredAt
+    data.canCopyFromKalynaAcademy = canCopyFromKalynaAcademy
 
     useApi
     .adminUpdateSchool(selectedSchool.id, data)
@@ -119,6 +121,7 @@ const UserInfoCard = ({ selectedSchool, platformPlans }) => {
   }
 
   const handleReset = () => {
+    setCanCopyFromKalynaAcademy(selectedSchool.canCopyFromKalynaAcademy)
     reset({
       name: selectedSchool.name,
       key: selectedSchool.key,
@@ -334,6 +337,22 @@ const UserInfoCard = ({ selectedSchool, platformPlans }) => {
                       dateFormat: 'Y-m-d',
                     }}
                   />
+              </Col>
+              <Col xs={12}>
+                <div className='form-check form-switch'>
+                  <Input
+                    type='switch' 
+                    id={`is-kalyna-academy-can-copy`}
+                    name={`canCopyFromKalynaAcademy`}
+                    checked={canCopyFromKalynaAcademy}
+                    onChange={(e) => {
+                      setCanCopyFromKalynaAcademy(e.target.checked)
+                    }}
+                  />
+                    <Label for={`is-kalyna-academy-can-copy`} className='form-check-label'>
+                      Школа може копіювати матеріали з Kalyna Academy?
+                    </Label>
+                  </div>
               </Col>
               <Col xs={12} className='text-center mt-2 pt-50'>
                 <Button type='submit' className='me-1' color='primary'>
