@@ -51,6 +51,7 @@ const CreateGroupModal = (props) => {
   const [selectedTeacher, setSelectedTeacher] = useState(null)
   const [selectedPlan, setSelectedPlan] = useState(null)
   const [selectedPlanDuration, setSelectedPlanDuration] = useState(null)
+  const [decrementLessonsBalanceForAll, setDecrementLessonsBalanceForAll] = useState(true)
   const [plansDurations, setPlansDurations] = useState([])
 
   const fileInput = createRef()
@@ -117,7 +118,8 @@ const CreateGroupModal = (props) => {
     data.cover = {
       content: avatar,
       mime: avatarMime,
-      name: avatarName
+      name: avatarName,
+      decrementLessonsBalanceForAll
     }
 
     useApi
@@ -224,52 +226,66 @@ const CreateGroupModal = (props) => {
             {
               school.plansType !== 0 && (
                 <Fragment>
-                <Col xs={12}>
-                  <Label className='form-label' for='username'>
-                    Оберіть тариф
-                  </Label>
-                  <AsyncSelect
-                    defaultOptions
-                    isClearable={false}
-                    name='db-react-select'
-                    className='react-select'
-                    classNamePrefix='select'
-                    onChange={(v) => {
-                      setSelectedPlan(v.id) 
-                      setPlansDurations(v.durations || [])
-                      setValue('duration', v.durations[0].id || '')
-                    }}
-                    theme={selectThemeColors}
-                    loadOptions={(q) => loadPlans(q)}
-                    components={{
-                      Option: PlanComponent
-                    }}
-                  />
-                </Col>
+                  <Col xs={12}>
+                    <Label className='form-label' for='username'>
+                      Оберіть тариф
+                    </Label>
+                    <AsyncSelect
+                      defaultOptions
+                      isClearable={false}
+                      name='db-react-select'
+                      className='react-select'
+                      classNamePrefix='select'
+                      onChange={(v) => {
+                        setSelectedPlan(v.id) 
+                        setPlansDurations(v.durations || [])
+                        setValue('duration', v.durations[0].id || '')
+                      }}
+                      theme={selectThemeColors}
+                      loadOptions={(q) => loadPlans(q)}
+                      components={{
+                        Option: PlanComponent
+                      }}
+                    />
+                  </Col>
 
-                <Col xs={12}>
-                  <Label className='form-label' for='duration'>
-                    Тривалість уроку
-                  </Label>
-                  <Controller
-                    name='duration'
-                    control={control}
-                    render={({ field }) => (
-                      <Input {...field} type='select' name='duration' id='duration' placeholder='Трив. уроку' invalid={errors.duration && true}>
-                        {plansDurations.map((ld, i) => (
-                          <option value={ld.id}>{ld.duration} хвилин</option>
-                        ))}
-                      </Input>
-                    )}
-                  />
-                  {errors.duration && <FormFeedback>Поле заповнено невірно</FormFeedback>}
-                </Col>
+                  <Col xs={12}>
+                    <Label className='form-label' for='duration'>
+                      Тривалість уроку
+                    </Label>
+                    <Controller
+                      name='duration'
+                      control={control}
+                      render={({ field }) => (
+                        <Input {...field} type='select' name='duration' id='duration' placeholder='Трив. уроку' invalid={errors.duration && true}>
+                          {plansDurations.map((ld, i) => (
+                            <option value={ld.id}>{ld.duration} хвилин</option>
+                          ))}
+                        </Input>
+                      )}
+                    />
+                    {errors.duration && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                  </Col>
+                  <Col xs={12}>
+                    <div className='form-check form-switch'>
+                      <Input
+                        type='switch' 
+                        id={`is-decrement-lessons`}
+                        name={`decrementLessonsBalanceForAll`}
+                        checked={decrementLessonsBalanceForAll}
+                        onChange={(e) => {
+                          setDecrementLessonsBalanceForAll(e.target.checked)
+                        }}
+                      />
+                        <Label for={`is-kalyna-academy-can-copy`} className='form-check-label'>
+                          При завершені уроку списувати уроки у всіх студентів групи?
+                        </Label>
+                      </div>
+                  </Col>
                 </Fragment>
               )
             }
 
-            
-            
             <Col xs={12} className='text-center mt-2 pt-50'>
               <Button type='submit' className='me-1' color='primary'>
                 Створити

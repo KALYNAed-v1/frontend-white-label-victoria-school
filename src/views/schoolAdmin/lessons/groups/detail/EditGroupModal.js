@@ -53,6 +53,7 @@ const EditGroupModal = (props) => {
   const [selectedPlan, setSelectedPlan] = useState(null)
   const [selectedPlanDuration, setSelectedPlanDuration] = useState(null)
   const [plansDurations, setPlansDurations] = useState([])
+  const [decrementLessonsBalanceForAll, setDecrementLessonsBalanceForAll] = useState(true)
   const dispatch = useDispatch()
 
   const fileInput = createRef()
@@ -71,12 +72,13 @@ const EditGroupModal = (props) => {
     console.log('prop', props.store.group)
     if (props.store.group.id) {
       setValue('name', props.store.group.name)
-
+      
       if (props.store.group.logo) {
         setAvatar(props.store.group.logo.originalUrl)
       }
 
       if (props.store.group.class) {
+        setDecrementLessonsBalanceForAll(props.store.group.class.decrementLessonsBalanceForAll)
         if (props.store.group.class.teacher) {
           setSelectedTeacher(props.store.group.class.teacher.id)
         }
@@ -111,6 +113,7 @@ const EditGroupModal = (props) => {
     setSelectedTeacher(null)
     setSelectedPlan(null)
     setPlansDurations([])
+    setDecrementLessonsBalanceForAll(true)
 
     props.closeModal()
   }
@@ -163,6 +166,7 @@ const EditGroupModal = (props) => {
   const onSubmit = data => {
     data.teacherId = selectedTeacher
     data.planId = selectedPlan
+    data.decrementLessonsBalanceForAll = decrementLessonsBalanceForAll
 
     data.cover = {
       content: avatar,
@@ -369,6 +373,22 @@ const EditGroupModal = (props) => {
                       )}
                     />
                     {errors.duration && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+                  </Col>
+                  <Col xs={12}>
+                    <div className='form-check form-switch'>
+                      <Input
+                        type='switch' 
+                        id={`is-decrement-lessons`}
+                        name={`decrementLessonsBalanceForAll`}
+                        checked={decrementLessonsBalanceForAll}
+                        onChange={(e) => {
+                          setDecrementLessonsBalanceForAll(e.target.checked)
+                        }}
+                      />
+                        <Label for={`is-kalyna-academy-can-copy`} className='form-check-label'>
+                          При завершені уроку списувати уроки у всіх студентів групи?
+                        </Label>
+                      </div>
                   </Col>
                 </Fragment>
               )
