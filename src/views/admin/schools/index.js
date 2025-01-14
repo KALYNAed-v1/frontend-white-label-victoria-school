@@ -1,6 +1,6 @@
 // ** Styles
 import '@styles/react/apps/app-users.scss'
-
+import moment from 'moment'
 // ** React Imports
 import { useState, useEffect } from 'react'
 
@@ -13,11 +13,14 @@ import { columns } from './columns'
 // ** Store & Actions
 import { getData } from './store'
 import { useDispatch, useSelector } from 'react-redux'
+import Flatpickr from 'react-flatpickr'
 
 // ** Third Party Components
 import ReactPaginate from 'react-paginate'
 import DataTable from 'react-data-table-component'
 import { ChevronDown } from 'react-feather'
+
+import '@styles/react/libs/flatpickr/flatpickr.scss'
 
 // ** Utils
 
@@ -27,7 +30,9 @@ import {
   Col,
   Card,
   Input,
-  Button
+  Button,
+  CardBody,
+  Label
 } from 'reactstrap'
 
 // ** Styles
@@ -90,6 +95,9 @@ const SchoolsList = () => {
   const dispatch = useDispatch()
   const store = useSelector(state => state.adminSchools)
 
+  const [startDate, setStartDate] = useState(store.params.startDate)
+  const [endDate, setEndDate] = useState(store.params.endDate)
+
   // ** States
   const [sort, setSort] = useState('desc')
   const [searchTerm, setSearchTerm] = useState('')
@@ -109,7 +117,9 @@ const SchoolsList = () => {
         sortColumn,
         q: searchTerm,
         page: currentPage,
-        perPage: rowsPerPage
+        perPage: rowsPerPage,
+        startDate,
+        endDate
       })
     )
   }, [])
@@ -122,7 +132,9 @@ const SchoolsList = () => {
         sortColumn,
         q: searchTerm,
         perPage: rowsPerPage,
-        page: page.selected + 1
+        page: page.selected + 1,
+        startDate,
+        endDate
       })
     )
     setCurrentPage(page.selected + 1)
@@ -137,7 +149,9 @@ const SchoolsList = () => {
         sortColumn,
         q: searchTerm,
         perPage: value,
-        page: currentPage
+        page: currentPage,
+        startDate,
+        endDate
       })
     )
     setRowsPerPage(value)
@@ -152,7 +166,9 @@ const SchoolsList = () => {
         q: val,
         sortColumn,
         page: currentPage,
-        perPage: rowsPerPage
+        perPage: rowsPerPage,
+        startDate,
+        endDate
       })
     )
   }
@@ -210,13 +226,76 @@ const SchoolsList = () => {
         sortColumn,
         q: searchTerm,
         page: currentPage,
-        perPage: rowsPerPage
+        perPage: rowsPerPage,
+        startDate,
+        endDate
       })
     )
   }
 
   return (
     <div className='app-user-list'>
+      <Card>
+        <CardBody>
+          <Col xs={12}>
+            <Row>
+              <Col xs={3}>
+                <Label className='form-label' for='username'>
+                  Початкова дата
+                </Label>
+                <Flatpickr
+                  required
+                  id='startDate'
+                  name='startDate'
+                  className='form-control'
+                  defaultValue={startDate}
+                  onChange={date => setStartDate(moment(date[0]).startOf('day').format('YYYY-MM-DD HH:mm:ss'))}
+                  options={{
+                    enableTime: false,
+                    dateFormat: 'Y-m-d',
+                  }}
+                />
+              </Col>
+              <Col xs={3}>
+                <Label className='form-label' for='username'>
+                  Кінцева дата
+                </Label>
+                <Flatpickr
+                  required
+                  id='endDate'
+                  name='endDate'
+                  className='form-control'
+                  defaultValue={endDate}
+                  onChange={date => setEndDate(moment(date[0]).startOf('day').format('YYYY-MM-DD HH:mm:ss'))}
+                  options={{
+                    enableTime: false,
+                    dateFormat: 'Y-m-d',
+                  }}
+                />
+              </Col>
+              <Col xs={2}>
+                <Button
+                  style={{ marginTop: '1.6rem'}}
+                  color='primary'
+                  onClick={() => {
+                    dispatch(
+                      getData({
+                        sort,
+                        sortColumn,
+                        q: searchTerm,
+                        page: currentPage,
+                        perPage: rowsPerPage,
+                        startDate,
+                        endDate
+                      })
+                    )
+                  }}
+                >Показати</Button>
+              </Col>
+            </Row>
+          </Col>
+        </CardBody>
+      </Card>
       <Card className='overflow-hidden'>
         <div className='react-dataTable'>
           <DataTable

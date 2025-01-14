@@ -36,6 +36,7 @@ const MySwal = withReactContent(Swal)
 
 const StudentInfoCard = ({ student, openEditModal }) => {
   const [show, setShow] = useState(false)
+  const [notifyAboutBalance, setNotifyAboutBalance] = useState(false)
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
@@ -97,7 +98,9 @@ const StudentInfoCard = ({ student, openEditModal }) => {
     }
   }
 
-  const onSubmit = data => {      
+  const onSubmit = data => {    
+    data.notifyAboutBalance = notifyAboutBalance
+      
     useApi
         .schoolAdminUpdateStudent(student.id, data)
         .then(() => {
@@ -115,6 +118,7 @@ const StudentInfoCard = ({ student, openEditModal }) => {
   }
 
   const handleReset = () => {
+    setNotifyAboutBalance(student.notifyAboutBalance)
     reset({
       email: student.email,
       role: student.role,
@@ -317,6 +321,22 @@ const StudentInfoCard = ({ student, openEditModal }) => {
                     <Input {...field} id='notes' type='textarea' placeholder='' invalid={errors.notes && true} />
                   )}
                 />
+              </Col>
+              <Col xs={12}>
+                <div className='form-check form-switch'>
+                  <Input
+                    type='switch' 
+                    id={`is-kalyna-academy-can-copy`}
+                    name={`notifyAboutBalance`}
+                    checked={notifyAboutBalance}
+                    onChange={(e) => {
+                      setNotifyAboutBalance(e.target.checked)
+                    }}
+                  />
+                    <Label for={`is-kalyna-academy-can-copy`} className='form-check-label'>
+                      Нагадувати про необхідність продовжити тариф?
+                    </Label>
+                  </div>
               </Col>
               <Col xs={12} className='text-center mt-2 pt-50'>
                 <Button type='submit' className='me-1' color='primary'>

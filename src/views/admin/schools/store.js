@@ -38,7 +38,10 @@ export const appUsersSlice = createSlice({
   initialState: {
     data: [],
     total: 0,
-    params: {},
+    params: {
+      startDate: null,
+      endDate: null,
+    },
     selectedSchool: null,
     platformPlans: []
   },
