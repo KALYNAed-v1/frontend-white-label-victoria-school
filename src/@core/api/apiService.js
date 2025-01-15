@@ -453,8 +453,8 @@ export default class ApiService {
     return axios.get(`/schoolAdmin/classes/${data.classId}/endPersonalLesson?mark=${data.mark}`)
   }
 
-  schoolAdminClassesEndGroupLesson(classId, students) {
-    return axios.post(`/schoolAdmin/classes/${classId}/endGroupLesson`, { students })
+  schoolAdminClassesEndGroupLesson(classId, students, marks) {
+    return axios.post(`/schoolAdmin/classes/${classId}/endGroupLesson`, { students, marks })
   }
 
   schoolAdminScheduleMyGet(params) {

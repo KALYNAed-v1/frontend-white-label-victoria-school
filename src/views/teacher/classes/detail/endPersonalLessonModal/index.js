@@ -66,7 +66,9 @@ const EndPersonalLessonModal = ({ store }) => {
         <ModalFooter>
           <Button
             color='primary'
-            onClick={() => dispatch(endPersonalLesson({ classId: store.class.id, mark }))}
+            onClick={() => dispatch(endPersonalLesson({ classId: store.class.id, mark, callback: () => {
+              dispatch(setEndPersonalLessonModalOpened(false))
+            } }))}
             outline
           >
             Завершити урок

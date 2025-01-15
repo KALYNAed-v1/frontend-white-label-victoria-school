@@ -46,26 +46,33 @@ export const updateRoomLink = createAsyncThunk('schoolAdmin/classes/updateRoomLi
 })
 
 export const endPersonalLesson = createAsyncThunk('schoolAdmin/classes/endPersonalLesson', async (payload, { dispatch, getState }) => {
-  const response = await useApi.schoolAdminClassesEndPersonalLesson(payload)
+  const response = await useApi.schoolAdminClassesEndPersonalLesson({
+    classId: payload.classId,
+    mark: payload.mark
+  })
 
   WS.getConnection().emit('class:lessonEnded', {
     classId: getState().schoolAdminClass.class.id
   })
 
-  dispatch(setEndGroupLessonModalOpened(false))
+  if (payload.callback) {
+    payload.callback()
+  }
 
   await dispatch(getClass(getState().schoolAdminClass.class.id))
   return response.data
 })
 
 export const endGroupLesson = createAsyncThunk('schoolAdmin/classes/endGroupLesson', async (payload, { dispatch, getState }) => {
-  const response = await useApi.schoolAdminClassesEndGroupLesson(payload.classId, payload.students)
+  const response = await useApi.schoolAdminClassesEndGroupLesson(payload.classId, payload.students, payload.marks)
 
   WS.getConnection().emit('class:lessonEnded', {
     classId: getState().schoolAdminClass.class.id
   })
 
-  dispatch(setEndGroupLessonModalOpened(false))
+  if (payload.callback) {
+    payload.callback()
+  }
 
   await dispatch(getClass(getState().schoolAdminClass.class.id))
   return response.data
