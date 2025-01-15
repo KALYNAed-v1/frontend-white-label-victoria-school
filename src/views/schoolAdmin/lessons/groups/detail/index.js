@@ -6,8 +6,9 @@ import GroupInfoCard from "./GroupInfoCard"
 import { Link, useParams } from "react-router-dom"
 import { Fragment, useEffect, useState } from "react"
 import { getLessonsGroup } from "./store"
-import { Calendar, UserCheck, Users } from "react-feather"
+import { Calendar, Star, UserCheck, Users } from "react-feather"
 import GroupsStudents from "./students"
+import Marks from "./marks"
 import CalendarComponent from "./schedule"
 import EditGroupModal from "./EditGroupModal"
 import Visits from "./visits"
@@ -71,6 +72,12 @@ const LessonsGroupsDetail = () => {
                     <span className='fw-bold'>Відвідуваність</span>
                   </NavLink>
                 </NavItem>
+                <NavItem>
+                  <NavLink active={activeTab === '4'} onClick={() => setActiveTab('4')}>
+                    <Star size={18} className='me-50' />
+                    <span className='fw-bold'>Оцінки</span>
+                  </NavLink>
+                </NavItem>
               </Nav>
               <TabContent activeTab={activeTab}>
                 <TabPane tabId='1'>
@@ -81,6 +88,9 @@ const LessonsGroupsDetail = () => {
                 </TabPane>
                 <TabPane tabId='3'>
                   <Visits groupId={store.group.id} />
+                </TabPane>
+                <TabPane tabId='4'>
+                  <Marks groupId={store.group.id} />
                 </TabPane>
               </TabContent>
             </Col>

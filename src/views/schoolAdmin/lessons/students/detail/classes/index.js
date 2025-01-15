@@ -11,6 +11,7 @@ import CreateClassModal from "./CreateClassModal"
 import ChangeTeacherModal from "./ChangeTeacherModal"
 import ChangeClassNameModal from "./ChangeClassNameModal"
 import ChangePlanModal from "./ChangePlanModal"
+import ClassMarks from "./marks"
 
 
 const StudentsClasses = ({ studentId }) => {
@@ -248,6 +249,7 @@ const StudentsClasses = ({ studentId }) => {
                   ).map(plan => renderPlan(plan)) : null
                 }
                 <Calendar userId={userStore.student.id} classId={item.id} />
+                <ClassMarks userId={userStore.student.id} classId={item.id} />
             </TabPane>
           )
         })}
