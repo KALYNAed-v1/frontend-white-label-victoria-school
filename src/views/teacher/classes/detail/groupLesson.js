@@ -1924,6 +1924,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                       if (exercise.data.article.type === 'plain_text') {
                         return (
                           <Fragment>
+                            {selectGroupUserRender()}
                             <Row className='mt-1'>
                             { renderExerciseHeader(exercise, exerciseIndex)}
                           </Row>
@@ -1949,6 +1950,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                       if (exercise.data.article.type === 'custom_text') {
                         return (
                           <Fragment>
+                            {selectGroupUserRender()}
                             <Row className='mt-1'>
                             { renderExerciseHeader(exercise, exerciseIndex)}
                           </Row>
