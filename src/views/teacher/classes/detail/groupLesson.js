@@ -1958,16 +1958,16 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                                   <h4>{ parse(exercise.data.article.heading) }</h4>
                               </Col>
                               <Col xs={12}>
-                              <Label className='form-label' for='articleText'>
+                              <Label className='form-label' for={`articleText-user-${store.selectedGroupUser}`}>
                                 Напишіть текст:
                               </Label>
                               <Input
                                 disabled={false}
                                 type='textarea' 
-                                id='articleText' 
+                                id={`articleText-user-${store.selectedGroupUser}`}
                                 rows='5' 
                                 placeholder='Введіть текст статті' 
-                                defaultValue={store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : '' }
+                                value={store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : '' }
                                 onBlur={(e) => {
                                   setAnswer(exercise, {
                                     answer: e.target.value
