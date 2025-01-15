@@ -100,7 +100,9 @@ const EndGroupLessonModal = ({ store }) => {
         <ModalFooter>
           <Button
             color='primary'
-            onClick={() => dispatch(endGroupLesson({ classId: store.class.id, students: selectedUsers, marks }))}
+            onClick={() => dispatch(endGroupLesson({ classId: store.class.id, students: selectedUsers, marks, callback: () => {
+                          dispatch(setEndGroupLessonModalOpened(false))
+                        } }))}
             outline
           >
             Завершити урок
