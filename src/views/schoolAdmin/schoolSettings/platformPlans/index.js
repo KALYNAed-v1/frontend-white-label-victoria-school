@@ -121,8 +121,8 @@ const PlatformPlans = ({ store }) => {
              <Col xs='12'>
               <Col className='mb-1' xs='6'>
                 <div className='mt-2 mb-2 mb-md-1'>
-                  <h5>Загальна вартість: {studentsCount * plan.platformPlan.price * period} UAH</h5>
-                  <span>{studentsCount * plan.platformPlan.price} UAH / місяць</span>
+                  <h5>Загальна вартість: {plan.studentsLimit * plan.platformPlan.price * period} UAH</h5>
+                  <span>{plan.studentsLimit * plan.platformPlan.price} UAH / місяць</span>
                 </div>
                 <Button color='primary' className='me-1 mt-1' onClick={orderOld(plan.platformPlan.id)}>
                   Продовжити дію
