@@ -1227,7 +1227,7 @@ const CourseLessonView = () => {
                           }
 
                           {
-                            ['file', 'link'].includes(exercise.data.audio.type) || !exercise.data.audio.type && (
+                            ['file', 'link'].includes(exercise.data.audio.type) || !exercise.data.audio.type ? (
                               <ReactPlayer
                                 url={exercise.data.audio.url} 
                                 controls={true} 
@@ -1246,7 +1246,7 @@ const CourseLessonView = () => {
                                 }}
                                 onError={e => console.log('onError', e)}
                               />
-                            )
+                            ) : null
                           }                          
 
                           {
