@@ -1036,24 +1036,34 @@ const CourseLessonView = () => {
                           <Row>
                           
 
-                          <ReactPlayer
-                            url={exercise.data.audio.url} 
-                            controls={true} 
-                            muted={false}
-                            config={{
-                              file: {
-                                //forceSafariHLS: true,
-                                forceAudio: true,
-                                attributes: { controlsList: 'nodownload' }
-                              }
-                            }}
-                            height={50} 
-                            width={'100%'}
-                            style={{
-                              marginBottom: '15px'
-                            }}
-                            onError={e => console.log('onError', e)}
-                          />
+                          {
+                                                      exercise.data.audio.type === 'google_drive' && (
+                                                        <iframe src={exercise.data.audio.url} width="100%" allow="autoplay"></iframe>
+                                                      )
+                                                    }
+                          
+                                                    {
+                                                      ['file', 'link'].includes(exercise.data.audio.type) || !exercise.data.audio.type ? (
+                                                        <ReactPlayer
+                                                          url={exercise.data.audio.url} 
+                                                          controls={true} 
+                                                          muted={false}
+                                                          config={{
+                                                            file: {
+                                                              //forceSafariHLS: true,
+                                                              forceAudio: true,
+                                                              attributes: { controlsList: 'nodownload' }
+                                                            }
+                                                          }}
+                                                          height={50} 
+                                                          width={'100%'}
+                                                          style={{
+                                                            marginBottom: '15px'
+                                                          }}
+                                                          onError={e => console.log('onError', e)}
+                                                        />
+                                                      ) : null
+                                                    }
 
                           {
                             exercise.data.audio.script && exercise.data.audio.script.trim() !== '' && exercise.data.audio.script.trim() !== '<p></p>' && (
