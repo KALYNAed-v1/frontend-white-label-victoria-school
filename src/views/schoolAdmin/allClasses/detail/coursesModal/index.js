@@ -1346,13 +1346,34 @@ const CoursesModal = ({ classId }) => {
                               )}
                             
                             <Row>
-                            <AudioPlayer
-                              src={exercise.data.audio.url}
-                              autoPlay={false}
-                              autoPlayAfterSrcChange={false}
-                              //onPlay={e => console.log("onPlay")}
-                              // other props here
-                            />
+                            {
+                                                        exercise.data.audio.type === 'google_drive' && (
+                                                          <iframe src={exercise.data.audio.url} width="100%" allow="autoplay"></iframe>
+                                                        )
+                                                      }
+                            
+                                                      {
+                                                        ['file', 'link'].includes(exercise.data.audio.type) || !exercise.data.audio.type ? (
+                                                          <ReactPlayer
+                                                            url={exercise.data.audio.url} 
+                                                            controls={true} 
+                                                            muted={false}
+                                                            config={{
+                                                              file: {
+                                                                //forceSafariHLS: true,
+                                                                forceAudio: true,
+                                                                attributes: { controlsList: 'nodownload' }
+                                                              }
+                                                            }}
+                                                            height={50} 
+                                                            width={'100%'}
+                                                            style={{
+                                                              marginBottom: '15px'
+                                                            }}
+                                                            onError={e => console.log('onError', e)}
+                                                          />
+                                                        ) : null
+                                                      }
   
                             <div className='d-flex p-1 border'>
                               <span>
