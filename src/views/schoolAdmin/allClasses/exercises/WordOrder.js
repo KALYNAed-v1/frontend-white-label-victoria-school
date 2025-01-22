@@ -35,7 +35,7 @@ const WordOrder = ({
           return (
             <div style={{ marginTop: 50 }}>
               <ReactSortable
-                disabled={isDisabled}
+                disabled={true}
                 className='sortable-row' 
                 list={isDisabled ? proposition.words : proposition.wordsRandom} 
                 setList={(currentList, sortable, store) => {
@@ -57,7 +57,7 @@ const WordOrder = ({
                       <Button.Ripple
                         className='draggable' 
                         key={`${word}${wordPosition}${Date.now()}`} 
-                        disabled={false} 
+                        disabled={true} 
                         color='flat-dark'
                       >
                         {word}
@@ -68,7 +68,7 @@ const WordOrder = ({
                       <Button.Ripple
                         className='draggable' 
                         key={`${word}${wordPosition}${Date.now()}`} 
-                        disabled={false} 
+                        disabled={true} 
                         color='flat-dark'
                       >
                         {word}
@@ -80,7 +80,7 @@ const WordOrder = ({
               
               <Row>
                 <Col sm={11} md={11} lg={11}>
-                  <Button outline color='primary' className='mt-1' disabled={isDisabled} onClick={() => {
+                  {/* <Button outline color='primary' className='mt-1' disabled={isDisabled} onClick={() => {
                     if (!isDisabled && setAnswer) {
                       setAnswer(exercise, {
                         answer: {
@@ -97,7 +97,7 @@ const WordOrder = ({
                     }
                   }}>
                     Перевірити
-                  </Button>
+                  </Button> */}
                   <span id={`${randKey}-answers`} style={{ marginLeft: 10, marginTop: 20, position: 'absolute' }}>
                     <Eye size={14} />
                 </span>

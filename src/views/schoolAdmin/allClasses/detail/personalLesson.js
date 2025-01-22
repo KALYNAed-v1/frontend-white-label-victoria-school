@@ -698,7 +698,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
           exerciseNativeIndex={exerciseNativeIndex}
           exerciseNativeArrayLength={exerciseNativeArrayLength}
           store={store}
-          setAnswer={setAnswer}
+          // setAnswer={setAnswer}
           sectionPosition={sectionPosition}
         />
       </Fragment>
@@ -715,7 +715,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
           exerciseNativeIndex={exerciseNativeIndex}
           exerciseNativeArrayLength={exerciseNativeArrayLength}
           store={store}
-          setAnswer={setAnswer}
+          // setAnswer={setAnswer}
           sectionPosition={sectionPosition}
         />
       </Fragment>
@@ -732,7 +732,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
           exerciseNativeIndex={exerciseNativeIndex}
           exerciseNativeArrayLength={exerciseNativeArrayLength}
           store={store}
-          setAnswer={setAnswer}
+          // setAnswer={setAnswer}
           sectionPosition={sectionPosition}
         />
       </Fragment>
@@ -749,7 +749,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
           exerciseNativeIndex={exerciseNativeIndex}
           exerciseNativeArrayLength={exerciseNativeArrayLength}
           store={store}
-          setAnswer={setAnswer}
+          // setAnswer={setAnswer}
           sectionPosition={sectionPosition}
         />
       </Fragment>
@@ -766,7 +766,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
           exerciseNativeIndex={exerciseNativeIndex}
           exerciseNativeArrayLength={exerciseNativeArrayLength}
           store={store}
-          setAnswer={setAnswer}
+          // setAnswer={setAnswer}
           sectionPosition={sectionPosition}
         />
       </Fragment>
@@ -783,7 +783,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
           exerciseNativeIndex={exerciseNativeIndex}
           exerciseNativeArrayLength={exerciseNativeArrayLength}
           store={store}
-          setAnswer={setAnswer}
+          // setAnswer={setAnswer}
           sectionPosition={sectionPosition}
           addToVocabulary={addToVocabulary}
         />
@@ -824,8 +824,8 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                           <Input
                             type='radio'
                             value={qa.index}
-                            onChange={answerTest(exercise, question.index, qa.index)}
-                            disabled={false}
+                            //onChange={answerTest(exercise, question.index, qa.index)}
+                            disabled={true}
                             checked={!!myAnswer}
                           />
                           <Label className='form-check-label'>
@@ -1151,7 +1151,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
           exerciseNativeArrayLength={exerciseNativeArrayLength}
           store={store}
           sectionPosition={sectionPosition}
-          answerFillInGaps={answerFillInGaps}
+          //answerFillInGaps={answerFillInGaps}
         />
         
       </Fragment>
@@ -1170,7 +1170,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
           exerciseNativeArrayLength={exerciseNativeArrayLength}
           store={store}
           sectionPosition={sectionPosition}
-          answerFillInGapsFromBox={setAnswer}
+          //answerFillInGapsFromBox={setAnswer}
         />
         
       </Fragment>
@@ -1241,7 +1241,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                                   id={randKey}
                                   isClearable={false}
                                   isSearchable={false}
-                                  isDisabled={false}
+                                  isDisabled={true}
                                   menuPlacement='auto'
                                   className='react-select--inline'
                                   classNamePrefix='select'
@@ -1274,7 +1274,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                                   }}
 
                                   //defaultValue={exerciseTypeOptions[0]}
-                                  onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
+                                  //onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
                                 />
                                 <UncontrolledTooltip placement='top' target={randKey}>
                                   {
@@ -1800,7 +1800,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                                 Напишіть текст:
                               </Label>
                               <Input
-                                disabled={false}
+                                disabled={true}
                                 type='textarea' 
                                 id='articleText' 
                                 rows='5' 
@@ -1935,36 +1935,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
               </Card>
               
             </Fragment>
-          <Fragment>
-            <Card className='invoice-action-wrapper'>
-              <CardBody>
-                
-                {/* <ListGroup block className='mb-75'>
-                  
-                    <ListGroupItem className='d-flex justify-content-between align-items-center'>
-                      
-                        <Button onClick={() => {
-                          dispatch(openModal())
-                          dispatch(getClassCourses())
-                        }}>Змінити курс</Button>
-                      
-                    </ListGroupItem>
-                    <ListGroupItem className='d-flex justify-content-between align-items-center'>
-                        <Button onClick={() => {
-                          dispatch(detachCourseLesson())
-                        }}>Відкріпити курс</Button>
-                      
-                    </ListGroupItem>
-                    <ListGroupItem className='d-flex justify-content-between align-items-center'>
-                      
-                      <Button onClick={() => dispatch(endPersonalLesson(store.class.id))}>Завершити урок</Button>
-                      
-                    </ListGroupItem>
-                </ListGroup> */}
-              </CardBody>
-            </Card>
-            
-          </Fragment>
+          
           <RoomLinkBlock store={store} />
           <ClassHomeworkBlock classId={store.class ? store.class.id : null} openHomeworkModal={openHomeworkModal}/>
 

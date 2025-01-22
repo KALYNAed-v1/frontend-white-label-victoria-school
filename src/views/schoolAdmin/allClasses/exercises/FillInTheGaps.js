@@ -216,7 +216,7 @@ const FillInTheGaps = ({
                                     className="disable-translate"
                                     valid={true}
                                     invalid={false}
-                                    disabled={isDisabled}
+                                    disabled={true}
                                     value={correctAnswer ? correctAnswer.words[0] : ''}
                                     style={{
                                       width: inputWidth,
@@ -235,7 +235,7 @@ const FillInTheGaps = ({
                                     //size={'sm'}
                                     valid={valid}
                                     invalid={invalid}
-                                    isDisabled={isDisabled}
+                                    isDisabled={true}
                                     className="disable-translate"
                                     defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
                                     style={{
@@ -247,8 +247,8 @@ const FillInTheGaps = ({
                                       //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
                                     }}
                                     id={randKey}
-                                    onChange={onInputChange(sentenceIndex, currentPosition)}
-                                    onBlur={answerFillInGaps ? answerFillInGaps(exercise, sentenceIndex, currentPosition) : () => {}}
+                                    // onChange={onInputChange(sentenceIndex, currentPosition)}
+                                    // onBlur={answerFillInGaps ? answerFillInGaps(exercise, sentenceIndex, currentPosition) : () => {}}
                                   />
                                 )
                               }

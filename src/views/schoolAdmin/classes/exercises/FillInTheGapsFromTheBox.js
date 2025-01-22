@@ -34,6 +34,10 @@ const FillInTheGapsFromTheBox = ({
 
   const onInputClick = (position) => {
     return (e) => {
+      if (!answerFillInGapsFromBox) {
+        return;
+      }
+
       e.currentTarget?.blur()
 
       if (selectedWord) {
@@ -77,7 +81,7 @@ const FillInTheGapsFromTheBox = ({
               <Button.Ripple
                 className='draggable' 
                 key={`sort-into-columns-word-${word.position}${uuid.v4()}`} 
-                disabled={false} 
+                disabled={!answerFillInGapsFromBox} 
                 color='flat-dark'
                 style={
                   selectedWord && selectedWord.position === word.position ? {
@@ -125,7 +129,7 @@ const FillInTheGapsFromTheBox = ({
                                     className={
                                       !colors[currentPosition] ? 'react-select--inline' : `react-select--inline border-${colors[currentPosition]}`
                                     }
-                                    disabled={false}
+                                    disabled={!answerFillInGapsFromBox}
                                     valid={correctAnswer}
                                     invalid={invalids[currentPosition]}
                                     value={correctAnswer ? words.find(im => im.position === correctAnswer.position).word : '' }

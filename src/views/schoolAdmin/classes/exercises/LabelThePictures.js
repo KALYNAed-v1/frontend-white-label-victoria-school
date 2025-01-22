@@ -19,6 +19,10 @@ const LabelThePictures = ({
 
   const onImageInputClick = (image) => {
     return (e) => {
+      if (!setAnswer) {
+        return;
+      }
+
       e.currentTarget?.blur()
 
       if (selectedWord && setAnswer) {
@@ -60,7 +64,7 @@ const LabelThePictures = ({
               <Button.Ripple
                 className='draggable' 
                 key={`label-the-pictures-word-${word.index}${Date.now()}`} 
-                disabled={false} 
+                disabled={!setAnswer} 
                 color='flat-dark'
                 onClick={onWordClick(word)}
               >
@@ -86,7 +90,7 @@ const LabelThePictures = ({
                     <CardText>
                       <Input
                         type="text"
-                        disabled={false}
+                        disabled={!setAnswer}
                         valid={correctAnswer}
                         invalid={invalids[image.index]}
                         value={correctAnswer ? images.find(im => im.index === correctAnswer.imageIndex).text : '' }
