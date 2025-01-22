@@ -77,7 +77,7 @@ const FillInTheGapsFromTheBox = ({
               <Button.Ripple
                 className='draggable' 
                 key={`sort-into-columns-word-${word.position}${uuid.v4()}`} 
-                disabled={false} 
+                disabled={true} 
                 color='flat-dark'
                 style={
                   selectedWord && selectedWord.position === word.position ? {
@@ -85,7 +85,7 @@ const FillInTheGapsFromTheBox = ({
                     boxShadow: '0 2px 4px 0 rgba(0, 207, 232, 0.4)',
                   } : {}
                 }
-                onClick={onWordClick(word)}
+                //onClick={onWordClick(word)}
               >
                 {word.word}
               </Button.Ripple>
@@ -126,7 +126,7 @@ const FillInTheGapsFromTheBox = ({
                                       !colors[currentPosition] ? 'react-select--inline' : `react-select--inline border-${colors[currentPosition]}`
                                     }
                                     id={randKey}
-                                    disabled={false}
+                                    disabled={true}
                                     valid={correctAnswer}
                                     invalid={invalids[currentPosition]}
                                     value={correctAnswer ? words.find(im => im.position === correctAnswer.position).word : '' }
@@ -137,7 +137,7 @@ const FillInTheGapsFromTheBox = ({
                                     } : {
                                       width: correctAnswer ? words.find(im => im.position === correctAnswer.position).word.length + 7 + 'ch' : '12ch'
                                     }}
-                                    onFocus={onInputClick(currentPosition)}
+                                    // onFocus={onInputClick(currentPosition)}
                                   />
                                   <UncontrolledTooltip placement='top' target={randKey}>
                                   {

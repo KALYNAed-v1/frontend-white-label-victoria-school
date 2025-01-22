@@ -60,9 +60,9 @@ const LabelThePictures = ({
               <Button.Ripple
                 className='draggable' 
                 key={`label-the-pictures-word-${word.index}${Date.now()}`} 
-                disabled={false} 
+                disabled={true} 
                 color='flat-dark'
-                onClick={onWordClick(word)}
+                //onClick={onWordClick(word)}
               >
                 {word.text}
               </Button.Ripple>
@@ -86,7 +86,7 @@ const LabelThePictures = ({
                     <CardText>
                       <Input
                         type="text"
-                        disabled={false}
+                        disabled={true}
                         valid={correctAnswer}
                         invalid={invalids[image.index]}
                         value={correctAnswer ? images.find(im => im.index === correctAnswer.imageIndex).text : '' }
@@ -94,7 +94,7 @@ const LabelThePictures = ({
                           borderColor: '#00cfe8',
                           boxShadow: '0 2px 4px 0 rgba(0, 207, 232, 0.4)'
                         } : {}}
-                        onFocus={onImageInputClick(image)}
+                        // onFocus={onImageInputClick(image)}
                       />
 
                       <span id={`${randKey}-answers`} style={{ marginLeft: 10, marginTop: 20, position: 'absolute' }}>

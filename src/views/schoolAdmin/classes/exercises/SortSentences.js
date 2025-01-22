@@ -59,7 +59,7 @@ const SortSentences = ({
             className='list-group'
             list={isDisabled ? exercise.data.sort_sentences.propositions : propositions}
             setList={dragEnd}
-            disabled={isDisabled}
+            disabled={isDisabled || !setAnswer}
             onStart={() => {
               setColors({})
             }}
@@ -75,7 +75,7 @@ const SortSentences = ({
               outline
               color='primary'
               className='mt-1'
-              disabled={isDisabled}
+              disabled={isDisabled || !setAnswer}
               onClick={() => {
                 if (!isDisabled && setAnswer) {
                   const newColors = {}

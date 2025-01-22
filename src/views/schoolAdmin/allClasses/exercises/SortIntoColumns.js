@@ -70,7 +70,7 @@ const SortIntoColumns = ({
               <Button.Ripple
                 className='draggable' 
                 key={`sort-into-columns-word-${word.index}${uuid.v4()}`} 
-                disabled={false} 
+                disabled={true} 
                 color='flat-dark'
                 onClick={onWordClick(word)}
               >
@@ -92,7 +92,7 @@ const SortIntoColumns = ({
               <Col md='6' xl='4'>
                 <Card
                   className={`bg-transparent border-${!colors[proposition.index] ? 'secondary' : colors[proposition.index]} shadow-none`}
-                  onClick={onColumClick(proposition)}
+                  //onClick={onColumClick(proposition)}
                 >
                   <CardBody>
                     <CardTitle tag='h4'>

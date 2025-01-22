@@ -59,7 +59,7 @@ const SortSentences = ({
             className='list-group'
             list={isDisabled ? exercise.data.sort_sentences.propositions : propositions}
             setList={dragEnd}
-            disabled={isDisabled}
+            disabled={true}
             onStart={() => {
               setColors({})
             }}
@@ -71,34 +71,7 @@ const SortSentences = ({
 
         <Row>
           <Col sm={11} md={11} lg={11}>
-            <Button
-              outline
-              color='primary'
-              className='mt-1'
-              disabled={isDisabled}
-              onClick={() => {
-                if (!isDisabled && setAnswer) {
-                  const newColors = {}
-
-                  propositions.forEach((proposition, wordPosition) => {
-                    newColors[proposition.index] = proposition.index === wordPosition ? 'success' : 'danger'
-                  })
-
-                  setColors(newColors)
-
-                  setAnswer(exercise, {
-                    answer: propositions.map((proposition, wordPosition) => {
-                      return {
-                        answer: wordPosition,
-                        correctPosition: proposition.index
-                      }
-                    })
-                  })
-                }
-              }}
-            >
-              Перевірити
-            </Button>
+            
             
             <span id={`${randKey}-answers`} style={{ marginLeft: 10, marginTop: 20, position: 'absolute' }}>
               <Eye size={14} />
