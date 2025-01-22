@@ -1365,6 +1365,11 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
     <Fragment>
       <div className='invoice-add-wrapper'>
         <Row className='invoice-add'>
+          <Col xs={12}>
+            <Alert color='warning'>
+              <h4 className='alert-heading'>Клас в даному режимі доступний тільки для перегляду!</h4>
+            </Alert>
+          </Col>
           <Col xl={8} md={8} sm={12}>
             <Fragment>
             <Card>

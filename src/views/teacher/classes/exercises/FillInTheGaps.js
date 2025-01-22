@@ -216,7 +216,7 @@ const FillInTheGaps = ({
                                     className="disable-translate"
                                     valid={true}
                                     invalid={false}
-                                    disabled={isDisabled}
+                                    disabled={isDisabled || !answerFillInGaps}
                                     value={correctAnswer ? correctAnswer.words[0] : ''}
                                     style={{
                                       width: inputWidth,
@@ -235,7 +235,7 @@ const FillInTheGaps = ({
                                     //size={'sm'}
                                     valid={valid}
                                     invalid={invalid}
-                                    isDisabled={isDisabled}
+                                    isDisabled={isDisabled || !answerFillInGaps}
                                     className="disable-translate"
                                     defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
                                     style={{

@@ -28,6 +28,10 @@ const SortIntoColumns = ({
 
   const onColumClick = (proposition) => {
     return (e) => {
+      if (!setAnswer) {
+        return;
+      }
+
       if (selectedWord && setAnswer) {
         setAnswer(exercise, {
           answer: {
@@ -70,7 +74,7 @@ const SortIntoColumns = ({
               <Button.Ripple
                 className='draggable' 
                 key={`sort-into-columns-word-${word.index}${uuid.v4()}`} 
-                disabled={false} 
+                disabled={!setAnswer} 
                 color='flat-dark'
                 onClick={onWordClick(word)}
               >

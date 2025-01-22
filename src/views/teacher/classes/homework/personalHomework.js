@@ -283,7 +283,7 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
           exerciseNativeIndex={exerciseNativeIndex}
           exerciseNativeArrayLength={exerciseNativeArrayLength}
           store={store}
-          setAnswer={() => {}}
+          //setAnswer={() => {}}
           sectionPosition={sectionPosition}
           addToVocabulary={addToVocabulary}
         />
@@ -301,7 +301,7 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
           exerciseNativeIndex={exerciseNativeIndex}
           exerciseNativeArrayLength={exerciseNativeArrayLength}
           store={store}
-          setAnswer={() => {}}
+          //setAnswer={() => {}}
           sectionPosition={sectionPosition}
           addToVocabulary={addToVocabulary}
         />
@@ -343,7 +343,7 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
                             type='radio'
                             value={qa.index}
                             //onChange={answerTest(exercise, question.index, qa.index)}
-                            disabled={!!isQuestionAnswerExist}
+                            disabled={true}
                             checked={!!myAnswer}
                           />
                           <Label className='form-check-label'>
@@ -671,7 +671,7 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
           exerciseNativeIndex={exerciseNativeIndex}
           exerciseNativeArrayLength={exerciseNativeArrayLength}
           store={store}
-          setAnswer={() => {}}
+          // setAnswer={() => {}}
           sectionPosition={sectionPosition}
         />
       </Fragment>
@@ -758,7 +758,7 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
                                   id={randKey}
                                   isClearable={false}
                                   isSearchable={false}
-                                  isDisabled={false}
+                                  isDisabled={true}
                                   menuPlacement='auto'
                                   className='react-select--inline'
                                   classNamePrefix='select'
@@ -925,6 +925,11 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
     <Fragment>
       <div className='invoice-add-wrapper'>
         <Row className='invoice-add'>
+          <Col xs={12}>
+            <Alert color='warning'>
+              <h4 className='alert-heading'>Вчитель не може виправляти відповіді! Відповіді надає тільки студент!</h4>
+            </Alert>
+          </Col>
           <Col xl={8} md={8} sm={12}>
             <Fragment>
               <Card className='invoice-preview-card'>
