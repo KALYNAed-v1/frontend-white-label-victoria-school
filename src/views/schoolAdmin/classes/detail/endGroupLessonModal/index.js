@@ -71,19 +71,19 @@ const EndGroupLessonModal = ({ store }) => {
                         <Col xs='12'>
                           <CardText>Оцініть роботу учня:</CardText>
                           <ButtonGroup className='mb-1'>
-                            <Button color='primary' outline onClick={() => setUserMark(gu.user.id, 1)} active={marks[gu.user.id] && marks[gu.user.id] === 1}>
+                            <Button color='primary' outline onClick={setUserMark(gu.user.id, 1)} active={marks[gu.user.id] && marks[gu.user.id] === 1}>
                               1
                             </Button>
-                            <Button color='primary' outline onClick={() => setUserMark(gu.user.id, 2)} active={marks[gu.user.id] && marks[gu.user.id] === 2}>
+                            <Button color='primary' outline onClick={setUserMark(gu.user.id, 2)} active={marks[gu.user.id] && marks[gu.user.id] === 2}>
                               2
                             </Button>
-                            <Button color='primary' outline onClick={() => setUserMark(gu.user.id, 3)} active={marks[gu.user.id] && marks[gu.user.id] === 3}>
+                            <Button color='primary' outline onClick={setUserMark(gu.user.id, 3)} active={marks[gu.user.id] && marks[gu.user.id] === 3}>
                               3
                             </Button>
-                            <Button color='primary' outline onClick={() => setUserMark(gu.user.id, 4)} active={marks[gu.user.id] && marks[gu.user.id] === 4}>
+                            <Button color='primary' outline onClick={setUserMark(gu.user.id, 4)} active={marks[gu.user.id] && marks[gu.user.id] === 4}>
                               4
                             </Button>
-                            <Button color='primary' outline onClick={() => setUserMark(gu.user.id, 5)} active={marks[gu.user.id] && marks[gu.user.id] === 5}>
+                            <Button color='primary' outline onClick={setUserMark(gu.user.id, 5)} active={marks[gu.user.id] && marks[gu.user.id] === 5}>
                               5
                             </Button>
                           </ButtonGroup>

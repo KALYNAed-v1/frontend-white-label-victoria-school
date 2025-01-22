@@ -985,6 +985,11 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
     <Fragment>
       <div className='invoice-add-wrapper'>
         <Row className='invoice-add'>
+          <Col xs={12}>
+            <Alert color='warning'>
+              <h4 className='alert-heading'>Вчитель не може виправляти відповіді! Відповіді надає тільки студент!</h4>
+            </Alert>
+          </Col>
           <Col xl={8} md={8} sm={12}>
             <Fragment>
               <Card className='invoice-preview-card'>
