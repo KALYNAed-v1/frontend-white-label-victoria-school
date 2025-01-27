@@ -1568,7 +1568,7 @@ const AddLessonExerciseModal = (props) => {
                 <Card
                   className='text-black border-0'
                   onClick={() => {
-                    setSelectedExerciseType('miro_integration')
+                    setSelectedExerciseType('figma')
                   }}
                 >
                   <CardImg bottom src={figmaExerciseImg} alt='card-overlay' />
