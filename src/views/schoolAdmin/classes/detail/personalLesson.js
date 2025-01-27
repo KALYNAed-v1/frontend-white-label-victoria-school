@@ -633,6 +633,8 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
 
         if (selection.toString().length > 100) {
           setTranslationErrorText('Довжина строки не повинна перевищувати 100 символів')
+        } else if (selection.toString().length < 1) {
+          setTranslationErrorText('Оберіть текст для перекладу')
         } else {
           setTranslationLoading(true)
           setTranslationSelectedText(selection.toString())
@@ -1693,6 +1695,23 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                           { renderExerciseHeader(exercise, exerciseIndex) }
                           <Row>
                             <iframe width="768" height="432" src={exercise.data.miro_integration.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
+                            
+                            <div className='divider'>
+                              <div className='divider-text'>
+                              
+                              </div>
+                            </div>
+                          </Row>
+                        </Fragment>
+                      )
+                    }
+
+                    if (exercise.type === 'figma') {
+                      return (
+                        <Fragment>
+                          { renderExerciseHeader(exercise, exerciseIndex) }
+                          <Row>
+                            <iframe style="border: 1px solid rgba(0, 0, 0, 0.1);" width="800" height="450" src={exercise.data.figma.url} allowFullScreen></iframe>
                             
                             <div className='divider'>
                               <div className='divider-text'>

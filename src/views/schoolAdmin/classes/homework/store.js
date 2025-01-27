@@ -50,6 +50,24 @@ export const removeHomework = createAsyncThunk('schoolAdmin/classes/homework/rem
   return response.data
 })
 
+export const clearExerciseAnswers = createAsyncThunk('teacher/classes/homework/clearExerciseAnswers', async (payload, { dispatch, getState }) => {
+  const response = await useApi.teacherClassClearExerciseAnswers(
+    getState().schoolAdminClassHomework.class.id, 
+    payload.lessonId,
+    payload.exerciseId,
+    payload.params
+  )
+
+  dispatch(clearExerciseAnswersState({
+    classId: getState().schoolAdminClassHomework.class.id,
+    lessonId: payload.lessonId,
+    exerciseId: payload.exerciseId,
+    params: payload.params
+  }))
+
+  return response.data
+})
+
 
 export const schoolAdminClassHomeworkSlice = createSlice({
   name: 'schoolAdminClassHomework',
@@ -69,10 +87,14 @@ export const schoolAdminClassHomeworkSlice = createSlice({
     },
     
     clearExerciseAnswersState(state, action) {
-      state.allAnswers[payload.params.userId][action.payload.exerciseId] = undefined
-      
-      if (parseInt(action.payload.params.userId) === parseInt(state.selectedGroupUser)) {
+      if (state.class.type === 'personal') {
         state.userAnswers[action.payload.exerciseId] = undefined
+      } else {
+        state.allAnswers[payload.params.userId][action.payload.exerciseId] = undefined
+
+        if (parseInt(action.payload.params.userId) === parseInt(state.selectedGroupUser)) {
+          state.userAnswers[action.payload.exerciseId] = undefined
+        }
       }
     },
     addAnswer(state, action) {
@@ -164,6 +186,6 @@ export const schoolAdminClassHomeworkSlice = createSlice({
   }
 })
 
-export const { setSelectedGroupUser, addAnswer } = schoolAdminClassHomeworkSlice.actions
+export const { setSelectedGroupUser, addAnswer, clearExerciseAnswersState } = schoolAdminClassHomeworkSlice.actions
 
 export default schoolAdminClassHomeworkSlice.reducer

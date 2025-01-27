@@ -75,6 +75,8 @@ import labelThePicturesExerciseImg from '@src/assets/images/courses/exercises/la
 import streamableExerciseImg from '@src/assets/images/courses/exercises/streamable.png'
 import sortSentencesExerciseImg from '@src/assets/images/courses/exercises/sort-sentences.jpeg'
 import wordlistExerciseImg from '@src/assets/images/courses/exercises/wordlist.jpeg'
+import imageSetExerciseImg from '@src/assets/images/courses/exercises/image-set.png'
+import figmaExerciseImg from '@src/assets/images/courses/exercises/figma.png'
 
 const defaultValues = {
   name: '',
@@ -133,6 +135,7 @@ const exerciseTypeOptions = [
   { value: 'wordwall_integration', label: 'Wordwall' },
   { value: 'quizlet_integration', label: 'Quizlet' },
   { value: 'miro_integration', label: 'Miro' },
+  { value: 'figma', label: 'FigJam' },
   { value: 'learningapps_integration', label: 'LearningApps.org' }
 ]
 
@@ -169,6 +172,7 @@ const AddLessonExerciseModal = (props) => {
   const [learningAppsLink, setLearningAppsLink] = useState(null)
   const [miroLink, setMiroLink] = useState(null)
   const [streamableLink, setStreamableLink] = useState(null)
+  const [figmaLink, setFigmaLink] = useState(null)
   
 
   const [notifyText, setNotifyText] = useState(null)
@@ -328,6 +332,7 @@ const AddLessonExerciseModal = (props) => {
     setArticleHeading('')
     setArticleText('')
     setStreamableLink('')
+    setFigmaLink('')
     setWordOrderText('')
     setSortIntoColumnsText('')
     setFillInGapsText('')
@@ -1044,6 +1049,12 @@ const AddLessonExerciseModal = (props) => {
         }
       break
 
+      case 'figma': 
+        dataForCreate.data = {
+          figmaUrl: figmaLink
+        }
+      break
+
       case 'quizlet_integration':
         dataForCreate.data = {
           quizletLink: quizletLink.includes('/embed') ? quizletLink : `${quizletLink}/embed`.replace('//', '/')
@@ -1183,7 +1194,7 @@ const AddLessonExerciseModal = (props) => {
                     setSelectedExerciseType('image_set')
                   }}
                 >
-                  <CardImg bottom src={imageExerciseImg} alt='card-overlay' />
+                  <CardImg bottom src={imageSetExerciseImg} alt='card-overlay' />
                   <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
                     <CardTitle className='text-black mb-0' tag='h6'>
                       Сет картинок
@@ -1549,6 +1560,21 @@ const AddLessonExerciseModal = (props) => {
                   <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
                     <CardTitle className='text-black mb-0' tag='h6'>
                       Miro.com
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('miro_integration')
+                  }}
+                >
+                  <CardImg bottom src={figmaExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      FigJam
                     </CardTitle>
                   </CardImgOverlay>
                 </Card>
@@ -2584,6 +2610,24 @@ const AddLessonExerciseModal = (props) => {
                   )}
                 />
                 {errors.miro_integration && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
+            {selectedExerciseType === 'figma' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='figma'>
+                  Посилання на FigJam:
+                </Label>
+                <Controller
+                  name='figma'
+                  control={control}
+                  render={({ field }) => (
+                    <Input {...field} id='figma' type="text" onChange={(e) => {
+                      setFigmaLink(e.target.value)
+                    }} invalid={errors.figma && true} />
+                  )}
+                />
+                {errors.figma && <FormFeedback>Поле заповнено невірно</FormFeedback>}
               </Col>
             )}
 

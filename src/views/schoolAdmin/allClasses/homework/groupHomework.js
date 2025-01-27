@@ -113,6 +113,8 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
   }, [store.selectedSection])
 
   const translate = (e) => {
+    return;
+
     const selection = window.getSelection()
 
     if (e && e.target && typeof e.target.className?.includes === 'function' && !e.target.className?.includes('add-to-vocabulary-btn') && selection && selection.focusNode && selection.focusNode.parentElement.closest(".translation-area") && !isSelectedAddingToVocabulary) {
@@ -127,6 +129,8 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
 
         if (selection.toString().length > 100) {
           setTranslationErrorText('Довжина строки не повинна перевищувати 100 символів')
+        } else if (selection.toString().length < 1) {
+          setTranslationErrorText('Оберіть текст для перекладу')
         } else {
           setTranslationLoading(true)
           setTranslationSelectedText(selection.toString())
@@ -200,12 +204,12 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
     // Translation listener
     // document.addEventListener('selectionchange', translationSelection)
     // document.addEventListener('ontouchend', translate)
-    document.addEventListener('mouseup', translate)
+    // document.addEventListener('mouseup', translate)
 
     return () => {
       // document.removeEventListener('selectionchange', translationSelection)
       // document.removeEventListener('ontouchend', translate)
-      document.removeEventListener('mouseup', translate)
+      // document.removeEventListener('mouseup', translate)
     }
   }, []);
 

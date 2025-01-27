@@ -69,6 +69,8 @@ import labelThePicturesExerciseImg from '@src/assets/images/courses/exercises/la
 import streamableExerciseImg from '@src/assets/images/courses/exercises/streamable.png'
 import sortSentencesExerciseImg from '@src/assets/images/courses/exercises/sort-sentences.jpeg'
 import wordlistExerciseImg from '@src/assets/images/courses/exercises/wordlist.jpeg'
+import imageSetExerciseImg from '@src/assets/images/courses/exercises/image-set.png'
+import figmaExerciseImg from '@src/assets/images/courses/exercises/figma.png'
 
 import draftToHtml from 'draftjs-to-html'
 
@@ -129,6 +131,7 @@ const exerciseTypeOptions = [
   { value: 'wordwall_integration', label: 'Wordwall' },
   { value: 'quizlet_integration', label: 'Quizlet' },
   { value: 'miro_integration', label: 'Miro' },
+  { value: 'figma', label: 'FigJam' },
   { value: 'learningapps_integration', label: 'LearningApps.org' }
 ]
 
@@ -166,6 +169,7 @@ const EditLessonExerciseModal = (props) => {
   const [learningAppsLink, setLearningAppsLink] = useState(null)
   const [miroLink, setMiroLink] = useState(null)
   const [streamableLink, setStreamableLink] = useState(null)
+  const [figmaLink, setFigmaLink] = useState(null)
 
   const [notifyText, setNotifyText] = useState(null)
   const [notifyColor, setNotifyColor] = useState('primary')
@@ -312,6 +316,7 @@ const EditLessonExerciseModal = (props) => {
     setArticleText('')
     setWordOrderText('')
     setFillInGapsText('')
+    setFigmaLink('')
     setSortSentences([{
       index: 0,
       text: ''
@@ -637,6 +642,10 @@ const EditLessonExerciseModal = (props) => {
 
         case 'miro_integration':
           setMiroLink(store.editableExercise.data.miro_integration.url)
+        break;
+
+        case 'figma':
+          setFigmaLink(store.editableExercise.data.figma.url)
         break;
 
         case 'learningapps_integration':
@@ -1206,6 +1215,12 @@ const EditLessonExerciseModal = (props) => {
       case 'streamable':
         dataForCreate.data = {
           streamableUrl: streamableLink
+        }
+      break
+
+      case 'figma':
+        dataForCreate.data = {
+          figmaUrl: figmaLink
         }
       break
 
@@ -2752,6 +2767,25 @@ const EditLessonExerciseModal = (props) => {
                 {errors.streamable && <FormFeedback>Поле заповнено невірно</FormFeedback>}
               </Col>
             )}
+
+            {selectedExerciseType === 'figma' && (
+              <Col xs={12}>
+                <Label className='form-label'  for='figma'>
+                  Посилання на FigJam:
+                </Label>
+                <Controller
+                  name='figma'
+                  control={control}
+                  render={({ field }) => (
+                    <Input {...field} id='figma' type="text" onChange={(e) => {
+                      setFigmaLink(e.target.value)
+                    }} invalid={errors.figma && true} />
+                  )}
+                />
+                {errors.figma && <FormFeedback>Поле заповнено невірно</FormFeedback>}
+              </Col>
+            )}
+
 
             {selectedExerciseType === 'learningapps_integration' && (
               <Col xs={12}>

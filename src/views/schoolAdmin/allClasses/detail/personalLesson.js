@@ -592,6 +592,8 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
   }
 
   const translate = (e) => {
+    return;
+    
     const selection = window.getSelection()
 
     if (e && e.target && typeof e.target.className?.includes === 'function' && !e.target.className?.includes('add-to-vocabulary-btn') && selection && selection.focusNode && selection.focusNode.parentElement.closest(".translation-area") && !isSelectedAddingToVocabulary) {
@@ -606,6 +608,8 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
 
         if (selection.toString().length > 100) {
           setTranslationErrorText('Довжина строки не повинна перевищувати 100 символів')
+        } else if (selection.toString().length < 1) {
+          setTranslationErrorText('Оберіть текст для перекладу')
         } else {
           setTranslationLoading(true)
           setTranslationSelectedText(selection.toString())
