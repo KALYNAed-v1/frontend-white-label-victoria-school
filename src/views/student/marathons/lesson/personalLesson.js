@@ -1428,7 +1428,7 @@ const PersonalLessonView = ({ store, lessonId }) => {
                             )}
                          
                           <Row>
-                            <iframe style="border: 1px solid rgba(0, 0, 0, 0.1);" width="800" height="450" src={exercise.data.figma.url} allowFullScreen></iframe>
+                            <iframe width="800" height="450" src={exercise.data.figma.url} allowFullScreen></iframe>
                             
                             <div className='divider'>
                               <div className='divider-text'>
