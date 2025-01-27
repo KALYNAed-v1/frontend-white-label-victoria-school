@@ -1713,6 +1713,21 @@ const EditLessonExerciseModal = (props) => {
                   </CardImgOverlay>
                 </Card>
               </Col>
+              <Col xl='6' md='6'>
+                <Card
+                  className='text-black border-0'
+                  onClick={() => {
+                    setSelectedExerciseType('figma')
+                  }}
+                >
+                  <CardImg bottom src={miroExerciseImg} alt='card-overlay' />
+                  <CardImgOverlay className='d-flex flex-column justify-content-end card-img-overlay-shadow'>
+                    <CardTitle className='text-black mb-0' tag='h6'>
+                      FigJam
+                    </CardTitle>
+                  </CardImgOverlay>
+                </Card>
+              </Col>
             </Row>
           </ModalBody>
         </Modal>
