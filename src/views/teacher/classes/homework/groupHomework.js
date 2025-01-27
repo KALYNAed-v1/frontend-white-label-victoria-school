@@ -50,7 +50,7 @@ import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import { usePopper } from 'react-popper';
-import { changeHomeworkStatus, deleteExerciseFromHomework, removeHomework, setSelectedGroupUser } from './store';
+import { changeHomeworkStatus, clearExerciseAnswers, deleteExerciseFromHomework, removeHomework, setSelectedGroupUser } from './store';
 import reactStringReplace from 'react-string-replace';
 import LabelThePictures from '../exercises/LabelThePictures';
 import WordOrder from '../exercises/WordOrder';
@@ -265,6 +265,18 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
           <MoreVertical size={16} />
         </DropdownToggle>
         <DropdownMenu>
+          <DropdownItem tag='a' onClick={() => {
+            dispatch(clearExerciseAnswers({
+              lessonId: store.class.courseLesson.id,
+              exerciseId: exercise.id,
+              params: {
+                userId: store.selectedGroupUser
+              }
+            }))
+            
+          }}>
+            Скинути відповіді 
+          </DropdownItem>
           <DropdownItem tag='a' onClick={() => {
             dispatch(deleteExerciseFromHomework({
               classId: store.class.id,
@@ -1272,6 +1284,26 @@ const GroupHomeworkView = ({ store, homeworkId }) => {
                          </Row>
                           <Row>
                             <iframe width="768" height="432" src={exercise.data.miro_integration.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
+                            
+                            <div className='divider'>
+                              <div className='divider-text'>
+                              
+                              </div>
+                            </div>
+                          </Row>
+                        </Fragment>
+                      )
+                    }
+
+                    if (exercise.type === 'figma') {
+                      return (
+                        <Fragment>
+                          {selectGroupUserRender()}
+                          <Row className='mt-1'>
+                          { renderExerciseHeader(exercise, exerciseIndex)}
+                         </Row>
+                          <Row>
+                            <iframe style="border: 1px solid rgba(0, 0, 0, 0.1);" width="800" height="450" src={exercise.data.figma.url} allowFullScreen></iframe>
                             
                             <div className='divider'>
                               <div className='divider-text'>

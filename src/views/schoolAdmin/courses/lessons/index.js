@@ -1456,6 +1456,24 @@ const CourseLessonView = () => {
                       )
                     }
 
+                    if (exercise.type === 'figma') {
+                      return (
+                        <Fragment>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+                            <span className='d-block text-start'>
+                              <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                            </span>
+                          )}
+                         { renderExerciseActions(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)}
+                          <Row>
+                            <iframe style="border: 1px solid rgba(0, 0, 0, 0.1);" width="800" height="450" src={exercise.data.figma.url} allowFullScreen></iframe>
+                            
+                            { renderCreateButton(exerciseNativeIndex + 1) }
+                          </Row>
+                        </Fragment>
+                      )
+                    }
+
                     if (exercise.type === 'sort_sentences') {
                       return (
                         <Fragment>

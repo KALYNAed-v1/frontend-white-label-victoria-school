@@ -1022,6 +1022,28 @@ const CourseLessonView = () => {
                       )
                     }
 
+                    if (exercise.type === 'figma') {
+                      return (
+                        <Fragment>
+                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+                            <span className='d-block text-start'>
+                              <h4><Badge color='primary'>1.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                            </span>
+                          )}
+                         <span className='d-block text-end mb-1'>
+                            
+                          </span>
+                          <Row>
+                            <iframe style="border: 1px solid rgba(0, 0, 0, 0.1);" width="800" height="450" src={exercise.data.figma.url} allowFullScreen></iframe>
+                            
+                            <div className='divider'>
+                              
+                            </div>
+                          </Row>
+                        </Fragment>
+                      )
+                    }
+
                     if (exercise.type === 'audio') {
                       return (
                         <Fragment>
