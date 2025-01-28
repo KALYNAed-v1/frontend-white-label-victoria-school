@@ -1,4 +1,4 @@
-import { Fragment, useEffect } from "react"
+import { Fragment, useEffect, useState } from "react"
 
 import { useDispatch, useSelector } from "react-redux"
 import { useParams, Link, useNavigate} from "react-router-dom"
@@ -13,6 +13,7 @@ import { addAnswer, getHomework } from "./store"
 import PersonalHomeworkView from "./personalHomework"
 import GroupHomeworkView from "./groupHomework"
 import { ArrowLeft } from "react-feather"
+import ExerciseCommentsModal from "./exerciseCommentsModal"
 
 const HomeworkDetail = () => {
   const dispatch = useDispatch()
@@ -21,6 +22,7 @@ const HomeworkDetail = () => {
   const store = useSelector((state) => state.teacherClassHomework)
 
   const { classId, homeworkId } = useParams()
+  const [selectedExerciseComments, setSelectedExerciseComments] = useState(null)
   
   useEffect(() => {
     dispatch(getHomework({
@@ -71,7 +73,8 @@ const HomeworkDetail = () => {
               </Button.Ripple>
             </Col>
           </Row>
-          <PersonalHomeworkView store={store} homeworkId={homeworkId} />
+          <PersonalHomeworkView store={store} homeworkId={homeworkId} openExerciseCommentsModal={setSelectedExerciseComments} />
+          <ExerciseCommentsModal classId={store.class.id} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
         </Fragment>
       )
     } else {
@@ -86,7 +89,8 @@ const HomeworkDetail = () => {
               </Button.Ripple>
             </Col>
           </Row>
-          <GroupHomeworkView store={store} homeworkId={homeworkId} />
+          <GroupHomeworkView store={store} homeworkId={homeworkId} openExerciseCommentsModal={setSelectedExerciseComments} />
+          <ExerciseCommentsModal classId={store.class.id} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
         </Fragment>
       )
     }

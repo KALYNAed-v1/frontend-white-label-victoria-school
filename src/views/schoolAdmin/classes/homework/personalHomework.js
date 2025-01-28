@@ -11,7 +11,7 @@ import axios from 'axios';
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import {  Book, Eye, EyeOff, FileText, Lock, Mic, MoreVertical, Play, Unlock} from 'react-feather'
+import {  Book, Eye, EyeOff, FileText, Lock, MessageSquare, Mic, MoreVertical, Play, Unlock} from 'react-feather'
 
 
 import Select from 'react-select'
@@ -72,7 +72,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalHomeworkView = ({ store, homeworkId }) => {
+const PersonalHomeworkView = ({ store, homeworkId, openExerciseCommentsModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -897,6 +897,9 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
       <Fragment>
         <Row>
           <span className='d-block text-end mb-1'>
+            <Button.Ripple className='btn-sm btn-icon me-1' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+              <MessageSquare size={16} />
+            </Button.Ripple>
             { content }
           </span>
         </Row>
