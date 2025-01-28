@@ -10,6 +10,7 @@ import IrregularVerbsModal from "../detail/irregularVerbsModal"
 import ClassVocabularyModal from "../detail/vocabularyModal"
 import PersonalHomeworkView from "./personalLesson"
 import { ArrowLeft } from "react-feather"
+import ExerciseCommentsModal from "./exerciseCommentsModal"
 
 
 const ClassHomeworkDetail = () => {
@@ -21,6 +22,7 @@ const ClassHomeworkDetail = () => {
 
   const [irregularVerbsModalOpened, setIrregularVerbsModalOpened] = useState(false)
   const [vocabullaryModalOpened, setVocabularyModalOpened] = useState(false)
+  const [selectedExerciseComments, setSelectedExerciseComments] = useState(null)
 
   const { classId, homeworkId } = useParams()
 
@@ -97,9 +99,11 @@ const ClassHomeworkDetail = () => {
             store={store}
             openIrregularVerbs={() => setIrregularVerbsModalOpened(true)} 
             openVocabulary={() => setVocabularyModalOpened(true)} 
+            openExerciseCommentsModal={setSelectedExerciseComments}
           />
           <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
+          <ExerciseCommentsModal classId={classId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
         </Fragment>
       )
     } else {
@@ -118,9 +122,11 @@ const ClassHomeworkDetail = () => {
             store={store}
             openIrregularVerbs={() => setIrregularVerbsModalOpened(true)} 
             openVocabulary={() => setVocabularyModalOpened(true)} 
+            openExerciseCommentsModal={setSelectedExerciseComments}
           />
           <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
+          <ExerciseCommentsModal classId={classId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
         </Fragment>
       )
     }
