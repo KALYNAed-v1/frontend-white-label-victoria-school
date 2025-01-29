@@ -116,7 +116,7 @@ const VoiceRecording = ({
       {
         !myAnswer ? renderRecorder() : (
           <div className="d-flex align-items-center justify-content-center text-center">
-            <audio src={URL.createObjectURL(base64ToBlob(myAnswer.split(',')[1], 'data:audio/webm;codecs=opus;'))} controls={true} />
+            <audio src={myAnswer.includes('data:audio') ? URL.createObjectURL(base64ToBlob(myAnswer.split(',')[1], 'data:audio/webm;codecs=opus;')) : myAnswer} controls={true} />
           </div>
         )
       }
