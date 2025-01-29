@@ -13,7 +13,7 @@ import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import {  Mic, Eye, Play, } from 'react-feather'
+import {  Mic, Eye, Play, MessageSquare, } from 'react-feather'
 
 
 import Select from 'react-select'
@@ -36,6 +36,7 @@ import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import { getClassCourses, openModal } from './coursesModal/store';
+import MatchTheWords from '../exercises/MatchTheWords';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -43,7 +44,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const GroupLessonView = ({ store, lessonId }) => {
+const GroupLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -506,117 +507,140 @@ const GroupLessonView = ({ store, lessonId }) => {
     )
   }
 
-  const renderMatchTheWords = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
-    let leftWords = exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.left }))
-    let rightWords = exercise.data.match_the_words_random_right
-    const correctAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter((answer) => answer.left.index === answer.right.index) : []
+  // const renderMatchTheWords = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+  //   let leftWords = exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.left }))
+  //   let rightWords = exercise.data.match_the_words_random_right
+  //   const correctAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter((answer) => answer.left.index === answer.right.index) : []
 
-    leftWords = leftWords.filter(lw => {
-      const isCorrect = correctAnswers.find(ca => ca.left.index === lw.index)
+  //   leftWords = leftWords.filter(lw => {
+  //     const isCorrect = correctAnswers.find(ca => ca.left.index === lw.index)
 
-      return !isCorrect
-    })
+  //     return !isCorrect
+  //   })
 
-    rightWords = rightWords.filter(lw => {
-      const isCorrect = correctAnswers.find(ca => ca.right.index === lw.index)
+  //   rightWords = rightWords.filter(lw => {
+  //     const isCorrect = correctAnswers.find(ca => ca.right.index === lw.index)
 
-      return !isCorrect
-    })
+  //     return !isCorrect
+  //   })
 
-    return (
-      <Fragment>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-          </span>
-        )}
+  //   return (
+  //     <Fragment>
+  //       {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+  //         <span className='d-block text-start'>
+  //           <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+  //         </span>
+  //       )}
         
-          <Row>
-            {correctAnswers.map((answer, i) => {
-              let activeLeftColor = 'success'
-              let activeRightColor = 'success'
+  //         <Row>
+  //           {correctAnswers.map((answer, i) => {
+  //             let activeLeftColor = 'success'
+  //             let activeRightColor = 'success'
 
-              return (
-                <Fragment>
-                  <Col md={12} className='row' style={{alignItems: 'center'}}>
-                    <Col md='6' xl='6'>
-                      <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`}>
-                        <CardBody>
-                          <CardTitle tag='h6'>{answer.left.word.word}</CardTitle>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                    <Col md='6' xl='6'>
-                      <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`}>
-                        <CardBody>
-                          <CardTitle tag='h6'>{answer.right.word.word}</CardTitle>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                    <LineTo fromAnchor="right" delay="0"
-                    borderColor='#28c76f'
-                        toAnchor="left"
-                        block="true"
-                        orientation="h" from={`match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`} to={`match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`} />
-                  </Col>
-                </Fragment>
-              )
-            })}
-            {leftWords.map((word, i) => {
-              const onClickLeft = answerMatchTheWords(exercise, word.index)
-              const onClickRight = answerMatchTheWords(exercise, rightWords[i].index)
+  //             return (
+  //               <Fragment>
+  //                 <Col md={12} className='row' style={{alignItems: 'center'}}>
+  //                   <Col md='6' xl='6'>
+  //                     <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`}>
+  //                       <CardBody>
+  //                         <CardTitle tag='h6'>{answer.left.word.word}</CardTitle>
+  //                       </CardBody>
+  //                     </Card>
+  //                   </Col>
+  //                   <Col md='6' xl='6'>
+  //                     <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`}>
+  //                       <CardBody>
+  //                         <CardTitle tag='h6'>{answer.right.word.word}</CardTitle>
+  //                       </CardBody>
+  //                     </Card>
+  //                   </Col>
+  //                   <LineTo fromAnchor="right" delay="0"
+  //                   borderColor='#28c76f'
+  //                       toAnchor="left"
+  //                       block="true"
+  //                       orientation="h" from={`match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`} to={`match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`} />
+  //                 </Col>
+  //               </Fragment>
+  //             )
+  //           })}
+  //           {leftWords.map((word, i) => {
+  //             const onClickLeft = answerMatchTheWords(exercise, word.index)
+  //             const onClickRight = answerMatchTheWords(exercise, rightWords[i].index)
 
-              let activeLeftColor = 'secondary'
-              let activeRightColor = 'secondary'
+  //             let activeLeftColor = 'secondary'
+  //             let activeRightColor = 'secondary'
 
-              if (selectedMatchTheWord) {
-                if (selectedMatchTheWord.index === word.index) {
-                  if (selectedMatchTheWord.type === 'left') {
-                    activeLeftColor = 'info'
-                  } else {
-                    activeRightColor = 'info'
-                  }
-                }
-              }
+  //             if (selectedMatchTheWord) {
+  //               if (selectedMatchTheWord.index === word.index) {
+  //                 if (selectedMatchTheWord.type === 'left') {
+  //                   activeLeftColor = 'info'
+  //                 } else {
+  //                   activeRightColor = 'info'
+  //                 }
+  //               }
+  //             }
 
-              return (
-                <Fragment>
-                  <Col md={12} className='row' style={{alignItems: 'center'}}>
-                    <Col md='6' xl='6'>
-                      <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-left`}>
-                        <CardBody
-                          onClick={() => {
-                            onClickLeft('left', word)
-                          }}
-                        >
-                          <CardTitle tag='h6'>{word.word}</CardTitle>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                    <Col md='6' xl='6'>
-                      <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-right`}>
-                        <CardBody
-                          onClick={() => {
-                            onClickRight('right', rightWords[i])
-                          }}
-                        >
-                          <CardTitle tag='h6'>{rightWords[i].word}</CardTitle>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                  </Col>
-                </Fragment>
-              )
-            })}
-          </Row>
+  //             return (
+  //               <Fragment>
+  //                 <Col md={12} className='row' style={{alignItems: 'center'}}>
+  //                   <Col md='6' xl='6'>
+  //                     <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-left`}>
+  //                       <CardBody
+  //                         onClick={() => {
+  //                           onClickLeft('left', word)
+  //                         }}
+  //                       >
+  //                         <CardTitle tag='h6'>{word.word}</CardTitle>
+  //                       </CardBody>
+  //                     </Card>
+  //                   </Col>
+  //                   <Col md='6' xl='6'>
+  //                     <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-right`}>
+  //                       <CardBody
+  //                         onClick={() => {
+  //                           onClickRight('right', rightWords[i])
+  //                         }}
+  //                       >
+  //                         <CardTitle tag='h6'>{rightWords[i].word}</CardTitle>
+  //                       </CardBody>
+  //                     </Card>
+  //                   </Col>
+  //                 </Col>
+  //               </Fragment>
+  //             )
+  //           })}
+  //         </Row>
           
-          <div className='divider'>
-            <div className='divider-text'>
+  //         <div className='divider'>
+  //           <div className='divider-text'>
             
-            </div>
-          </div>
+  //           </div>
+  //         </div>
         
-      </Fragment>
+  //     </Fragment>
+  //   )
+  // }
+
+  const renderMatchTheWords = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <MatchTheWords
+        exercise={exercise}
+        exerciseIndex={exerciseIndex}
+        exerciseNativeIndex={exerciseNativeIndex}
+        exerciseNativeArrayLength={exerciseNativeArrayLength}
+        store={store}
+        setAnswer={setAnswer}
+        sectionPosition={sectionPosition}
+        commentsButton={(
+          <Row>
+            <span className='d-block text-end mb-1'>
+              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                <MessageSquare size={14} />
+              </Button.Ripple>
+            </span>
+          </Row>
+        )}
+      />
     )
   }
 
