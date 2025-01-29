@@ -212,6 +212,10 @@ export default class ApiService {
     })
   }
 
+  studentClassUploadVoiceRecording(classId, data) {
+    return axios.post(`/student/classes/${classId}/uploadVoiceRecording`, data)
+  }
+
   studentMarathonAddAnswer(marathonId, lessonId, exerciseId, isMultipleAnswers, answer) {
     return axios.post(`/student/classes/${marathonId}/lessons/${lessonId}/setAnswer`, {
       exerciseId,

@@ -1929,8 +1929,8 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                           <Fragment>
                             {selectGroupUserRender()}
                             <Row className='mt-1'>
-                            { renderExerciseHeader(exercise, exerciseIndex)}
-                          </Row>
+                              { renderExerciseHeader(exercise, exerciseIndex)}
+                            </Row>
                             <Row>
                               { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
                               <Col xs={12}>
@@ -1955,9 +1955,10 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                       if (exercise.data.article.type === 'plain_text') {
                         return (
                           <Fragment>
+                            {selectGroupUserRender()}
                             <Row className='mt-1'>
                             { renderExerciseHeader(exercise, exerciseIndex)}
-                          </Row>
+                            </Row>
                             <Row>
                               <Col xs={12}>
                                   <h4>{ parse(exercise.data.article.heading) }</h4>
@@ -1978,8 +1979,10 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                       }
 
                       if (exercise.data.article.type === 'custom_text') {
+                        console.log('DD ', store.userAnswers[exercise.id])
                         return (
                           <Fragment>
+                            {selectGroupUserRender()}
                             <Row className='mt-1'>
                             { renderExerciseHeader(exercise, exerciseIndex)}
                           </Row>
@@ -1993,12 +1996,12 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                                 Напишіть текст:
                               </Label>
                               <Input
-                                disabled={false}
+                                // disabled={true}
                                 type='textarea' 
                                 id='articleText' 
                                 rows='5' 
                                 placeholder='Введіть текст статті' 
-                                defaultValue={store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : '' }
+                                value={store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : '' }
                                 onBlur={(e) => {
                                   setAnswer(exercise, {
                                     answer: e.target.value

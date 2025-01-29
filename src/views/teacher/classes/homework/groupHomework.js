@@ -1568,7 +1568,10 @@ const GroupHomeworkView = ({ store, homeworkId, openExerciseCommentsModal }) => 
                       if (exercise.data.article.type === 'plain_text') {
                         return (
                           <Fragment>
+                            {selectGroupUserRender()}
+                          <Row className='mt-1'>
                             { renderExerciseHeader(exercise, exerciseIndex)}
+                            </Row>
                             
                             <Row>
                               <Col xs={12}>
@@ -1592,7 +1595,10 @@ const GroupHomeworkView = ({ store, homeworkId, openExerciseCommentsModal }) => 
                       if (exercise.data.article.type === 'custom_text') {
                         return (
                           <Fragment>
+                            {selectGroupUserRender()}
+                          <Row className='mt-1'>
                             { renderExerciseHeader(exercise, exerciseIndex)}
+                            </Row>
                             
                             <Row>
                               { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
@@ -1609,7 +1615,7 @@ const GroupHomeworkView = ({ store, homeworkId, openExerciseCommentsModal }) => 
                                 id='articleText' 
                                 rows='5' 
                                 placeholder='Введіть текст статті' 
-                                defaultValue={store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : '' }
+                                value={store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : '' }
                                 />
                             </Col>
                               <div className='divider'>

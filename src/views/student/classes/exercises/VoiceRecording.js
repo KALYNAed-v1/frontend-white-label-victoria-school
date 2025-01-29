@@ -3,8 +3,9 @@ import { Badge, Button, Col, Row } from "reactstrap"
 import parse from 'html-react-parser'
 import { AudioRecorder, useAudioRecorder } from 'react-audio-voice-recorder';
 
+import useApi from '@src/api'
+
 function base64ToBlob(base64String, contentType = '') {
-  console.log(base64String)
   const byteCharacters = atob(base64String);
   const byteArrays = [];
 
@@ -68,8 +69,13 @@ const VoiceRecording = ({
               setLoading(true)
               const fileBase64 = await blobToBase64(audioFile)
 
+              const { data } = await useApi.studentClassUploadVoiceRecording(store.class.id, {
+                exerciseId: exercise.id,
+                data: fileBase64
+              })
+
               setAnswer(exercise, {
-                answer: fileBase64
+                answer: data.data.url
               })
 
               setAudioFile(null)
@@ -117,7 +123,7 @@ const VoiceRecording = ({
       {
         !myAnswer ? renderRecorder() : (
           <div className="d-flex align-items-center justify-content-center text-center">
-            <audio src={URL.createObjectURL(base64ToBlob(myAnswer.split(',')[1], 'data:audio/webm;codecs=opus;'))} controls={true} />
+            <audio src={myAnswer.includes('data:audio') ? URL.createObjectURL(base64ToBlob(myAnswer.split(',')[1], 'data:audio/webm;codecs=opus;')) : myAnswer} controls={true} />
           </div>
         )
       }

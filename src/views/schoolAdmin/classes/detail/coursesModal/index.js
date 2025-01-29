@@ -435,10 +435,10 @@ const CoursesModal = ({ classId }) => {
         {
           exercise.data.label_the_pictures.images.map((image) => {
             return (
-              <Col md='6' lg='6'>
+              <Col sm={4} md='4' lg='4'>
                 <Card className='text-center mb-3'>
                   <CardBody>
-                    <img height={'300'} style={{ maxHeight: '300px', height: '300px' }} className='img-fluid my-2' src={image.image.url} alt='Card cap' />
+                    <img height={'300'} style={{ maxHeight: '300px', height: '200px' }} className='img-fluid my-2' src={image.image.url} alt='Card cap' />
                     <CardText>
                       <Input
                         type="text"
