@@ -202,6 +202,7 @@ const EditLessonExerciseModal = (props) => {
       image: ''
     }
   ])
+  const [labelThePicturesImagePreview, setLabelThePicturesImagePreview] = useState({})
 
   const [wordOrderText, setWordOrderText] = useState('')
   const [wordOrderPropositions, setWordOrderPropositions] = useState([
@@ -363,6 +364,7 @@ const EditLessonExerciseModal = (props) => {
       text: '',
       image: ''
     }])
+    setLabelThePicturesImagePreview({})
     setMatchTheWords([
       {
         index: 0,
@@ -565,13 +567,18 @@ const EditLessonExerciseModal = (props) => {
         break;
 
         case 'label_the_pictures':
-          setLabelThePictures(store.editableExercise.data.label_the_pictures.images.map((wo, woi) => ({
-            image: {
-              content: wo.image.url,
-            },
-            index: wo.index,
-            text: wo.text
-          })))
+          const lbPrw = {}
+          setLabelThePictures(store.editableExercise.data.label_the_pictures.images.map((wo, woi) => {
+            lbPrw[wo.index] = wo.image.url
+            return {
+              image: {
+                content: wo.image.url,
+              },
+              index: wo.index,
+              text: wo.text
+            }
+          }))
+          setLabelThePicturesImagePreview(lbPrw)
         break;
 
         case 'match_the_words':
@@ -1006,9 +1013,21 @@ const EditLessonExerciseModal = (props) => {
   }
 
   const removeLabelThePictures = (index) => {
+    const lbPrw = {}
+
     setLabelThePictures(labelThePictures.filter((wp) => {
       return parseInt(wp.index) !== parseInt(index)
     }))
+
+    labelThePictures.map((wp) => {
+      if (wp.image.url) {
+        lbPrw[wp.index] = wp.image.url
+      } else {
+        delete lbPrw[wp.index]
+      }
+    })
+
+    setLabelThePicturesImagePreview(lbPrw)
   }
 
   const changeLabelThePicturesText = (index, text) => {
@@ -2422,6 +2441,11 @@ const EditLessonExerciseModal = (props) => {
                     return (
                       <Row className='justify-content-between align-items-center'>
                         <Col md={10} className='mb-md-0 mb-1'>
+                          <Row>
+                            {
+                              labelThePicturesImagePreview[wp.index] ? (<img src={labelThePicturesImagePreview[wp.index]} style={{ maxWidth: 300 }} />) : null
+                            }
+                          </Row>
                           <Label className='form-label' for={`label-the-pictures-image-${wp.index}`}>
                             Картинка:
                           </Label>
