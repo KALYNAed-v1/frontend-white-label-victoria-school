@@ -127,7 +127,7 @@ const ClassDetail = () => {
           <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
           <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
-          <ExerciseCommentsModal classId={store.class.id} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
+          <ExerciseCommentsModal receiverId={store.selectedGroupUser} classId={store.class.id} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
           <EndGroupLessonModal store={store} />
         </Fragment>
       )
