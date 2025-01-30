@@ -90,7 +90,7 @@ const HomeworkDetail = () => {
             </Col>
           </Row>
           <GroupHomeworkView store={store} homeworkId={homeworkId} openExerciseCommentsModal={setSelectedExerciseComments} />
-          <ExerciseCommentsModal classId={store.class.id} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
+          <ExerciseCommentsModal receiverId={store.selectedGroupUser} classId={store.class.id} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
         </Fragment>
       )
     }

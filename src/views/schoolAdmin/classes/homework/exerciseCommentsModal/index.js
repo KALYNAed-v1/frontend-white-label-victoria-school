@@ -35,11 +35,12 @@ import useApi from '@src/api'
 import '@styles/react/libs/react-select/_react-select.scss'
 import '@styles/react/libs/flatpickr/flatpickr.scss'
 
-const ExerciseCommentsModal = ({ classId, exerciseId, lessonId, closeModal }) => {
+const ExerciseCommentsModal = ({ classId, exerciseId, lessonId, closeModal, receiverId }) => {
   const [isLoading, setLoading] = useState(true)
   const [isSending, setSending] = useState(false)
   const [commentText, setCommentText] = useState(null)
   const [comments, setComments] = useState([])
+  const [sendToAll, setSendToAll] = useState(false)
 
   useEffect(() => {
     if (exerciseId) {
@@ -50,12 +51,13 @@ const ExerciseCommentsModal = ({ classId, exerciseId, lessonId, closeModal }) =>
   const reset = () => {
     setLoading(true)
     setSending(false)
+    setSendToAll(false)
     setCommentText(null)
     setComments([])
   }
 
   const loadComments = () => {
-    useApi.schoolAdminClassExerciseComments(classId, exerciseId, { lessonId }).then((res) => {
+    useApi.schoolAdminClassExerciseComments(classId, exerciseId, { lessonId, isHomework: true }).then((res) => {
       setComments(res.data.data.comments)
       setLoading(false)
     })
@@ -65,7 +67,12 @@ const ExerciseCommentsModal = ({ classId, exerciseId, lessonId, closeModal }) =>
     setSending(true)
 
     useApi
-      .schoolAdminClassExerciseCommentsCreate(classId, exerciseId, { lessonId, commentText })
+      .schoolAdminClassExerciseCommentsCreate(classId, exerciseId, {
+        lessonId,
+        commentText,
+        receiverId: sendToAll ? null : receiverId,
+        isHomework: true
+      })
       .then(res => {
         closeModal()
         reset()
@@ -118,11 +125,44 @@ const ExerciseCommentsModal = ({ classId, exerciseId, lessonId, closeModal }) =>
               onChange={(e) => { setCommentText(e.target.value) }}
             />
           </Col>
-            <Col xs={12} className='text-center mt-2 pt-50'>
-              <Button disabled={isSending} className='me-1' color='primary' onClick={onSubmit}>
-                Відправити
-              </Button>
-            </Col>
+            {
+              receiverId ? (
+                <Col xs={12} className='mt-2 pt-50'>
+                  <Row>
+                    <Col xs={6} className='text-start mt-2 pt-50'>
+                      <div className='form-check form-switch'>
+                        <Input
+                          type='switch' 
+                          // defaultChecked={false}
+                          id={`send-to-all`}
+                          name={`send-to-all`}
+                          checked={sendToAll}
+                          onChange={(e) => {
+                            setSendToAll(e.target.checked)
+                          }}
+                        />
+                        <Label for={`send-to-all`} className='form-check-label'>
+                          Надіслати всім?
+                        </Label>
+                      </div>
+                    </Col>
+                    <Col xs={6} className='text-end mt-2 pt-50'>
+                    <Button disabled={isSending} className='me-1' color='primary' onClick={onSubmit}>
+                      Відправити
+                    </Button>
+                    </Col>
+                  </Row>
+                </Col>
+              ) : (
+                <Col xs={12} className='text-center mt-2 pt-50'>
+                  <Button disabled={isSending} className='me-1' color='primary' onClick={onSubmit}>
+                      Відправити
+                  </Button>
+                </Col>
+              )
+            }
+              
+            
         </ModalFooter>) 
       }
       </Modal>

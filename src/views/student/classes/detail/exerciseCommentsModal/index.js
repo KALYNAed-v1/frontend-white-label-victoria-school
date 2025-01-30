@@ -55,7 +55,7 @@ const ExerciseCommentsModal = ({ classId, exerciseId, lessonId, closeModal }) =>
   }
 
   const loadComments = () => {
-    useApi.studentClassExerciseComments(classId, exerciseId, { lessonId }).then((res) => {
+    useApi.studentClassExerciseComments(classId, exerciseId, { lessonId, isHomework: false }).then((res) => {
       setComments(res.data.data.comments)
       setLoading(false)
     })
@@ -65,7 +65,7 @@ const ExerciseCommentsModal = ({ classId, exerciseId, lessonId, closeModal }) =>
     setSending(true)
 
     useApi
-      .studentClassExerciseCommentsCreate(classId, exerciseId, { lessonId, commentText })
+      .studentClassExerciseCommentsCreate(classId, exerciseId, { lessonId, commentText, isHomework: false })
       .then(res => {
         closeModal()
         reset()
