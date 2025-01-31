@@ -35,7 +35,7 @@ import useApi from '@src/api'
 import '@styles/react/libs/react-select/_react-select.scss'
 import '@styles/react/libs/flatpickr/flatpickr.scss'
 
-const ExerciseCommentsModal = ({ classId, exerciseId, lessonId, closeModal }) => {
+const ExerciseCommentsModal = ({ classId, exerciseId, lessonId, closeModal, receiverId }) => {
   const [isLoading, setLoading] = useState(true)
   const [isSending, setSending] = useState(false)
   const [commentText, setCommentText] = useState(null)
@@ -65,7 +65,7 @@ const ExerciseCommentsModal = ({ classId, exerciseId, lessonId, closeModal }) =>
     setSending(true)
 
     useApi
-      .studentClassExerciseCommentsCreate(classId, exerciseId, { lessonId, commentText, isHomework: false })
+      .studentClassExerciseCommentsCreate(classId, exerciseId, { lessonId, commentText, isHomework: false, receiverId })
       .then(res => {
         closeModal()
         reset()

@@ -103,7 +103,7 @@ const ClassHomeworkDetail = () => {
           />
           <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
-          <ExerciseCommentsModal classId={classId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
+          <ExerciseCommentsModal receiverId={store.class.teacherId} classId={classId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
         </Fragment>
       )
     } else {
@@ -126,7 +126,7 @@ const ClassHomeworkDetail = () => {
           />
           <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
-          <ExerciseCommentsModal classId={classId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
+          <ExerciseCommentsModal receiverId={store.class.teacherId} classId={classId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
         </Fragment>
       )
     }
