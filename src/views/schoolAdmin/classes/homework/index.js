@@ -74,7 +74,7 @@ const HomeworkDetail = () => {
             </Col>
           </Row>
           <PersonalHomeworkView store={store} homeworkId={homeworkId} openExerciseCommentsModal={setSelectedExerciseComments} />
-          <ExerciseCommentsModal classId={store.class.id} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
+          <ExerciseCommentsModal receiverId={store.class.userId} classId={store.class.id} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
         </Fragment>
       )
     } else {

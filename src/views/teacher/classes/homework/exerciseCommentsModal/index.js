@@ -57,7 +57,7 @@ const ExerciseCommentsModal = ({ classId, exerciseId, lessonId, closeModal, rece
   }
 
   const loadComments = () => {
-    useApi.teacherClassExerciseComments(classId, exerciseId, { lessonId, isHomework: true }).then((res) => {
+    useApi.teacherClassExerciseComments(classId, exerciseId, { lessonId, isHomework: true, receiverId }).then((res) => {
       setComments(res.data.data.comments)
       setLoading(false)
     })

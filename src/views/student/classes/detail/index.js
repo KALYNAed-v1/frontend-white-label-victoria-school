@@ -152,7 +152,7 @@ const ClassDetail = () => {
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
           <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
           <FeedbackModal classId={store.class.id} show={feedbackModalOpened} closeModal={() => setFeedbackModalOpened(false)} />
-          <ExerciseCommentsModal classId={store.class.id} lessonId={lessonId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
+          <ExerciseCommentsModal receiverId={store.class.teacherId} classId={store.class.id} lessonId={lessonId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
         </Fragment>
       )
     } else {
@@ -172,7 +172,7 @@ const ClassDetail = () => {
           <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
           <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
           <FeedbackModal classId={store.class.id} show={feedbackModalOpened} closeModal={() => setFeedbackModalOpened(false)} />
-          <ExerciseCommentsModal classId={store.class.id} lessonId={lessonId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
+          <ExerciseCommentsModal receiverId={store.class.teacherId} classId={store.class.id} lessonId={lessonId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
         </Fragment>
       )
     }
