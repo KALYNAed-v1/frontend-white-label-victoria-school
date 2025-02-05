@@ -1271,13 +1271,28 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary, openE
         payload.answer = data.answer
       break;
 
-      case 'sort_sentences':
+      case 'label_the_pictures':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'sort_into_columns':
         payload.isMultipleAnswers = true
         payload.answer = data.answer
       break;
 
       case 'test':
         payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'sort_sentences':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'voice_recording':
+        payload.isMultipleAnswers = false
         payload.answer = data.answer
       break;
     }
