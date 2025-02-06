@@ -119,7 +119,7 @@ const FillInTheGapsFromTheBox = ({
                           const elem = reactStringReplace(node.data, "$select", (match, i) => {
                             currentPosition ++
                             
-                            const randKey = `fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
+                            const randKey = `student-fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
 
                             const myAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id] : []
                             const correctAnswer = myAnswers.find(ma => ma.answer === ma.position && ma.position === currentPosition)

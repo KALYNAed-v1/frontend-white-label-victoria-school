@@ -134,7 +134,7 @@ const FillInTheGaps = ({
                         const elem = reactStringReplace(node.data, "$input", (match, i) => {
                           currentPosition ++
                           
-                          const randKey = `fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
+                          const randKey = `teacher-fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
                     
                           const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer && answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
                           let lastAnswerValue = null
