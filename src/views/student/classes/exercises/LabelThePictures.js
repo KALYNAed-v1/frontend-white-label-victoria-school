@@ -81,7 +81,7 @@ const LabelThePictures = ({
       <Row style={{ marginTop: 50 }}>
         {
           images.map((image) => {
-            const randKey = `label-the-picture-${exercise.id}-${image.index}`
+            const randKey = `student-label-the-picture-${exercise.id}-${image.index}`
             const myAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(ma => ma.imageIndex === image.index) : []
             const correctAnswer = myAnswers.find(ma => ma.wordIndex === ma.imageIndex)
 
