@@ -41,6 +41,15 @@ const CoursesModal = ({ classId }) => {
   const dispatch = useDispatch()
   const [activeTab, setActiveTab] = useState('ownCourses')
 
+  useEffect(() => {
+    if (store.isModalOpened) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => (document.body.style.overflow = "");
+  }, [store.isModalOpened]);
+
   const toggleTab = tab => {
     if (activeTab !== tab) {
       dispatch(setSelectedLessonSection(null))
@@ -1746,7 +1755,7 @@ const CoursesModal = ({ classId }) => {
         toggle={() => dispatch(closeModal())}
         className={`modal-dialog-centered modal-fullscreen`}
         fullscreen={true}
-        scrollable={true}
+        scrollable
         autoFocus={true}
         returnFocusAfterClose={false}
         backdrop={'static'}
