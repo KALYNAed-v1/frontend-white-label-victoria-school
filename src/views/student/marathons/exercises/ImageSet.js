@@ -11,7 +11,7 @@ import SwiperCore, {
 } from 'swiper'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { v4 } from 'uuid'
-import { Row, Col } from 'reactstrap'
+import { Row, Col, Badge } from 'reactstrap'
 
 
 import '@styles/react/libs/swiper/swiper.scss'
