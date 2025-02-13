@@ -1,10 +1,11 @@
 import { Fragment, useState } from "react"
 import { Badge, Button, Card, CardBody, CardText, CardTitle, Col, Input, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover } from "reactstrap"
-import parse from 'html-react-parser'
+
 import { Eye } from "react-feather"
 import Select from 'react-select'
 import * as uuid from 'uuid'
 import reactStringReplace from 'react-string-replace';
+import parse from 'html-react-parser'
 
 import '@styles/react/libs/react-select/_react-select.scss'
 import { selectThemeColors } from '@utils'
