@@ -966,7 +966,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                       elem = (
                         <div className={`form-check form-check-inline ${color}`}>
                           <Input
-                            type='radio'
+                            type='checkbox'
                             value={qa.index}
                             //onChange={answerTest(exercise, question.index, qa.index, isMultipleAnswers)}
                             disabled={true}

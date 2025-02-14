@@ -878,7 +878,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                         elem = (
                           <div className={`form-check form-check-inline ${color}`}>
                             <Input
-                              type='radio'
+                              type='checkbox'
                               value={qa.index}
                               //onChange={answerTest(exercise, question.index, qa.index, isMultipleAnswers)}
                               disabled={true}
