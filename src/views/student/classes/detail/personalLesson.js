@@ -425,7 +425,7 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
                 </Fragment>
               )
             } else {
-
+              //console.log(store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : null)
 
               return (
                 <Fragment>
