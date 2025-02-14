@@ -10,7 +10,7 @@ export const getClassHomework = createAsyncThunk('student/classes/homework/get',
   return response.data
 })
 
-export const addAnswerApi = createAsyncThunk('student/classes/addAnswer', async (payload, { dispatch, getState }) => {
+export const addAnswerApi = createAsyncThunk('student/classes/homework/addAnswer', async (payload, { dispatch, getState }) => {
   const response = await useApi.studentClassAddAnswer(payload.classId, payload.exerciseId, payload.isMultipleAnswers, payload.answer)
   return response.data
 })
@@ -74,7 +74,10 @@ export const studentClassHomeworkSlice = createSlice({
             state.myAnswers[action.payload.exerciseId].push(action.payload.answer)
           }
         } else {
-          state.myAnswers[action.payload.exerciseId] = [action.payload.answer]
+          state.myAnswers[action.payload.exerciseId] = [{
+            questionIndex: action.payload.answer.questionIndex,
+            answer: [action.payload.answer.answer]
+          }]
         }
       }
     },

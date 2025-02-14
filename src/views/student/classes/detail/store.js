@@ -91,7 +91,10 @@ export const studentClassSlice = createSlice({
             state.myAnswers[action.payload.exerciseId].push(action.payload.answer)
           }
         } else {
-          state.myAnswers[action.payload.exerciseId] = [action.payload.answer]
+          state.myAnswers[action.payload.exerciseId] = [{
+            questionIndex: action.payload.answer.questionIndex,
+            answer: [action.payload.answer.answer]
+          }]
         }
       }
     },
