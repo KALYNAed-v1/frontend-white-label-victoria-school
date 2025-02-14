@@ -558,7 +558,7 @@ const GroupHomeworkView = ({ store, homeworkId, openExerciseCommentsModal }) => 
                               let color = ''
                               let disabled = false
         
-                              if (myAnswer || isQuestionAnswerExist.answer.length >= correctAnswersCount) {
+                              if (myAnswer || (isQuestionAnswerExist && Array.isArray(isQuestionAnswerExist.answer) && isQuestionAnswerExist.answer.length >= correctAnswersCount)) {
                                 color = isCorrect ? 'form-check-success' : 'form-check-danger'
                               }
         

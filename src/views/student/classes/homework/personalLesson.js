@@ -450,7 +450,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary, openE
                       let color = ''
                       let disabled = false
 
-                      if (myAnswer) {
+                      if (myAnswer || (isQuestionAnswerExist && Array.isArray(isQuestionAnswerExist.answer) && isQuestionAnswerExist.answer.length >= correctAnswersCount)) {
                         color = isCorrect ? 'form-check-success' : 'form-check-danger'
                       }
 
@@ -460,7 +460,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary, openE
                             type='radio'
                             value={qa.index}
                             onChange={answerTest(exercise, question.index, qa.index, isMultipleAnswers)}
-                            disabled={isQuestionAnswerExist && (isQuestionAnswerExist.answer.length >= correctAnswersCount || isCorrect)}
+                            disabled={(isQuestionAnswerExist && Array.isArray(isQuestionAnswerExist.answer) && isQuestionAnswerExist.answer.length >= correctAnswersCount) || isCorrect}
                             checked={!!myAnswer}
                           />
                           <Label className='form-check-label'>
