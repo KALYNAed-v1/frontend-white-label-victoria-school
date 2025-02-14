@@ -78,23 +78,35 @@ export const studentClassSlice = createSlice({
       if (!action.payload.isMultipleAnswers) {
         state.myAnswers[action.payload.exerciseId] = action.payload.answer
       } else {
-        if (state.myAnswers[action.payload.exerciseId]) {
-          if (action.payload.isMultipleTest) {
-            state.myAnswers[action.payload.exerciseId] = state.myAnswers[action.payload.exerciseId].map(ma => {
-              if (ma.questionIndex === action.payload.answer.questionIndex) {
-                ma.answer.push(action.payload.answer.answer)
-              }
-
-              return ma
-            })
+        if (action.payload.isMultipleTest) {
+          if (state.myAnswers[action.payload.exerciseId]) {
+            if (state.myAnswers[action.payload.exerciseId].find(ma => ma.questionIndex === action.payload.answer.questionIndex)) {
+              state.myAnswers[action.payload.exerciseId] = state.myAnswers[action.payload.exerciseId].map(ma => {
+                if (ma.questionIndex === action.payload.answer.questionIndex) {
+                  ma.answer.push(action.payload.answer.answer)
+                }
+  
+                return ma
+              })
+            } else {
+              state.myAnswers[action.payload.exerciseId].push({
+                questionIndex: action.payload.answer.questionIndex,
+                answer: [action.payload.answer.answer]
+              })
+            }
+            
           } else {
-            state.myAnswers[action.payload.exerciseId].push(action.payload.answer)
+            state.myAnswers[action.payload.exerciseId] = [{
+              questionIndex: action.payload.answer.questionIndex,
+              answer: [action.payload.answer.answer]
+            }]
           }
         } else {
-          state.myAnswers[action.payload.exerciseId] = [{
-            questionIndex: action.payload.answer.questionIndex,
-            answer: [action.payload.answer.answer]
-          }]
+          if (state.myAnswers[action.payload.exerciseId]) {
+            state.myAnswers[action.payload.exerciseId].push(action.payload.answer)
+          } else {
+            state.myAnswers[action.payload.exerciseId] = [action.payload.answer]
+          }
         }
       }
     },
