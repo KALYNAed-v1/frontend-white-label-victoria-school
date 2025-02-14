@@ -885,9 +885,9 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
     return (
       <Fragment>
         {selectGroupUserRender()}
-        <Row className='mt-1'>
-                            { renderExerciseHeader(exercise, exerciseIndex)}
-                          </Row>
+                          <Row className='mt-1'>
+        { renderExerciseHeader(exercise, exerciseIndex)}
+        </Row>
         {
           exercise.data.test.map(question => {
             const isMultipleAnswers = question.answers.filter(qaf => qaf.isCorrect).length > 1;
@@ -916,7 +916,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                           <Input
                             type='radio'
                             value={qa.index}
-                            // onChange={answerTest(exercise, question.index, qa.index)}
+                            // onChange={answerTest(exercise, question.index, qa.index, isMultipleAnswers)}
                             disabled={true}
                             checked={!!myAnswer}
                           />
@@ -941,6 +941,51 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
                     })
                   }
                 </Fragment>
+              )
+            } else {
+              return (
+                <Fragment>
+                  <span className='d-block text-start mt-2'>
+                    <h5>{question.index+1}. {question.text}</h5>
+                  </span>
+                  {
+                    question.answers.map((qa) => {
+                      let elem = null
+                      let myAnswer = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index && ma.answer.includes(qa.index)) : null
+                      const isQuestionAnswerExist = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : false
+                      const correctAnswersCount = question.answers.filter(it => it.isCorrect).length
+
+                      const isCorrect = myAnswer && qa.isCorrect
+                      let color = ''
+                      let disabled = false
+
+                      if (myAnswer || isQuestionAnswerExist.answer.length >= correctAnswersCount) {
+                        color = isCorrect ? 'form-check-success' : 'form-check-danger'
+                      }
+
+                      elem = (
+                        <div className={`form-check form-check-inline ${color}`}>
+                          <Input
+                            type='radio'
+                            value={qa.index}
+                            //onChange={answerTest(exercise, question.index, qa.index, isMultipleAnswers)}
+                            disabled={true}
+                            checked={!!myAnswer}
+                          />
+                          <Label className='form-check-label'>
+                            {qa.answer}
+                          </Label>
+                        </div>
+                      )
+                      
+                      return (
+                        <Row className='mt-1 d-block text-start'>
+                          { elem }
+                        </Row>
+                      )
+                    })
+                  }
+                </Fragment>             
               )
             }
           })
