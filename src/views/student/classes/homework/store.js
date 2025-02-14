@@ -62,7 +62,17 @@ export const studentClassHomeworkSlice = createSlice({
         state.myAnswers[action.payload.exerciseId] = action.payload.answer
       } else {
         if (state.myAnswers[action.payload.exerciseId]) {
-          state.myAnswers[action.payload.exerciseId].push(action.payload.answer)
+          if (action.payload.isMultipleTest) {
+            state.myAnswers[action.payload.exerciseId] = state.myAnswers[action.payload.exerciseId].map(ma => {
+              if (ma.questionIndex === action.payload.answer.questionIndex) {
+                ma.answer.push(action.payload.answer.answer)
+              }
+
+              return ma
+            })
+          } else {
+            state.myAnswers[action.payload.exerciseId].push(action.payload.answer)
+          }
         } else {
           state.myAnswers[action.payload.exerciseId] = [action.payload.answer]
         }
