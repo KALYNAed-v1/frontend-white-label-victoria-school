@@ -375,8 +375,10 @@ export const schoolAdminClassSlice = createSlice({
                   return ma
                 })
               } else {
-                state.allAnswers[studentId][action.payload.exerciseId] = [action.payload.answer]
+                state.allAnswers[studentId][action.payload.exerciseId].push(action.payload.answer)
               }
+            } else {
+              state.allAnswers[studentId][action.payload.exerciseId] = [action.payload.answer]
             }
           }
         }
@@ -426,7 +428,7 @@ export const schoolAdminClassSlice = createSlice({
                 return ma
               })
             } else {
-              state.allAnswers[studentId][action.payload.exerciseId] = [action.payload.answer]
+              state.allAnswers[studentId][action.payload.exerciseId].push(action.payload.answer)
             }
           } else {
             state.allAnswers[studentId][action.payload.exerciseId] = [action.payload.answer]
