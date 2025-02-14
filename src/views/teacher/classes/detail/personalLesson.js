@@ -915,7 +915,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                       let color = ''
                       let disabled = false
 
-                      if (myAnswer || isQuestionAnswerExist.answer.length >= correctAnswersCount) {
+                      if (myAnswer || (isQuestionAnswerExist && Array.isArray(isQuestionAnswerExist.answer) && isQuestionAnswerExist.answer.length >= correctAnswersCount)) {
                         color = isCorrect ? 'form-check-success' : 'form-check-danger'
                       }
 
@@ -925,7 +925,7 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
                             type='radio'
                             value={qa.index}
                             onChange={answerTest(exercise, question.index, qa.index, isMultipleAnswers)}
-                            disabled={isQuestionAnswerExist && (isQuestionAnswerExist.answer.length >= correctAnswersCount || isCorrect)}
+                            disabled={(isQuestionAnswerExist && Array.isArray(isQuestionAnswerExist.answer) && isQuestionAnswerExist.answer.length >= correctAnswersCount) || isCorrect}
                             checked={!!myAnswer}
                           />
                           <Label className='form-check-label'>
