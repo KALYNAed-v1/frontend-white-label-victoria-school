@@ -1028,6 +1028,18 @@ export default class ApiService {
     return axios.post(`/schoolAdmin/schoolSettings/logo`, data)
   }
 
+  schoolAdminUploadAvatar(data) {
+    return axios.post(`/schoolAdmin/settings/uploadAvatar`, data)
+  }
+
+  teacherUploadAvatar(data) {
+    return axios.post(`/teacher/settings/uploadAvatar`, data)
+  }
+
+  studentUploadAvatar(data) {
+    return axios.post(`/student/settings/uploadAvatar`, data)
+  }
+
   schoolAdminAddLessonDuration(duration) {
     return axios.post(`/schoolAdmin/schoolSettings/lessonsDuration/add`, { duration })
   }

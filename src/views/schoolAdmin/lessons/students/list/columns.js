@@ -2,9 +2,16 @@ import { Link } from 'react-router-dom'
 import Avatar from '@components/avatar'
 
 const renderClient = row => {
-  return (
+  return !row.avatar ? (
     <Avatar
       initials
+      className='me-1'
+      color={row.avatarColor || 'light-primary'}
+      content={`${row.firstName} ${row.lastName}`}
+    />
+  ) : (
+    <Avatar
+      img={row.avatar.originalUrl}
       className='me-1'
       color={row.avatarColor || 'light-primary'}
       content={`${row.firstName} ${row.lastName}`}

@@ -1,5 +1,5 @@
 // ** React Imports
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 
 import { useForm, Controller } from 'react-hook-form'
 import 'cleave.js/dist/addons/cleave-phone.us'
@@ -12,6 +12,7 @@ import toast from 'react-hot-toast'
 import useApi from '@src/api'
 import { useDispatch } from 'react-redux'
 import { handleLogin } from '@store/auth'
+import CropAvatarModal from './CropAvatarModal'
 
 const AccountTabs = ({ data }) => {
   const dispatch = useDispatch()
@@ -32,12 +33,21 @@ const AccountTabs = ({ data }) => {
 
   // ** States
   const [avatar, setAvatar] = useState(require('@src/assets/images/avatars/avatar-blank.png').default)
+  const [isCropAvatarModalOpened, setCropAvatarModalOpened] = useState(false)
+  const [tmpLogo, setTmpLogo] = useState(null)
+
+  useEffect(() => {
+    if (data.avatar && data.avatar.originalUrl !== avatar) {
+      setAvatar(data.avatar.originalUrl)
+    }
+  }, [data])
 
   const onChange = e => {
     const reader = new FileReader(),
       files = e.target.files
     reader.onload = function () {
-      setAvatar(reader.result)
+      setTmpLogo(reader.result)
+      setCropAvatarModalOpened(true)
     }
     reader.readAsDataURL(files[0])
   }
@@ -93,9 +103,6 @@ const AccountTabs = ({ data }) => {
                 <Button tag={Label} className='mb-75 me-75' size='sm' color='primary'>
                   Завантажити
                   <Input type='file' onChange={onChange} hidden accept='image/*' />
-                </Button>
-                <Button className='mb-75' color='secondary' size='sm' outline onClick={handleImgReset}>
-                  Скинути
                 </Button>
                 <p className='mb-0'>Дозволені формати JPG, GIF або PNG. Максимальний розмір 800kB</p>
               </div>
@@ -165,6 +172,7 @@ const AccountTabs = ({ data }) => {
           </Form>
         </CardBody>
       </Card>
+      <CropAvatarModal isOpened={isCropAvatarModalOpened} toggleModal={setCropAvatarModalOpened} image={tmpLogo} />
     </Fragment>
   )
 }

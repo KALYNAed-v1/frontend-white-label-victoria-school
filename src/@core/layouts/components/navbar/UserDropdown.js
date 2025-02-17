@@ -41,9 +41,20 @@ const UserDropdown = () => {
   let userAvatar = (userData && userData.avatar) || require('@src/assets/images/avatars/avatar-blank.png').default
 
   if (['schoolAdmin', 'teacher', 'student'].includes(user.role)) {
-    if (school && school.logo) {
-      userAvatar = school.logo.originalUrl
+    if (user.role === 'schoolAdmin') {
+      if (school && school.logo) {
+        userAvatar = school.logo.originalUrl
+      }
+    } else {
+      if (user.avatar) {
+        userAvatar = user.avatar.originalUrl
+      } else {
+        if (school && school.logo) {
+          userAvatar = school.logo.originalUrl
+        }
+      }
     }
+    
   }
 
   let fullName = `${user['firstName']} ${user['lastName']}`
