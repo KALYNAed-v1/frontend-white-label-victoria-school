@@ -100,10 +100,10 @@ const Visits = ({ groupId }) => {
               <Alert color='info'>
                 <h4 className='alert-heading'>Звіт сформовано</h4>
                 <div className='alert-body'>
-                  Ви можете завантажити звіт за цим посиланням: <Link 
+                  Ви можете переглянути звіт за цим посиланням (посилання діє до 00:00): <Link 
                     to={link}
                     target='blank'
-                  >Завантажити звіт</Link>
+                  >Переглянути звіт</Link>
                 </div>
               </Alert>
             </Row>
