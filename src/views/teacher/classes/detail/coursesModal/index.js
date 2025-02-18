@@ -1675,7 +1675,7 @@ const CoursesModal = ({ classId }) => {
                             
                             
                               <Row>
-                                {exercise.data.voice_recording.text}
+                                {parse(exercise.data.voice_recording.text)}
                               </Row>
                               <Button.Ripple outline color='danger' className='mt-1'>
                                 <Mic size={16} />
