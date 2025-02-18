@@ -135,7 +135,7 @@ export const studentClassSlice = createSlice({
       state.learningLesson = false
 
       if (action.payload.data.nextLesson) {
-        window.location.href = `/marathons/${state.marathon.id}/lessons/${nextLesson.id}?course=${nextLesson.courseId}`
+        window.location.href = `/marathons/${state.marathon.id}/lesson/${action.payload.data.nextLesson.id}?course=${action.payload.data.nextLesson.courseId}`
       } else {
         window.location.href = `/marathons/${state.marathon.id}`
       }

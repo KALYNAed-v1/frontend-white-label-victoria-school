@@ -3,8 +3,9 @@ import { Badge, Button, Col, Row } from "reactstrap"
 import parse from 'html-react-parser'
 import { AudioRecorder, useAudioRecorder } from 'react-audio-voice-recorder';
 
+import useApi from '@src/api'
+
 function base64ToBlob(base64String, contentType = '') {
-  console.log(base64String)
   const byteCharacters = atob(base64String);
   const byteArrays = [];
 
@@ -25,7 +26,7 @@ function blobToBase64(blob) {
 }
 
 const VoiceRecording = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition
+    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition, commentsButton
 }) => {
   const recorderControls = useAudioRecorder(
     {
@@ -68,8 +69,13 @@ const VoiceRecording = ({
               setLoading(true)
               const fileBase64 = await blobToBase64(audioFile)
 
+              const { data } = await useApi.studentClassUploadVoiceRecording(store.class.id, {
+                exerciseId: exercise.id,
+                data: fileBase64
+              })
+
               setAnswer(exercise, {
-                answer: fileBase64
+                answer: data.data.url
               })
 
               setAudioFile(null)
@@ -103,6 +109,7 @@ const VoiceRecording = ({
   
   return (
     <Fragment>
+      { commentsButton ? commentsButton : null }
       {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
         <span className='d-block text-start'>
           <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
