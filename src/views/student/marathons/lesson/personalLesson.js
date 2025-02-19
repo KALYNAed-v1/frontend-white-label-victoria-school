@@ -13,7 +13,7 @@ import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import {  Mic, Eye, Play, FileText, Book, } from 'react-feather'
+import {  Mic, Eye, Play, FileText, Book, MessageSquare, } from 'react-feather'
 
 
 import Select from 'react-select'
@@ -44,6 +44,7 @@ import VoiceRecording from '../exercises/VoiceRecording';
 import Wordlist from '../exercises/Wordlist';
 import SortSentences from '../exercises/SortSentences';
 import ImageSet from '../exercises/ImageSet';
+import MatchTheWords from '../exercises/MatchTheWords';
 
 export const escapedNewLineToLineBreakTag = (string) => {
   return string.split('\n').map((item, index) => {
@@ -51,7 +52,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalLessonView = ({ store, lessonId }) => {
+const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -224,6 +225,15 @@ const PersonalLessonView = ({ store, lessonId }) => {
         store={store}
         setAnswer={setAnswer}
         sectionPosition={sectionPosition}
+        commentsButton={(
+          <Row>
+            <span className='d-block text-end mb-1'>
+              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                <MessageSquare size={14} />
+              </Button.Ripple>
+            </span>
+          </Row>
+        )}
       />
     )
   }
@@ -238,6 +248,15 @@ const PersonalLessonView = ({ store, lessonId }) => {
         store={store}
         setAnswer={setAnswer}
         sectionPosition={sectionPosition}
+        commentsButton={(
+          <Row>
+            <span className='d-block text-end mb-1'>
+              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                <MessageSquare size={14} />
+              </Button.Ripple>
+            </span>
+          </Row>
+        )}
       />
     )
   }
@@ -252,6 +271,15 @@ const PersonalLessonView = ({ store, lessonId }) => {
         store={store}
         setAnswer={setAnswer}
         sectionPosition={sectionPosition}
+        commentsButton={(
+          <Row>
+            <span className='d-block text-end mb-1'>
+              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                <MessageSquare size={14} />
+              </Button.Ripple>
+            </span>
+          </Row>
+        )}
       />
     )
   }
@@ -266,6 +294,40 @@ const PersonalLessonView = ({ store, lessonId }) => {
         store={store}
         setAnswer={setAnswer}
         sectionPosition={sectionPosition}
+        commentsButton={(
+          <Row>
+            <span className='d-block text-end mb-1'>
+              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                <MessageSquare size={14} />
+              </Button.Ripple>
+            </span>
+          </Row>
+        )}
+      />
+    )
+
+    
+  }
+
+  const renderMatchTheWords = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <MatchTheWords
+        exercise={exercise}
+        exerciseIndex={exerciseIndex}
+        exerciseNativeIndex={exerciseNativeIndex}
+        exerciseNativeArrayLength={exerciseNativeArrayLength}
+        store={store}
+        setAnswer={setAnswer}
+        sectionPosition={sectionPosition}
+        commentsButton={(
+          <Row>
+            <span className='d-block text-end mb-1'>
+              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                <MessageSquare size={14} />
+              </Button.Ripple>
+            </span>
+          </Row>
+        )}
       />
     )
   }
@@ -273,6 +335,13 @@ const PersonalLessonView = ({ store, lessonId }) => {
   const renderTest = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
+        <Row>
+            <span className='d-block text-end mb-1'>
+              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                <MessageSquare size={14} />
+              </Button.Ripple>
+            </span>
+          </Row>
         {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
           <span className='d-block text-start'>
             <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -307,8 +376,55 @@ const PersonalLessonView = ({ store, lessonId }) => {
                           <Input
                             type='radio'
                             value={qa.index}
-                            onChange={answerTest(exercise, question.index, qa.index)}
+                            onChange={answerTest(exercise, question.index, qa.index, isMultipleAnswers)}
                             disabled={!!isQuestionAnswerExist}
+                            checked={!!myAnswer}
+                          />
+                          <Label className='form-check-label'>
+                            {qa.answer}
+                          </Label>
+                        </div>
+                      )
+                      
+                      return (
+                        <Row className='mt-1 d-block text-start'>
+                          { elem }
+                        </Row>
+                      )
+                    })
+                  }
+                </Fragment>
+              )
+            } else {
+              //console.log(store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : null)
+
+              return (
+                <Fragment>
+                  <span className='d-block text-start mt-2'>
+                    <h5>{question.index+1}. {question.text}</h5>
+                  </span>
+                  {
+                    question.answers.map((qa) => {
+                      let elem = null
+                      let myAnswer = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].find(ma => ma.questionIndex === question.index && ma.answer.includes(qa.index)) : null
+                      const isQuestionAnswerExist = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : false
+                      const correctAnswersCount = question.answers.filter(it => it.isCorrect).length
+
+                      const isCorrect = myAnswer && qa.isCorrect
+                      let color = ''
+                      let disabled = false
+
+                      if (myAnswer || (isQuestionAnswerExist && Array.isArray(isQuestionAnswerExist.answer) && isQuestionAnswerExist.answer.length >= correctAnswersCount)) {
+                        color = isCorrect ? 'form-check-success' : 'form-check-danger'
+                      }
+
+                      elem = (
+                        <div className={`form-check form-check-inline ${color}`}>
+                          <Input
+                            type='checkbox'
+                            value={qa.index}
+                            onChange={answerTest(exercise, question.index, qa.index, isMultipleAnswers)}
+                            disabled={(isQuestionAnswerExist && Array.isArray(isQuestionAnswerExist.answer) && isQuestionAnswerExist.answer.length >= correctAnswersCount) || isCorrect}
                             checked={!!myAnswer}
                           />
                           <Label className='form-check-label'>
@@ -343,6 +459,13 @@ const PersonalLessonView = ({ store, lessonId }) => {
   const renderTrueFalse = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
+        <Row>
+            <span className='d-block text-end mb-1'>
+              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                <MessageSquare size={14} />
+              </Button.Ripple>
+            </span>
+          </Row>
         {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
           <span className='d-block text-start'>
             <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -435,117 +558,145 @@ const PersonalLessonView = ({ store, lessonId }) => {
     )
   }
 
-  const renderMatchTheWords = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
-    let leftWords = exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.left }))
-    let rightWords = exercise.data.match_the_words_random_right
-    const correctAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter((answer) => answer.left.index === answer.right.index) : []
+  // const renderMatchTheWords = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+  //   let leftWords = exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.left }))
+  //   let rightWords = exercise.data.match_the_words_random_right
+  //   const correctAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter((answer) => answer.left.index === answer.right.index) : []
 
-    leftWords = leftWords.filter(lw => {
-      const isCorrect = correctAnswers.find(ca => ca.left.index === lw.index)
+  //   leftWords = leftWords.filter(lw => {
+  //     const isCorrect = correctAnswers.find(ca => ca.left.index === lw.index)
 
-      return !isCorrect
-    })
+  //     return !isCorrect
+  //   })
 
-    rightWords = rightWords.filter(lw => {
-      const isCorrect = correctAnswers.find(ca => ca.right.index === lw.index)
+  //   rightWords = rightWords.filter(lw => {
+  //     const isCorrect = correctAnswers.find(ca => ca.right.index === lw.index)
 
-      return !isCorrect
-    })
+  //     return !isCorrect
+  //   })
 
-    return (
-      <Fragment>
-        {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-          <span className='d-block text-start'>
-            <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-          </span>
-        )}
+  //   return (
+  //     <Fragment>
+  //       <Row>
+  //           <span className='d-block text-end mb-1'>
+  //             <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+  //               <MessageSquare size={14} />
+  //             </Button.Ripple>
+  //           </span>
+  //         </Row>
+  //       {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+  //         <span className='d-block text-start'>
+  //           <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+  //         </span>
+  //       )}
         
-          <Row>
-            {correctAnswers.map((answer, i) => {
-              let activeLeftColor = 'success'
-              let activeRightColor = 'success'
+  //         <Row>
+  //           {correctAnswers.map((answer, i) => {
+  //             let activeLeftColor = 'success'
+  //             let activeRightColor = 'success'
 
-              return (
-                <Fragment>
-                  <Col md={12} className='row' style={{alignItems: 'center'}}>
-                    <Col md='6' xl='6'>
-                      <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`}>
-                        <CardBody>
-                          <CardTitle tag='h6'>{answer.left.word.word}</CardTitle>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                    <Col md='6' xl='6'>
-                      <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`}>
-                        <CardBody>
-                          <CardTitle tag='h6'>{answer.right.word.word}</CardTitle>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                    <LineTo fromAnchor="right" delay="0"
-                    borderColor='#28c76f'
-                        toAnchor="left"
-                        block="true"
-                        orientation="h" from={`match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`} to={`match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`} />
-                  </Col>
-                </Fragment>
-              )
-            })}
-            {leftWords.map((word, i) => {
-              const onClickLeft = answerMatchTheWords(exercise, word.index)
-              const onClickRight = answerMatchTheWords(exercise, rightWords[i].index)
+  //             return (
+  //               <Fragment>
+  //                 <Col md={12} className='row' style={{alignItems: 'center'}}>
+  //                   <Col md='6' xl='6'>
+  //                     <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`}>
+  //                       <CardBody>
+  //                         <CardTitle tag='h6'>{answer.left.word.word}</CardTitle>
+  //                       </CardBody>
+  //                     </Card>
+  //                   </Col>
+  //                   <Col md='6' xl='6'>
+  //                     <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`}>
+  //                       <CardBody>
+  //                         <CardTitle tag='h6'>{answer.right.word.word}</CardTitle>
+  //                       </CardBody>
+  //                     </Card>
+  //                   </Col>
+  //                   <LineTo fromAnchor="right" delay="0"
+  //                   borderColor='#28c76f'
+  //                       toAnchor="left"
+  //                       block="true"
+  //                       orientation="h" from={`match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`} to={`match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`} />
+  //                 </Col>
+  //               </Fragment>
+  //             )
+  //           })}
+  //           {leftWords.map((word, i) => {
+  //             const onClickLeft = answerMatchTheWords(exercise, word.index)
+  //             const onClickRight = answerMatchTheWords(exercise, rightWords[i].index)
 
-              let activeLeftColor = 'secondary'
-              let activeRightColor = 'secondary'
+  //             let activeLeftColor = 'secondary'
+  //             let activeRightColor = 'secondary'
 
-              if (selectedMatchTheWord) {
-                if (selectedMatchTheWord.index === word.index) {
-                  if (selectedMatchTheWord.type === 'left') {
-                    activeLeftColor = 'info'
-                  } else {
-                    activeRightColor = 'info'
-                  }
-                }
-              }
+  //             if (selectedMatchTheWord) {
+  //               if (selectedMatchTheWord.index === word.index) {
+  //                 if (selectedMatchTheWord.type === 'left') {
+  //                   activeLeftColor = 'info'
+  //                 } else {
+  //                   activeRightColor = 'info'
+  //                 }
+  //               }
+  //             }
 
-              return (
-                <Fragment>
-                  <Col md={12} className='row' style={{alignItems: 'center'}}>
-                    <Col md='6' xl='6'>
-                      <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-left`}>
-                        <CardBody
-                          onClick={() => {
-                            onClickLeft('left', word)
-                          }}
-                        >
-                          <CardTitle tag='h6'>{word.word}</CardTitle>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                    <Col md='6' xl='6'>
-                      <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-right`}>
-                        <CardBody
-                          onClick={() => {
-                            onClickRight('right', rightWords[i])
-                          }}
-                        >
-                          <CardTitle tag='h6'>{rightWords[i].word}</CardTitle>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                  </Col>
-                </Fragment>
-              )
-            })}
-          </Row>
+  //             return (
+  //               <Fragment>
+  //                 <Col md={12} className='row' style={{alignItems: 'center'}}>
+  //                   <Col md='6' xl='6'>
+  //                     <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-left`}>
+  //                       <CardBody
+  //                         onClick={() => {
+  //                           onClickLeft('left', word)
+  //                         }}
+  //                       >
+  //                         <CardTitle tag='h6'>{word.word}</CardTitle>
+  //                       </CardBody>
+  //                     </Card>
+  //                   </Col>
+  //                   <Col md='6' xl='6'>
+  //                     <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-right`}>
+  //                       <CardBody
+  //                         onClick={() => {
+  //                           onClickRight('right', rightWords[i])
+  //                         }}
+  //                       >
+  //                         <CardTitle tag='h6'>{rightWords[i].word}</CardTitle>
+  //                       </CardBody>
+  //                     </Card>
+  //                   </Col>
+  //                 </Col>
+  //               </Fragment>
+  //             )
+  //           })}
+  //         </Row>
           
-          <div className='divider'>
-            <div className='divider-text'>
+  //         <div className='divider'>
+  //           <div className='divider-text'>
             
-            </div>
-          </div>
+  //           </div>
+  //         </div>
         
-      </Fragment>
+  //     </Fragment>
+  //   )
+  // }
+
+  const renderImageSet = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    return (
+      <ImageSet
+        exercise={exercise}
+        exerciseIndex={exerciseIndex}
+        exerciseNativeIndex={exerciseNativeIndex}
+        exerciseNativeArrayLength={exerciseNativeArrayLength}
+        sectionPosition={sectionPosition}
+        commentsButton={(
+          <Row>
+            <span className='d-block text-end mb-1'>
+              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                <MessageSquare size={14} />
+              </Button.Ripple>
+            </span>
+          </Row>
+        )}
+      />
     )
   }
 
@@ -560,21 +711,15 @@ const PersonalLessonView = ({ store, lessonId }) => {
         answerFillInGaps={answerFillInGaps}
         sectionPosition={sectionPosition}
         addToVocabulary={addToVocabulary}
-      />
-    )
-  }
-
-  const renderImageSet = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
-    return (
-      <ImageSet
-        exercise={exercise}
-        exerciseIndex={exerciseIndex}
-        exerciseNativeIndex={exerciseNativeIndex}
-        exerciseNativeArrayLength={exerciseNativeArrayLength}
-        store={store}
-        //answerFillInGaps={answerFillInGaps}
-        sectionPosition={sectionPosition}
-        addToVocabulary={addToVocabulary}
+        commentsButton={(
+          <Row>
+            <span className='d-block text-end mb-1'>
+              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                <MessageSquare size={14} />
+              </Button.Ripple>
+            </span>
+          </Row>
+        )}
       />
     )
   }
@@ -589,6 +734,15 @@ const PersonalLessonView = ({ store, lessonId }) => {
         store={store}
         setAnswer={setAnswer}
         sectionPosition={sectionPosition}
+        commentsButton={(
+          <Row>
+            <span className='d-block text-end mb-1'>
+              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                <MessageSquare size={14} />
+              </Button.Ripple>
+            </span>
+          </Row>
+        )}
       />
     )
   }
@@ -603,8 +757,234 @@ const PersonalLessonView = ({ store, lessonId }) => {
         store={store}
         answerFillInGaps={answerFillInGaps}
         sectionPosition={sectionPosition}
+        commentsButton={(
+          <Row>
+            <span className='d-block text-end mb-1'>
+              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                <MessageSquare size={14} />
+              </Button.Ripple>
+            </span>
+          </Row>
+        )}
       />
     )
+
+
+    // return (
+    //   <Fragment>
+    //     {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
+    //       <span className='d-block text-start'>
+    //         <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+    //       </span>
+    //     )}
+        
+    //     <Row style={{
+    //       lineHeight: '30px',
+    //       textAlign: 'justify'
+    //     }}>
+    //       {
+    //         exercise.data.fill_in_gaps.sentences.map((sentence, sentenceIndex) => {
+    //           let currentPosition = -1;
+
+    //           return (
+    //             <p style={{ lineHeight: '40px' }}>
+    //               { parse(
+    //                 sentence.text, 
+    //                 { 
+    //                   replace: (node) => {
+    //                     if (node.type === 'text' && node.data.includes('$input')) {
+                          
+
+    //                       const elem = reactStringReplace(node.data, "$input", (match, i) => {
+    //                         currentPosition ++
+                            
+    //                         const randKey = `fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
+                      
+    //                         const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
+    //                         let lastAnswerValue = null
+    //                         let isDisabled = false
+    //                         let valid = undefined
+    //                         let invalid = undefined
+                      
+    //                         if (answers) {
+    //                           if (answers.length > 0) {
+    //                             lastAnswerValue = answers[answers.length-1]
+    //                           }
+                      
+    //                           if (answers.length > 2) {
+    //                             isDisabled = true
+    //                           }
+    //                         }
+                      
+    //                         const correctAnswer = sentence.words.find(sw => sw.position === currentPosition)
+                      
+    //                         if (lastAnswerValue) {
+    //                           if (correctAnswer.words[0].toLowerCase().trim() === '' || correctAnswer.words[0].toLowerCase().trim() === ' ') {
+    //                             valid = undefined
+    //                             invalid = undefined
+    //                           } else {
+    //                             let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+    //                             let cleanLastAnswer = lastAnswerValue.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+                      
+    //                             if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {
+    //                               cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+    //                             }
+                      
+    //                             if (cleanLastAnswer[cleanLastAnswer.length-1] === ".") {
+    //                               cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+    //                             }
+                      
+    //                             if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "?") {
+    //                               cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+    //                             }
+                      
+    //                             if (cleanLastAnswer[cleanLastAnswer.length-1] === "?") {
+    //                               cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+    //                             }
+                      
+    //                             if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "!") {
+    //                               cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+    //                             }
+                      
+    //                             if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
+    //                               cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+    //                             }
+                      
+    //                             if (cleanLastAnswer === cleanCorrectAnswer) {
+    //                               valid = true
+    //                             } else {
+    //                               invalid = true
+    //                             }
+    //                           }
+    //                         }
+                      
+    //                         return (
+    //                           <>
+    //                             {
+    //                               isDisabled ? (
+    //                                 <Input
+    //                                   type='text'
+    //                                   size={'sm'}
+    //                                   className="disable-translate"
+    //                                   valid={true}
+    //                                   invalid={false}
+    //                                   disabled={isDisabled}
+    //                                   value={correctAnswer ? correctAnswer.words[0] : ''}
+    //                                   style={{
+    //                                     width: 100,
+    //                                     display: 'inline-block',
+    //                                     marginLeft: 8,
+    //                                     marginRight: 8,
+    //                                     //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
+    //                                   }}
+    //                                   id={randKey}
+    //                                   onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
+    //                                 />
+    //                               ) : (
+    //                                 <Input
+    //                                   type='text'
+    //                                   size={'sm'}
+    //                                   valid={valid}
+    //                                   invalid={invalid}
+    //                                   isDisabled={isDisabled}
+    //                                   className="disable-translate"
+    //                                   defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
+    //                                   style={{
+    //                                     width: 100,
+    //                                     display: 'inline-block',
+    //                                     marginLeft: 8,
+    //                                     marginRight: 8,
+    //                                     //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
+    //                                   }}
+    //                                   id={randKey}
+    //                                   onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
+    //                                 />
+    //                               )
+    //                             }
+                                
+    //                             <span id={`${randKey}-answers`}>
+    //                               <Eye size={14} />
+    //                             </span>{' '}
+    //                             <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
+    //                               <PopoverHeader>Історія відповідей</PopoverHeader>
+    //                               <PopoverBody>
+    //                                 <ListGroup>
+    //                                 {answers && answers.length > 0 && answers.map((answer) => {
+    //                                   let cleanCorrectAnswer = correctAnswer.words[0].toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+    //                                   let cleanLastAnswer = answer.answer.toLowerCase().replace('  ', ' ').trim().toLowerCase().replace('`', "'")
+                
+    //                                   if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === ".") {
+    //                                     cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+    //                                   }
+                
+    //                                   if (cleanLastAnswer[cleanLastAnswer.length-1] === ".") {
+    //                                     cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+    //                                   }
+                
+    //                                   if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "?") {
+    //                                     cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+    //                                   }
+                
+    //                                   if (cleanLastAnswer[cleanLastAnswer.length-1] === "?") {
+    //                                     cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+    //                                   }
+                
+    //                                   if (cleanCorrectAnswer[cleanCorrectAnswer.length-1] === "!") {
+    //                                     cleanCorrectAnswer = cleanCorrectAnswer.slice(0,-1).trim();
+    //                                   }
+                
+    //                                   if (cleanLastAnswer[cleanLastAnswer.length-1] === "!") {
+    //                                     cleanLastAnswer = cleanLastAnswer.slice(0,-1).trim();
+    //                                   }
+                
+    //                                   const isCorrect = cleanLastAnswer === cleanCorrectAnswer
+
+
+    //                                   if (isCorrect) {
+    //                                     return (
+    //                                       <ListGroupItem color='success'>
+    //                                         {answer.answer}
+    //                                       </ListGroupItem>
+    //                                     )
+    //                                   } else {
+    //                                     return (
+    //                                       <ListGroupItem color='danger'>
+    //                                         {answer.answer}
+    //                                       </ListGroupItem>
+    //                                     )
+    //                                   }
+    //                                 })}
+    //                                 {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
+    //                                 </ListGroup>
+
+    //                               </PopoverBody>
+    //                             </UncontrolledPopover>
+    //                           </>
+    //                         );
+    //                       })
+
+    //                       console.log(elem)
+
+    //                       return <span>{elem.map(el => (<span>{el}</span>))}</span>
+    //                     }
+
+    //                     return node
+    //                   }
+    //                 }
+    //                 )
+    //               }
+    //             </p>
+    //           )
+    //         })
+    //       }
+    //     </Row>
+          
+    //     <div className='divider'>
+    //       <div className='divider-text'></div>
+    //     </div>
+        
+    //   </Fragment>
+    // )
   }
 
   const renderFillInGapsFromBox = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
@@ -617,6 +997,15 @@ const PersonalLessonView = ({ store, lessonId }) => {
         store={store}
         sectionPosition={sectionPosition}
         answerFillInGapsFromBox={setAnswer}
+        commentsButton={(
+          <Row>
+            <span className='d-block text-end mb-1'>
+              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                <MessageSquare size={14} />
+              </Button.Ripple>
+            </span>
+          </Row>
+        )}
       />
     )
   }
@@ -624,6 +1013,13 @@ const PersonalLessonView = ({ store, lessonId }) => {
   const renderChooseCorrectOption = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <Fragment>
+        <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
         {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -791,10 +1187,11 @@ const PersonalLessonView = ({ store, lessonId }) => {
     )
   }
 
-  const answerTest = (exercise, questionIndex, answerIndex) => {
+  const answerTest = (exercise, questionIndex, answerIndex, isMultiple) => {
     return (e) => {
       if (e.target.checked) {
         setAnswer(exercise, {
+          isMultiple,
           answer: {
             questionIndex,
             answer: answerIndex

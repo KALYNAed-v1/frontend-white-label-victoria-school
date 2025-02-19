@@ -1008,6 +1008,14 @@ export default class ApiService {
     return axios.post(`/student/classes/${classId}/exerciseComments/${exerciseId}`, data)
   }
 
+  studentMarathonsExerciseComments(marathonId, exerciseId, params) {
+    return axios.get(`/student/marathons/${marathonId}/exerciseComments/${exerciseId}`, { params })
+  }
+
+  studentMarathonsExerciseCommentsCreate(marathonId, exerciseId, data) {
+    return axios.post(`/student/marathons/${marathonId}/exerciseComments/${exerciseId}`, data)
+  }
+
   teacherClassExerciseComments(classId, exerciseId, params) {
     return axios.get(`/teacher/classes/${classId}/exerciseComments/${exerciseId}`, { params })
   }
@@ -1022,6 +1030,14 @@ export default class ApiService {
 
   schoolAdminClassExerciseCommentsCreate(classId, exerciseId, data) {
     return axios.post(`/schoolAdmin/classes/${classId}/exerciseComments/${exerciseId}`, data)
+  }
+
+  schoolAdminMarathonsMyExerciseComments(marathonId, exerciseId, params) {
+    return axios.get(`/schoolAdmin/marathons-my/${marathonId}/exerciseComments/${exerciseId}`, { params })
+  }
+
+  schoolAdminMarathonsMyExerciseCommentsCreate(marathonId, exerciseId, data) {
+    return axios.post(`/schoolAdmin/marathons-my/${marathonId}/exerciseComments/${exerciseId}`, data)
   }
 
   schoolAdminUploadSchoolLogo(data) {
@@ -1301,6 +1317,10 @@ export default class ApiService {
     return axios.get('/student/marathons', { params })
   }
 
+  schoolAdminMarathonsMyList(params) {
+    return axios.get('/schoolAdmin/marathons-my', { params })
+  }
+
   schoolAdminMarathonsList(params) {
     return axios.get('/schoolAdmin/marathons', { params })
   }
@@ -1331,6 +1351,10 @@ export default class ApiService {
 
   studentMarathonsGet(id) {
     return axios.get(`/student/marathons/${id}`)
+  }
+
+  schoolAdminMarathonsMyGet(id) {
+    return axios.get(`/schoolAdmin/marathons-my/${id}`)
   }
 
   schoolAdminMarathonsCreate(params) {
@@ -1367,6 +1391,10 @@ export default class ApiService {
 
   studentMarathonsEvents(id, params) {
     return axios.get(`/student/marathons/${id}/events`, { params })
+  }
+
+  schoolAdminMarathonsMyEvents(id, params) {
+    return axios.get(`/schoolAdmin/marathons-my/${id}/events`, { params })
   }
 
   schoolAdminMarathonsEvents(id, params) {
@@ -1415,6 +1443,14 @@ export default class ApiService {
 
   studentMarathonsCourses(id, params) {
     return axios.get(`/student/marathons/${id}/courses`, { params })
+  }
+
+  schoolAdminMarathonsMyCourses(id, params) {
+    return axios.get(`/schoolAdmin/marathons-my/${id}/courses`, { params })
+  }
+
+  schoolAdminMarathonsMyLessonGet(id, lessonId, params) {
+    return axios.get(`/schoolAdmin/marathons-my/${id}/lessons/${lessonId}`, { params })
   }
 
   studentMarathonsLessonGet(id, lessonId, params) {
