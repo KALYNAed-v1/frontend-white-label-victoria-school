@@ -1,17 +1,16 @@
 import { Fragment, useState } from "react"
 import { Badge, Button, Card, CardBody, CardText, CardTitle, Col, Input, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover } from "reactstrap"
-
+import parse from 'html-react-parser'
 import { Eye } from "react-feather"
 import Select from 'react-select'
 import * as uuid from 'uuid'
 import reactStringReplace from 'react-string-replace';
-import parse from 'html-react-parser'
 
 import '@styles/react/libs/react-select/_react-select.scss'
 import { selectThemeColors } from '@utils'
 
 const FillInTheGapsFromTheBox = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, answerFillInGapsFromBox, sectionPosition
+    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, answerFillInGapsFromBox, sectionPosition, commentsButton
 }) => {
   const [sentences, setPropositions] = useState(exercise.data.fill_in_gaps_from_box.text.replace(/<br\s*\/?>/mg,"\n").split('\n'))
   const [words, setWords] = useState(Object.values(exercise.data.fill_in_gaps_from_box.words).sort(() => Math.random() - 0.5))
@@ -68,6 +67,7 @@ const FillInTheGapsFromTheBox = ({
 
   return (
     <Fragment>
+      { commentsButton ? commentsButton : null }
       {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
         <span className='d-block text-start'>
           <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -119,7 +119,7 @@ const FillInTheGapsFromTheBox = ({
                           const elem = reactStringReplace(node.data, "$select", (match, i) => {
                             currentPosition ++
                             
-                            const randKey = `fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
+                            const randKey = `student-fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
 
                             const myAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id] : []
                             const correctAnswer = myAnswers.find(ma => ma.answer === ma.position && ma.position === currentPosition)

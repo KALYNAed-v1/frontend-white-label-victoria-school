@@ -20,6 +20,7 @@ import HandbookRoutes from './Handbook'
 import ClassesRoutes from './Classes'
 import VocabularyRoutes from './Vocabulary'
 import MarathonsRoutes from './Marathons'
+import MarathonsMyRoutes from './MarathonsMy'
 import AllClassesRoutes from './AllClasses'
 import InactiveRoutes from './Inactive'
 
@@ -66,6 +67,7 @@ const Routes = [
   ...HandbookRoutes,
   ...VocabularyRoutes,
   ...MarathonsRoutes,
+  ...MarathonsMyRoutes,
   ...InactiveRoutes
 ]
 

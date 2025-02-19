@@ -87,6 +87,12 @@ import studentMarathonsViewCourses from '@src/views/student/marathons/view/Cours
 import studentMarathonLesson from '@src/views/student/marathons/lesson/store'
 import studentMarathonsViewEvents from '@src/views/student/marathons/view/EventsTab/store'
 
+import schoolAdminMarathonsMyList from '@src/views/schoolAdmin/marathonsMy/list/store'
+import schoolAdminMarathonsMyView from '@src/views/schoolAdmin/marathonsMy/view/store'
+import schoolAdminMarathonsMyViewCourses from '@src/views/schoolAdmin/marathonsMy/view/CoursesTab/store'
+import schoolAdminMarathonsMyLesson from '@src/views/schoolAdmin/marathonsMy/lesson/store'
+import schoolAdminMarathonsMyViewEvents from '@src/views/schoolAdmin/marathonsMy/view/EventsTab/store'
+
 import schoolAdminScheduleMy from '@src/views/schoolAdmin/scheduleMy/store'
 import schoolAdminScheduleMyDetailModal from '@src/views/schoolAdmin/scheduleMy/detailModal/store'
 import schoolAdminScheduleMyCreateLessonModal from '@src/views/schoolAdmin/scheduleMy/createLessonModal/store'
@@ -304,6 +310,12 @@ const rootReducer = {
   teacherAnalyticsLessons,
   teacherAnalyticsUsersActivity,
   teacherVocabulary,
+  schoolAdminMarathonsMyList,
+  schoolAdminMarathonsMyView,
+  schoolAdminMarathonsMyViewCourses,
+  schoolAdminMarathonsMyLesson,
+  schoolAdminMarathonsMyViewEvents,
+
 }
 
 export default rootReducer

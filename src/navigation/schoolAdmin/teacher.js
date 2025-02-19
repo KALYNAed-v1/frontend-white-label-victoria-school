@@ -32,7 +32,15 @@ export default [
         navLink: '/vocabulary',
         permission: 'schoolAdmin:teacher',
         subscriptionExpiredDisable: true,
-      }
+      },
+      {
+        id: 'teacher-marathons',
+        title: 'Марафони',
+        icon: <Circle size={20} />,
+        navLink: '/marathons-my',
+        permission: 'schoolAdmin:teacher',
+        subscriptionExpiredDisable: true,
+      },
     ]
   }
 ]

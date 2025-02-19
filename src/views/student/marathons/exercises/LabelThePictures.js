@@ -4,7 +4,7 @@ import parse from 'html-react-parser'
 import { Eye } from "react-feather"
 
 const LabelThePictures = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition
+    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition, commentsButton
 }) => {
   const [images, setImages] = useState(exercise.data.label_the_pictures.images)
   const [words, setWords] = useState(Object.values(exercise.data.label_the_pictures.words).sort(() => Math.random() - 0.5))
@@ -50,6 +50,7 @@ const LabelThePictures = ({
   
   return (
     <Fragment>
+      { commentsButton ? commentsButton : null }
       {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
         <span className='d-block text-start'>
           <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -80,15 +81,15 @@ const LabelThePictures = ({
       <Row style={{ marginTop: 50 }}>
         {
           images.map((image) => {
-            const randKey = `label-the-picture-${exercise.id}-${image.index}`
+            const randKey = `student-label-the-picture-${exercise.id}-${image.index}`
             const myAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(ma => ma.imageIndex === image.index) : []
             const correctAnswer = myAnswers.find(ma => ma.wordIndex === ma.imageIndex)
 
             return (
-              <Col md='6' lg='6'>
+              <Col sm={4} md='4' lg='4'>
                 <Card className='text-center mb-3'>
                   <CardBody>
-                    <img height={'300'} style={{ maxHeight: '300px', height: '300px' }} className='img-fluid my-2' src={image.image.url} alt='Card cap' />
+                    <img height={'300'} style={{ maxHeight: '300px', height: '200px' }} className='img-fluid my-2' src={image.image.url} alt='Card cap' />
                     <CardText>
                       <Input
                         type="text"

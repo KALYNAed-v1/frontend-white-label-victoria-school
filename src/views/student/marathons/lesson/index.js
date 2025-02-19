@@ -7,12 +7,14 @@ import { Fragment, useEffect } from "react"
 import { getMarathonWithLesson } from "./store"
 import PersonalLessonView from "./personalLesson"
 import { ArrowLeft } from "react-feather"
+import ExerciseCommentsModal from "./exerciseCommentsModal"
 
 
 const ClassDetail = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const store = useSelector((state) => state.studentMarathonLesson)
+  const [selectedExerciseComments, setSelectedExerciseComments] = useState(null)
 
   const { id, lessonId } = useParams()
   const search = useLocation().search;
@@ -71,7 +73,9 @@ const ClassDetail = () => {
         <PersonalLessonView
           store={store}
           lessonId={lessonId}
+          openExerciseCommentsModal={setSelectedExerciseComments}
         />
+        <ExerciseCommentsModal receiverId={null} marathonId={store.marathon.id} lessonId={lessonId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
       </Fragment>
     )
   }

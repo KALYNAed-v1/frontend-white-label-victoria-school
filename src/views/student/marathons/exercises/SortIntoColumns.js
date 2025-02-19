@@ -5,7 +5,7 @@ import { Eye } from "react-feather"
 import * as uuid from 'uuid'
 
 const SortIntoColumns = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition
+    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition, commentsButton
 }) => {
   const [propositions, setPropositions] = useState(exercise.data.sort_into_columns.propositions)
   const [words, setWords] = useState(Object.values(exercise.data.sort_into_columns.words).sort(() => Math.random() - 0.5))
@@ -60,6 +60,7 @@ const SortIntoColumns = ({
 
   return (
     <Fragment>
+      { commentsButton ? commentsButton : null }
       {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
         <span className='d-block text-start'>
           <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>

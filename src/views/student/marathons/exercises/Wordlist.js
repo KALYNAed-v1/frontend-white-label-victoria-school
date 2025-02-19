@@ -2,10 +2,27 @@ import { Fragment } from "react"
 import { Badge, Button, ListGroupItem } from "reactstrap"
 import { Play, PlusSquare } from "react-feather"
 import parse from 'html-react-parser'
+import { useState } from "react"
+import { useEffect } from "react"
 
 const Wordlist = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition, addToVocabulary
+    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition, addToVocabulary, commentsButton
 }) => {
+  const [audio, setAudio] = useState(null)
+
+  useEffect(() => {
+    if (audio) {
+      audio.play()
+      setAudio(null)
+    }
+  }, audio)
+
+  let playAudio = (url) => {
+    return () => {
+      setAudio(new Audio(url))
+    }
+  }
+
   const handleAddToVocabulary = (item) => {
     return () => {
       addToVocabulary(item.word, item.translation)
@@ -26,6 +43,7 @@ const Wordlist = ({
 
   return (
     <Fragment>
+      { commentsButton ? commentsButton : null }
       {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
         <span className='d-block text-start'>
           <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -42,7 +60,7 @@ const Wordlist = ({
                 </Button>
               </div>
               <div>
-                <Button outline onClick={initAudio(item.word)}>
+                <Button outline onClick={item.audioUrl ? playAudio(item.audioUrl) : initAudio(item.word) }>
                   <Play size={20} />
                 </Button>
               </div>
