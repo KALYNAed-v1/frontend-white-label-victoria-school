@@ -1564,6 +1564,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
                       return (
                         <Fragment>
                           <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
+                          <Row>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -1602,6 +1609,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
 
                       return (
                         <Fragment>
+                          <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -1637,6 +1651,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
 
                       return (
                         <Fragment>
+                          <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -1676,6 +1697,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
 
                       return (
                         <Fragment>
+                          <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -1711,6 +1739,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
 
                       return (
                         <Fragment>
+                          <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -1746,6 +1781,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
 
                       return (
                         <Fragment>
+                          <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -1783,6 +1825,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
 
                       return (
                         <Fragment>
+                          <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -1818,6 +1867,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
 
                       return (
                         <Fragment>
+                          <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -1853,6 +1909,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
 
                       return (
                         <Fragment>
+                          <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -1888,6 +1951,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
 
                       return (
                         <Fragment>
+                          <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -1973,6 +2043,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
 
                       return (
                         <Fragment>
+                          <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -2021,6 +2098,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
                         return (
                           <Fragment>
                             <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
+                            <Row>
                               <Alert color={exercise.data.notify.color}>
                                 <div className='alert-body'>
                                   {parse(exercise.data.notify.text)}
@@ -2058,6 +2142,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
                       if (exercise.data.article.type === 'article') {
                         return (
                           <Fragment>
+                            <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
                             {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -2088,6 +2179,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
                       if (exercise.data.article.type === 'plain_text') {
                         return (
                           <Fragment>
+                            <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
                             {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -2116,6 +2214,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
                       if (exercise.data.article.type === 'custom_text') {
                         return (
                           <Fragment>
+                            <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
                             {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
@@ -2172,6 +2277,13 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
 
                       return (
                         <Fragment>
+                          <Row>
+                            <span className='d-block text-end mb-1'>
+                              <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
+                                <MessageSquare size={14} />
+                              </Button.Ripple>
+                            </span>
+                          </Row>
                           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
                               <span className='d-block text-start'>
                                 <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
