@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux"
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import { Alert, Button, Col, Row,  } from "reactstrap"
 import { Link, useParams, useLocation, useNavigate } from "react-router-dom"
-import { Fragment, useEffect } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { getMarathonWithLesson } from "./store"
 import PersonalLessonView from "./personalLesson"
 import { ArrowLeft } from "react-feather"
