@@ -460,12 +460,12 @@ export const teacherClassSlice = createSlice({
         }
 
         if (!action.payload.isMultipleAnswers) {
-          state.allAnswers[studentId][action.payload.exerciseId] = action.payload.answer
+          state.allAnswers[action.payload.userId][action.payload.exerciseId] = action.payload.answer
         } else {
           if (action.payload.isMultipleTest) {
-            if (state.allAnswers[studentId][action.payload.exerciseId]) {
-              if (state.allAnswers[studentId][action.payload.exerciseId].find(ma => ma.questionIndex === action.payload.answer.questionIndex)) {
-                state.allAnswers[studentId][action.payload.exerciseId] = state.allAnswers[studentId][action.payload.exerciseId].map(ma => {
+            if (state.allAnswers[action.payload.userId][action.payload.exerciseId]) {
+              if (state.allAnswers[action.payload.userId][action.payload.exerciseId].find(ma => ma.questionIndex === action.payload.answer.questionIndex)) {
+                state.allAnswers[action.payload.userId][action.payload.exerciseId] = state.allAnswers[action.payload.userId][action.payload.exerciseId].map(ma => {
                   if (ma.questionIndex === action.payload.answer.questionIndex) {
                     ma.answer.push(action.payload.answer.answer)
                   }
@@ -473,23 +473,23 @@ export const teacherClassSlice = createSlice({
                   return ma
                 })
               } else {
-                state.allAnswers[studentId][action.payload.exerciseId].push({
+                state.allAnswers[action.payload.userId][action.payload.exerciseId].push({
                   questionIndex: action.payload.answer.questionIndex,
                   answer: [action.payload.answer.answer]
                 })
               }
               
             } else {
-              state.allAnswers[studentId][action.payload.exerciseId] = [{
+              state.allAnswers[action.payload.userId][action.payload.exerciseId] = [{
                 questionIndex: action.payload.answer.questionIndex,
                 answer: [action.payload.answer.answer]
               }]
             }
           } else {
-            if (state.allAnswers[studentId][action.payload.exerciseId]) {
-              state.allAnswers[studentId][action.payload.exerciseId].push(action.payload.answer)
+            if (state.allAnswers[action.payload.userId][action.payload.exerciseId]) {
+              state.allAnswers[action.payload.userId][action.payload.exerciseId].push(action.payload.answer)
             } else {
-              state.allAnswers[studentId][action.payload.exerciseId] = [action.payload.answer]
+              state.allAnswers[action.payload.userId][action.payload.exerciseId] = [action.payload.answer]
             }
           }
         }
