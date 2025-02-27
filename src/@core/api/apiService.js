@@ -25,12 +25,19 @@ export default class ApiService {
       response => response,
       error => {
         // ** const { config, response: { status } } = error
-        //const { config, response } = error
+        const { config, response } = error
         
         // ** if (status === 401) {
-        // if (response && response.status === 401) {
-        //   this.setToken(null)
-        // }
+        if (response && response.status === 401) {
+
+          localStorage.removeItem('accessToken')
+          localStorage.removeItem('schoolData')
+          localStorage.removeItem('userData')
+
+          setTimeout(() => {
+            window.location.href = '/auth/login'
+          }, 50)
+        }
         return Promise.reject(error)
       }
     )
