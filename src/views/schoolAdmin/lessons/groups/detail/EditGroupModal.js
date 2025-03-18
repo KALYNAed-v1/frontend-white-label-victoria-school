@@ -53,7 +53,7 @@ const EditGroupModal = (props) => {
   const [selectedPlan, setSelectedPlan] = useState(null)
   const [selectedPlanDuration, setSelectedPlanDuration] = useState(null)
   const [plansDurations, setPlansDurations] = useState([])
-  const [decrementLessonsBalanceForAll, setDecrementLessonsBalanceForAll] = useState(true)
+  const [decrementLessonsForAll, setDecrementLessonsBalanceForAll] = useState(true)
   const dispatch = useDispatch()
 
   const fileInput = createRef()
@@ -78,7 +78,7 @@ const EditGroupModal = (props) => {
       }
 
       if (props.store.group.class) {
-        setDecrementLessonsBalanceForAll(props.store.group.class.decrementLessonsBalanceForAll)
+        setDecrementLessonsBalanceForAll(props.store.group.class.decrementLessonsForAll)
         if (props.store.group.class.teacher) {
           setSelectedTeacher(props.store.group.class.teacher.id)
         }
@@ -166,7 +166,7 @@ const EditGroupModal = (props) => {
   const onSubmit = data => {
     data.teacherId = selectedTeacher
     data.planId = selectedPlan
-    data.decrementLessonsBalanceForAll = decrementLessonsBalanceForAll
+    data.decrementLessonsForAll = decrementLessonsForAll
 
     data.cover = {
       content: avatar,
@@ -380,7 +380,7 @@ const EditGroupModal = (props) => {
                         type='switch' 
                         id={`is-decrement-lessons`}
                         name={`decrementLessonsBalanceForAll`}
-                        checked={decrementLessonsBalanceForAll}
+                        checked={decrementLessonsForAll}
                         onChange={(e) => {
                           setDecrementLessonsBalanceForAll(e.target.checked)
                         }}
