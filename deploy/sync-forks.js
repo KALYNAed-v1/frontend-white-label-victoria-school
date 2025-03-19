@@ -1,9 +1,10 @@
+require('dotenv').config();
 const axios = require('axios');
 
 const GITLAB_URL = process.env.GITLAB_URL || 'https://gitlab.com';
 const ACCESS_TOKEN = process.env.GITLAB_ACCESS_TOKEN;
-const SOURCE_NAMESPACE = process.env.GITLAB_NAMESPACE;
-const SOURCE_PROJECT = process.env.GITLAB_PROJECT;
+const SOURCE_NAMESPACE = process.env.GITLAB_NAMESPACE; // Родительская группа/пользователь
+const SOURCE_PROJECT = process.env.GITLAB_PROJECT; // Родительский репозиторий
 const API_URL = `${GITLAB_URL}/api/v4`;
 const HEADERS = { 'Private-Token': ACCESS_TOKEN, 'Content-Type': 'application/json' };
 
@@ -28,57 +29,57 @@ async function getForks() {
 }
 
 /**
- * Создаёт Merge Request из upstream/master в master форка
+ * Создаёт Merge Request в родительском репозитории (source_branch = master, target_project_id = ID форка)
  */
 async function createMergeRequest(fork) {
     try {
-        const forkId = fork.id;
-        const forkPath = fork.path_with_namespace;
+        const forkId = fork.id; // ID форка
+        const forkNamespace = fork.namespace.full_path; // Группа/пользователь форка
+        const forkProject = fork.path; // Имя форка
 
-        console.log(`🔄 Создаём MR в ${forkPath} из ${SOURCE_NAMESPACE}/${SOURCE_PROJECT}...`);
+        console.log(`🔄 Создаём MR в ${SOURCE_NAMESPACE}/${SOURCE_PROJECT}, цель — ${forkNamespace}/${forkProject}...`);
 
-        const url = `${API_URL}/projects/${forkId}/merge_requests`;
+        const url = `${API_URL}/projects/${encodeURIComponent(`${SOURCE_NAMESPACE}/${SOURCE_PROJECT}`)}/merge_requests`;
         const data = {
-            source_branch: `master`, // Ветка master из родительского репозитория
-            target_branch: `master`, // Ветка master форка
-            title: 'Sync with upstream master',
+            source_branch: `master`, // master из родительского репозитория
+            target_branch: `master`, // master в форке
+            title: `Sync ${SOURCE_NAMESPACE}/${SOURCE_PROJECT} -> ${forkNamespace}/${forkProject}`,
             remove_source_branch: false,
             allow_collaboration: true,
-            target_project_id: forkId, // ID форка
-            source_project_id: `${SOURCE_NAMESPACE}%2F${SOURCE_PROJECT}` // ID родительского проекта
+            target_project_id: forkId // Указываем, что цель MR — форк
         };
 
         const response = await axios.post(url, data, { headers: HEADERS });
 
         if (response.status === 201) {
             const mrId = response.data.id;
-            console.log(`✅ MR создан в ${forkPath} (ID: ${mrId})`);
+            console.log(`✅ MR создан в ${SOURCE_NAMESPACE}/${SOURCE_PROJECT}, цель — ${forkNamespace}/${forkProject} (ID: ${mrId})`);
 
             // Автоматическое принятие MR
-            await acceptMergeRequest(forkId, mrId, forkPath);
+            await acceptMergeRequest(SOURCE_NAMESPACE, SOURCE_PROJECT, mrId, forkNamespace, forkProject);
         } else {
-            console.error(`⚠️ Ошибка создания MR в ${forkPath}: ${JSON.stringify(response.data, null, 2)}`);
+            console.error(`⚠️ Ошибка создания MR в ${SOURCE_NAMESPACE}/${SOURCE_PROJECT}: ${response.data}`);
         }
     } catch (error) {
-        console.error(`⚠️ Ошибка создания MR в форке: ${error.response ? JSON.stringify(error.response.data, null, 2) : error.message}`);
+        console.error(`⚠️ Ошибка создания MR: ${error.response ? error.response.data : error.message}`);
     }
 }
 
 /**
  * Принимает созданный Merge Request
  */
-async function acceptMergeRequest(forkId, mrId, forkPath) {
+async function acceptMergeRequest(namespace, project, mrId, forkNamespace, forkProject) {
     try {
-        const url = `${API_URL}/projects/${forkId}/merge_requests/${mrId}/merge`;
+        const url = `${API_URL}/projects/${encodeURIComponent(`${namespace}/${project}`)}/merge_requests/${mrId}/merge`;
         const response = await axios.put(url, {}, { headers: HEADERS });
 
         if (response.status === 200) {
-            console.log(`✅ MR принят в ${forkPath}!`);
+            console.log(`✅ MR принят в ${namespace}/${project}, цель — ${forkNamespace}/${forkProject}!`);
         } else {
-            console.error(`⚠️ Ошибка при принятии MR в ${forkPath}: ${JSON.stringify(response.data, null, 2)}`);
+            console.error(`⚠️ Ошибка при принятии MR: ${response.data}`);
         }
     } catch (error) {
-        console.error(`⚠️ Ошибка при принятии MR: ${error.response ? JSON.stringify(error.response.data, null, 2) : error.message}`);
+        console.error(`⚠️ Ошибка при принятии MR: ${error.response ? error.response.data : error.message}`);
     }
 }
 
