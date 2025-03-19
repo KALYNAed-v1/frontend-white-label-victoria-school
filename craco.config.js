@@ -1,4 +1,5 @@
 const path = require('path')
+const TerserPlugin = require("terser-webpack-plugin")
 
 module.exports = {
   reactScriptsVersion: 'react-scripts',
@@ -16,12 +17,35 @@ module.exports = {
   },
   webpack: {
     configure: (webpackConfig, { env, paths }) => {
+      webpackConfig.optimization = {
+        ...webpackConfig.optimization,
+        minimize: true, // Включает минификацию
+        minimizer: [
+          new TerserPlugin({
+            cache: true,
+            parallel: true,
+            terserOptions: {
+              compress: {
+                drop_console: true, // Удаляет console.log
+                drop_debugger: true,
+              },
+              format: {
+                comments: false, // Удаляет комментарии
+              },
+            },
+            extractComments: false, // Не создаёт отдельные файлы с комментариями
+          }),
+        ],
+      };
+
       // Add a rule to handle .mjs files
       webpackConfig.module.rules.push({
         test: /\.mjs$/,
         include: /node_modules/,
         type: 'javascript/auto',
       });
+
+      webpackConfig.devtool = false;
 
       // webpackConfig.module.rules.push({
       //   test: /\.js$/,

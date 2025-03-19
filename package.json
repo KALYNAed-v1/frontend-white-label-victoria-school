@@ -122,6 +122,7 @@
     "@types/sortablejs": "^1.10.6",
     "prettier": "^2.6.2",
     "sass-loader": "^12.6.0",
+    "terser-webpack-plugin": "4.2.3",
     "url-loader": "^4.1.1"
   },
   "browserslist": {
