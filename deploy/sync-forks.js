@@ -70,6 +70,7 @@ async function createMergeRequest(fork) {
  */
 async function acceptMergeRequest(namespace, project, mrIid, forkNamespace, forkProject) {
     try {
+        await new Promise(r => setTimeout(r, 5000));
         const url = `${API_URL}/projects/${encodeURIComponent(`${forkNamespace}/${forkProject}`)}/merge_requests/${mrIid}/merge`;
         const response = await axios.put(url, {}, { headers: HEADERS });
 
