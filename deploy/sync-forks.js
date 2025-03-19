@@ -53,7 +53,7 @@ async function createMergeRequest(fork) {
 
         if (response.status === 201) {
             const mrIid = response.data.iid;
-            console.log(`✅ MR создан в ${SOURCE_NAMESPACE}/${SOURCE_PROJECT}, цель — ${forkNamespace}/${forkProject} (ID: ${mrId})`);
+            console.log(`✅ MR создан в ${SOURCE_NAMESPACE}/${SOURCE_PROJECT}, цель — ${forkNamespace}/${forkProject} (ID: ${mrIid})`);
 
             // Автоматическое принятие MR
             await acceptMergeRequest(SOURCE_NAMESPACE, SOURCE_PROJECT, mrIid, forkNamespace, forkProject);
