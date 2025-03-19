@@ -207,7 +207,7 @@ const Table = ({ store, openCreateModal, setSelectedPlan }) => {
         nextLabel={''}
         pageCount={count || 1}
         activeClassName='active'
-        forcePage={store.params.currentPage !== 0 ? store.params.currentPage - 1 : 0}
+        // forcePage={store.params.currentPage !== 0 ? store.params.currentPage - 1 : 0}
         onPageChange={page => {
           dispatch(changeParams({
             currentPage: page.selected + 1
