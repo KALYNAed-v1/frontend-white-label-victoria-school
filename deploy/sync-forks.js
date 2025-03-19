@@ -76,10 +76,10 @@ async function acceptMergeRequest(namespace, project, mrId, forkNamespace, forkP
         if (response.status === 200) {
             console.log(`✅ MR принят в ${namespace}/${project}, цель — ${forkNamespace}/${forkProject}!`);
         } else {
-            console.error(`⚠️ Ошибка при принятии MR: ${response.data}`);
+            console.error(`⚠️ Ошибка при принятии MR: ${JSON.stringify(response.data, null, 2)}`);
         }
     } catch (error) {
-        console.error(`⚠️ Ошибка при принятии MR: ${error.response ? error.response.data : error.message}`);
+        console.error(`⚠️ Ошибка при принятии MR: ${error.response ? JSON.stringify(error.response.data, null, 2) : error.message}`);
     }
 }
 
