@@ -6,6 +6,6 @@ sync_forks:
   image: node:18
   script:
     - yarn install
-    - node sync-forks.js
+    - node deploy/sync-forks.js
   only:
     - master
