@@ -58,10 +58,10 @@ async function createMergeRequest(fork) {
             // Автоматическое принятие MR
             await acceptMergeRequest(SOURCE_NAMESPACE, SOURCE_PROJECT, mrId, forkNamespace, forkProject);
         } else {
-            console.error(`⚠️ Ошибка создания MR в ${SOURCE_NAMESPACE}/${SOURCE_PROJECT}: ${response.data}`);
+            console.error(`⚠️ Ошибка создания MR в ${SOURCE_NAMESPACE}/${SOURCE_PROJECT}: ${JSON.stringify(response.data, null, 2)}`);
         }
     } catch (error) {
-        console.error(`⚠️ Ошибка создания MR: ${error.response ? error.response.data : error.message}`);
+        console.error(`⚠️ Ошибка создания MR: ${error.response ? JSON.stringify(error.response.data, null, 2) : error.message}`);
     }
 }
 
@@ -70,7 +70,7 @@ async function createMergeRequest(fork) {
  */
 async function acceptMergeRequest(namespace, project, mrId, forkNamespace, forkProject) {
     try {
-        const url = `${API_URL}/projects/${encodeURIComponent(`${namespace}/${project}`)}/merge_requests/${mrId}/merge`;
+        const url = `${API_URL}/projects/${encodeURIComponent(`${forkNamespace}/${forkProject}`)}/merge_requests/${mrId}/merge`;
         const response = await axios.put(url, {}, { headers: HEADERS });
 
         if (response.status === 200) {
