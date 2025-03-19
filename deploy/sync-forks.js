@@ -52,11 +52,11 @@ async function createMergeRequest(fork) {
         const response = await axios.post(url, data, { headers: HEADERS });
 
         if (response.status === 201) {
-            const mrId = response.data.id;
+            const mrIid = response.data.iid;
             console.log(`✅ MR создан в ${SOURCE_NAMESPACE}/${SOURCE_PROJECT}, цель — ${forkNamespace}/${forkProject} (ID: ${mrId})`);
 
             // Автоматическое принятие MR
-            await acceptMergeRequest(SOURCE_NAMESPACE, SOURCE_PROJECT, mrId, forkNamespace, forkProject);
+            await acceptMergeRequest(SOURCE_NAMESPACE, SOURCE_PROJECT, mrIid, forkNamespace, forkProject);
         } else {
             console.error(`⚠️ Ошибка создания MR в ${SOURCE_NAMESPACE}/${SOURCE_PROJECT}: ${JSON.stringify(response.data, null, 2)}`);
         }
@@ -68,9 +68,9 @@ async function createMergeRequest(fork) {
 /**
  * Принимает созданный Merge Request
  */
-async function acceptMergeRequest(namespace, project, mrId, forkNamespace, forkProject) {
+async function acceptMergeRequest(namespace, project, mrIid, forkNamespace, forkProject) {
     try {
-        const url = `${API_URL}/projects/${encodeURIComponent(`${forkNamespace}/${forkProject}`)}/merge_requests/${mrId}/merge`;
+        const url = `${API_URL}/projects/${encodeURIComponent(`${forkNamespace}/${forkProject}`)}/merge_requests/${mrIid}/merge`;
         const response = await axios.put(url, {}, { headers: HEADERS });
 
         if (response.status === 200) {
