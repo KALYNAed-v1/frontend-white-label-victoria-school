@@ -61,7 +61,7 @@ async function createMergeRequest(fork) {
             console.error(`⚠️ Ошибка создания MR в ${forkPath}: ${response.data}`);
         }
     } catch (error) {
-        console.error(`⚠️ Ошибка создания MR в форке: ${error.response ? error.response.data : error.message}`);
+        console.error(`⚠️ Ошибка создания MR в форке: ${error.response ? JSON.stringify(error.response.data, null, 2) : error.message}`);
     }
 }
 
