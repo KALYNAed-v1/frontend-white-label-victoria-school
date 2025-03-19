@@ -1,17 +1,14 @@
 const axios = require('axios');
 
-// Получаем данные из .env
 const GITLAB_URL = process.env.GITLAB_URL || 'https://gitlab.com';
 const ACCESS_TOKEN = process.env.GITLAB_ACCESS_TOKEN;
 const SOURCE_NAMESPACE = process.env.GITLAB_NAMESPACE;
 const SOURCE_PROJECT = process.env.GITLAB_PROJECT;
-
-// Настройки API GitLab
 const API_URL = `${GITLAB_URL}/api/v4`;
 const HEADERS = { 'Private-Token': ACCESS_TOKEN, 'Content-Type': 'application/json' };
 
 /**
- * Получает список форков основного репозитория
+ * Получает список форков
  */
 async function getForks() {
     try {
@@ -19,7 +16,7 @@ async function getForks() {
         const response = await axios.get(url, { headers: HEADERS });
 
         if (response.status !== 200) {
-            console.error(`Ошибка при получении списка форков: ${response.statusText}`);
+            console.error(`Ошибка получения списка форков: ${response.statusText}`);
             return [];
         }
 
@@ -31,22 +28,24 @@ async function getForks() {
 }
 
 /**
- * Создаёт Merge Request из master в master для указанного форка
+ * Создаёт Merge Request из upstream/master в master форка
  */
 async function createMergeRequest(fork) {
     try {
         const forkId = fork.id;
         const forkPath = fork.path_with_namespace;
 
-        console.log(`🔄 Создаём MR в ${forkPath}...`);
+        console.log(`🔄 Создаём MR в ${forkPath} из ${SOURCE_NAMESPACE}/${SOURCE_PROJECT}...`);
 
         const url = `${API_URL}/projects/${forkId}/merge_requests`;
         const data = {
-            source_branch: 'master',
-            target_branch: 'master',
+            source_branch: `master`, // Ветка master из родительского репозитория
+            target_branch: `master`, // Ветка master форка
             title: 'Sync with upstream master',
             remove_source_branch: false,
-            allow_collaboration: true
+            allow_collaboration: true,
+            target_project_id: forkId, // ID форка
+            source_project_id: `${SOURCE_NAMESPACE}%2F${SOURCE_PROJECT}` // ID родительского проекта
         };
 
         const response = await axios.post(url, data, { headers: HEADERS });
@@ -58,7 +57,7 @@ async function createMergeRequest(fork) {
             // Автоматическое принятие MR
             await acceptMergeRequest(forkId, mrId, forkPath);
         } else {
-            console.error(`⚠️ Ошибка создания MR в ${forkPath}: ${response.data}`);
+            console.error(`⚠️ Ошибка создания MR в ${forkPath}: ${JSON.stringify(response.data, null, 2)}`);
         }
     } catch (error) {
         console.error(`⚠️ Ошибка создания MR в форке: ${error.response ? JSON.stringify(error.response.data, null, 2) : error.message}`);
@@ -76,10 +75,10 @@ async function acceptMergeRequest(forkId, mrId, forkPath) {
         if (response.status === 200) {
             console.log(`✅ MR принят в ${forkPath}!`);
         } else {
-            console.error(`⚠️ Ошибка при принятии MR в ${forkPath}: ${response.data}`);
+            console.error(`⚠️ Ошибка при принятии MR в ${forkPath}: ${JSON.stringify(response.data, null, 2)}`);
         }
     } catch (error) {
-        console.error(`⚠️ Ошибка при принятии MR: ${error.response ? error.response.data : error.message}`);
+        console.error(`⚠️ Ошибка при принятии MR: ${error.response ? JSON.stringify(error.response.data, null, 2) : error.message}`);
     }
 }
 
