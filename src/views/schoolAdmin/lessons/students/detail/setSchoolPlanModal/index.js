@@ -175,7 +175,7 @@ const SetSchoolPlanModal = (props) => {
                 isClearable={false}
                 theme={selectThemeColors}
                 name='colors'
-                options={loadedPlans.find(lp => lp.id === selectedPlan) && loadedPlans.find(lp => lp.id === selectedPlan).durations.find(d => d.id === selectedPlanDuration) ? loadedPlans.find(lp => lp.id === selectedPlan).durations.find(d => d.id === selectedPlanDuration).packs.map((p) => ({ value: `${p.id}`, label: `${p.count} уроків`, color: '#0052CC', isFixed: true })) : []}
+                options={loadedPlans.find(lp => lp.id === selectedPlan) && loadedPlans.find(lp => lp.id === selectedPlan).durations.find(d => d.id === selectedPlanDuration) ? loadedPlans.find(lp => lp.id === selectedPlan).durations.find(d => d.id === selectedPlanDuration).packs.map((p) => ({ value: `${p.id}`, label: `${p.count} уроків ${p.amount ? ` - ${p.amount} UAH` : ''}`, color: '#0052CC', isFixed: true })) : []}
                 className='react-select'
                 classNamePrefix='select'
                 isDisabled={!selectedPlan || !selectedPlanDuration}
