@@ -75,17 +75,17 @@ const ClassDetail = () => {
       }
     })
 
-    WS.getConnection().on('class:getOnline', (data) => {
-      dispatch(setUsersOnline(data.users))
-    })
+    // WS.getConnection().on('class:getOnline', (data) => {
+    //   dispatch(setUsersOnline(data.users))
+    // })
 
-    WS.getConnection().on('online', (data) => {
-      dispatch(addUsersOnline(data.users))
-    })
+    // WS.getConnection().on('online', (data) => {
+    //   dispatch(addUsersOnline(data.users))
+    // })
 
-    WS.getConnection().on('offline', (data) => {
-      dispatch(removeUsersOnline(data.users))
-    })
+    // WS.getConnection().on('offline', (data) => {
+    //   dispatch(removeUsersOnline(data.users))
+    // })
 
     return () => {
       WS.getConnection().off('class:courseChanged')
@@ -93,17 +93,17 @@ const ClassDetail = () => {
       WS.getConnection().off('class:clearExerciseAnswers')
       WS.getConnection().off('class:newTeacherAnswer')
       WS.getConnection().off('class:lessonEnded')
-      WS.getConnection().off('class:getOnline')
-      WS.getConnection().off('online')
-      WS.getConnection().off('offline')
+      // WS.getConnection().off('class:getOnline')
+      // WS.getConnection().off('online')
+      // WS.getConnection().off('offline')
     }
   }, [id])
 
-  useEffect(() => {
-    if (store.class && store.class.teacher) {
-      WS.getConnection().emit('class:getOnline', { users: [store.class.teacher.id] })
-    }
-  }, [store.class])
+  // useEffect(() => {
+  //   if (store.class && store.class.teacher) {
+  //     WS.getConnection().emit('class:getOnline', { users: [store.class.teacher.id] })
+  //   }
+  // }, [store.class])
 
   if (store.isLoading) {
     return (

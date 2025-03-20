@@ -41,37 +41,37 @@ const ClassDetail = () => {
       }
     })
 
-    WS.getConnection().on('class:getOnline', (data) => {
-      dispatch(setUsersOnline(data.users))
-    })
+    // WS.getConnection().on('class:getOnline', (data) => {
+    //   dispatch(setUsersOnline(data.users))
+    // })
 
-    WS.getConnection().on('online', (data) => {
-      dispatch(addUsersOnline(data.users))
-    })
+    // WS.getConnection().on('online', (data) => {
+    //   dispatch(addUsersOnline(data.users))
+    // })
 
-    WS.getConnection().on('offline', (data) => {
-      dispatch(removeUsersOnline(data.users))
-    })
+    // WS.getConnection().on('offline', (data) => {
+    //   dispatch(removeUsersOnline(data.users))
+    // })
 
     return () => {
       WS.getConnection().off('class:newUserAnswer')
-      WS.getConnection().off('class:getOnline')
-      WS.getConnection().off('online')
-      WS.getConnection().off('offline')
+      // WS.getConnection().off('class:getOnline')
+      // WS.getConnection().off('online')
+      // WS.getConnection().off('offline')
     }
   }, [id])
 
-  useEffect(() => {
-    if (store.class) {
-      if (store.class.type === 'personal') {
-        WS.getConnection().emit('class:getOnline', { users: [store.class.student.id] })
-      } else {
-        if (store.class.group && store.class.group.groupUsers) {
-          WS.getConnection().emit('class:getOnline', { users: store.class.group.groupUsers.map(gu => gu.userId) })
-        }
-      }
-    }
-  }, [store.class])
+  // useEffect(() => {
+  //   if (store.class) {
+  //     if (store.class.type === 'personal') {
+  //       WS.getConnection().emit('class:getOnline', { users: [store.class.student.id] })
+  //     } else {
+  //       if (store.class.group && store.class.group.groupUsers) {
+  //         WS.getConnection().emit('class:getOnline', { users: store.class.group.groupUsers.map(gu => gu.userId) })
+  //       }
+  //     }
+  //   }
+  // }, [store.class])
 
   if (store.isLoading) {
     return (
