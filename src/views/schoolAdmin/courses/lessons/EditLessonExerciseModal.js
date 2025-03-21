@@ -1813,7 +1813,7 @@ const EditLessonExerciseModal = (props) => {
               <Label className='form-label' for='type'>
                 Тип вправи:
               </Label>
-              <div onClick={() => setSelectedExerciseType(null)}>
+              <div>
                 <Select
                   id='type'
                   isClearable={false}
