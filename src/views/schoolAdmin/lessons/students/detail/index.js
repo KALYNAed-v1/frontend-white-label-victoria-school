@@ -58,13 +58,23 @@ const LessonsStudentsDetail = () => {
           <CardBody className='my-2 py-25'>
             <Row>
               <Col md='6'>
-                <div className='mb-2 pb-50'>
+                <div className={plan.isUsing ? 'pb-50' : 'mb-2 pb-50'}>
                   <h5>
                     {plan.plan.name || ''}
                   </h5>
                   <span>{plan.plan.description || ''}</span>
                 </div>
-                <div className='mb-2 pb-50'>
+                {
+                  plan.isUsing && (
+                    <div className='mb-2 pb-50'>
+                      <h5 className='text-success'>
+                          Використовується в класі
+                      </h5>
+                    </div>
+                  )
+                }
+                
+                <div className='pb-50'>
                   <h5>Активний до {moment(plan.expiredAt).format('DD.MM.YYYY')}</h5>
                   <span></span>
                 </div>
@@ -112,7 +122,7 @@ const LessonsStudentsDetail = () => {
                   style={{ marginBottom: '20px', marginLeft: '10px' }}
                 >Списати урок</Button>
 
-                <Button
+                { plan.isCanBeDeleted && (<Button
                   color='danger'
                   onClick={() => {
                     useApi
@@ -127,7 +137,7 @@ const LessonsStudentsDetail = () => {
                       })
                   }}
                   style={{ marginBottom: '20px', marginLeft: '10px' }}
-                >Видалити</Button>
+                >Видалити</Button>) }
               </Col>
             </Row>
           </CardBody>
