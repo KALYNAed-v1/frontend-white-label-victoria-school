@@ -194,7 +194,17 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
         payload.answer = data.answer
       break;
 
-      case 'sort_sentances':
+      case 'label_the_pictures':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'sort_into_columns':
+        payload.isMultipleAnswers = true
+        payload.answer = data.answer
+      break;
+
+      case 'sort_sentences':
         payload.isMultipleAnswers = true
         payload.answer = data.answer
       break;
