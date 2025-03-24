@@ -7,7 +7,7 @@ import parse from 'html-react-parser'
 
 // ** Store & Actions
 import { useDispatch } from 'react-redux'
-import {  Book, Eye, FileText, Play, MoreVertical, MessageSquare } from 'react-feather'
+import {  Book, Eye, FileText, Play, MoreVertical, MessageSquare, Trello } from 'react-feather'
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
@@ -75,7 +75,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal, openExerciseCommentsModal }) => {
+const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal, openWhiteboardModal, openExerciseCommentsModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
 
@@ -2132,6 +2132,14 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
       </div>
       <div class="class-irregular-verbs-button-open d-block">
         <div className="">
+          <Button className="btn-icon" color='primary' id='whiteboardOpenButton' onClick={openWhiteboardModal}>
+            <Trello size={16}/>
+          </Button>
+          <UncontrolledTooltip placement='left' target='whiteboardOpenButton'>
+            Whiteboard
+          </UncontrolledTooltip>
+        </div>
+        <div className="mt-1">
           <Button className="btn-icon" color='primary' id='vocabularyOpenButton' onClick={openVocabulary}>
             <Book size={16}/>
           </Button>

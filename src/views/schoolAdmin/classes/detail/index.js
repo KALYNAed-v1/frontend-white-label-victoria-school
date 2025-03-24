@@ -17,6 +17,8 @@ import LearnedLessonsModal from "./learnedLessonsModal"
 import ExerciseCommentsModal from "./exerciseCommentsModal"
 import EndGroupLessonModal from "./endGroupLessonModal"
 import EndPersonalLessonModal from "./endPersonalLessonModal"
+import WhiteboardModal from "./whiteboardModal"
+import { openModal } from "./whiteboardModal/store"
 
 
 const ClassDetail = () => {
@@ -96,6 +98,7 @@ const ClassDetail = () => {
             openHomeworkModal={() => setHomeworkModalOpened(true)}
             openLearnedLessonsModal={() => setLearnedLessonsModalOpened(true)}
             openExerciseCommentsModal={setSelectedExerciseComments}
+            openWhiteboardModal={() => dispatch(openModal())}
           />
           <CoursesModal classId={store.class.id}/>
           <HomeWorkModal classId={store.class.id} opened={homeworkModalOpened} close={() => setHomeworkModalOpened(false)} />
@@ -104,6 +107,7 @@ const ClassDetail = () => {
           <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
           <ExerciseCommentsModal receiverId={store.class.userId} classId={store.class.id} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
           <EndPersonalLessonModal store={store} />
+          <WhiteboardModal classId={store.class.id} />
         </Fragment>
       )
     } else {
@@ -116,6 +120,7 @@ const ClassDetail = () => {
             openHomeworkModal={() => setHomeworkModalOpened(true)}
             openLearnedLessonsModal={() => setLearnedLessonsModalOpened(true)}
             openExerciseCommentsModal={setSelectedExerciseComments}
+            openWhiteboardModal={() => dispatch(openModal())}
           />
           <HomeWorkModal classId={store.class.id} opened={homeworkModalOpened} close={() => setHomeworkModalOpened(false)} />
           <CoursesModal classId={store.class.id} />
@@ -124,6 +129,7 @@ const ClassDetail = () => {
           <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
           <ExerciseCommentsModal receiverId={store.selectedGroupUser} classId={store.class.id} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
           <EndGroupLessonModal store={store} />
+          <WhiteboardModal classId={store.class.id} />
         </Fragment>
       )
     }

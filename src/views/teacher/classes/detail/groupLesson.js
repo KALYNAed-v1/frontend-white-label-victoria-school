@@ -8,7 +8,7 @@ import Avatar from '@components/avatar'
 
 // ** Store & Actions
 import { useDispatch } from 'react-redux'
-import {  Book, Eye, FileText, Play, MoreVertical, MessageSquare } from 'react-feather'
+import {  Book, Eye, FileText, Play, MoreVertical, MessageSquare, Trello } from 'react-feather'
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import useApi from '@src/api'
@@ -76,11 +76,9 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal, openExerciseCommentsModal }) => {
+const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal, openWhiteboardModal, openExerciseCommentsModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
-
-  console.log(store.selectedGroupUser, store.userAnswers)
 
   const [homeworkExercises, setHomeworkExercises] = useState([])
 
@@ -2221,6 +2219,14 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
       </div>
       <div class="class-irregular-verbs-button-open d-block">
         <div className="">
+          <Button className="btn-icon" color='primary' id='whiteboardOpenButton' onClick={openWhiteboardModal}>
+            <Trello size={16}/>
+          </Button>
+          <UncontrolledTooltip placement='left' target='whiteboardOpenButton'>
+            Whiteboard
+          </UncontrolledTooltip>
+        </div>
+        <div className="mt-1">
           <Button className="btn-icon" color='primary' id='vocabularyOpenButton' onClick={openVocabulary}>
             <Book size={16}/>
           </Button>
