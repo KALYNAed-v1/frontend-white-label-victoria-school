@@ -211,6 +211,30 @@ export default class ApiService {
     return axios.get(`/student/classes/${classId}/courses/${courseId}`)
   }
 
+  schoolAdminClassCoursesWhiteboardGet(classId) {
+    return axios.get(`/schoolAdmin/classes/${classId}/whiteboard`)
+  }
+
+  schoolAdminClassCoursesWhiteboardSet(classId, operations) {
+    return axios.put(`/schoolAdmin/classes/${classId}/whiteboard`, {
+      operations
+    })
+  }
+
+  teacherClassCoursesWhiteboardGet(classId) {
+    return axios.get(`/teacher/classes/${classId}/whiteboard`)
+  }
+
+  teacherClassCoursesWhiteboardSet(classId, operations) {
+    return axios.put(`/teacher/classes/${classId}/whiteboard`, {
+      operations
+    })
+  }
+
+  studentClassCoursesWhiteboardGet(classId) {
+    return axios.get(`/student/classes/${classId}/whiteboard`)
+  }
+
   studentClassAddAnswer(classId, exerciseId, isMultipleAnswers, answer) {
     return axios.post(`/student/classes/${classId}/answer`, {
       exerciseId,
@@ -949,6 +973,14 @@ export default class ApiService {
 
   schoolAdminCoursesLessonMove(params) {
     return axios.post(`/schoolAdmin/courses-copy-move/moveLesson`, params )
+  }
+
+  schoolAdminCoursesCopy(params) {
+    return axios.post(`/schoolAdmin/courses-copy-move/copyCourse`, params )
+  }
+
+  schoolAdminCoursesSectionCopy(params) {
+    return axios.post(`/schoolAdmin/courses-copy-move/copyCourseSection`, params )
   }
 
   teacherGetCourses(params) {

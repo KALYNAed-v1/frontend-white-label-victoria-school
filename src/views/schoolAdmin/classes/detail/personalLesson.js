@@ -6,7 +6,7 @@ import LineTo from 'react-lineto';
 import parse from 'html-react-parser'
 import Avatar from '@components/avatar'
 import { useDispatch } from 'react-redux'
-import {  Book, Eye, FileText, Play, MoreVertical, MessageSquare } from 'react-feather'
+import {  Book, Eye, FileText, Play, MoreVertical, MessageSquare, Trello } from 'react-feather'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import Select from 'react-select'
 import ReactPlayer from 'react-player'
@@ -68,7 +68,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal, openExerciseCommentsModal }) => {
+const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal, openExerciseCommentsModal, openWhiteboardModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
 
@@ -2066,6 +2066,14 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
         </Row>
       </div>
       <div class="class-irregular-verbs-button-open d-block">
+        {/* <div className="">
+          <Button className="btn-icon" color='primary' id='whiteboardOpenButton' onClick={openWhiteboardModal}>
+            <Trello size={16}/>
+          </Button>
+          <UncontrolledTooltip placement='left' target='whiteboardOpenButton'>
+            Whiteboard
+          </UncontrolledTooltip>
+        </div> */}
         <div className="">
           <Button className="btn-icon" color='primary' id='vocabularyOpenButton' onClick={openVocabulary}>
             <Book size={16}/>

@@ -6,7 +6,7 @@ import parse from 'html-react-parser'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import Avatar from '@components/avatar'
 import { useDispatch } from 'react-redux'
-import { Eye, Play, FileText, Book, MessageSquare, } from 'react-feather'
+import { Eye, Play, FileText, Book, MessageSquare, Trello, } from 'react-feather'
 import Select from 'react-select'
 import ReactPlayer from 'react-player'
 import { selectThemeColors } from '@utils'
@@ -42,7 +42,7 @@ export const escapedNewLineToLineBreakTag = (string) => {
   })
 }
 
-const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal, openExerciseCommentsModal }) => {
+const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabulary, openHomeworkModal, openLearnedLessonsModal, openWhiteboardModal, openExerciseCommentsModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -2381,6 +2381,14 @@ const PersonalLessonView = ({ store, lessonId, openIrregularVerbs, openVocabular
         </Row>
       </div>
       <div class="class-irregular-verbs-button-open d-block">
+        {/* <div className="">
+          <Button className="btn-icon" color='primary' id='whiteboardOpenButton' onClick={openWhiteboardModal}>
+            <Trello size={16}/>
+          </Button>
+          <UncontrolledTooltip placement='left' target='whiteboardOpenButton'>
+            Whiteboard
+          </UncontrolledTooltip>
+        </div> */}
         <div className="">
           <Button className="btn-icon" color='primary' id='vocabularyOpenButton' onClick={openVocabulary}>
             <Book size={16}/>

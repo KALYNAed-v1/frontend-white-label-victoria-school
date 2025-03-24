@@ -1,13 +1,12 @@
 import { useDispatch, useSelector } from "react-redux"
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
-import { Alert, Col, Nav, NavItem, NavLink, Row, TabContent, TabPane } from "reactstrap"
+import { Alert } from "reactstrap"
 import { Link, useParams, useLocation } from "react-router-dom"
 import { Fragment, useEffect, useState } from "react"
 import WS from '../../../../@core/ws'
-import { addAnswer, addUsersOnline, changeExerciseSetting, clearExerciseAnswersState, getClass, getClassWithLesson, removeUsersOnline, setUsersOnline } from "./store"
+import { addAnswer, changeExerciseSetting, clearExerciseAnswersState, getClass, getClassWithLesson } from "./store"
 import PersonalLessonView from "./personalLesson"
-import GroupLessonView from "./groupLesson"
 import CoursesModal from "./coursesModal"
 import IrregularVerbsModal from "./irregularVerbsModal"
 import ClassVocabularyModal from "./vocabularyModal"
@@ -15,6 +14,8 @@ import HomeWorkModal from "./homeworkModal"
 import LearnedLessonsModal from "./learnedLessonsModal"
 import FeedbackModal from "./feedbackModal"
 import ExerciseCommentsModal from "./exerciseCommentsModal"
+import WhiteboardModal from "./whiteboardModal"
+import { openModal } from "./whiteboardModal/store"
 
 
 const ClassDetail = () => {
@@ -115,49 +116,28 @@ const ClassDetail = () => {
   }
 
   if (!store.isLoading && store.class) {
-    if (store.class.type === 'personal') {
-      return (
-        <Fragment>
-          <PersonalLessonView
-            store={store}
-            lessonId={lessonId} 
-            openIrregularVerbs={() => setIrregularVerbsModalOpened(true)} 
-            openVocabulary={() => setVocabularyModalOpened(true)} 
-            openHomeworkModal={() => setHomeworkModalOpened(true)}
-            openLearnedLessonsModal={() => setLearnedLessonsModalOpened(true)}
-            openExerciseCommentsModal={setSelectedExerciseComments}
-          />
-          <CoursesModal classId={store.class.id} lessonId={lessonId} />
-          <HomeWorkModal classId={store.class.id} opened={homeworkModalOpened} close={() => setHomeworkModalOpened(false)} />
-          <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
-          <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
-          <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
-          <FeedbackModal classId={store.class.id} show={feedbackModalOpened} closeModal={() => setFeedbackModalOpened(false)} />
-          <ExerciseCommentsModal receiverId={store.class.teacherId} classId={store.class.id} lessonId={lessonId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
-        </Fragment>
-      )
-    } else {
-      return (
-        <Fragment>
-          <PersonalLessonView
-            store={store}
-            lessonId={lessonId} 
-            openIrregularVerbs={() => setIrregularVerbsModalOpened(true)} 
-            openVocabulary={() => setVocabularyModalOpened(true)} 
-            openHomeworkModal={() => setHomeworkModalOpened(true)}
-            openExerciseCommentsModal={setSelectedExerciseComments}
-          />
-          <HomeWorkModal classId={store.class.id} opened={homeworkModalOpened} close={() => setHomeworkModalOpened(false)} />
-          <CoursesModal classId={store.class.id} lessonId={lessonId} />
-          <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
-          <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
-          <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
-          <FeedbackModal classId={store.class.id} show={feedbackModalOpened} closeModal={() => setFeedbackModalOpened(false)} />
-          <ExerciseCommentsModal receiverId={store.class.teacherId} classId={store.class.id} lessonId={lessonId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
-        </Fragment>
-      )
-    }
-    
+    return (
+      <Fragment>
+        <PersonalLessonView
+          store={store}
+          lessonId={lessonId} 
+          openIrregularVerbs={() => setIrregularVerbsModalOpened(true)} 
+          openVocabulary={() => setVocabularyModalOpened(true)} 
+          openHomeworkModal={() => setHomeworkModalOpened(true)}
+          openLearnedLessonsModal={() => setLearnedLessonsModalOpened(true)}
+          openExerciseCommentsModal={setSelectedExerciseComments}
+          openWhiteboardModal={() => dispatch(openModal())}
+        />
+        <CoursesModal classId={store.class.id} lessonId={lessonId} />
+        <HomeWorkModal classId={store.class.id} opened={homeworkModalOpened} close={() => setHomeworkModalOpened(false)} />
+        <IrregularVerbsModal open={irregularVerbsModalOpened} close={() => setIrregularVerbsModalOpened(false)} />
+        <ClassVocabularyModal store={store} open={vocabullaryModalOpened} close={() => setVocabularyModalOpened(false)} />
+        <LearnedLessonsModal classId={store.class.id} opened={learnedLessonsModalOpened} close={() => setLearnedLessonsModalOpened(false)} />
+        <FeedbackModal classId={store.class.id} show={feedbackModalOpened} closeModal={() => setFeedbackModalOpened(false)} />
+        <ExerciseCommentsModal receiverId={store.class.teacherId} classId={store.class.id} lessonId={lessonId} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
+        <WhiteboardModal classId={store.class.id} />
+      </Fragment>
+    )
   }
 }
 

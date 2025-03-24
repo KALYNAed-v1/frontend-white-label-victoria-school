@@ -5,7 +5,7 @@ import { Fragment, useEffect, useState } from 'react'
 import { Row, Col, Card, CardBody, CardTitle, CardHeader, CardText, Button, Input, Label, UncontrolledTooltip } from 'reactstrap'
 
 import CardAction from '@components/card-actions'
-import { Check, ChevronDown, Link, RotateCw, X, Eye, Edit } from 'react-feather'
+import { Check, ChevronDown, Link, RotateCw, X, Eye, Edit, Clipboard } from 'react-feather'
 import { useDispatch, useSelector } from 'react-redux'
 
 import Swal from 'sweetalert2'
@@ -23,6 +23,8 @@ import { useNavigate } from 'react-router-dom'
 import Section from './Section'
 import CopyLessonModal from './CopyLessonModal'
 import MoveLessonModal from './MoveLessonModal'
+import CopyCourseModal from './CopyCourseModal'
+import CopyCourseSectionModal from './CopyCourseSectionModal'
 
 const MySwal = withReactContent(Swal)
 
@@ -39,6 +41,8 @@ const LessonsTabs = () => {
   const [showEditSectionModal, setShowEditSectionModal] = useState(false)
   const [showEditLessonModal, setShowEditLessonModal] = useState(false)
 
+  const [selectedCourseCopy, setSelectedCourseCopy] = useState(null)
+  const [selectedCourseSectionCopy, setSelectedCourseSectionCopy] = useState(null)
   const [selectedLessonCopy, setSelectedLessonCopy] = useState(null)
   const [selectedLessonMove, setSelectedLessonMove] = useState(null)
 
@@ -117,8 +121,13 @@ const LessonsTabs = () => {
         (school.key == 'tec' && store.selectedCourse.isKalynaAcademy) || !store.selectedCourse.isKalynaAcademy ? (
           <Row className='mb-1'>
             <Col md='12' sm='12'>
+             
               <Button className='me-1' color='primary' onClick={() => setShowCreateModal(true)}>
                 Додати розділ
+              </Button>
+
+              <Button className='me-1 mr-1' color='primary' onClick={() => setSelectedCourseCopy(store.selectedCourse)}>
+                Скопіювати курс
               </Button>
             </Col>
           </Row>
@@ -181,6 +190,14 @@ const LessonsTabs = () => {
                               <UncontrolledTooltip placement='top' target={`school-admin-courses-sections-edit-${item.id}`}>
                                 Редагувати
                               </UncontrolledTooltip>
+                              <Button outline className='btn-icon me-1' id={`school-admin-courses-sections-copy-${item.id}`} onClick={() => {
+                                setSelectedCourseSectionCopy(item)
+                              }}>
+                                <Clipboard className='font-medium-3' />
+                              </Button>
+                              <UncontrolledTooltip placement='top' target={`school-admin-courses-sections-copy-${item.id}`}>
+                                Копіювати
+                              </UncontrolledTooltip>
                               <Button outline color="danger" className='btn-icon me-1' id={`school-admin-courses-sections-delete-${item.id}`} onClick={() => {
                                 handleDeleteClick(store.selectedCourse.id, item.id)
                               }}>
@@ -237,6 +254,21 @@ const LessonsTabs = () => {
       show={selectedLessonCopy}
       closeModal={() => setSelectedLessonCopy(null)}
       lessonId={selectedLessonCopy}
+      getCourse={() => {
+        dispatch(getCourse(parseInt(store.selectedCourse.id)))
+      }}
+    />) }
+
+    { selectedCourseCopy && (<CopyCourseModal
+      show={selectedCourseCopy}
+      closeModal={() => setSelectedCourseCopy(null)}
+      selectedCourse={selectedCourseCopy}
+    />) }
+
+    { selectedCourseSectionCopy && (<CopyCourseSectionModal
+      show={selectedCourseSectionCopy}
+      closeModal={() => setSelectedCourseSectionCopy(null)}
+      courseSection={selectedCourseSectionCopy}
       getCourse={() => {
         dispatch(getCourse(parseInt(store.selectedCourse.id)))
       }}

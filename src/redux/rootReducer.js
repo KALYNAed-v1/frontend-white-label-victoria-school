@@ -64,6 +64,9 @@ import teacherHandbookList from '@src/views/teacher/handbook/list/store'
 import teacherHandbookView from '@src/views/teacher/handbook/view/store'
 import schoolAdminClasses from '@src/views/schoolAdmin/classes/list/store'
 import schoolAdminClass from '@src/views/schoolAdmin/classes/detail/store'
+import schoolAdminClassWhiteboard from '@src/views/schoolAdmin/classes/detail/whiteboardModal/store'
+import teacherClassWhiteboard from '@src/views/teacher/classes/detail/whiteboardModal/store'
+import studentClassWhiteboard from '@src/views/student/classes/detail/whiteboardModal/store'
 import schoolAdminClassCourses from '@src/views/schoolAdmin/classes/detail/coursesModal/store'
 import schoolAdminClassHomeworkBlock from '@src/views/schoolAdmin/classes/detail/homeworkBlock/store'
 import schoolAdminClassHomeworkModal from '@src/views/schoolAdmin/classes/detail/homeworkModal/store'
@@ -198,6 +201,9 @@ const rootReducer = {
   studentLessonsStudentsDocuments,
   studentMarathonLesson,
   adminSchoolsPlans,
+  schoolAdminClassWhiteboard,
+  teacherClassWhiteboard,
+  studentClassWhiteboard,
   schoolAdminHandbookList,
   schoolAdminHandbookView,
   teacherHandbookList,
