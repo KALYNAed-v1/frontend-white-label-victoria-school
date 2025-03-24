@@ -34,7 +34,7 @@ const ClassDetail = () => {
   }, [id])
 
   useEffect(() => {
-    WS.getConnection().on(`class:${id}:addStudentAnswer`, () => dispatch(addAnswer(data)))
+    WS.getConnection().on(`class:${id}:addStudentAnswer`, (data) => dispatch(addAnswer(data)))
 
     // WS.getConnection().on('class:newUserAnswer', (data) => {
       
