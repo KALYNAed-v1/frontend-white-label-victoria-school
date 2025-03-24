@@ -2212,15 +2212,15 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
         </Row>
       </div>
       <div class="class-irregular-verbs-button-open d-block">
-        <div className="">
+        {/* <div className="">
           <Button className="btn-icon" color='primary' id='whiteboardOpenButton' onClick={openWhiteboardModal}>
             <Trello size={16}/>
           </Button>
           <UncontrolledTooltip placement='left' target='whiteboardOpenButton'>
             Whiteboard
           </UncontrolledTooltip>
-        </div>
-        <div className="mt-1">
+        </div> */}
+        <div className="">
           <Button className="btn-icon" color='primary' id='vocabularyOpenButton' onClick={openVocabulary}>
             <Book size={16}/>
           </Button>
