@@ -29,15 +29,10 @@ const ClassDetail = () => {
   }, [id])
 
   useEffect(() => {
-    WS.getConnection().on('class:newUserAnswer', (data) => {
-      
-      if (parseInt(id) === parseInt(data.classId)) {
-        dispatch(addAnswer(data))
-      }
-    })
+    WS.getConnection().on(`class:${id}:addStudentAnswer`, (data) => dispatch(addAnswer(data)))
 
     return () => {
-      WS.getConnection().off('class:newUserAnswer')
+      WS.getConnection().off(`class:${id}:addStudentAnswer`)
     }
   }, [id])
 

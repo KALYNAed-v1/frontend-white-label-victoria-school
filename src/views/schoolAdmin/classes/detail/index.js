@@ -4,7 +4,7 @@ import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import { Alert } from "reactstrap"
 import { Link, useParams } from "react-router-dom"
 import { Fragment, useEffect, useState } from "react"
-import { addUsersOnline, getClass, removeUsersOnline, setUsersOnline } from "./store"
+import { getClass } from "./store"
 import PersonalLessonView from "./personalLesson"
 import CoursesModal from "./coursesModal"
 import GroupLessonView from "./groupLesson"
@@ -34,12 +34,7 @@ const ClassDetail = () => {
   }, [id])
 
   useEffect(() => {
-    WS.getConnection().on('class:newUserAnswer', (data) => {
-      
-      if (parseInt(id) === parseInt(data.classId)) {
-        dispatch(addAnswer(data))
-      }
-    })
+    WS.getConnection().on(`class:${id}:addStudentAnswer`, (data) => dispatch(addAnswer(data)))
 
     // WS.getConnection().on('class:getOnline', (data) => {
     //   dispatch(setUsersOnline(data.users))
@@ -54,7 +49,7 @@ const ClassDetail = () => {
     // })
 
     return () => {
-      WS.getConnection().off('class:newUserAnswer')
+      WS.getConnection().off(`class:${id}:addStudentAnswer`)
       // WS.getConnection().off('class:getOnline')
       // WS.getConnection().off('online')
       // WS.getConnection().off('offline')

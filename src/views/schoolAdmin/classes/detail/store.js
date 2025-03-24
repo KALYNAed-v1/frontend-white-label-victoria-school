@@ -6,7 +6,6 @@ import toast from 'react-hot-toast'
 import useApi from '@src/api'
 
 import { closeModal } from './coursesModal/store'
-import WS from '../../../../@core/ws'
 
 export const getClass = createAsyncThunk('schoolAdmin/classes/get', async (payload, { dispatch, getState }) => {
   const response = await useApi.schoolAdminClassesGet(payload)
@@ -18,10 +17,6 @@ export const attachCourseLesson = createAsyncThunk('schoolAdmin/classes/attachLe
 
   await dispatch(getClass(getState().schoolAdminClass.class.id))
 
-  WS.getConnection().emit('class:courseChanged', {
-    classId: getState().schoolAdminClass.class.id
-  })
-
   dispatch(closeModal())
   return response.data
 })
@@ -30,10 +25,6 @@ export const detachCourseLesson = createAsyncThunk('schoolAdmin/classes/detachLe
   const response = await useApi.schoolAdminClassDetachCourse(getState().schoolAdminClass.class.id)
 
   await dispatch(getClass(getState().schoolAdminClass.class.id))
-
-  WS.getConnection().emit('class:courseChanged', {
-    classId: getState().schoolAdminClass.class.id
-  })
 
   return response.data
 })
@@ -51,10 +42,6 @@ export const endPersonalLesson = createAsyncThunk('schoolAdmin/classes/endPerson
     mark: payload.mark
   })
 
-  WS.getConnection().emit('class:lessonEnded', {
-    classId: getState().schoolAdminClass.class.id
-  })
-
   if (payload.callback) {
     payload.callback()
   }
@@ -65,10 +52,6 @@ export const endPersonalLesson = createAsyncThunk('schoolAdmin/classes/endPerson
 
 export const endGroupLesson = createAsyncThunk('schoolAdmin/classes/endGroupLesson', async (payload, { dispatch, getState }) => {
   const response = await useApi.schoolAdminClassesEndGroupLesson(payload.classId, payload.students, payload.marks)
-
-  WS.getConnection().emit('class:lessonEnded', {
-    classId: getState().schoolAdminClass.class.id
-  })
 
   if (payload.callback) {
     payload.callback()
@@ -98,12 +81,6 @@ export const changeClassExerciseSetting = createAsyncThunk('schoolAdmin/classes/
     params: payload.params
   }))
 
-  WS.getConnection().emit('class:changeExerciseSetting', {
-    classId: getState().schoolAdminClass.class.id,
-    lessonId: payload.lessonId,
-    exerciseId: payload.exerciseId,
-    params: payload.params
-  })
   return response.data
 })
 
@@ -122,12 +99,6 @@ export const clearExerciseAnswers = createAsyncThunk('schoolAdmin/classes/clearE
     params: payload.params
   }))
 
-  WS.getConnection().emit('class:clearExerciseAnswers', {
-    classId: getState().schoolAdminClass.class.id,
-    lessonId: payload.lessonId,
-    exerciseId: payload.exerciseId,
-    params: payload.params
-  })
   return response.data
 })
 

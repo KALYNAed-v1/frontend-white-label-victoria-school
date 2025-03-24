@@ -1,16 +1,14 @@
 // ** React Imports
-import React, { Fragment, useEffect, useRef, useState } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
-import * as uuid from 'uuid'
+import React, { Fragment, useEffect, useState } from 'react'
+
 import toast from 'react-hot-toast'
-import LineTo, { SteppedLineTo } from 'react-lineto';
+import LineTo from 'react-lineto';
 import parse from 'html-react-parser'
-import axios from 'axios';
 import Avatar from '@components/avatar'
 
 // ** Store & Actions
-import { useSelector, useDispatch } from 'react-redux'
-import {  Book, Eye, FileText, Mic, Play, Unlock, Lock, EyeOff, MoreVertical, MessageSquare } from 'react-feather'
+import { useDispatch } from 'react-redux'
+import {  Book, Eye, FileText, Play, MoreVertical, MessageSquare } from 'react-feather'
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import useApi from '@src/api'
@@ -49,17 +47,16 @@ import {
 
 import CardAction from '@components/card-actions'
 
-import { addAnswerApi, addTeacherAnswer, changeClassExerciseSetting, clearExerciseAnswers, createHomework, createHomeworkFromSection, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, setEndGroupLessonModalOpened, setSelectedGroupUser } from './store'
+import { addAnswerApi, addTeacherAnswer, changeClassExerciseSetting, clearExerciseAnswers, createHomework, createHomeworkFromSection, detachCourseLesson, setActiveCourseLessonSection, setEndGroupLessonModalOpened, setSelectedGroupUser } from './store'
 
 import '@styles/react/libs/flatpickr/flatpickr.scss'
 import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
-import { openModal, closeModal, getClassCourses } from './coursesModal/store';
+import { openModal, getClassCourses } from './coursesModal/store';
 import { usePopper } from 'react-popper';
 import { useSpeechSynthesis } from 'react-speech-kit';
 import ClassHomeworkBlock from './homeworkBlock';
-import WS from '../../../../@core/ws';
 import ClassLearnedLessonsBlock from './learnedLessonsBlock';
 import reactStringReplace from 'react-string-replace';
 import WordOrder from '../exercises/WordOrder';
@@ -223,12 +220,6 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
       isMultipleAnswers: payload.isMultipleAnswers,
       answer: payload.answer
     }))
-    WS.getConnection().emit('class:newTeacherAnswer', {
-      classId: store.class.id,
-      exerciseId: exercise.id,
-      isMultipleAnswers: payload.isMultipleAnswers,
-      answer: payload.answer
-    })
   }
 
   const answerTest = (exercise, questionIndex, answerIndex, isMultiple) => {
