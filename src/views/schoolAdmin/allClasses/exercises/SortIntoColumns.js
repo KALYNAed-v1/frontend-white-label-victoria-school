@@ -19,7 +19,7 @@ const SortIntoColumns = ({
       const newColors = {}
 
       exercise.data.sort_into_columns.propositions.map(p => {
-        newColors[p.index] = 'info'
+        newColors[p.index] = parseInt(p.index) === parseInt(word.propositionIndex) ? 'success' : 'info'
       })
 
       setColors(newColors)
@@ -28,6 +28,10 @@ const SortIntoColumns = ({
 
   const onColumClick = (proposition) => {
     return (e) => {
+      if (!setAnswer) {
+        return;
+      }
+
       if (selectedWord && setAnswer) {
         setAnswer(exercise, {
           answer: {
@@ -70,7 +74,7 @@ const SortIntoColumns = ({
               <Button.Ripple
                 className='draggable' 
                 key={`sort-into-columns-word-${word.index}${uuid.v4()}`} 
-                disabled={true} 
+                disabled={!setAnswer} 
                 color='flat-dark'
                 onClick={onWordClick(word)}
               >
@@ -92,7 +96,7 @@ const SortIntoColumns = ({
               <Col md='6' xl='4'>
                 <Card
                   className={`bg-transparent border-${!colors[proposition.index] ? 'secondary' : colors[proposition.index]} shadow-none`}
-                  //onClick={onColumClick(proposition)}
+                  onClick={onColumClick(proposition)}
                 >
                   <CardBody>
                     <CardTitle tag='h4'>

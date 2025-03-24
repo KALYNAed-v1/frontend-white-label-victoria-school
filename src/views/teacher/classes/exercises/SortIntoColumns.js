@@ -19,7 +19,7 @@ const SortIntoColumns = ({
       const newColors = {}
 
       exercise.data.sort_into_columns.propositions.map(p => {
-        newColors[p.index] = 'info'
+        newColors[p.index] = parseInt(p.index) === parseInt(word.propositionIndex) ? 'success' : 'info'
       })
 
       setColors(newColors)
