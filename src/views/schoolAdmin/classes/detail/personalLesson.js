@@ -1,27 +1,15 @@
 // ** React Imports
-import React, { Fragment, useEffect, useRef, useState } from 'react'
-import { renderToStaticMarkup, renderToString } from 'react-dom/server';
+import React, { Fragment, useEffect, useState } from 'react'
 import reactStringReplace from 'react-string-replace';
-import { useParams, Link, useNavigate } from 'react-router-dom'
-import * as uuid from 'uuid'
 import toast from 'react-hot-toast'
-import LineTo, { SteppedLineTo } from 'react-lineto';
+import LineTo from 'react-lineto';
 import parse from 'html-react-parser'
-import axios from 'axios';
-
 import Avatar from '@components/avatar'
-
-// ** Store & Actions
-import { useSelector, useDispatch } from 'react-redux'
-import {  Book, Eye, EyeOff, FileText, Lock, Mic, Play, Unlock, MoreVertical, MessageSquare } from 'react-feather'
-
+import { useDispatch } from 'react-redux'
+import {  Book, Eye, FileText, Play, MoreVertical, MessageSquare } from 'react-feather'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
-
-
 import Select from 'react-select'
-
 import ReactPlayer from 'react-player'
-
 import { selectThemeColors } from '@utils'
 import CardAction from '@components/card-actions'
 
@@ -51,7 +39,7 @@ import {
   CardSubtitle
 } from 'reactstrap'
 
-import { changeClassExerciseSetting, createHomework, detachCourseLesson, endPersonalLesson, setActiveCourseLessonSection, clearExerciseAnswers, addTeacherAnswer, addAnswerApi, createHomeworkFromSection, setEndPersonalLessonModalOpened } from './store'
+import { changeClassExerciseSetting, createHomework, detachCourseLesson, setActiveCourseLessonSection, clearExerciseAnswers, addTeacherAnswer, addAnswerApi, createHomeworkFromSection, setEndPersonalLessonModalOpened } from './store'
 
 import useApi from '@src/api'
 
@@ -59,13 +47,10 @@ import '@styles/react/libs/flatpickr/flatpickr.scss'
 import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
-import { openModal, closeModal, getClassCourses } from './coursesModal/store';
-import { useSpeechSynthesis } from 'react-speech-kit';
+import { openModal, getClassCourses } from './coursesModal/store';
 import { usePopper } from 'react-popper';
 import ClassHomeworkBlock from './homeworkBlock';
-import WS from '../../../../@core/ws';
 import ClassLearnedLessonsBlock from './learnedLessonsBlock';
-import { render } from 'react-dom';
 import LabelThePictures from '../exercises/LabelThePictures';
 import WordOrder from '../exercises/WordOrder';
 import SortIntoColumns from '../exercises/SortIntoColumns';
@@ -102,13 +87,9 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
   const [isSelectedAddingToVocabulary, setIsSelectedAddingToVocabulary] = useState(false)
   const [selectedMatchTheWord, setSelectedMatchTheWord] = useState(null)
   const [sectionPosition, setSectionPoosition] = useState(1)
-  const [wordOrderSelections, setWordOrderSelections] = useState({})
   const [translationAudio, setTranslationAudio] = useState(null)
 
-  // ** Hooks
-
   const popper = usePopper(rangeRect, popperElement);
-  const { speak } = useSpeechSynthesis();
 
   useEffect(() => {
     if (!popper.state && translationSelectedText) {
@@ -231,12 +212,6 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
       isMultipleAnswers: payload.isMultipleAnswers,
       answer: payload.answer
     }))
-    WS.getConnection().emit('class:newTeacherAnswer', {
-      classId: store.class.id,
-      exerciseId: exercise.id,
-      isMultipleAnswers: payload.isMultipleAnswers,
-      answer: payload.answer
-    })
   }
 
   const answerTest = (exercise, questionIndex, answerIndex, isMultiple) => {
@@ -250,17 +225,6 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
           }
         })
       }
-    }
-  }
-
-  const answerFillInGapsFromBox = (exercise, position) => {
-    return (e) => {
-      setAnswer(exercise, {
-        answer: {
-          position,
-          answer: e.value
-        }
-      })
     }
   }
 
@@ -657,29 +621,6 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
             setTranslationErrorText(err)
             
           })
-
-          // axios
-          //   .post(
-          //     'https://translation.googleapis.com/language/translate/v2',
-          //     {},
-          //     {
-          //       params: {
-          //         q: selection.toString(),
-          //         target: 'uk',
-          //         key: 'AIzaSyAThtaFjcjjJoUetbVA7URXqlbCLZr7TD4'
-          //       }
-          //     }
-          //   )
-          //   .then((response) => {
-          //     setTranslationErrorText(null)
-          //     setTranslationText(response.data.data.translations[0].translatedText)
-          //     setTranslationLoading(false)
-              
-          //   })
-          //   .catch((err) => {
-          //     setTranslationErrorText(err)
-              
-          //   })
         }
       } else {
         setRangeRect(null)
@@ -688,7 +629,6 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
         setTranslationErrorText(null)
         setTranslationText(null)
         setTranslationAudio(null)
-        //setIsSelectedAddingToVocabulary(false)
       }
     }
   }
@@ -726,14 +666,8 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
   }
 
   useEffect(() => {
-    // Translation listener
-    // document.addEventListener('selectionchange', translationSelection)
-    // document.addEventListener('ontouchend', translate)
     document.addEventListener('mouseup', translate)
-
     return () => {
-      // document.removeEventListener('selectionchange', translationSelection)
-      // document.removeEventListener('ontouchend', translate)
       document.removeEventListener('mouseup', translate)
     }
   }, []);
@@ -1444,24 +1378,6 @@ const PersonalLessonView = ({ store, openIrregularVerbs, openVocabulary, openHom
       </Fragment>
     )
   }
-
-  let initAudio = (phrase) => {
-    const SpeechRecognition =  window.SpeechRecognition || window.webkitSpeechRecognition;   
-    let recognition = new SpeechRecognition();
-    const utterThis = new SpeechSynthesisUtterance(phrase);
-    utterThis.voice = window.speechSynthesis.getVoices().find(voice => voice.lang === 'en-US');
-    // utterThis.volume = 1;
-    // utterThis.rate = 1;
-    // utterThis.pitch = {sectionPosition}.3;
-    utterThis.addEventListener("error", (event) => {
-      console.error(
-        `An error has occurred with the speech synthesis: ${event}`,
-      );
-    });
-
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterThis);
-  };
 
   const renderStudentInfo = () => {
     let content = null

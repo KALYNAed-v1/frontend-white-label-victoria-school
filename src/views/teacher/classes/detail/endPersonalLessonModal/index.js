@@ -1,7 +1,6 @@
 import { Fragment, useEffect, useState } from "react"
 import { useDispatch, } from "react-redux"
-import { Button, ButtonGroup, Card, CardBody, CardText, Col, Input, Modal, ModalBody, ModalFooter, ModalHeader, Row } from "reactstrap"
-import Avatar from '@components/avatar'
+import { Button, ButtonGroup, Card, CardBody, CardText, Col, Modal, ModalBody, ModalFooter, ModalHeader, Row } from "reactstrap"
 
 import { endPersonalLesson, setEndPersonalLessonModalOpened } from '../store'
 

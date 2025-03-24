@@ -44,34 +44,15 @@ const ClassDetail = () => {
   }, [lessonId, id])
 
   useEffect(() => {
-    WS.getConnection().on('class:courseChanged', (data) => {
-      if (parseInt(id) == parseInt(data.classId)) {
-        dispatch(getClass(parseInt(id)))
-      }
+    WS.getConnection().on(`class:${id}:courseChanged`, (data) => dispatch(getClass(parseInt(id))))
+    WS.getConnection().on(`class:${id}:lessonEnded`, (data) => setFeedbackModalOpened(true))
+    WS.getConnection().on(`class:${id}:changeExerciseSetting`, (data) => dispatch(changeExerciseSetting(data)))
+    WS.getConnection().on(`class:${id}:addTeacherAnswer`, (data) => {
+      if (data.userIds.includes(parseInt(user.id))) dispatch(addAnswer(data))
     })
-    WS.getConnection().on('class:changeExerciseSetting', (data) => {
-      if (parseInt(id) == parseInt(data.classId)) {
-        dispatch(changeExerciseSetting(data))
-      }
-    })
-
-    WS.getConnection().on('class:clearExerciseAnswers', (data) => {
-      if (parseInt(id) == parseInt(data.classId) && parseInt(user.id) === parseInt(data.params.userId)) {
+    WS.getConnection().on(`class:${id}:clearExerciseAnswers`, (data) => {
+      if (parseInt(user.id) === parseInt(data.userId)) {
         dispatch(clearExerciseAnswersState(data))
-      }
-    })
-
-    WS.getConnection().on('class:newTeacherAnswer', (data) => {
-      
-      if (parseInt(id) === parseInt(data.classId)) {
-        dispatch(addAnswer(data))
-      }
-    })
-
-    WS.getConnection().on('class:lessonEnded', (data) => {
-      
-      if (parseInt(id) === parseInt(data.classId)) {
-        setFeedbackModalOpened(true)
       }
     })
 
@@ -88,11 +69,11 @@ const ClassDetail = () => {
     // })
 
     return () => {
-      WS.getConnection().off('class:courseChanged')
-      WS.getConnection().off('class:changeExerciseSetting')
-      WS.getConnection().off('class:clearExerciseAnswers')
-      WS.getConnection().off('class:newTeacherAnswer')
-      WS.getConnection().off('class:lessonEnded')
+      WS.getConnection().off(`class:${id}:courseChanged`)
+      WS.getConnection().off(`class:${id}:changeExerciseSetting`)
+      WS.getConnection().off(`class:${id}:clearExerciseAnswers`)
+      WS.getConnection().off(`class:${id}:addTeacherAnswer`)
+      WS.getConnection().off(`class:${id}:lessonEnded`)
       // WS.getConnection().off('class:getOnline')
       // WS.getConnection().off('online')
       // WS.getConnection().off('offline')

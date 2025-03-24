@@ -1,25 +1,16 @@
 // ** Redux Imports
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-
-import toast from 'react-hot-toast'
-
 import useApi from '@src/api'
-
-import { closeModal } from './coursesModal/store'
-import WS from '../../../../@core/ws'
 
 export const getClass = createAsyncThunk('schoolAdmin/allClasses/get', async (payload, { dispatch, getState }) => {
   const response = await useApi.schoolAdminAllClassesGet(payload)
   return response.data
 })
 
-
-
 export const getVocabulary = createAsyncThunk('schoolAdmin/allClasses/vocabulary', async (payload, { dispatch, getState }) => {
   const response = await useApi.teacherVocabularyList(getState().schoolAdminAllClassesView.vocabulary.params)
   return response
 })
-
 
 export const schoolAdminAllClassesViewSlice = createSlice({
   name: 'schoolAdminAllClassesView',
