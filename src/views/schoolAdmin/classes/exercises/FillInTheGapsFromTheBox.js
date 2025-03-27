@@ -117,6 +117,8 @@ const FillInTheGapsFromTheBox = ({
                             currentPosition ++
                             
                             const randKey = `fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
+                            
+                            console.log(words, sentence, currentPosition)
 
                             const myAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : []
                             const correctAnswer = myAnswers.find(ma => ma.answer === ma.position && ma.position === currentPosition)
@@ -144,9 +146,7 @@ const FillInTheGapsFromTheBox = ({
                                     id={randKey}
                                   />
                                 <UncontrolledTooltip placement='top' target={randKey}>
-                                  {
-                                    words.find(im => im && correctAnswer && im.position === correctAnswer.position)?.word
-                                  }
+                                  { words.find(word => parseInt(word.position) === parseInt(currentPosition))?.word }
                                 </UncontrolledTooltip>
                                 <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
                                   <Eye size={14} />
