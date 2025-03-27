@@ -49,7 +49,7 @@ const Routes = [
   ...PlansPlatformRoutes,
   ...PlansMarathonsRoutes,
   ...StudentsRoutes,
-  ...PaymentsRoutes,
+  //...PaymentsRoutes,
   ...SystemSettingsRoutes,
   ...SchoolsRoutes,
   ...AnalyticsRoutes

@@ -57,12 +57,12 @@ export default [
       },
     ]
   },
-  {
-    id: 'admin-payments',
-    title: 'Платежі',
-    icon: <CreditCard size={20} />,
-    navLink: '/payments'
-  },
+  // {
+  //   id: 'admin-payments',
+  //   title: 'Платежі',
+  //   icon: <CreditCard size={20} />,
+  //   navLink: '/payments'
+  // },
   {
     id: 'admin-handbook',
     title: 'База знань',
