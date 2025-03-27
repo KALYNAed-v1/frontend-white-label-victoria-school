@@ -144,9 +144,7 @@ const FillInTheGapsFromTheBox = ({
                                     id={randKey}
                                   />
                                 <UncontrolledTooltip placement='top' target={randKey}>
-                                  {
-                                    words.find(im => im && correctAnswer && im.position === correctAnswer.position)?.word
-                                  }
+                                  { words.find(word => parseInt(word.position) === parseInt(currentPosition))?.word }
                                 </UncontrolledTooltip>
                                 <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
                                   <Eye size={14} />
