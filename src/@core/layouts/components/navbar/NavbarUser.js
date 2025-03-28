@@ -10,6 +10,7 @@ import { Sun, Moon } from 'react-feather'
 
 // ** Reactstrap Imports
 import { NavItem, NavLink } from 'reactstrap'
+import SupportDropdown from './SupportDropdown'
 
 const NavbarUser = props => {
   // ** Props
@@ -26,6 +27,7 @@ const NavbarUser = props => {
 
   return (
     <ul className='nav navbar-nav align-items-center ms-auto'>
+      <SupportDropdown />
       {/* <IntlDropdown />
       <NavItem className='d-none d-lg-block'>
         <NavLink className='nav-link-style'>
