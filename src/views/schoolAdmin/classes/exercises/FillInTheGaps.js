@@ -237,7 +237,7 @@ const FillInTheGaps = ({
                                     invalid={invalid}
                                     isDisabled={isDisabled || !answerFillInGaps}
                                     className="disable-translate"
-                                    defaultValue={lastAnswerValue ? lastAnswerValue.answer : ''}
+                                    value={lastAnswerValue ? lastAnswerValue.answer : ''}
                                     style={{
                                       width: inputWidth,
                                       display: 'inline-block',
