@@ -2,15 +2,12 @@
 import React, { Fragment, useEffect, useState } from 'react'
 
 import toast from 'react-hot-toast'
-import LineTo from 'react-lineto';
 import parse from 'html-react-parser'
 import Avatar from '@components/avatar'
 
-import axios from 'axios';
-
 // ** Store & Actions
 import { useDispatch } from 'react-redux'
-import { Eye, FileText, Mic, Play, Unlock, Lock, EyeOff, MoreVertical, MessageSquare } from 'react-feather'
+import { Eye, Play, Unlock, Lock, EyeOff, MoreVertical, MessageSquare } from 'react-feather'
 
 
 import Select, {components} from 'react-select'
@@ -37,8 +34,7 @@ import {
   CardTitle, 
   UncontrolledPopover, 
   PopoverHeader, 
-  PopoverBody, 
-  CardHeader,
+  PopoverBody,
   UncontrolledButtonDropdown,
   DropdownToggle,
   DropdownMenu,
@@ -161,29 +157,6 @@ const GroupHomeworkView = ({ store, homeworkId, openExerciseCommentsModal }) => 
             setTranslationErrorText(err)
             
           })
-
-          // axios
-          //   .post(
-          //     'https://translation.googleapis.com/language/translate/v2',
-          //     {},
-          //     {
-          //       params: {
-          //         q: selection.toString(),
-          //         target: 'uk',
-          //         key: 'AIzaSyAThtaFjcjjJoUetbVA7URXqlbCLZr7TD4'
-          //       }
-          //     }
-          //   )
-          //   .then((response) => {
-          //     setTranslationErrorText(null)
-          //     setTranslationText(response.data.data.translations[0].translatedText)
-          //     setTranslationLoading(false)
-              
-          //   })
-          //   .catch((err) => {
-          //     setTranslationErrorText(err)
-              
-          //   })
         }
       } else {
         setRangeRect(null)
@@ -911,25 +884,6 @@ const GroupHomeworkView = ({ store, homeworkId, openExerciseCommentsModal }) => 
       </Fragment>
     )
   }
-
-  let initAudio = (phrase) => {
-    const SpeechRecognition =  window.SpeechRecognition || window.webkitSpeechRecognition;   
-    let recognition = new SpeechRecognition();
-
-    const utterThis = new SpeechSynthesisUtterance(phrase);
-    utterThis.voice = window.speechSynthesis.getVoices().find(voice => voice.lang === 'en-US');
-    // utterThis.volume = 1;
-    // utterThis.rate = 1;
-    // utterThis.pitch = {sectionPosition}.3;
-    utterThis.addEventListener("error", (event) => {
-      console.error(
-        `An error has occurred with the speech synthesis: ${event}`,
-      );
-    });
-
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterThis);
-  };
 
   let exerciseIndex = 0;
 
