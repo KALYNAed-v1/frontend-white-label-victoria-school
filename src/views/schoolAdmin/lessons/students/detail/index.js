@@ -122,7 +122,7 @@ const LessonsStudentsDetail = () => {
                   style={{ marginBottom: '20px', marginLeft: '10px' }}
                 >Списати урок</Button>
 
-                { plan.isCanBeDeleted && (<Button
+                { plan.canBeDeleted && (<Button
                   color='danger'
                   onClick={() => {
                     useApi
