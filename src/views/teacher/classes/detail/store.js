@@ -36,29 +36,37 @@ export const updateRoomLink = createAsyncThunk('teacher/classes/updateRoomLink',
   return response.data
 })
 
-export const endPersonalLesson = createAsyncThunk('teacher/classes/endPersonalLesson', async (payload, { dispatch, getState }) => {
-  const response = await useApi.teacherClassesEndPersonalLesson({
-    classId: payload.classId,
-    mark: payload.mark
-  })
+export const endPersonalLesson = createAsyncThunk('teacher/classes/endPersonalLesson', async (payload, { dispatch, getState, rejectWithValue }) => {
+  try {
+    const response = await useApi.teacherClassesEndPersonalLesson({
+      classId: payload.classId,
+      mark: payload.mark
+    })
 
-  if (payload.callback) {
-    payload.callback()
+    if (payload.callback) {
+      payload.callback()
+    }
+
+    await dispatch(getClass(getState().teacherClass.class.id))
+    return response.data
+  } catch (e) {
+    return rejectWithValue( e.response ? e.response.data.error : e );
   }
-
-  await dispatch(getClass(getState().teacherClass.class.id))
-  return response.data
 })
 
-export const endGroupLesson = createAsyncThunk('teacher/classes/endGroupLesson', async (payload, { dispatch, getState }) => {
-  const response = await useApi.teacherClassesEndGroupLesson(payload.classId, payload.students, payload.marks)
+export const endGroupLesson = createAsyncThunk('teacher/classes/endGroupLesson', async (payload, { dispatch, getState, rejectWithValue }) => {
+  try {
+    const response = await useApi.teacherClassesEndGroupLesson(payload.classId, payload.students, payload.marks)
 
-  if (payload.callback) {
-    payload.callback()
+    if (payload.callback) {
+      payload.callback()
+    }
+
+    await dispatch(getClass(getState().teacherClass.class.id))
+    return response.data
+  } catch (e) {
+    return rejectWithValue( e.response ? e.response.data.error : e );
   }
-
-  await dispatch(getClass(getState().teacherClass.class.id))
-  return response.data
 })
 
 export const getVocabulary = createAsyncThunk('teacher/classes/vocabulary', async (payload, { dispatch, getState }) => {
@@ -543,16 +551,16 @@ export const teacherClassSlice = createSlice({
     })
 
     // End personal lesson
-    builder.addCase(endPersonalLesson.rejected, (state) => {
-      alert('Урок ще не почався або в користувача вичерпано допустимий ліміт уроків')
+    builder.addCase(endPersonalLesson.rejected, (state, action) => {
+      alert(action.payload ? action.payload : action.error?.message)
     })
     builder.addCase(endPersonalLesson.fulfilled, (state) => {
       alert('Урок успішно проведено!')
     })
 
     // End group lesson
-    builder.addCase(endGroupLesson.rejected, (state) => {
-      alert('Урок ще не почався або в одного із користувача вичерпано допустимий ліміт уроків')
+    builder.addCase(endGroupLesson.rejected, (state, action) => {
+      alert(action.payload ? action.payload : action.error?.message)
     })
     builder.addCase(endGroupLesson.fulfilled, (state) => {
       state.isEndGroupLessonModalOpened = false

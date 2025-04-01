@@ -28,7 +28,7 @@ export const studentClassSlice = createSlice({
   initialState: {
     usersOnline: [],
     selectedSection: null,
-    isLoading: false,
+    isLoading: true,
     class: null,
     myAnswers: {},
     error: null,
@@ -158,9 +158,16 @@ export const studentClassSlice = createSlice({
       state.class = action.payload.data.class
       state.myAnswers = action.payload.data.answers
       state.lesesonSettings = action.payload.data.lesesonSettings
-      state.error = !action.payload.data.canAccessToClass ? 'На жаль доступ до цього класу обмежений' : null
 
-      if (state.class.courseLesson) {
+      if (!action.payload.data.isMyClass) {
+        state.error = 'Такого класу не існує або доступ до даного курсу/уроку не надано вчителем'
+      } else if (!action.payload.data.isHaveUnusedLessons) {
+        state.error = 'Баланс доступних уроків на Вашому акаунті вичерпано або Ваш пакет уроків не відповідає тому, який встановлено для доступу в клас'
+      } else {
+        state.error = !action.payload.data.canAccessToClass ? 'На жаль доступ до цього класу обмежений' : null
+      }
+
+      if (state.class && state.class.courseLesson) {
         state.class.courseLesson.sections = state.class.courseLesson.sections.sort((a, b) => parseInt(a.position) - parseInt(b.position))
 
         if (!state.selectedSection) {
@@ -177,6 +184,8 @@ export const studentClassSlice = createSlice({
       state.isLoading = false
     })
     builder.addCase(getClass.rejected, (state, action) => {
+      console.log(action)
+
       state.error = 'На жаль доступ до цього класу обмежений'
       state.isLoading = false
     })
@@ -188,9 +197,16 @@ export const studentClassSlice = createSlice({
       state.class = action.payload.data.class
       state.lesesonSettings = action.payload.data.lesesonSettings
       state.myAnswers = action.payload.data.answers
-      state.error = !action.payload.data.canAccessToClass ? 'На жаль доступ до цього класу обмежений' : null
 
-      if (state.class.courseLesson) {
+      if (!action.payload.data.isMyClass) {
+        state.error = 'Такого класу не існує або доступ до даного курсу/уроку не надано вчителем.'
+      } else if (!action.payload.data.isHaveUnusedLessons) {
+        state.error = 'Баланс доступних уроків на Вашому акаунті вичерпано або Ваш пакет уроків не відповідає тому, який встановлено для доступу в клас.'
+      } else {
+        state.error = !action.payload.data.canAccessToClass ? 'На жаль доступ до цього класу обмежений' : null
+      }
+
+      if (state.class && state.class.courseLesson) {
         state.class.courseLesson.sections = state.class.courseLesson.sections.sort((a, b) => parseInt(a.position) - parseInt(b.position))
 
         if (!state.selectedSection) {
