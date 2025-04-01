@@ -96,9 +96,9 @@ const ClassDetail = () => {
   if (store.error) {
     return (
       <Alert color='danger'>
-        <h4 className='alert-heading'>Класу не існує</h4>
+        <h4 className='alert-heading'>Доступ обмежено</h4>
         <div className='alert-body'>
-          {store.error}. Перейти до списку всіх груп: <Link to='/classes'>Список класів</Link>
+          {store.error}. <br /><br /> Перейти до списку всіх класів: <Link to='/classes'>Список класів</Link>
         </div>
       </Alert>
     )
@@ -109,7 +109,7 @@ const ClassDetail = () => {
       <Alert color='danger'>
         <h4 className='alert-heading'>Класу не існує</h4>
         <div className='alert-body'>
-          Класу з ідентифікатором: {id} не існує. Перейти до списку всіх груп: <Link to='/classes'>Список класів</Link>
+          Класу з ідентифікатором: {id} не існує.<br /><br /> Перейти до списку всіх класів: <Link to='/classes'>Список класів</Link>
         </div>
       </Alert>
     )

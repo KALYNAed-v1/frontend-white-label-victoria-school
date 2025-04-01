@@ -55,7 +55,7 @@ const columns = [
     sortField: null,
     selector: row => row.id,
     cell: row => {
-      let status = <Badge color="info">Запланований</Badge>
+      let status = <Badge color="info">-</Badge>
 
       switch (row.type) {
         case 1:
@@ -64,6 +64,14 @@ const columns = [
 
         case 2:
           status = <Badge color="info">Автоматично</Badge>
+        break;
+
+        case 3:
+          status = <Badge color="info">Проведено урок</Badge>
+        break;
+
+        case 4:
+          status = <Badge color="info">Повернено на баланс</Badge>
         break;
       }
 
