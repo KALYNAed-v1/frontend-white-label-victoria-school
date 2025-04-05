@@ -111,7 +111,7 @@ const FillInTheGaps = ({
     if (store?.userAnswers) {
       setInputs(parseInputs(exercise, store))
     }
-  }, [store?.userAnswers])
+  }, [store?.userAnswers, sectionPosition])
 
   const answerFillInGaps = (exercise, sentenceIndex, position) => {
     return (e) => {
