@@ -3,6 +3,8 @@ import { Col, Input, Label, Row } from "reactstrap";
 import parse from "html-react-parser";
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 
+import 'react-lazy-load-image-component/src/effects/blur.css';
+
 const Article = ({ exercise, store, setAnswer, role }) => {
   const [text, setText] = useState('')
 
@@ -21,7 +23,12 @@ const Article = ({ exercise, store, setAnswer, role }) => {
           <Row className={'pb-2'}>
             <LazyLoadImage
               src={ exercise.data.article.image.url }
-              visibleByDefault={true}
+              placeholderSrc={ exercise.data.article.image.url }
+              visibleByDefault={false}
+              style={{
+                maxWidth: "-webkit-fill-available"
+              }}
+              effect={"blur"}
             />
           </Row>
         )

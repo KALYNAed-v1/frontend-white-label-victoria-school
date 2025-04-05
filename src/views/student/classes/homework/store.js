@@ -33,7 +33,7 @@ export const studentClassHomeworkSlice = createSlice({
     selectedSection: null,
     isLoading: false,
     class: null,
-    myAnswers: {},
+    userAnswers: {},
     error: null,
     total: 0,
     params: {},
@@ -59,12 +59,12 @@ export const studentClassHomeworkSlice = createSlice({
     },
     addAnswer(state, action) {
       if (!action.payload.isMultipleAnswers) {
-        state.myAnswers[action.payload.exerciseId] = action.payload.answer
+        state.userAnswers[action.payload.exerciseId] = action.payload.answer
       } else {
         if (action.payload.isMultipleTest) {
-          if (state.myAnswers[action.payload.exerciseId]) {
-            if (state.myAnswers[action.payload.exerciseId].find(ma => ma.questionIndex === action.payload.answer.questionIndex)) {
-              state.myAnswers[action.payload.exerciseId] = state.myAnswers[action.payload.exerciseId].map(ma => {
+          if (state.userAnswers[action.payload.exerciseId]) {
+            if (state.userAnswers[action.payload.exerciseId].find(ma => ma.questionIndex === action.payload.answer.questionIndex)) {
+              state.userAnswers[action.payload.exerciseId] = state.userAnswers[action.payload.exerciseId].map(ma => {
                 if (ma.questionIndex === action.payload.answer.questionIndex) {
                   ma.answer.push(action.payload.answer.answer)
                 }
@@ -72,29 +72,29 @@ export const studentClassHomeworkSlice = createSlice({
                 return ma
               })
             } else {
-              state.myAnswers[action.payload.exerciseId].push({
+              state.userAnswers[action.payload.exerciseId].push({
                 questionIndex: action.payload.answer.questionIndex,
                 answer: [action.payload.answer.answer]
               })
             }
             
           } else {
-            state.myAnswers[action.payload.exerciseId] = [{
+            state.userAnswers[action.payload.exerciseId] = [{
               questionIndex: action.payload.answer.questionIndex,
               answer: [action.payload.answer.answer]
             }]
           }
         } else {
-          if (state.myAnswers[action.payload.exerciseId]) {
-            state.myAnswers[action.payload.exerciseId].push(action.payload.answer)
+          if (state.userAnswers[action.payload.exerciseId]) {
+            state.userAnswers[action.payload.exerciseId].push(action.payload.answer)
           } else {
-            state.myAnswers[action.payload.exerciseId] = [action.payload.answer]
+            state.userAnswers[action.payload.exerciseId] = [action.payload.answer]
           }
         }
       }
     },
     clearExerciseAnswersState(state, action) {
-      state.myAnswers[action.payload.exerciseId] = undefined
+      state.userAnswers[action.payload.exerciseId] = undefined
     },
     changeExerciseSetting(state, action) {
       const isExerciseExist = state.lesesonSettings.find(
@@ -138,7 +138,7 @@ export const studentClassHomeworkSlice = createSlice({
     })
     builder.addCase(getClassHomework.fulfilled, (state, action) => {
       state.class = action.payload.data.class
-      state.myAnswers = action.payload.data.answers
+      state.userAnswers = action.payload.data.answers
       state.class.homework = action.payload.data.homework
       state.lesesonSettings = action.payload.data.lesesonSettings
       state.error = !action.payload.data.canAccessToClass ? 'На жаль доступ до цього класу обмежений' : null

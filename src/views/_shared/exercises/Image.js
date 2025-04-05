@@ -2,14 +2,21 @@ import { Fragment } from "react"
 import { Row } from "reactstrap";
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 
+import 'react-lazy-load-image-component/src/effects/blur.css';
+
 const Image = ({ exercise }) => {
   return (
     <Fragment>
       <Row>
-        <LazyLoadImage
-          src={ exercise.data.image.url }
-          visibleByDefault={true}
-        />
+          <LazyLoadImage
+            src={ exercise.data.image.url }
+            placeholderSrc={ exercise.data.image.url }
+            visibleByDefault={false}
+            style={{
+              maxWidth: "-webkit-fill-available"
+            }}
+            effect={"blur"}
+          />
       </Row>
     </Fragment>
   )

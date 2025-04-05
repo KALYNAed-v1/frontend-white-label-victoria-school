@@ -47,7 +47,7 @@ const Test = ({ exercise, store, setAnswer }) => {
                           type='radio'
                           value={qa.index}
                           onChange={answerTest(exercise, question.index, qa.index, isMultipleAnswers)}
-                          disabled={false}
+                          disabled={isQuestionAnswerExist}
                           checked={!!myAnswer}
                         />
                         <Label className='form-check-label'>

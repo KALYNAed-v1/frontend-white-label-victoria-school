@@ -47,7 +47,7 @@ const MatchTheWords = ({
 
             setTimeout(() => {
               setColors({})
-            }, 1200)
+            }, 1000)
           }
 
           if (setAnswer) {
@@ -65,7 +65,10 @@ const MatchTheWords = ({
           setSelectedMatchTheWord({
             index, type, word
           })
-          newColors[`${type}-${index}`] = 'danger'
+
+          newColors[`${type}-${index}`] = 'info'
+          newColors[`${type === 'left' ? 'right' : 'left'}-${index}`] = 'success'
+
           setColors(newColors)
         }
       }

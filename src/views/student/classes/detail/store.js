@@ -30,7 +30,7 @@ export const studentClassSlice = createSlice({
     selectedSection: null,
     isLoading: true,
     class: null,
-    myAnswers: {},
+    userAnswers: {},
     error: null,
     total: 0,
     params: {},
@@ -76,12 +76,12 @@ export const studentClassSlice = createSlice({
     },
     addAnswer(state, action) {
       if (!action.payload.isMultipleAnswers) {
-        state.myAnswers[action.payload.exerciseId] = action.payload.answer
+        state.userAnswers[action.payload.exerciseId] = action.payload.answer
       } else {
         if (action.payload.isMultipleTest) {
-          if (state.myAnswers[action.payload.exerciseId]) {
-            if (state.myAnswers[action.payload.exerciseId].find(ma => ma.questionIndex === action.payload.answer.questionIndex)) {
-              state.myAnswers[action.payload.exerciseId] = state.myAnswers[action.payload.exerciseId].map(ma => {
+          if (state.userAnswers[action.payload.exerciseId]) {
+            if (state.userAnswers[action.payload.exerciseId].find(ma => ma.questionIndex === action.payload.answer.questionIndex)) {
+              state.userAnswers[action.payload.exerciseId] = state.userAnswers[action.payload.exerciseId].map(ma => {
                 if (ma.questionIndex === action.payload.answer.questionIndex) {
                   ma.answer.push(action.payload.answer.answer)
                 }
@@ -89,29 +89,29 @@ export const studentClassSlice = createSlice({
                 return ma
               })
             } else {
-              state.myAnswers[action.payload.exerciseId].push({
+              state.userAnswers[action.payload.exerciseId].push({
                 questionIndex: action.payload.answer.questionIndex,
                 answer: [action.payload.answer.answer]
               })
             }
             
           } else {
-            state.myAnswers[action.payload.exerciseId] = [{
+            state.userAnswers[action.payload.exerciseId] = [{
               questionIndex: action.payload.answer.questionIndex,
               answer: [action.payload.answer.answer]
             }]
           }
         } else {
-          if (state.myAnswers[action.payload.exerciseId]) {
-            state.myAnswers[action.payload.exerciseId].push(action.payload.answer)
+          if (state.userAnswers[action.payload.exerciseId]) {
+            state.userAnswers[action.payload.exerciseId].push(action.payload.answer)
           } else {
-            state.myAnswers[action.payload.exerciseId] = [action.payload.answer]
+            state.userAnswers[action.payload.exerciseId] = [action.payload.answer]
           }
         }
       }
     },
     clearExerciseAnswersState(state, action) {
-      state.myAnswers[action.payload.exerciseId] = undefined
+      state.userAnswers[action.payload.exerciseId] = undefined
     },
     changeExerciseSetting(state, action) {
       
@@ -156,7 +156,7 @@ export const studentClassSlice = createSlice({
     })
     builder.addCase(getClass.fulfilled, (state, action) => {
       state.class = action.payload.data.class
-      state.myAnswers = action.payload.data.answers
+      state.userAnswers = action.payload.data.answers
       state.lesesonSettings = action.payload.data.lesesonSettings
 
       if (!action.payload.data.isMyClass) {
@@ -184,8 +184,6 @@ export const studentClassSlice = createSlice({
       state.isLoading = false
     })
     builder.addCase(getClass.rejected, (state, action) => {
-      console.log(action)
-
       state.error = 'На жаль доступ до цього класу обмежений'
       state.isLoading = false
     })
@@ -196,7 +194,7 @@ export const studentClassSlice = createSlice({
     builder.addCase(getClassWithLesson.fulfilled, (state, action) => {
       state.class = action.payload.data.class
       state.lesesonSettings = action.payload.data.lesesonSettings
-      state.myAnswers = action.payload.data.answers
+      state.userAnswers = action.payload.data.answers
 
       if (!action.payload.data.isMyClass) {
         state.error = 'Такого класу не існує або доступ до даного курсу/уроку не надано вчителем.'

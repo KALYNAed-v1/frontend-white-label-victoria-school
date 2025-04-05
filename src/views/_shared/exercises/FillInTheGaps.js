@@ -158,6 +158,7 @@ const FillInTheGaps = ({
                         currentPosition ++
 
                         const randKey = `teacher-fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
+                        console.log(inputs, sentenceIndex, currentPosition)
                         const input = inputs[sentenceIndex][currentPosition]
 
                         return (

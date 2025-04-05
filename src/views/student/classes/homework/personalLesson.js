@@ -399,8 +399,8 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary, openE
                   {
                     question.answers.map((qa) => {
                       let elem = null
-                      let myAnswer = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].find(ma => ma.questionIndex === question.index && ma.answer === qa.index) : null
-                      const isQuestionAnswerExist = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : false
+                      let myAnswer = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index && ma.answer === qa.index) : null
+                      const isQuestionAnswerExist = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : false
 
                       const isCorrect = myAnswer && qa.isCorrect
                       let color = ''
@@ -442,8 +442,8 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary, openE
                   {
                     question.answers.map((qa) => {
                       let elem = null
-                      let myAnswer = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].find(ma => ma.questionIndex === question.index && ma.answer.includes(qa.index)) : null
-                      const isQuestionAnswerExist = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : false
+                      let myAnswer = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index && ma.answer.includes(qa.index)) : null
+                      const isQuestionAnswerExist = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : false
                       const correctAnswersCount = question.answers.filter(it => it.isCorrect).length
 
                       const isCorrect = myAnswer && qa.isCorrect
@@ -511,7 +511,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary, openE
         
           <Row>
             {exercise.data.true_false.map((prediction, i) => {
-              const userAnswer = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].find(ma => ma.index === prediction.index) : null
+              const userAnswer = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.index === prediction.index) : null
               let border = 'secondary'
 
               if (userAnswer) {
@@ -594,127 +594,6 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary, openE
     )
   }
 
-  // const renderMatchTheWords = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
-  //   let leftWords = exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.left }))
-  //   let rightWords = exercise.data.match_the_words_random_right
-  //   const correctAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter((answer) => answer.left.index === answer.right.index) : []
-
-  //   leftWords = leftWords.filter(lw => {
-  //     const isCorrect = correctAnswers.find(ca => ca.left.index === lw.index)
-
-  //     return !isCorrect
-  //   })
-
-  //   rightWords = rightWords.filter(lw => {
-  //     const isCorrect = correctAnswers.find(ca => ca.right.index === lw.index)
-
-  //     return !isCorrect
-  //   })
-
-  //   return (
-  //     <Fragment>
-  //       <Row>
-  //                   <span className='d-block text-end mb-1'>
-  //                     <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
-  //                       <MessageSquare size={14} />
-  //                     </Button.Ripple>
-  //                   </span>
-  //                 </Row>
-  //       {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-  //         <span className='d-block text-start'>
-  //           <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-  //         </span>
-  //       )}
-        
-  //         <Row>
-  //           {correctAnswers.map((answer, i) => {
-  //             let activeLeftColor = 'success'
-  //             let activeRightColor = 'success'
-
-  //             return (
-  //               <Fragment>
-  //                 <Col md={12} className='row' style={{alignItems: 'center'}}>
-  //                   <Col md='6' xl='6'>
-  //                     <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`}>
-  //                       <CardBody>
-  //                         <CardTitle tag='h6'>{answer.left.word.word}</CardTitle>
-  //                       </CardBody>
-  //                     </Card>
-  //                   </Col>
-  //                   <Col md='6' xl='6'>
-  //                     <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`}>
-  //                       <CardBody>
-  //                         <CardTitle tag='h6'>{answer.right.word.word}</CardTitle>
-  //                       </CardBody>
-  //                     </Card>
-  //                   </Col>
-  //                   <LineTo fromAnchor="right" delay="0"
-  //                   borderColor='#28c76f'
-  //                       toAnchor="left"
-  //                       block="true"
-  //                       orientation="h" from={`match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`} to={`match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`} />
-  //                 </Col>
-  //               </Fragment>
-  //             )
-  //           })}
-  //           {leftWords.map((word, i) => {
-  //             const onClickLeft = answerMatchTheWords(exercise, word.index)
-  //             const onClickRight = answerMatchTheWords(exercise, rightWords[i].index)
-
-  //             let activeLeftColor = 'secondary'
-  //             let activeRightColor = 'secondary'
-
-  //             if (selectedMatchTheWord) {
-  //               if (selectedMatchTheWord.index === word.index) {
-  //                 if (selectedMatchTheWord.type === 'left') {
-  //                   activeLeftColor = 'info'
-  //                 } else {
-  //                   activeRightColor = 'info'
-  //                 }
-  //               }
-  //             }
-
-  //             return (
-  //               <Fragment>
-  //                 <Col md={12} className='row' style={{alignItems: 'center'}}>
-  //                   <Col md='6' xl='6'>
-  //                     <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-left`}>
-  //                       <CardBody
-  //                         onClick={() => {
-  //                           onClickLeft('left', word)
-  //                         }}
-  //                       >
-  //                         <CardTitle tag='h6'>{word.word}</CardTitle>
-  //                       </CardBody>
-  //                     </Card>
-  //                   </Col>
-  //                   <Col md='6' xl='6'>
-  //                     <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-right`}>
-  //                       <CardBody
-  //                         onClick={() => {
-  //                           onClickRight('right', rightWords[i])
-  //                         }}
-  //                       >
-  //                         <CardTitle tag='h6'>{rightWords[i].word}</CardTitle>
-  //                       </CardBody>
-  //                     </Card>
-  //                   </Col>
-  //                 </Col>
-  //               </Fragment>
-  //             )
-  //           })}
-  //         </Row>
-          
-  //         <div className='divider'>
-  //           <div className='divider-text'>
-            
-  //           </div>
-  //         </div>
-        
-  //     </Fragment>
-  //   )
-  // }
-
   const renderMatchTheWords = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
       <MatchTheWords
@@ -790,7 +669,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary, openE
                             
                             const randKey = `fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
                       
-                            const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
+                            const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
                             let lastAnswerValue = null
                             let isDisabled = false
                             let valid = undefined
@@ -1038,7 +917,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary, openE
                               color: 'red'
                             }))
                             
-                            const answers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
+                            const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
                             let lastAnswerValue = null
                             let isDisabled = false
                             let borderColor = '#ededed'
@@ -2179,7 +2058,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary, openE
                                 className='disable-translate'
                                 rows='5'
                                 placeholder='Введіть текст статті'
-                                defaultValue={store.myAnswers[exercise.id] ? store.myAnswers[exercise.id] : '' }
+                                defaultValue={store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : '' }
                                 onBlur={(e) => {
                                   setAnswer(exercise, {
                                     answer: e.target.value
