@@ -3,16 +3,12 @@ import { Col, Input, Label, Row } from "reactstrap";
 import parse from "html-react-parser";
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 
-const Article = ({ exercise, store, setAnswer, role }) => {
+const Article = ({ exercise, store, setAnswer, sectionPosition, role }) => {
   const [text, setText] = useState('')
 
   useEffect(() => {
-    if (store?.userAnswers && store?.userAnswers[exercise.id]) {
-      setText(store?.userAnswers[exercise.id])
-    } else if (store?.myAnswers && store?.myAnswers[exercise.id]) {
-      setText(store?.myAnswers[exercise.id])
-    }
-  }, [store?.userAnswers, store?.myAnswers])
+    setText(store.userAnswers[exercise.id] || '')
+  }, [store.userAnswers, sectionPosition])
 
   return (
     <Fragment>

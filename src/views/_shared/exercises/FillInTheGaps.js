@@ -109,7 +109,7 @@ const FillInTheGaps = ({
 
   useEffect(() => {
     setInputs(parseInputs(exercise, store))
-  }, [store?.userAnswers, sectionPosition])
+  }, [store.userAnswers, sectionPosition])
 
   const answerFillInGaps = (exercise, sentenceIndex, position) => {
     return (e) => {
