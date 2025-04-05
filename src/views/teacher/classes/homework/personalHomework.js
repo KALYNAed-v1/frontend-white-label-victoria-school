@@ -241,6 +241,7 @@ const PersonalHomeworkView = ({ store, homeworkId, openExerciseCommentsModal }) 
         { renderExerciseHeader(exercise, exerciseIndex)}
 
         <Exercise
+          key={`teacher-class-homework-exercise-${sectionPosition}-${exercise.id}`}
           exercise={exercise}
           exerciseIndex={exerciseIndex}
           exerciseNativeIndex={exerciseNativeIndex}

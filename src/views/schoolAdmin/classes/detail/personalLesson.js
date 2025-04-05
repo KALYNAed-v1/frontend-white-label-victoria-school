@@ -538,6 +538,7 @@ const PersonalLessonView = ({
         { renderExerciseHeader(exercise, exerciseIndex) }
 
         <Exercise
+          key={`school-admin-class-exercise-${sectionPosition}-${exercise.id}`}
           exercise={exercise}
           exerciseIndex={exerciseIndex}
           exerciseNativeIndex={exerciseNativeIndex}
