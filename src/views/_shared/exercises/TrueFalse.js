@@ -1,5 +1,5 @@
 import { Fragment } from "react"
-import { Card, Col, Row } from "reactstrap";
+import { Card, CardBody, CardTitle, Col, Row } from "reactstrap";
 
 const TrueFalse = ({ exercise, store, setAnswer }) => {
   return (
