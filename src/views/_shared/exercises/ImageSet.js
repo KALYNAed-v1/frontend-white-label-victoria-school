@@ -30,24 +30,19 @@ const ImageSet = ({ exercise }) => {
     <Fragment>
       <Row>
         <Col sm='12'>
-        <Swiper dir={'ltr'} {...params}>
-        {exercise.data.image_set.map(item => (
-          <SwiperSlide>
-            <img src={item.url} alt={v4()} className='img-fluid' />
-          </SwiperSlide>
-        ))
-      }
-      </Swiper>
+            <Swiper dir={'ltr'} {...params}>
+              {
+                exercise.data.image_set.map(item => (
+                  <SwiperSlide>
+                    <img loading="lazy" src={item.url} alt={v4()} className='img-fluid' />
+                  </SwiperSlide>
+                ))
+              }
+          </Swiper>
         </Col>
       </Row>
-
-      <div className='divider'>
-        <div className='divider-text'>
-        
-        </div>
-      </div>
     </Fragment>
   )
 }
 
-export default ImageSet
+export { ImageSet }

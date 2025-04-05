@@ -7,9 +7,7 @@ import { Alert, Row, Col, Button } from "reactstrap"
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
-import WS from '../../../../@core/ws'
-
-import { addAnswer, getHomework } from "./store"
+import { getHomework } from "./store"
 import PersonalHomeworkView from "./personalHomework"
 import GroupHomeworkView from "./groupHomework"
 import { ArrowLeft } from "react-feather"
@@ -29,18 +27,6 @@ const HomeworkDetail = () => {
       classId: parseInt(classId),
       homeworkId: parseInt(homeworkId),
     }))
-  }, [classId, homeworkId])
-
-  useEffect(() => {
-    WS.getConnection().on('class:newUserAnswer', (data) => {
-      if (parseInt(classId) === parseInt(data.classId)) {
-        dispatch(addAnswer(data))
-      }
-    })
-
-    return () => {
-      WS.getConnection().off('class:newUserAnswer')
-    }
   }, [classId, homeworkId])
 
   if (store.isLoading) {

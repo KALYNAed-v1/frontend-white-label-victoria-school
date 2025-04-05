@@ -1,6 +1,5 @@
 import { Fragment, useState } from "react"
-import { Badge, Button, Card, CardBody, CardText, Col, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover } from "reactstrap"
-import parse from 'html-react-parser'
+import { Button, Col, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover } from "reactstrap"
 import { ReactSortable } from 'react-sortablejs'
 import { Eye } from "react-feather"
 
@@ -35,7 +34,7 @@ const WordOrder = ({
           return (
             <div style={{ marginTop: 50 }}>
               <ReactSortable
-                disabled={isDisabled || setAnswer}
+                disabled={isDisabled || !setAnswer}
                 className='sortable-row' 
                 list={isDisabled ? proposition.words : proposition.wordsRandom} 
                 setList={(currentList, sortable, store) => {
@@ -80,8 +79,7 @@ const WordOrder = ({
               
               <Row>
                 <Col sm={11} md={11} lg={11}>
-                { setAnswer && (
-                  <Button outline color='primary' className='mt-1' disabled={isDisabled} onClick={() => {
+                  { setAnswer && (<Button outline color='primary' className='mt-1' disabled={isDisabled} onClick={() => {
                     if (!isDisabled && setAnswer) {
                       setAnswer(exercise, {
                         answer: {
@@ -100,7 +98,6 @@ const WordOrder = ({
                     Перевірити
                   </Button>
                 )}
-                  
                   <span id={`${randKey}-answers`} style={{ marginLeft: 10, marginTop: 20, position: 'absolute' }}>
                     <Eye size={14} />
                 </span>
@@ -143,15 +140,8 @@ const WordOrder = ({
 
         })
       }
-      
-      <div className='divider'>
-        <div className='divider-text'>
-        
-        </div>
-      </div>
-      
     </Fragment>
   )
 }
 
-export default WordOrder
+export { WordOrder }

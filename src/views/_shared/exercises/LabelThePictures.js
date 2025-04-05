@@ -1,6 +1,5 @@
 import { Fragment, useState } from "react"
-import { Badge, Button, Card, CardBody, CardText, Col, Input, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover } from "reactstrap"
-import parse from 'html-react-parser'
+import { Button, Card, CardBody, CardText, Col, Input, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover } from "reactstrap"
 import { Eye } from "react-feather"
 
 const LabelThePictures = ({
@@ -60,9 +59,9 @@ const LabelThePictures = ({
               <Button.Ripple
                 className='draggable' 
                 key={`label-the-pictures-word-${word.index}${Date.now()}`} 
-                disabled={true} 
+                disabled={!setAnswer} 
                 color='flat-dark'
-                //onClick={onWordClick(word)}
+                onClick={onWordClick(word)}
               >
                 {word.text}
               </Button.Ripple>
@@ -79,14 +78,14 @@ const LabelThePictures = ({
             const correctAnswer = myAnswers.find(ma => ma.wordIndex === ma.imageIndex)
 
             return (
-              <Col md='6' lg='6'>
+              <Col sm={4} md='4' lg='4'>
                 <Card className='text-center mb-3'>
                   <CardBody>
-                    <img height={'300'} style={{ maxHeight: '300px', height: '300px' }} className='img-fluid my-2' src={image.image.url} alt='Card cap' />
+                    <img height={'300'} style={{ maxHeight: '300px', height: '200px' }} className='img-fluid my-2' src={image.image.url} loading="lazy" alt='Card cap' />
                     <CardText>
                       <Input
                         type="text"
-                        disabled={true}
+                        disabled={!setAnswer}
                         valid={correctAnswer}
                         invalid={invalids[image.index]}
                         value={correctAnswer ? images.find(im => im.index === correctAnswer.imageIndex).text : '' }
@@ -94,7 +93,7 @@ const LabelThePictures = ({
                           borderColor: '#00cfe8',
                           boxShadow: '0 2px 4px 0 rgba(0, 207, 232, 0.4)'
                         } : {}}
-                        // onFocus={onImageInputClick(image)}
+                        onFocus={onImageInputClick(image)}
                       />
 
                       <span id={`${randKey}-answers`} style={{ marginLeft: 10, marginTop: 20, position: 'absolute' }}>
@@ -135,15 +134,8 @@ const LabelThePictures = ({
           })
         }
       </Row>
-      
-      <div className='divider'>
-        <div className='divider-text'>
-        
-        </div>
-      </div>
-      
     </Fragment>
   )
 }
 
-export default LabelThePictures
+export { LabelThePictures }

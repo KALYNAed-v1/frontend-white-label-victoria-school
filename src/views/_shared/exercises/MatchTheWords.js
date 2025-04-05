@@ -140,15 +140,8 @@ const MatchTheWords = ({
           )
         })}
       </Row>
-      
-      <div className='divider'>
-        <div className='divider-text'>
-        
-        </div>
-      </div>
-      
     </Fragment>
   )
 }
 
-export default MatchTheWords
+export { MatchTheWords }

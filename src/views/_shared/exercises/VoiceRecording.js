@@ -1,7 +1,6 @@
-import { Fragment, useEffect, useState } from "react"
-import { Alert, Badge, Button, Col, Row } from "reactstrap"
+import { Fragment } from "react"
+import { Alert, Row } from "reactstrap"
 import parse from 'html-react-parser'
-import { AudioRecorder, useAudioRecorder } from 'react-audio-voice-recorder';
 
 function base64ToBlob(base64String, contentType = '') {
   const byteCharacters = atob(base64String);
@@ -13,14 +12,6 @@ function base64ToBlob(base64String, contentType = '') {
 
   const byteArray = new Uint8Array(byteArrays);
   return new Blob([byteArray], { type: contentType });
-}
-
-function blobToBase64(blob) {
-  return new Promise((resolve, _) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result);
-    reader.readAsDataURL(blob);
-  });
 }
 
 const VoiceRecording = ({
@@ -59,15 +50,8 @@ const VoiceRecording = ({
       {
         !myAnswer ? renderAnswerNotRecorded() : renderPlayer()
       }
-
-      <div className='divider'>
-        <div className='divider-text'>
-        
-        </div>
-      </div>
-      
     </Fragment>
   )
 }
 
-export default VoiceRecording
+export { VoiceRecording }

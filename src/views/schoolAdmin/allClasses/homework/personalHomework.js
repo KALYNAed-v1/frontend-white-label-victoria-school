@@ -1,28 +1,12 @@
 // ** React Imports
-import React, { Fragment, useEffect, useRef, useState } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
-import * as uuid from 'uuid'
-import toast from 'react-hot-toast'
-import LineTo, { SteppedLineTo } from 'react-lineto';
+import React, { Fragment, useEffect, useState } from 'react'
 import parse from 'html-react-parser'
 
+import { Play } from 'react-feather'
 
-import axios from 'axios';
-
-// ** Store & Actions
-import { useSelector, useDispatch } from 'react-redux'
-import {  Book, Eye, EyeOff, FileText, Lock, Mic, MoreVertical, Play, Unlock} from 'react-feather'
-
-
-import Select from 'react-select'
-
-import ReactPlayer from 'react-player'
-
-import { selectThemeColors } from '@utils'
 import CardAction from '@components/card-actions'
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
-// ** Reactstrap Imports
 import {
   Row, 
   Col, 
@@ -30,54 +14,18 @@ import {
   Button, 
   Card, 
   CardBody, 
-  Input, 
-  ListGroup, 
-  ListGroupItem, 
+  Input,
   Badge, 
-  Label, 
-  UncontrolledTooltip, 
-  CardTitle, 
-  UncontrolledPopover, 
-  PopoverHeader, 
-  PopoverBody, 
-  CardHeader,
-  UncontrolledButtonDropdown,
-  DropdownToggle,
-  DropdownMenu,
-  DropdownItem
+  Label
 } from 'reactstrap'
 
-import useApi from '@src/api'
-
 import '@styles/react/libs/flatpickr/flatpickr.scss'
-import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import { usePopper } from 'react-popper';
-import reactStringReplace from 'react-string-replace';
-import SortIntoColumns from '../exercises/SortIntoColumns';
-import WordOrder from '../exercises/WordOrder';
-import FillInTheGapsFromTheBox from '../exercises/FillInTheGapsFromTheBox';
-import VoiceRecording from '../exercises/VoiceRecording';
-import Wordlist from '../exercises/Wordlist';
-import SortSentences from '../exercises/SortSentences';
-import FillInTheGaps from '../exercises/FillInTheGaps';
-import LabelThePictures from '../exercises/LabelThePictures';
-import MatchTheWords from '../exercises/MatchTheWords';
+import { getExercise } from "../../../_shared/exercises";
 
-export const escapedNewLineToLineBreakTag = (string) => {
-  return string.split('\n').map((item, index) => {
-    return (index === 0) ? item : [<br key={index} />, item]
-  })
-}
-
-const PersonalHomeworkView = ({ store, homeworkId }) => {
-  // ** Store Vars
-  const dispatch = useDispatch()
-  const navigate = useNavigate()
-
-  const [homeworkExercises, setHomeworkExercises] = useState([])
-
+const PersonalHomeworkView = ({ store }) => {
   const [isTranslateModalOpened, setTranslateModalOpened] = useState(false);
   const [isTranslationLoading, setTranslationLoading] = useState(false)
   const [selectionTranslate, setSelectionTranslate] = useState(null)
@@ -91,9 +39,6 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
   const [isSelectedAddingToVocabulary, setIsSelectedAddingToVocabulary] = useState(false)
   const [sectionPosition, setSectionPoosition] = useState(1)
 
-
-  // ** Hooks
-
   const popper = usePopper(rangeRect, popperElement);
 
   useEffect(() => {
@@ -103,84 +48,7 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
     }
   }, [popper.state])
 
-  const translate = (e) => {
-    return;
-
-    const selection = window.getSelection()
-
-    if (e && e.target && typeof e.target.className?.includes === 'function' && !e.target.className?.includes('add-to-vocabulary-btn') && selection && selection.focusNode && selection.focusNode.parentElement.closest(".translation-area") && !isSelectedAddingToVocabulary) {
-      if (selection.toString().trim().length > 0 && !translationText) {
-        selection.getRangeAt(0).expand('word')
-        setRangeRect(selection.getRangeAt(0))
-        setSelectionTranslate(selection)
-        setTranslateModalOpened(true)
-        setIsSelectedAddingToVocabulary(true)
-        
-        setTranslationErrorText(null)
-
-        if (selection.toString().length > 100) {
-          setTranslationErrorText('Довжина строки не повинна перевищувати 100 символів')
-        } else if (selection.toString().length < 1) {
-          setTranslationErrorText('Оберіть текст для перекладу')
-        } else {
-          setTranslationLoading(true)
-          setTranslationSelectedText(selection.toString())
-          axios
-            .post(
-              'https://translation.googleapis.com/language/translate/v2',
-              {},
-              {
-                params: {
-                  q: selection.toString(),
-                  target: 'uk',
-                  key: 'AIzaSyAThtaFjcjjJoUetbVA7URXqlbCLZr7TD4'
-                }
-              }
-            )
-            .then((response) => {
-              setTranslationErrorText(null)
-              setTranslationText(response.data.data.translations[0].translatedText)
-              setTranslationLoading(false)
-              
-            })
-            .catch((err) => {
-              setTranslationErrorText(err)
-              
-            })
-        }
-      } else {
-        setRangeRect(null)
-        setSelectionTranslate(null)
-        setTranslateModalOpened(false)
-        setTranslationErrorText(null)
-        setTranslationText(null)
-        //setIsSelectedAddingToVocabulary(false)
-      }
-    }
-  }
-
-  const addToVocabulary = (word, translation, customTranslation, callback) => {
-    useApi.teacherVocabularyCreate({
-      phrase: word,
-      translation: translation,
-      customTranslation: customTranslation || '',
-      classId: store.class.id,
-    })
-      .then((res) => {
-        if (callback) {
-          callback()
-        }
-        toast.success('Успішно додано до словника.', {
-          duration: 5000
-        })
-      })
-      .catch(e => {
-        console.error(e)
-        toast.error('Сталась помилка. Спробуйте ще раз.', {
-          duration: 5000
-        })
-      })
-  }
+  const addToVocabulary = (word, translation, customTranslation, callback) => {}
 
   const addWordToVocabulary = () => {
     setIsAddingToVocabulary(true)
@@ -191,550 +59,8 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
     })  
   }
 
-  useEffect(() => {
-    // Translation listener
-    // document.addEventListener('selectionchange', translationSelection)
-    // document.addEventListener('ontouchend', translate)
-    // document.addEventListener('mouseup', translate)
-
-    return () => {
-      // document.removeEventListener('selectionchange', translationSelection)
-      // document.removeEventListener('ontouchend', translate)
-      // document.removeEventListener('mouseup', translate)
-    }
-  }, []);
-
-  const renderWordOrder = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
-    return (
-      <Fragment>
-        { renderExerciseHeader(exercise, exerciseIndex) }
-        <WordOrder
-          exercise={exercise}
-          exerciseIndex={exerciseIndex}
-          exerciseNativeIndex={exerciseNativeIndex}
-          exerciseNativeArrayLength={exerciseNativeArrayLength}
-          store={store}
-          // setAnswer={setAnswer}
-          sectionPosition={sectionPosition}
-        />
-      </Fragment>
-    )
-  }
-
-  const renderSortIntoColumns = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
-    return (
-      <Fragment>
-        { renderExerciseHeader(exercise, exerciseIndex) }
-        <SortIntoColumns
-          exercise={exercise}
-          exerciseIndex={exerciseIndex}
-          exerciseNativeIndex={exerciseNativeIndex}
-          exerciseNativeArrayLength={exerciseNativeArrayLength}
-          store={store}
-          // setAnswer={setAnswer}
-          sectionPosition={sectionPosition}
-        />
-      </Fragment>
-    )
-  }
-
-  const renderLabelThePictures = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
-    return (
-      <Fragment>
-        { renderExerciseHeader(exercise, exerciseIndex) }
-        <LabelThePictures
-          exercise={exercise}
-          exerciseIndex={exerciseIndex}
-          exerciseNativeIndex={exerciseNativeIndex}
-          exerciseNativeArrayLength={exerciseNativeArrayLength}
-          store={store}
-          // setAnswer={setAnswer}
-          sectionPosition={sectionPosition}
-        />
-      </Fragment>
-    )
-  }
-
-  const renderWordlist = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
-    return (
-      <Fragment>
-        { renderExerciseHeader(exercise, exerciseIndex) }
-        <Wordlist
-          exercise={exercise}
-          exerciseIndex={exerciseIndex}
-          exerciseNativeIndex={exerciseNativeIndex}
-          exerciseNativeArrayLength={exerciseNativeArrayLength}
-          store={store}
-          setAnswer={() => {}}
-          sectionPosition={sectionPosition}
-          addToVocabulary={addToVocabulary}
-        />
-      </Fragment>
-    )
-  }
-
-  const renderTest = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
-    return (
-      <Fragment>
-        { renderExerciseHeader(exercise, exerciseIndex) }
-        
-        {
-          exercise.data.test.map(question => {
-            const isMultipleAnswers = question.answers.filter(qaf => qaf.isCorrect).length > 1;
-
-            if (!isMultipleAnswers) {
-              return (
-                <Fragment>
-                  <span className='d-block text-start mt-2'>
-                    <h5>{question.index+1}. {question.text}</h5>
-                  </span>
-                  {
-                    question.answers.map((qa) => {
-                      let elem = null
-                      let myAnswer = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index && ma.answer === qa.index) : null
-                      const isQuestionAnswerExist = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : false
-
-                      const isCorrect = myAnswer && qa.isCorrect
-                      let color = ''
-
-                      if (myAnswer) {
-                        color = isCorrect ? 'form-check-success' : 'form-check-danger'
-                      }
-
-                      elem = (
-                        <div className={`form-check ${color}`}>
-                          <Input
-                            type='radio'
-                            value={qa.index}
-                            // onChange={answerTest(exercise, question.index, qa.index, isMultipleAnswers)}
-                            disabled={true}
-                            checked={!!myAnswer}
-                          />
-                          <Label className='form-check-label'>
-                            {
-                              qa.isCorrect ? (
-                                <font color="green">{qa.answer}</font>
-                              ) : (
-                                qa.answer
-                              )
-                            }
-                            
-                          </Label>
-                        </div>
-                      )
-                      
-                      return (
-                        <Row className='mt-1 d-block text-start'>
-                          { elem }
-                        </Row>
-                      )
-                    })
-                  }
-                </Fragment>
-              )
-            } else {
-              return (
-                <Fragment>
-                  <span className='d-block text-start mt-2'>
-                    <h5>{question.index+1}. {question.text}</h5>
-                  </span>
-                  {
-                    question.answers.map((qa) => {
-                      let elem = null
-                      let myAnswer = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index && ma.answer.includes(qa.index)) : null
-                      const isQuestionAnswerExist = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : false
-                      const correctAnswersCount = question.answers.filter(it => it.isCorrect).length
-
-                      const isCorrect = myAnswer && qa.isCorrect
-                      let color = ''
-                      let disabled = false
-
-                      if (myAnswer || (isQuestionAnswerExist && Array.isArray(isQuestionAnswerExist.answer) && isQuestionAnswerExist.answer.length >= correctAnswersCount)) {
-                        color = isCorrect ? 'form-check-success' : 'form-check-danger'
-                      }
-
-                      elem = (
-                        <div className={`form-check form-check-inline ${color}`}>
-                          <Input
-                            type='checkbox'
-                            value={qa.index}
-                            //onChange={answerTest(exercise, question.index, qa.index, isMultipleAnswers)}
-                            disabled={true}
-                            checked={!!myAnswer}
-                          />
-                          <Label className='form-check-label'>
-                            {qa.answer}
-                          </Label>
-                        </div>
-                      )
-                      
-                      return (
-                        <Row className='mt-1 d-block text-start'>
-                          { elem }
-                        </Row>
-                      )
-                    })
-                  }
-                </Fragment>             
-              )
-            }
-          })
-        }
-          
-          <div className='divider'>
-            <div className='divider-text'>
-            
-            </div>
-          </div>
-        
-      </Fragment>
-    )
-  }
-
-  const renderTrueFalse = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
-    return (
-      <Fragment>
-        { renderExerciseHeader(exercise, exerciseIndex) }
-          <Row>
-            {exercise.data.true_false.map((prediction, i) => {
-              const userAnswer = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.index === prediction.index) : null
-              let border = 'secondary'
-
-              if (userAnswer) {
-                if (userAnswer.state === userAnswer.answer) {
-                  border = 'success'
-                } else {
-                  border = 'danger'
-                }
-              }
-
-              return (
-                <Fragment>
-                  <span className='d-block text-start'>
-                    <h5>{i+1}. {prediction.sentence}</h5>
-                  </span>
-
-                  <Row className='justify-content-around mt-1'>
-                    <Col md={4}>
-                      <Card
-                        className={`bg-transparent justify-content-center ${userAnswer && userAnswer.answer === 1 ? 'border-' + border : 'border-secondary'} shadow-none`}
-                      >
-                        <CardBody>
-                          <CardTitle
-                            className=""
-                            tag='span'
-                          >
-                            TRUE
-                          </CardTitle>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                    <Col md={4}>
-                      <Card
-                        className={`bg-transparent ${userAnswer && userAnswer.answer === 0 ? 'border-' + border : 'border-secondary'} shadow-none`}
-                      >
-                        <CardBody>
-                          <CardTitle
-                            tag='span'
-                          >
-                            FALSE
-                          </CardTitle>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                  </Row>
-                </Fragment>
-              )
-            })}
-          </Row>
-          
-          <div className='divider'>
-            <div className='divider-text'>
-            
-            </div>
-          </div>
-        
-      </Fragment>
-    )
-  }
-
-  const renderMatchTheWords = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
-    return (
-      <Fragment>
-        { renderExerciseHeader(exercise, exerciseIndex) }
-
-        <MatchTheWords
-          exercise={exercise}
-          exerciseIndex={exerciseIndex}
-          exerciseNativeIndex={exerciseNativeIndex}
-          exerciseNativeArrayLength={exerciseNativeArrayLength}
-          store={store}
-          sectionPosition={sectionPosition}
-          //answerFillInGaps={answerFillInGaps}
-        />
-        
-      </Fragment>
-    )
-  }
-
-  const renderFillInGaps = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
-    return (
-      <Fragment>
-        { renderExerciseHeader(exercise, exerciseIndex) }
-
-        <FillInTheGaps
-          exercise={exercise}
-          exerciseIndex={exerciseIndex}
-          exerciseNativeIndex={exerciseNativeIndex}
-          exerciseNativeArrayLength={exerciseNativeArrayLength}
-          store={store}
-          sectionPosition={sectionPosition}
-          // answerFillInGapsFromBox={setAnswer}
-        />
-        
-      </Fragment>
-    )
-  }
-
-  const renderFillInGapsFromBox = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
-    return (
-      <Fragment>
-        { renderExerciseHeader(exercise, exerciseIndex) }
-        
-        <FillInTheGapsFromTheBox
-          exercise={exercise}
-          exerciseIndex={exerciseIndex}
-          exerciseNativeIndex={exerciseNativeIndex}
-          exerciseNativeArrayLength={exerciseNativeArrayLength}
-          store={store}
-          sectionPosition={sectionPosition}
-          // answerFillInGapsFromBox={setAnswer}
-        />
-        
-      </Fragment>
-    )
-  }
-
-  const renderVoiceRecording = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
-    return (
-      <Fragment>
-        { renderExerciseHeader(exercise, exerciseIndex) }
-        <VoiceRecording
-          exercise={exercise}
-          exerciseIndex={exerciseIndex}
-          exerciseNativeIndex={exerciseNativeIndex}
-          exerciseNativeArrayLength={exerciseNativeArrayLength}
-          store={store}
-          setAnswer={() => {}}
-          sectionPosition={sectionPosition}
-        />
-      </Fragment>
-    )
-  }
-
-  const renderSortSentences = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {    
-    return (
-      <Fragment>
-        { renderExerciseHeader(exercise, exerciseIndex) }
-        <SortSentences
-          exercise={exercise}
-          exerciseIndex={exerciseIndex}
-          exerciseNativeIndex={exerciseNativeIndex}
-          exerciseNativeArrayLength={exerciseNativeArrayLength}
-          store={store}
-          sectionPosition={sectionPosition}
-        />
-      </Fragment>
-    )
-  }
-
-  const renderChooseCorrectOption = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
-    return (
-      <Fragment>
-        { renderExerciseHeader(exercise, exerciseIndex) }
-        
-        <Row style={{
-          lineHeight: '30px',
-          textAlign: 'justify'
-        }}>
-          {
-            exercise.data.choose_correct_option.sentences.map((sentence, sentenceIndex) => {
-              let currentPosition = -1;
-
-              return (
-                <p style={{ lineHeight: '40px' }}>
-                  { parse(
-                    sentence.text, 
-                    { 
-                      replace: (node) => {
-                        if (node.type === 'text' && node.data.includes('$select')) {
-                          
-
-                          const elem = reactStringReplace(node.data, "$select", (match, i) => {
-                            currentPosition ++
-                            
-                            const randKey = `choose-correct-option-${exercise.id}-${sentenceIndex}-${currentPosition}`
-
-                            const randOptions = Array.from(sentence.words.find(w => w.position === currentPosition).words).sort(() => Math.random() - 0.5).map(option => ({
-                              value: option.word,
-                              label: option.word,
-                              color: 'red'
-                            }))
-                            
-                            const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
-                            let lastAnswerValue = null
-                            let isDisabled = false
-                            let borderColor = '#ededed'
-
-                            if (answers) {
-                              if (answers.length > 0) {
-                                lastAnswerValue = answers[answers.length-1]
-                              }
-
-                              if (answers.length > 2) {
-                                isDisabled = true
-                              }
-                            }
-
-                            const correctAnswer = Array.from(sentence.words.find(w => w.position === currentPosition).words).find(w => w.isCurrect)
-
-                            if (lastAnswerValue && correctAnswer) {
-                              if (correctAnswer.word.trim().toLowerCase() === lastAnswerValue.answer.trim().toLowerCase()) {
-                                borderColor = 'green !important;'
-                              } else {
-                                borderColor = 'red !important;'
-                              }
-                            }
-                      
-                            return (
-                              <>
-                                <Select
-                                  id={randKey}
-                                  isClearable={false}
-                                  isSearchable={false}
-                                  isDisabled={false}
-                                  menuPlacement='auto'
-                                  className='react-select--inline'
-                                  classNamePrefix='select'
-                                  options={randOptions}
-                                  placeholder={''}
-                                  value={lastAnswerValue ? randOptions.find((ro) => ro.value === lastAnswerValue.answer) : null}
-                                  theme={selectThemeColors}
-                                  styles={{
-                                    borderColor: borderColor,
-                                    boxShadow: 'none',
-                                    menu: styles => ({ ...styles,                 
-                                      width: "max-content",
-                                      minWidth: "100%",
-                                      borderColor,
-                                      boxShadow: 'none',
-                                    }),
-                                    control: styles => ({
-                                      ...styles,
-                                      borderColor,
-                                      boxShadow: 'none',
-                                      "&:hover": {
-                                        borderColor,
-                                        boxShadow: 'none',
-                                      },
-                                      "&:focus": {
-                                        borderColor,
-                                        boxShadow: 'none',
-                                      }
-                                    })
-                                  }}
-
-                                  //defaultValue={exerciseTypeOptions[0]}
-                                  //onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
-                                />
-                                <UncontrolledTooltip placement='top' target={randKey}>
-                                  {
-                                    sentence.words[currentPosition].words && sentence.words[currentPosition].words.find(w => w.isCurrect) ? 
-                                    sentence.words[currentPosition].words.find(w => w.isCurrect).word : ''
-                                  }
-                                </UncontrolledTooltip>
-                                <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
-                                  <Eye size={14} />
-                                </span>
-                                {' '}
-                                <UncontrolledPopover trigger={"hover"} placement='top' target={`${randKey}-answers`}>
-                                  <PopoverHeader>Історія відповідей</PopoverHeader>
-                                  <PopoverBody>
-                                    <ListGroup>
-                                    {answers && answers.length > 0 && answers.map((answer) => {
-                                      const isCorrect = correctAnswer ? correctAnswer.word.trim().toLowerCase() === answer.answer.trim().toLowerCase() : false
-
-                                      if (isCorrect) {
-                                        return (
-                                          <ListGroupItem color='success'>
-                                            {randOptions.find(ro => ro.value === answer.answer)?.label}
-                                          </ListGroupItem>
-                                        )
-                                      } else {
-                                        return (
-                                          <ListGroupItem color='danger'>
-                                            {randOptions.find(ro => ro.value === answer.answer)?.label}
-                                          </ListGroupItem>
-                                        )
-                                      }
-                                    })}
-                                    {!answers || answers.length < 1 && (<p>Відповідей не додано</p>)}
-                                    </ListGroup>
-
-                                  </PopoverBody>
-                                </UncontrolledPopover>
-                              </>
-                            );
-                          })
-
-                          return <span>{elem.map(el => (<span>{el}</span>))}</span>
-                        }
-
-                        return node
-                      }
-                    }
-                    )
-                  }
-                </p>
-              )
-            })
-          }
-        </Row>
-          
-          <div className='divider'>
-            <div className='divider-text'>
-              
-            </div>
-          </div>
-        
-      </Fragment>
-    )
-  }
-
   const renderExerciseHeader = (exercise, exerciseIndex) => {
     let content = null
-
-    // content = (
-    //   <UncontrolledButtonDropdown className='dropdown-icon-wrapper'>
-    //     <DropdownToggle color='primary' className='btn-sm' outline caret={true}>
-    //       <MoreVertical size={16} />
-    //     </DropdownToggle>
-    //     <DropdownMenu>
-    //       <DropdownItem tag='a' onClick={() => {
-    //         dispatch(deleteExerciseFromHomework({
-    //           classId: store.class.id,
-    //           exerciseId: exercise.id,
-    //           homeworkId
-    //         }))
-            
-    //       }}>
-    //         Видалити вправу
-    //       </DropdownItem>
-          
-          
-    //     </DropdownMenu>
-    //   </UncontrolledButtonDropdown> 
-    // )
 
     return (
       <Fragment>
@@ -751,6 +77,39 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
           )}
         </Row>
         
+      </Fragment>
+    )
+  }
+
+  const renderExerciseFooter = () => {
+    return (
+      <Fragment>
+        <div className='divider'>
+          <div className='divider-text'></div>
+        </div>
+      </Fragment>
+    )
+  }
+
+  const renderExercise = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+    const Exercise = getExercise(exercise.type)
+
+    return (
+      <Fragment>
+        { renderExerciseHeader(exercise, exerciseIndex) }
+
+        <Exercise
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          exerciseNativeIndex={exerciseNativeIndex}
+          exerciseNativeArrayLength={exerciseNativeArrayLength}
+          store={store}
+          sectionPosition={sectionPosition}
+          // setAnswer={setAnswer}
+          addToVocabulary={addToVocabulary}
+        />
+
+        { renderExerciseFooter() }
       </Fragment>
     )
   }
@@ -855,420 +214,28 @@ const PersonalHomeworkView = ({ store, homeworkId }) => {
                   }
                 <CardBody className='invoice-padding translation-area'>
                   { store
-                    .class &&
+                      ?.class
+                      ?.homework
+                      ?.exercises
+                      ?.slice()
+                      ?.sort((a, b) => {
+                        return parseInt(a.position) - parseInt(b.position);
+                      })
+                      ?.map((exercise, exerciseNativeIndex, exerciseNativeArray) => {
+                        if (
+                          exercise.name &&
+                          exercise.name !== '' &&
+                          exercise.name !== '<p></p>' &&
+                          exercise.name !== '<p></p>\n' &&
+                          exercise.type !== 'notify' &&
+                          exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== ''
+                        ) {
+                          exerciseIndex++;
+                        }
 
-                    store
-                    .class
-                    .homework && 
-
-                    store
-                    .class
-                    .homework
-                    .exercises
-                    .slice()
-                    .sort((a, b) => {
-                      return parseInt(a.position) - parseInt(b.position);
-                    })
-                    .map((exercise, exerciseNativeIndex, exerciseNativeArray) => {
-                    if (exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.type !== 'notify' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '') {
-                      exerciseIndex++;
-                    }
-                    
-                    if (exercise.type === 'image') {
-                      return (
-                        <Fragment>
-                          { renderExerciseHeader(exercise, exerciseIndex) }
-                          <Row>
-                            <img src={ exercise.data.image.url } />
-                            
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          </Row>
-                        </Fragment>
-                      )
-                    }
-
-                    if (exercise.type === 'gif') {
-                      return (
-                        <Fragment>
-                          { renderExerciseHeader(exercise, exerciseIndex) }
-                          
-                          <Row>
-                            <img src={ exercise.data.gif.url } />
-
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          </Row>
-                        </Fragment>
-                      )
-                    }
-
-                    if (exercise.type === 'video') {
-                      return (
-                        <Fragment>
-                          { renderExerciseHeader(exercise, exerciseIndex) }
-                          <Row>
-                            {exercise.data.video.url.includes('https://drive.google.com/') ? (
-                              <iframe src={exercise.data.video.url} width={'100%'} height="480"></iframe>
-                            ) : (
-                              <ReactPlayer controls={true} url={exercise.data.video.url} width={'100%'} />
-                            )}
-                            
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          </Row>
-                        </Fragment>
-                      )
-                    }
-
-                    if (exercise.type === 'wordwall_integration') {
-                      return (
-                        <Fragment>
-                          { renderExerciseHeader(exercise, exerciseIndex) }
-                          <Row>
-                            <iframe src={exercise.data.wordwall_integration.url} width={'100%'} height="480" frameborder="0" allowfullscreen></iframe>
-                            
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          </Row>
-                        </Fragment>
-                      )
-                    }
-
-                    if (exercise.type === 'quizlet_integration') {
-                      return (
-                        <Fragment>
-                          { renderExerciseHeader(exercise, exerciseIndex) }
-                          <Row>
-                            <iframe src={exercise.data.quizlet_integration.url} width={'100%'} height="500" scrolling="no" frameborder="0" allowfullscreen></iframe>
-                            
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          </Row>
-                        </Fragment>
-                      )
-                    }
-
-                    if (exercise.type === 'learningapps_integration') {
-                      return (
-                        <Fragment>
-                          { renderExerciseHeader(exercise, exerciseIndex) }
-                          <Row>
-                            <iframe src={exercise.data.learningapps_integration.url} style={{border:'0px', width:'100%', height:'500px'}} allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
-                            
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          </Row>
-                        </Fragment>
-                      )
-                    }
-
-                    if (exercise.type === 'miro_integration') {
-                      return (
-                        <Fragment>
-                          { renderExerciseHeader(exercise, exerciseIndex) }
-                          <Row>
-                            <iframe width="768" height="432" src={exercise.data.miro_integration.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
-                            
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          </Row>
-                        </Fragment>
-                      )
-                    }
-
-                    if (exercise.type === 'streamable') {
-                      return (
-                        <Fragment>
-                          { renderExerciseHeader(exercise, exerciseIndex) }
-                          <Row>
-                            <iframe width="768" height="432" src={exercise.data.streamable.url} frameBorder="0" scrolling="no" allowFullScreen></iframe>
-                            
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          </Row>
-                        </Fragment>
-                      )
-                    }
-
-                    if (exercise.type === 'audio') {
-                      return (
-                        <Fragment>
-                          { renderExerciseHeader(exercise, exerciseIndex) }
-                          <Row>
-                          {
-                                                      exercise.data.audio.type === 'google_drive' && (
-                                                        <iframe src={exercise.data.audio.url} width="100%" allow="autoplay"></iframe>
-                                                      )
-                                                    }
-                          
-                                                    {
-                                                      ['file', 'link'].includes(exercise.data.audio.type) || !exercise.data.audio.type ? (
-                                                        <ReactPlayer
-                                                          url={exercise.data.audio.url} 
-                                                          controls={true} 
-                                                          muted={false}
-                                                          config={{
-                                                            file: {
-                                                              //forceSafariHLS: true,
-                                                              forceAudio: true,
-                                                              attributes: { controlsList: 'nodownload' }
-                                                            }
-                                                          }}
-                                                          height={50} 
-                                                          width={'100%'}
-                                                          style={{
-                                                            marginBottom: '15px'
-                                                          }}
-                                                          onError={e => console.log('onError', e)}
-                                                        />
-                                                      ) : null
-                                                    }
-                           
-                            <br/>
-                          {
-                            exercise.data.audio.script && exercise.data.audio.script.trim() !== '' && exercise.data.audio.script.trim() !== '<p></p>' && (
-                              <div className='d-flex p-1 border'>
-                                
-                                <span>
-                                  {exercise.data.audio.script && parse(exercise.data.audio.script)}
-                                </span>
-                              </div>
-                            )
-                          }
-                          <div className='divider'>
-                            <div className='divider-text'>
-                            
-                            </div>
-                          </div>
-                        </Row>
-                        </Fragment>
-                        
-                      )
-                    }
-
-                    if (exercise.type === 'external_link') {
-                      return (
-                        <Fragment>
-                          { renderExerciseHeader(exercise, exerciseIndex) }
-                          <Row>
-                            <Button color='primary' outline href={exercise.data.external_link.url} target="_blank">
-                              Перейти за посиланням
-                            </Button>
-
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          </Row>
-                        </Fragment>
-                        
-                      )
-                    }
-
-                    if (exercise.type === 'notify') {
-                      return (
-                        <Fragment>
-                          {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-                              <span className='d-block text-start'>
-                                <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                              </span>
-                            )}
-                            
-                          
-                          <Row>
-                            <Alert color={exercise.data.notify.color}>
-                              <div className='alert-body'>
-                                {parse(exercise.data.notify.text)}
-                              </div>
-                              
-                            </Alert>
-
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          </Row>
-                        </Fragment>
-                      )
-                    }
-
-                    if (exercise.type === 'article') {
-                      if (exercise.data.article.type === 'article') {
-                        return (
-                          <Fragment>
-                            { renderExerciseHeader(exercise, exerciseIndex) }
-                            
-                            <Row>
-                              { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
-                              <Col xs={12}>
-                                  <h4>{ parse(exercise.data.article.heading) }</h4>
-                                </Col>
-                                <Col xs={12}>
-                                  
-                                  { parse(exercise.data.article.text) }
-                                  
-                                </Col>
-                              <div className='divider'>
-                                <div className='divider-text'>
-                                
-                                </div>
-                              </div>
-                            </Row>
-                          </Fragment>
-                          
-                        )
-                      }
-
-                      if (exercise.data.article.type === 'plain_text') {
-                        return (
-                          <Fragment>
-                            { renderExerciseHeader(exercise, exerciseIndex) }
-                            
-                            <Row>
-                              <Col xs={12}>
-                                  <h4>{ parse(exercise.data.article.heading) }</h4>
-                                </Col>
-                                <Col xs={12}>
-                                  
-                                  { parse(exercise.data.article.text) }
-                                  
-                                </Col>
-                              <div className='divider'>
-                                <div className='divider-text'>
-                                
-                                </div>
-                              </div>
-                            </Row>
-                          </Fragment>
-                        )
-                      }
-
-                      if (exercise.data.article.type === 'custom_text') {
-                        return (
-                          <Fragment>
-                            { renderExerciseHeader(exercise, exerciseIndex) }
-                            
-                            <Row>
-                              { exercise.data.article.image && <img className='pb-2' src={ exercise.data.article.image.url } /> }
-                              <Col xs={12}>
-                                  <h4>{ parse(exercise.data.article.heading) }</h4>
-                              </Col>
-                              <Col xs={12}>
-                              <Label className='form-label' for='articleText'>
-                                Напишіть текст:
-                              </Label>
-                              <Input
-                                disabled={true}
-                                type='textarea' 
-                                id='articleText' 
-                                rows='5' 
-                                placeholder='Введіть текст статті' 
-                                defaultValue={store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : '' }
-                                />
-                            </Col>
-                              <div className='divider'>
-                                <div className='divider-text'>
-                                
-                                </div>
-                              </div>
-                            </Row>
-                          </Fragment>
-                        )
-                      }
-                    }
-
-                    if (exercise.type === 'pdf') {
-                      return (
-                        <Fragment>
-                          { renderExerciseHeader(exercise, exerciseIndex) }
-                          <Row>
-                            <iframe src={exercise.data.pdf.url} width="640" height="640" allow="autoplay"></iframe>
-
-                            <div className='divider'>
-                              <div className='divider-text'>
-                              
-                              </div>
-                            </div>
-                          </Row>
-                        </Fragment>
-                      )
-                    }
-
-                    if (exercise.type === 'fill_in_gaps_from_box') {
-                      return renderFillInGapsFromBox(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
-                    }
-
-                    if (exercise.type === 'fill_in_gaps') {
-                     return renderFillInGaps(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
-                    }
-
-                    if (exercise.type === 'choose_correct_option') {
-                      return renderChooseCorrectOption(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
-                    }
-
-                    if (exercise.type === 'match_the_words') {
-                      return renderMatchTheWords(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
-                    }
-
-                    if (exercise.type === 'true_false') {
-                      return renderTrueFalse(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
-                    }
-
-                    if (exercise.type === 'test') {
-                      return renderTest(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
-                    }
-
-                    if (exercise.type === 'word_order') {
-                      return renderWordOrder(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
-                    }
-
-                    if (exercise.type === 'label_the_pictures') {
-                      return renderLabelThePictures(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
-                    }
-
-                    if (exercise.type === 'sort_into_columns') {
-                      return renderSortIntoColumns(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
-                    }
-
-                    if (exercise.type === 'voice_recording') {
-                      return renderVoiceRecording(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
-                    }
-
-                    if (exercise.type === 'wordlist') {
-                      return renderWordlist(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
-                    }
-
-                    if (exercise.type === 'sort_sentences') {
-                      return renderSortSentences(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
-                    }
-                  })}
+                        return renderExercise(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                      })
+                  }
                 </CardBody>
               </Card>
             </Fragment>

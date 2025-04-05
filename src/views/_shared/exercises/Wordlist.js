@@ -64,14 +64,8 @@ const Wordlist = ({
           </ListGroupItem>
         )
       })}
-
-      <div className='divider'>
-        <div className='divider-text'>
-        
-        </div>
-      </div>
     </Fragment>
   )
 }
 
-export default Wordlist
+export { Wordlist }

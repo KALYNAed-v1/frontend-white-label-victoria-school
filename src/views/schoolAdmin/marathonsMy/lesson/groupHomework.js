@@ -6,12 +6,9 @@ import LineTo from 'react-lineto';
 import parse from 'html-react-parser'
 import Avatar from '@components/avatar'
 
-import axios from 'axios';
-
 // ** Store & Actions
 import { useDispatch } from 'react-redux'
-import { Eye, FileText, Mic, Play, Unlock, Lock, EyeOff, MoreVertical, MessageSquare } from 'react-feather'
-
+import { Eye, Play, Unlock, Lock, EyeOff, MessageSquare } from 'react-feather'
 
 import Select, {components} from 'react-select'
 
@@ -38,11 +35,7 @@ import {
   UncontrolledPopover, 
   PopoverHeader, 
   PopoverBody, 
-  CardHeader,
-  UncontrolledButtonDropdown,
-  DropdownToggle,
-  DropdownMenu,
-  DropdownItem
+  CardHeader
 } from 'reactstrap'
 
 import '@styles/react/libs/flatpickr/flatpickr.scss'
@@ -63,20 +56,9 @@ import { useNavigate } from 'react-router-dom';
 import FillInTheGaps from '../exercises/FillInTheGaps';
 import ImageSet from '../exercises/ImageSet';
 
-export const escapedNewLineToLineBreakTag = (string) => {
-  return string.split('\n').map((item, index) => {
-    return (index === 0) ? item : [<br key={index} />, item]
-  })
-}
-
 const GroupHomeworkView = ({ store, openExerciseCommentsModal }) => {
-
-  console.log('asdasdasdasdads')
   // ** Store Vars
   const dispatch = useDispatch()
-  const navigate = useNavigate()
-
-  const [homeworkExercises, setHomeworkExercises] = useState([])
 
   const [isTranslateModalOpened, setTranslateModalOpened] = useState(false);
   const [isTranslationLoading, setTranslationLoading] = useState(false)
@@ -122,8 +104,6 @@ const GroupHomeworkView = ({ store, openExerciseCommentsModal }) => {
     }
   }
 
-  console.log(store)
-
   const translate = (e) => {
     const selection = window.getSelection()
 
@@ -154,29 +134,6 @@ const GroupHomeworkView = ({ store, openExerciseCommentsModal }) => {
             setTranslationErrorText(err)
             
           })
-
-          // axios
-          //   .post(
-          //     'https://translation.googleapis.com/language/translate/v2',
-          //     {},
-          //     {
-          //       params: {
-          //         q: selection.toString(),
-          //         target: 'uk',
-          //         key: 'AIzaSyAThtaFjcjjJoUetbVA7URXqlbCLZr7TD4'
-          //       }
-          //     }
-          //   )
-          //   .then((response) => {
-          //     setTranslationErrorText(null)
-          //     setTranslationText(response.data.data.translations[0].translatedText)
-          //     setTranslationLoading(false)
-              
-          //   })
-          //   .catch((err) => {
-          //     setTranslationErrorText(err)
-              
-          //   })
         }
       } else {
         setRangeRect(null)
@@ -1028,25 +985,6 @@ const GroupHomeworkView = ({ store, openExerciseCommentsModal }) => {
       </Fragment>
     )
   }
-
-  let initAudio = (phrase) => {
-    const SpeechRecognition =  window.SpeechRecognition || window.webkitSpeechRecognition;   
-    let recognition = new SpeechRecognition();
-
-    const utterThis = new SpeechSynthesisUtterance(phrase);
-    utterThis.voice = window.speechSynthesis.getVoices().find(voice => voice.lang === 'en-US');
-    // utterThis.volume = 1;
-    // utterThis.rate = 1;
-    // utterThis.pitch = {sectionPosition}.3;
-    utterThis.addEventListener("error", (event) => {
-      console.error(
-        `An error has occurred with the speech synthesis: ${event}`,
-      );
-    });
-
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterThis);
-  };
 
   let exerciseIndex = 0;
 

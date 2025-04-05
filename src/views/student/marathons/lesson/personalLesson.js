@@ -1,19 +1,13 @@
 // ** React Imports
-import React, { Fragment, useEffect, useRef, useState } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
-import * as uuid from 'uuid'
+import React, { Fragment, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
-import LineTo, { SteppedLineTo } from 'react-lineto';
-import { useSpeechSynthesis } from 'react-speech-kit';
-import axios from 'axios';
-import WS from '../../../../@core/ws'
 import parse from 'html-react-parser'
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
 // ** Store & Actions
-import { useSelector, useDispatch } from 'react-redux'
-import {  Mic, Eye, Play, FileText, Book, MessageSquare, } from 'react-feather'
+import { useDispatch } from 'react-redux'
+import { Eye, Play, MessageSquare, } from 'react-feather'
 
 
 import Select from 'react-select'
@@ -25,13 +19,28 @@ import { selectThemeColors } from '@utils'
 import { usePopper } from 'react-popper';
 
 // ** Reactstrap Imports
-import { Row, Col, Alert, Button, Card, CardBody, Input, ListGroup, ListGroupItem, Badge, Label, UncontrolledTooltip, CardTitle, Modal, ModalHeader, ModalBody, ModalFooter, Popover, PopoverHeader, PopoverBody, UncontrolledPopover } from 'reactstrap'
+import {
+  Row,
+  Col,
+  Alert,
+  Button,
+  Card,
+  CardBody,
+  Input,
+  ListGroup,
+  ListGroupItem,
+  Badge,
+  Label,
+  CardTitle,
+  PopoverHeader,
+  PopoverBody,
+  UncontrolledPopover
+} from 'reactstrap'
 import { addAnswer, addAnswerApi, learnLessonApi, setActiveCourseLessonSection } from './store'
 
 import useApi from '@src/api'
 
 import '@styles/react/libs/flatpickr/flatpickr.scss'
-import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import reactStringReplace from 'react-string-replace';
@@ -46,16 +55,10 @@ import SortSentences from '../exercises/SortSentences';
 import ImageSet from '../exercises/ImageSet';
 import MatchTheWords from '../exercises/MatchTheWords';
 
-export const escapedNewLineToLineBreakTag = (string) => {
-  return string.split('\n').map((item, index) => {
-    return (index === 0) ? item : [<br key={index} />, item]
-  })
-}
 
 const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
   // ** Store Vars
   const dispatch = useDispatch()
-  const navigate = useNavigate()
 
   // ** Hooks
   const [isTranslateModalOpened, setTranslateModalOpened] = useState(false);
@@ -66,16 +69,12 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
   const [translationErrorText, setTranslationErrorText] = useState(null)
   const [rangeRect, setRangeRect] = useState(null)
   const [popperElement, setPopperElement] = useState(null);
-  const [selectedMatchTheWord, setSelectedMatchTheWord] = useState(null)
-  const [wordOrderSelections, setWordOrderSelections] = useState({})
   const [translateOwnVariant, setTranslateOwnVariant] = useState('')
   const [isAddingToVocabulary, setIsAddingToVocabulary] = useState(false)
   const [isSelectedAddingToVocabulary, setIsSelectedAddingToVocabulary] = useState(false)
   const [sectionPosition, setSectionPoosition] = useState(1)
-  
 
   const popper = usePopper(rangeRect, popperElement);
-  const { speak } = useSpeechSynthesis();
 
   useEffect(() => {
     if (!popper.state && translationSelectedText) {
@@ -96,58 +95,6 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
       }
     }              
   }, [store.selectedSection])
-
-  const translate = (e) => {
-    const selection = window.getSelection()
-
-    if (e && e.target && typeof e.target.className?.includes === 'function' && !e.target.className?.includes('add-to-vocabulary-btn') && !e.target.className?.includes('disable-translate') && selection && selection.focusNode && selection.focusNode.parentElement.closest(".translation-area") && !isSelectedAddingToVocabulary) {
-      if (selection.toString().trim().length > 0 && !translationText) {
-        selection.getRangeAt(0).expand('word')
-        setRangeRect(selection.getRangeAt(0))
-        setSelectionTranslate(selection)
-        setTranslateModalOpened(true)
-        setIsSelectedAddingToVocabulary(true)
-        
-        setTranslationErrorText(null)
-
-        if (selection.toString().length > 100) {
-          setTranslationErrorText('Довжина строки не повинна перевищувати 100 символів')
-        } else {
-          setTranslationLoading(true)
-          setTranslationSelectedText(selection.toString())
-          axios
-            .post(
-              'https://translation.googleapis.com/language/translate/v2',
-              {},
-              {
-                params: {
-                  q: selection.toString(),
-                  target: 'uk',
-                  key: 'AIzaSyAThtaFjcjjJoUetbVA7URXqlbCLZr7TD4'
-                }
-              }
-            )
-            .then((response) => {
-              setTranslationErrorText(null)
-              setTranslationText(response.data.data.translations[0].translatedText)
-              setTranslationLoading(false)
-              
-            })
-            .catch((err) => {
-              setTranslationErrorText(err)
-              
-            })
-        }
-      } else {
-        setRangeRect(null)
-        setSelectionTranslate(null)
-        setTranslateModalOpened(false)
-        setTranslationErrorText(null)
-        setTranslationText(null)
-        //setIsSelectedAddingToVocabulary(false)
-      }
-    }
-  }
 
   const addToVocabulary = (word, translation, customTranslation, callback) => {
     useApi.studentVocabularyCreate({
@@ -179,21 +126,6 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
       setIsSelectedAddingToVocabulary(false)
     })  
   }
-
-  // useEffect(() => {
-  //   // Translation listener
-  //   // document.addEventListener('selectionchange', translationSelection)
-  //   document.addEventListener('ontouchend', translate)
-  //   document.addEventListener('touchend', translate)
-  //   document.addEventListener('mouseup', translate)
-
-  //   return () => {
-  //     // document.removeEventListener('selectionchange', translationSelection)
-  //     document.removeEventListener('ontouchend', translate)
-  //     document.removeEventListener('touchend', translate)
-  //     document.removeEventListener('mouseup', translate)
-  //   }
-  // }, []);
 
   const renderExerciseHidden = () => {
     return (
@@ -557,127 +489,6 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
       </Fragment>
     )
   }
-
-  // const renderMatchTheWords = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
-  //   let leftWords = exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.left }))
-  //   let rightWords = exercise.data.match_the_words_random_right
-  //   const correctAnswers = store.myAnswers[exercise.id] ? store.myAnswers[exercise.id].filter((answer) => answer.left.index === answer.right.index) : []
-
-  //   leftWords = leftWords.filter(lw => {
-  //     const isCorrect = correctAnswers.find(ca => ca.left.index === lw.index)
-
-  //     return !isCorrect
-  //   })
-
-  //   rightWords = rightWords.filter(lw => {
-  //     const isCorrect = correctAnswers.find(ca => ca.right.index === lw.index)
-
-  //     return !isCorrect
-  //   })
-
-  //   return (
-  //     <Fragment>
-  //       <Row>
-  //           <span className='d-block text-end mb-1'>
-  //             <Button.Ripple className='btn-icon' outline onClick={() => openExerciseCommentsModal(exercise.id)}>
-  //               <MessageSquare size={14} />
-  //             </Button.Ripple>
-  //           </span>
-  //         </Row>
-  //       {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
-  //         <span className='d-block text-start'>
-  //           <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-  //         </span>
-  //       )}
-        
-  //         <Row>
-  //           {correctAnswers.map((answer, i) => {
-  //             let activeLeftColor = 'success'
-  //             let activeRightColor = 'success'
-
-  //             return (
-  //               <Fragment>
-  //                 <Col md={12} className='row' style={{alignItems: 'center'}}>
-  //                   <Col md='6' xl='6'>
-  //                     <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`}>
-  //                       <CardBody>
-  //                         <CardTitle tag='h6'>{answer.left.word.word}</CardTitle>
-  //                       </CardBody>
-  //                     </Card>
-  //                   </Col>
-  //                   <Col md='6' xl='6'>
-  //                     <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`}>
-  //                       <CardBody>
-  //                         <CardTitle tag='h6'>{answer.right.word.word}</CardTitle>
-  //                       </CardBody>
-  //                     </Card>
-  //                   </Col>
-  //                   <LineTo fromAnchor="right" delay="0"
-  //                   borderColor='#28c76f'
-  //                       toAnchor="left"
-  //                       block="true"
-  //                       orientation="h" from={`match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`} to={`match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`} />
-  //                 </Col>
-  //               </Fragment>
-  //             )
-  //           })}
-  //           {leftWords.map((word, i) => {
-  //             const onClickLeft = answerMatchTheWords(exercise, word.index)
-  //             const onClickRight = answerMatchTheWords(exercise, rightWords[i].index)
-
-  //             let activeLeftColor = 'secondary'
-  //             let activeRightColor = 'secondary'
-
-  //             if (selectedMatchTheWord) {
-  //               if (selectedMatchTheWord.index === word.index) {
-  //                 if (selectedMatchTheWord.type === 'left') {
-  //                   activeLeftColor = 'info'
-  //                 } else {
-  //                   activeRightColor = 'info'
-  //                 }
-  //               }
-  //             }
-
-  //             return (
-  //               <Fragment>
-  //                 <Col md={12} className='row' style={{alignItems: 'center'}}>
-  //                   <Col md='6' xl='6'>
-  //                     <Card className={`bg-transparent border-${activeLeftColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-left`}>
-  //                       <CardBody
-  //                         onClick={() => {
-  //                           onClickLeft('left', word)
-  //                         }}
-  //                       >
-  //                         <CardTitle tag='h6'>{word.word}</CardTitle>
-  //                       </CardBody>
-  //                     </Card>
-  //                   </Col>
-  //                   <Col md='6' xl='6'>
-  //                     <Card className={`bg-transparent border-${activeRightColor} shadow-none match-the-words-${exerciseNativeIndex}-${word.index}-right`}>
-  //                       <CardBody
-  //                         onClick={() => {
-  //                           onClickRight('right', rightWords[i])
-  //                         }}
-  //                       >
-  //                         <CardTitle tag='h6'>{rightWords[i].word}</CardTitle>
-  //                       </CardBody>
-  //                     </Card>
-  //                   </Col>
-  //                 </Col>
-  //               </Fragment>
-  //             )
-  //           })}
-  //         </Row>
-          
-  //         <div className='divider'>
-  //           <div className='divider-text'>
-            
-  //           </div>
-  //         </div>
-        
-  //     </Fragment>
-  //   )
-  // }
 
   const renderImageSet = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
     return (
@@ -1201,17 +1012,6 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
     }
   }
 
-  const answerFillInGapsFromBox = (exercise, position, answer) => {
-    return (e) => {
-      setAnswer(exercise, {
-        answer: {
-          position,
-          answer: e.value
-        }
-      })
-    }
-  }
-
   const answerFillInGaps = (exercise, sentenceIndex, position) => {
     return (e) => {
       if (e.target.value !== '') {
@@ -1235,27 +1035,6 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
           answer: e.value
         }
       })
-    }
-  }
-
-  const answerMatchTheWords = (exercise, index) => {
-    return (type, word) => {
-      if (!selectedMatchTheWord) {
-        setSelectedMatchTheWord({
-          index, type, word
-        })
-      } else {
-        if (type !== selectedMatchTheWord.type) {
-          setAnswer(exercise, {
-            answer: {
-              left: selectedMatchTheWord.type === 'left' ? selectedMatchTheWord : { index, type, word },
-              right: selectedMatchTheWord.type === 'right' ? selectedMatchTheWord : { index, type, word },
-            }
-          })
-        }
-
-        setSelectedMatchTheWord(null)
-      }
     }
   }
 
@@ -1364,13 +1143,8 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
   }
 
   let initAudio = (phrase) => {
-    const SpeechRecognition =  window.SpeechRecognition || window.webkitSpeechRecognition;   
-    let recognition = new SpeechRecognition();
     const utterThis = new SpeechSynthesisUtterance(phrase);
     utterThis.voice = window.speechSynthesis.getVoices().find(voice => voice.lang === 'en-US');
-    // utterThis.volume = 1;
-    // utterThis.rate = 1;
-    // utterThis.pitch = {sectionPosition}.3;
     utterThis.addEventListener("error", (event) => {
       console.error(
         `An error has occurred with the speech synthesis: ${event}`,
@@ -1517,35 +1291,28 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
                 <CardBody className='invoice-padding translation-area'>
                   
                                 
-                  { 
+                  {
                     store
-                    .marathon
-                    .courseLesson &&
-
-                    store
-                    .marathon
-                    .courseLesson
-                    .sections.find(section => section.id === store.selectedSection) && 
-
-                    store
-                    .marathon
-                    .courseLesson
-                    .sections.find(section => section.id === store.selectedSection)
-                    .exercises &&
-                    
-                    store
-                    .marathon
-                    .courseLesson
-                    .sections.find(section => section.id === store.selectedSection)
-                    .exercises
-                    .slice()
-                    .sort((a, b) => {
-                      return parseInt(a.position) - parseInt(b.position);
-                    })
-                    .map((exercise, exerciseNativeIndex, exerciseNativeArray) => {
-                    if (exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.type !== 'notify' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '') {
-                      exerciseIndex++;
-                    }
+                      ?.marathon
+                      ?.courseLesson
+                      ?.sections
+                      ?.find(section => section.id === store.selectedSection)
+                      ?.exercises
+                      ?.slice()
+                      ?.sort((a, b) => {
+                        return parseInt(a.position) - parseInt(b.position);
+                      })
+                      ?.map((exercise, exerciseNativeIndex, exerciseNativeArray) => {
+                        if (
+                          exercise.name &&
+                          exercise.name !== '' &&
+                          exercise.name !== '<p></p>' &&
+                          exercise.name !== '<p></p>\n' &&
+                          exercise.type !== 'notify' &&
+                          exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== ''
+                        ) {
+                          exerciseIndex++;
+                        }
                     
                     if (exercise.type === 'image') {
                       if (
