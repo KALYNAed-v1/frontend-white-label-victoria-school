@@ -34,17 +34,18 @@ const Article = ({
     <Fragment>
       {
         exercise.data.article.image && (
-          <Row className={'pb-2'}>
             <LazyLoadImage
               src={ exercise.data.article.image.url }
               placeholderSrc={ exercise.data.article.image.url }
               visibleByDefault={false}
-              style={{
-                maxWidth: "-webkit-fill-available"
+              wrapperClassName={'row pb-2'}
+              wrapperProps={{
+                style: {
+                  display: 'block'
+                }
               }}
               effect={"blur"}
             />
-          </Row>
         )
       }
 

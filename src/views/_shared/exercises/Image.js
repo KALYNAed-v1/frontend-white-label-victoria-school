@@ -18,17 +18,18 @@ import 'react-lazy-load-image-component/src/effects/blur.css';
 const Image = ({ exercise }) => {
   return (
     <Fragment>
-      <Row>
-          <LazyLoadImage
-            src={ exercise.data.image.url }
-            placeholderSrc={ exercise.data.image.url }
-            visibleByDefault={false}
-            style={{
-              maxWidth: "-webkit-fill-available"
-            }}
-            effect={"blur"}
-          />
-      </Row>
+        <LazyLoadImage
+          src={ exercise.data.image.url }
+          placeholderSrc={ exercise.data.image.url }
+          visibleByDefault={false}
+          wrapperClassName={'row'}
+          wrapperProps={{
+            style: {
+              display: 'block'
+            }
+          }}
+          effect={"blur"}
+        />
     </Fragment>
   )
 }
