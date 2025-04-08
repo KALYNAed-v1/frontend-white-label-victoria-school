@@ -210,7 +210,7 @@ export const schoolAdminClassSlice = createSlice({
     isHomeWorkCreating: false,
     userAnswers: {},
     allAnswers: {},
-    lesesonSettings: [],
+    lessonSettings: [],
     class: null,
     total: 0,
     params: {},
@@ -279,7 +279,7 @@ export const schoolAdminClassSlice = createSlice({
       }
     },
     changeExerciseSetting(state, action) {
-      const isExerciseExist = state.lesesonSettings.find(
+      const isExerciseExist = state.lessonSettings.find(
         ls => parseInt(ls.classId) === parseInt(action.payload.classId) &&
           parseInt(ls.lessonId) === parseInt(action.payload.lessonId) &&
           parseInt(ls.exerciseId) === parseInt(action.payload.exerciseId) &&
@@ -287,7 +287,7 @@ export const schoolAdminClassSlice = createSlice({
       )
 
       if (isExerciseExist) {
-        state.lesesonSettings = state.lesesonSettings.map((ls) => {
+        state.lessonSettings = state.lessonSettings.map((ls) => {
           if (
             parseInt(ls.classId) === parseInt(action.payload.classId) &&
             parseInt(ls.lessonId) === parseInt(action.payload.lessonId) &&
@@ -300,8 +300,8 @@ export const schoolAdminClassSlice = createSlice({
           return ls
         })
       } else {
-        state.lesesonSettings = [
-          ...state.lesesonSettings,
+        state.lessonSettings = [
+          ...state.lessonSettings,
           {
             classId: action.payload.classId,
             lessonId: action.payload.lessonId,
@@ -520,7 +520,7 @@ export const schoolAdminClassSlice = createSlice({
     })
     builder.addCase(getClass.fulfilled, (state, action) => {
       state.class = action.payload.data.class
-      state.lesesonSettings = action.payload.data.lesesonSettings
+      state.lessonSettings = action.payload.data.lessonSettings
       
 
       if (action.payload.data.class.type === 'personal') {

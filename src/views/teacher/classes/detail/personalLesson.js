@@ -379,8 +379,8 @@ const PersonalLessonView = ({
             </DropdownToggle>
             <DropdownMenu>
               {
-                store.lesesonSettings &&
-                store.lesesonSettings.find((ls) =>
+                store.lessonSettings &&
+                store.lessonSettings.find((ls) =>
                   parseInt(ls.classId) === parseInt(store.class.id) &&
                   parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
                   parseInt(ls.exerciseId) === parseInt(exercise.id) &&
@@ -408,8 +408,8 @@ const PersonalLessonView = ({
                 )
               }
               {
-                store.lesesonSettings &&
-                store.lesesonSettings.find((ls) =>
+                store.lessonSettings &&
+                store.lessonSettings.find((ls) =>
                   parseInt(ls.classId) === parseInt(store.class.id) &&
                   parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
                   parseInt(ls.exerciseId) === parseInt(exercise.id) &&
@@ -476,8 +476,8 @@ const PersonalLessonView = ({
             </DropdownToggle>
             <DropdownMenu>
               {
-                store.lesesonSettings &&
-                store.lesesonSettings.find((ls) =>
+                store.lessonSettings &&
+                store.lessonSettings.find((ls) =>
                   parseInt(ls.classId) === parseInt(store.class.id) &&
                   parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
                   parseInt(ls.exerciseId) === parseInt(exercise.id) &&
@@ -515,8 +515,8 @@ const PersonalLessonView = ({
                 )
               }
               {
-                store.lesesonSettings &&
-                store.lesesonSettings.find((ls) =>
+                store.lessonSettings &&
+                store.lessonSettings.find((ls) =>
                   parseInt(ls.classId) === parseInt(store.class.id) &&
                   parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
                   parseInt(ls.exerciseId) === parseInt(exercise.id) &&
@@ -572,8 +572,8 @@ const PersonalLessonView = ({
             </DropdownToggle>
             <DropdownMenu>
               {
-                store.lesesonSettings &&
-                store.lesesonSettings.find((ls) =>
+                store.lessonSettings &&
+                store.lessonSettings.find((ls) =>
                   parseInt(ls.classId) === parseInt(store.class.id) &&
                   parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
                   parseInt(ls.exerciseId) === parseInt(exercise.id) &&
@@ -669,6 +669,14 @@ const PersonalLessonView = ({
     )
   }
 
+  const renderExerciseHidden = () => {
+    return (
+      <Row className="col-xs-1 text-center">
+        <h2>Вправу приховано</h2>
+      </Row>
+    )
+  }
+
   const renderExercise = (exercise, exerciseIndex, exerciseNativeIndex) => {
     const exerciseSettings = store
       ?.lessonSettings
@@ -685,25 +693,28 @@ const PersonalLessonView = ({
       ?.find(section => section.id === store?.selectedSection)
         ?.position || 0
 
+    const exerciseHidden = exerciseSettings?.find((es) => es.key === 'hidden' && parseInt(es.value) === 1)
     const Exercise = getExercise(exercise.type)
 
     return (
       <Fragment>
         { renderExerciseHeader(exercise, exerciseIndex) }
 
-        <Exercise
-          key={`teacher-class-${store.class.id}-s-${store.selectedSection}-e-${exercise.id}`}
-          exercise={exercise}
-          exerciseNativeIndex={exerciseNativeIndex}
-          exerciseSettings={exerciseSettings}
-          exerciseUserAnswers={store.userAnswers[exercise.id]}
-          exerciseLessonSectionIndex={exerciseLessonSectionIndex}
-          selectedSection={store?.selectedSection}
-          userRole={user.role}
-          readOnly={false}
-          setAnswer={setAnswer}
-          addToVocabulary={addToVocabulary}
-        />
+        { exerciseHidden ? renderExerciseHidden() : (
+          <Exercise
+            key={`teacher-class-${store.class.id}-s-${store.selectedSection}-e-${exercise.id}`}
+            exercise={exercise}
+            exerciseNativeIndex={exerciseNativeIndex}
+            exerciseSettings={exerciseSettings}
+            exerciseUserAnswers={store.userAnswers[exercise.id]}
+            exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+            selectedSection={store?.selectedSection}
+            userRole={user.role}
+            readOnly={false}
+            setAnswer={setAnswer}
+            addToVocabulary={addToVocabulary}
+          />
+        )}
 
         { renderExerciseFooter() }
       </Fragment>
@@ -816,24 +827,6 @@ const PersonalLessonView = ({
                           exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== ''
                         ) {
                           exerciseIndex++;
-                        }
-
-                        if (store.lesesonSettings &&
-                          store.lesesonSettings.find((ls) =>
-                            parseInt(ls.classId) === parseInt(store.class.id) &&
-                            parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-                            parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-                            ls.key === 'hidden' &&
-                            parseInt(ls.value) === 1
-                        )) {
-                          return (
-                            <Fragment>
-                              { renderExerciseHeader(exercise, exerciseIndex) }
-                              <Row className="col-xs-1 text-center">
-                                <h2>Вправу приховано</h2>
-                              </Row>
-                            </Fragment>
-                          )
                         }
 
                         return renderExercise(exercise, exerciseIndex, exerciseNativeIndex)

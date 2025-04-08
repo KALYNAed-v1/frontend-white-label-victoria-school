@@ -13,8 +13,13 @@ import parse from 'html-react-parser'
   setAnswer={setAnswer}
   addToVocabulary={addToVocabulary}
 */
-const Notify = ({ exercise }) => {
-  return (
+const Notify = ({ exercise, userRole, exerciseSettings }) => {
+  const isVisible = ['schoolAdmin', 'teacher'].includes(userRole) || (
+    ['student'].includes(userRole) &&
+    exerciseSettings?.find((ls) => ls.key === 'notifyVisiblle' && parseInt(ls.value) === 1)
+  )
+
+  return isVisible ? (
     <Fragment>
       <Alert color={exercise.data.notify.color}>
         <div className='alert-body'>
@@ -22,7 +27,7 @@ const Notify = ({ exercise }) => {
         </div>
       </Alert>
     </Fragment>
-  )
+  ) : null
 }
 
 export { Notify }

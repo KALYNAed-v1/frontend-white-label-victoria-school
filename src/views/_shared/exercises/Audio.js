@@ -17,8 +17,16 @@ import parse from 'html-react-parser'
   addToVocabulary={addToVocabulary}
 */
 const Audio = ({
-   exercise
+   exercise, userRole, exerciseSettings
 }) => {
+  const isScriptVisible = ['schoolAdmin', 'teacher'].includes(userRole) || (
+    ['student'].includes(userRole) &&
+    exerciseSettings?.find(ls => ls.key === 'audioScriptVisible' && parseInt(ls.value) === 1) &&
+    exercise.data.audio.script &&
+    exercise.data.audio.script.trim() !== '' &&
+    exercise.data.audio.script.trim() !== '<p></p>'
+  )
+
   return (
     <Fragment>
       {
@@ -50,13 +58,17 @@ const Audio = ({
         ) : null
       }
 
-      <Row>
-        <CardAction title={'Аудіо скрипт'} actions='collapse' className={`draggable-cards`}>
-          <CardBody className='pt-0'>
-            {exercise.data.audio.script && parse(exercise.data.audio.script)}
-          </CardBody>
-        </CardAction>
-      </Row>
+      {
+        isScriptVisible && (
+          <Row>
+            <CardAction title={'Аудіо скрипт'} actions='collapse' className={`draggable-cards`}>
+              <CardBody className='pt-0'>
+                {exercise.data.audio.script && parse(exercise.data.audio.script)}
+              </CardBody>
+            </CardAction>
+          </Row>
+        )
+      }
     </Fragment>
   )
 }
