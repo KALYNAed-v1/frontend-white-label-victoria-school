@@ -11,11 +11,8 @@ import BlankLayout from '@layouts/BlankLayout'
 // ** Hooks Imports
 import { useLayout } from '@hooks/useLayout'
 
-// ** Utils
-//import { getUserData } from '../utility/Utils'
-
 // ** GetRoutes
-import { getRoutes } from './routes'
+
 import { getStudentRoutes } from './routes/student'
 import { getTeacherRoutes } from './routes/teacher'
 import { getSchoolAdminRoutes } from './routes/schoolAdmin'
@@ -25,14 +22,12 @@ import Maintenance from '../views/errors/maintenance'
 import NotFound from '../views/errors/not-found'
 
 // ** Components
-const Error = lazy(() => import('../views/pages/misc/Error'))
 const Login = lazy(() => import('../views/auth/Login'))
 const ForgotPassword = lazy(() => import('../views/auth/ForgotPassword'))
 const ForgotPasswordFinish = lazy(() => import('../views/auth/ForgotPasswordFinish'))
 const SignupSchool = lazy(() => import('../views/auth/SignupSchool'))
 const InviteFinish = lazy(() => import('../views/auth/InviteFinish'))
 const Session = lazy(() => import('../views/auth/Session'))
-const NotAuthorized = lazy(() => import('../views/pages/misc/NotAuthorized'))
 
 
 const Router = () => {
@@ -56,7 +51,7 @@ const Router = () => {
     } else if (user.role === 'admin') {
       allRoutes = getAdminRoutes(layout)
     } else {
-      allRoutes = getRoutes(layout)
+      allRoutes = []
     }
   }
   

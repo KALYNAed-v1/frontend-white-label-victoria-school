@@ -22,7 +22,6 @@ const LayoutWrapper = props => {
   const dispatch = useDispatch()
   const store = useSelector(state => state)
 
-  const navbarStore = store.navbar
   const layoutStored = store.layout.layout
   const contentWidth = store.layout.contentWidth
   //** Vars
@@ -66,7 +65,7 @@ const LayoutWrapper = props => {
     <div
       className={classnames('app-content content overflow-hidden', {
         [routeMeta ? routeMeta.className : '']: routeMeta && routeMeta.className,
-        'show-overlay': navbarStore.query.length
+        'show-overlay': 0
       })}
     >
       <div className='content-overlay'></div>
