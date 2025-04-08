@@ -53,7 +53,6 @@ import schoolAdminAnalyticsUsersPayments from '@src/views/schoolAdmin/analytics/
 import schoolAdminAnalyticsUsersExpired from '@src/views/schoolAdmin/analytics/usersExpired/store'
 import schoolAdminAnalyticsTeachersGradation from '@src/views/schoolAdmin/analytics/teachersGradation/store'
 
-import schoolCalendar from '@src/views/schoolAdmin/calendar/store'
 import schoolAdminSchedule from '@src/views/schoolAdmin/schedule/store'
 import schoolAdminScheduleDetail from '@src/views/schoolAdmin/schedule/detail/store'
 import schoolAdminScheduleCreateLessonModal from '@src/views/schoolAdmin/schedule/createLessonModal/store'
@@ -133,9 +132,6 @@ import adminSystemSettings from '@src/views/admin/system-settings/store'
 import adminPlansPlatform from '@src/views/admin/plans/platform/store'
 import adminPlansMarathons from '@src/views/admin/plans/marathons/store'
 
-
-
-import studentCalendar from '@src/views/student/calendar/store'
 import studentNotifications from '@src/views/student/notifications/store'
 import studentPlans from '@src/views/student/plans/store'
 import studentClasses from '@src/views/student/classes/list/store'
@@ -148,7 +144,7 @@ import studentClassHomeworkModal from '@src/views/student/classes/detail/homewor
 import studentClassHomework from '@src/views/student/classes/homework/store'
 import studentScheduleDetailModal from '@src/views/student/schedule/detailModal/store'
 
-import teacherCalendar from '@src/views/teacher/calendar/store'
+
 import teacherCourses from '@src/views/teacher/courses/list/store'
 import teacherCoursesKalynaAcademy from '@src/views/teacher/kalynaAcademy/list/store'
 import teacherCoursesDetail from '@src/views/teacher/courses/detail/store'
@@ -258,10 +254,7 @@ const rootReducer = {
   schoolAdminClassLearnedLessonsModal,
   schoolAdminSchoolsPlans,
   schoolAdminVocabulary,
-  schoolCalendar,
-  studentCalendar,
   studentNotifications,
-  teacherCalendar,
   teacherCourses,
   teacherCoursesKalynaAcademy,
   teacherCoursesDetail,

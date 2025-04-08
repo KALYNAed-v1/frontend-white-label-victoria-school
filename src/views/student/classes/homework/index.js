@@ -4,8 +4,8 @@ import Spinner from '@src/@core/components/spinner/Loading-spinner'
 import { Alert, Col, Row, Button } from "reactstrap"
 import { Link, useParams, useNavigate } from "react-router-dom"
 import { Fragment, useEffect, useState } from "react"
-import WS from '../../../../@core/ws'
-import { changeExerciseSetting, clearExerciseAnswersState, getClassHomework, getClassWithLesson } from "./store"
+
+import { getClassHomework } from "./store"
 import IrregularVerbsModal from "../detail/irregularVerbsModal"
 import ClassVocabularyModal from "../detail/vocabularyModal"
 import PersonalHomeworkView from "./personalLesson"
@@ -17,7 +17,6 @@ const ClassHomeworkDetail = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
-  const user = useSelector((state) => state.auth.user)
   const store = useSelector((state) => state.studentClassHomework)
 
   const [irregularVerbsModalOpened, setIrregularVerbsModalOpened] = useState(false)
@@ -32,27 +31,6 @@ const ClassHomeworkDetail = () => {
       homeworkId: parseInt(homeworkId),
     }))
   }, [classId, homeworkId])
-
-  useEffect(() => {
-    WS.getConnection().on('class:changeExerciseSetting', (data) => {
-      if (parseInt(id) == parseInt(data.classId)) {
-        dispatch(changeExerciseSetting(data))
-      }
-    })
-
-    WS.getConnection().on('class:clearExerciseAnswers', (data) => {
-      if (parseInt(id) == parseInt(data.classId) && parseInt(user.id) === parseInt(data.params.userId)) {
-        dispatch(clearExerciseAnswersState(data))
-      }
-    })
-
-    return () => {
-      WS.getConnection().off('class:changeExerciseSetting')
-      WS.getConnection().off('class:clearExerciseAnswers')
-    }
-  }, [classId, homeworkId])
-
-  console.log(store)
 
   if (store.isLoading) {
     return (

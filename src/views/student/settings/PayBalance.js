@@ -21,11 +21,11 @@ import useApi from '@src/api'
 
 const PayBalance = ({ store, selectedPaymentMethod }) => {
   const bankAccount = store.school.paymentGateways.find(pg => pg.paymentGateway.gateway === 'bank-account')
-  const fondy = store.school.paymentGateways.find(pg => pg.paymentGateway.gateway === 'fondy')
-  const wayforpay = store.school.paymentGateways.find(pg => pg.paymentGateway.gateway === 'wayforpay')
+  // const fondy = store.school.paymentGateways.find(pg => pg.paymentGateway.gateway === 'fondy')
+  // const wayforpay = store.school.paymentGateways.find(pg => pg.paymentGateway.gateway === 'wayforpay')
 
   // ** States
-  const [paymentMethod, setPaymentMethod] = useState('wayforpay')
+  const [paymentMethod, setPaymentMethod] = useState('bankAccount')
   const [amount, setAmount] = useState(1000)
   const [loadingFondyLink, setLoadingFondyLink] = useState(false)
   const [loadingWayforpayLink, setLoadingWayforpayLink] = useState(false)
@@ -97,20 +97,20 @@ const PayBalance = ({ store, selectedPaymentMethod }) => {
             <Col lg='6'>
               <Row className='gx-2 gy-1'>
                 <Col xs={12}>
-                  <div className='form-check mb-1'>
-                    <Input
-                      type='radio'
-                      value='card'
-                      id='card-radio'
-                      name='payment-method-radio'
-                      checked={paymentMethod === 'wayforpay'}
-                      disabled={!wayforpay}
-                      onChange={() => setPaymentMethod('wayforpay')}
-                    />
-                    <Label className='form-check-label' for='card-radio'>
-                      Онлайн платіж (WayForPay)
-                    </Label>
-                  </div>
+                  {/*<div className='form-check mb-1'>*/}
+                  {/*  <Input*/}
+                  {/*    type='radio'*/}
+                  {/*    value='card'*/}
+                  {/*    id='card-radio'*/}
+                  {/*    name='payment-method-radio'*/}
+                  {/*    checked={paymentMethod === 'wayforpay'}*/}
+                  {/*    disabled={!wayforpay}*/}
+                  {/*    onChange={() => setPaymentMethod('wayforpay')}*/}
+                  {/*  />*/}
+                  {/*  <Label className='form-check-label' for='card-radio'>*/}
+                  {/*    Онлайн платіж (WayForPay)*/}
+                  {/*  </Label>*/}
+                  {/*</div>*/}
                   <div className='form-check mb-1'>
                     <Input
                       type='radio'
@@ -127,60 +127,60 @@ const PayBalance = ({ store, selectedPaymentMethod }) => {
                   </div>
                 </Col>
 
-                {paymentMethod === 'fondy' && (
-                  <Fragment>
-                    <Col xs={12}>
-                      <Label className='form-label' for='credit-card'>
-                        Введіть суму (грн.)
-                      </Label>
-                      <InputGroup>
-                        <Input 
-                          name='amount'
-                          id='amount'
-                          placeholder='1000.00'
-                          type='number'
-                          defaultValue={amount}
-                          onChange={(e) => {
-                            setAmount(e.target.value)
-                          }}
-                        />
-                      </InputGroup>
-                    </Col>
-                    
-                    <Col className='mt-2 pt-1' xs={12}>
-                      <Button type='submit' className='me-1' color='primary' onClick={getFondyLink} disabled={loadingFondyLink}>
-                        Перейти до оплати
-                      </Button>
-                    </Col>
-                  </Fragment>
-                )}
-                {paymentMethod === 'wayforpay' && (
-                  <Fragment>
-                    <Col xs={12}>
-                      <Label className='form-label' for='credit-card'>
-                        Введіть суму (грн.)
-                      </Label>
-                      <InputGroup>
-                        <Input 
-                          name='amount'
-                          id='amount'
-                          placeholder='1000.00'
-                          type='number'
-                          defaultValue={amount}
-                          onChange={(e) => {
-                            setAmount(e.target.value)
-                          }}
-                        />
-                      </InputGroup>
-                    </Col>
-                    
-                    <Col className='mt-2 pt-1' xs={12}>
-                      <Button type='submit' className='me-1' color='primary' onClick={getWayforpayLink} disabled={loadingWayforpayLink}>
-                        Перейти до оплати
-                      </Button>
-                    </Col>
-                  </Fragment>
-                )}
+                {/*{paymentMethod === 'fondy' && (*/}
+                {/*  <Fragment>*/}
+                {/*    <Col xs={12}>*/}
+                {/*      <Label className='form-label' for='credit-card'>*/}
+                {/*        Введіть суму (грн.)*/}
+                {/*      </Label>*/}
+                {/*      <InputGroup>*/}
+                {/*        <Input */}
+                {/*          name='amount'*/}
+                {/*          id='amount'*/}
+                {/*          placeholder='1000.00'*/}
+                {/*          type='number'*/}
+                {/*          defaultValue={amount}*/}
+                {/*          onChange={(e) => {*/}
+                {/*            setAmount(e.target.value)*/}
+                {/*          }}*/}
+                {/*        />*/}
+                {/*      </InputGroup>*/}
+                {/*    </Col>*/}
+                {/*    */}
+                {/*    <Col className='mt-2 pt-1' xs={12}>*/}
+                {/*      <Button type='submit' className='me-1' color='primary' onClick={getFondyLink} disabled={loadingFondyLink}>*/}
+                {/*        Перейти до оплати*/}
+                {/*      </Button>*/}
+                {/*    </Col>*/}
+                {/*  </Fragment>*/}
+                {/*)}*/}
+                {/*{paymentMethod === 'wayforpay' && (*/}
+                {/*  <Fragment>*/}
+                {/*    <Col xs={12}>*/}
+                {/*      <Label className='form-label' for='credit-card'>*/}
+                {/*        Введіть суму (грн.)*/}
+                {/*      </Label>*/}
+                {/*      <InputGroup>*/}
+                {/*        <Input */}
+                {/*          name='amount'*/}
+                {/*          id='amount'*/}
+                {/*          placeholder='1000.00'*/}
+                {/*          type='number'*/}
+                {/*          defaultValue={amount}*/}
+                {/*          onChange={(e) => {*/}
+                {/*            setAmount(e.target.value)*/}
+                {/*          }}*/}
+                {/*        />*/}
+                {/*      </InputGroup>*/}
+                {/*    </Col>*/}
+                {/*    */}
+                {/*    <Col className='mt-2 pt-1' xs={12}>*/}
+                {/*      <Button type='submit' className='me-1' color='primary' onClick={getWayforpayLink} disabled={loadingWayforpayLink}>*/}
+                {/*        Перейти до оплати*/}
+                {/*      </Button>*/}
+                {/*    </Col>*/}
+                {/*  </Fragment>*/}
+                {/*)}*/}
                 {paymentMethod === 'bank-account' && (
                   <Fragment>
                     <Col xs={12}>

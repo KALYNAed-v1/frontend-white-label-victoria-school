@@ -5,7 +5,20 @@ import ReactPlayer from 'react-player'
 import CardAction from '@components/card-actions'
 import parse from 'html-react-parser'
 
-const Audio = ({ exercise }) => {
+/*
+  exercise={exercise}
+  exerciseNativeIndex={exerciseNativeIndex}
+  exerciseSettings={exerciseSettings}
+  exerciseUserAnswers={store.userAnswers[exercise.id]}
+  exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+  userRole={user.role}
+  readOnly={false}
+  setAnswer={setAnswer}
+  addToVocabulary={addToVocabulary}
+*/
+const Audio = ({
+   exercise
+}) => {
   return (
     <Fragment>
       {

@@ -1,6 +1,17 @@
 import { Fragment } from "react"
 import { Button, Row } from "reactstrap";
 
+/*
+  exercise={exercise}
+  exerciseNativeIndex={exerciseNativeIndex}
+  exerciseSettings={exerciseSettings}
+  exerciseUserAnswers={store.userAnswers[exercise.id]}
+  exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+  userRole={user.role}
+  readOnly={false}
+  setAnswer={setAnswer}
+  addToVocabulary={addToVocabulary}
+*/
 const ExternalLink = ({ exercise }) => {
   return (
     <Fragment>

@@ -57,35 +57,14 @@ const ClassDetail = () => {
       }
     })
 
-    // WS.getConnection().on('class:getOnline', (data) => {
-    //   dispatch(setUsersOnline(data.users))
-    // })
-
-    // WS.getConnection().on('online', (data) => {
-    //   dispatch(addUsersOnline(data.users))
-    // })
-
-    // WS.getConnection().on('offline', (data) => {
-    //   dispatch(removeUsersOnline(data.users))
-    // })
-
     return () => {
       WS.getConnection().off(`class:${id}:courseChanged`)
       WS.getConnection().off(`class:${id}:changeExerciseSetting`)
       WS.getConnection().off(`class:${id}:clearExerciseAnswers`)
       WS.getConnection().off(`class:${id}:addTeacherAnswer`)
       WS.getConnection().off(`class:${id}:lessonEnded`)
-      // WS.getConnection().off('class:getOnline')
-      // WS.getConnection().off('online')
-      // WS.getConnection().off('offline')
     }
   }, [id])
-
-  // useEffect(() => {
-  //   if (store.class && store.class.teacher) {
-  //     WS.getConnection().emit('class:getOnline', { users: [store.class.teacher.id] })
-  //   }
-  // }, [store.class])
 
   if (store.isLoading) {
     return (

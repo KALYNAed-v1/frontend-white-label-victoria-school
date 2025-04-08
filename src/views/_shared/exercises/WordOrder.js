@@ -3,8 +3,25 @@ import { Button, Col, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row,
 import { ReactSortable } from 'react-sortablejs'
 import { Eye } from "react-feather"
 
+/*
+  exercise={exercise}
+  exerciseNativeIndex={exerciseNativeIndex}
+  exerciseSettings={exerciseSettings}
+  exerciseUserAnswers={store.userAnswers[exercise.id]}
+  exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+  userRole={user.role}
+  readOnly={false}
+  setAnswer={setAnswer}
+  addToVocabulary={addToVocabulary}
+*/
 const WordOrder = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition
+   exercise,
+   exerciseUserAnswers,
+   userRole,
+   exerciseNativeIndex,
+   readOnly,
+   selectedSection,
+   setAnswer
 }) => {
   const [propositions, setPropositions] = useState(exercise.data.word_order.propositions.map((proposition) => {
     return {
@@ -14,6 +31,10 @@ const WordOrder = ({
   }))
 
   const dragEnd = (propositionIndex, list) => {
+    if (readOnly) {
+      return
+    }
+
     setPropositions(JSON.parse(JSON.stringify(propositions)).map((proposition, i) => {
       if (propositionIndex === i) {
         proposition.wordsRandom = list
@@ -27,14 +48,14 @@ const WordOrder = ({
     <Fragment>
       {
         propositions.map((proposition, propositionIndex) => {
-          const randKey = `word-order-${exercise.id}-${propositionIndex}`
-          const myAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(ma => ma.propositionIndex === propositionIndex) : []
+          const randKey = `word-order-${exercise.id}-${selectedSection}-${propositionIndex}`
+          const myAnswers = exerciseUserAnswers?.filter(ma => ma.propositionIndex === propositionIndex) || []
           const isDisabled = myAnswers.length === 3
 
           return (
             <div style={{ marginTop: 50 }}>
               <ReactSortable
-                disabled={isDisabled || !setAnswer}
+                disabled={isDisabled || readOnly}
                 className='sortable-row' 
                 list={isDisabled ? proposition.words : proposition.wordsRandom} 
                 setList={(currentList, sortable, store) => {
@@ -56,7 +77,7 @@ const WordOrder = ({
                       <Button.Ripple
                         className='draggable' 
                         key={`${word}${wordPosition}${Date.now()}`} 
-                        disabled={!setAnswer} 
+                        disabled={!readOnly || isDisabled}
                         color='flat-dark'
                       >
                         {word}
@@ -67,7 +88,7 @@ const WordOrder = ({
                       <Button.Ripple
                         className='draggable' 
                         key={`${word}${wordPosition}${Date.now()}`} 
-                        disabled={!setAnswer} 
+                        disabled={readOnly}
                         color='flat-dark'
                       >
                         {word}
@@ -79,8 +100,8 @@ const WordOrder = ({
               
               <Row>
                 <Col sm={11} md={11} lg={11}>
-                  { setAnswer && (<Button outline color='primary' className='mt-1' disabled={isDisabled} onClick={() => {
-                    if (!isDisabled && setAnswer) {
+                  { !readOnly && (<Button outline color='primary' className='mt-1' disabled={isDisabled} onClick={() => {
+                    if (!isDisabled && !readOnly) {
                       setAnswer(exercise, {
                         answer: {
                           propositionIndex,

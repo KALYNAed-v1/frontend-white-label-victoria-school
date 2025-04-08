@@ -5,16 +5,30 @@ import { LazyLoadImage } from 'react-lazy-load-image-component';
 
 import 'react-lazy-load-image-component/src/effects/blur.css';
 
-const Article = ({ exercise, store, setAnswer, role }) => {
+/*
+  exercise={exercise}
+  exerciseNativeIndex={exerciseNativeIndex}
+  exerciseSettings={exerciseSettings}
+  exerciseUserAnswers={store.userAnswers[exercise.id]}
+  exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+  selectedSection
+  userRole={user.role}
+  readOnly={false}
+  setAnswer={setAnswer}
+  addToVocabulary={addToVocabulary}
+*/
+const Article = ({
+   exercise,
+   exerciseUserAnswers,
+   setAnswer,
+   selectedSection,
+   readOnly
+}) => {
   const [text, setText] = useState('')
 
   useEffect(() => {
-    if (store?.userAnswers && store?.userAnswers[exercise.id]) {
-      setText(store?.userAnswers[exercise.id])
-    } else if (store?.myAnswers && store?.myAnswers[exercise.id]) {
-      setText(store?.myAnswers[exercise.id])
-    }
-  }, [store?.userAnswers, store?.myAnswers])
+    setText(exerciseUserAnswers || '')
+  }, [exerciseUserAnswers, selectedSection])
 
   return (
     <Fragment>
@@ -51,21 +65,23 @@ const Article = ({ exercise, store, setAnswer, role }) => {
               Напишіть текст:
             </Label>
             <Input
-              disabled={false}
+              disabled={readOnly}
               type='textarea'
               id='articleText'
               rows='5'
               placeholder='Введіть текст статті'
               value={text}
               onChange={(e) => {
-                if (e.target.value !== '') {
+                if (e.target.value !== '' && !readOnly) {
                   setText(e.target.value)
                 }
               }}
               onBlur={(e) => {
-                setAnswer(exercise, {
-                  answer: e.target.value
-                })
+                if (!readOnly) {
+                  setAnswer(exercise, {
+                    answer: e.target.value
+                  })
+                }
               }}
             />
           </Col>

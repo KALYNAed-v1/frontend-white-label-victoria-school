@@ -19,16 +19,35 @@ import { selectThemeColors } from '@utils'
 
 import '@styles/react/libs/react-select/_react-select.scss'
 
-const ChooseCorrectOption = ({ exercise, store, setAnswer }) => {
+/*
+  exercise={exercise}
+  exerciseNativeIndex={exerciseNativeIndex}
+  exerciseSettings={exerciseSettings}
+  exerciseUserAnswers={store.userAnswers[exercise.id]}
+  exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+  userRole={user.role}
+  readOnly={false}
+  setAnswer={setAnswer}
+  addToVocabulary={addToVocabulary}
+*/
+const ChooseCorrectOption = ({
+   exercise,
+   exerciseUserAnswers,
+   userRole,
+   readOnly,
+   setAnswer
+}) => {
   const answerChooseCorrectOption = (exercise, sentenceIndex, position) => {
     return (e) => {
-      setAnswer(exercise, {
-        answer: {
-          position,
-          sentenceIndex,
-          answer: e.value
-        }
-      })
+      if (!readOnly) {
+        setAnswer(exercise, {
+          answer: {
+            position,
+            sentenceIndex,
+            answer: e.value
+          }
+        })
+      }
     }
   }
 
@@ -60,9 +79,13 @@ const ChooseCorrectOption = ({ exercise, store, setAnswer }) => {
                             color: 'red'
                           }))
 
-                          const answers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(answer => answer.position === currentPosition && answer.sentenceIndex === sentenceIndex) : []
+                          const answers = exerciseUserAnswers ?
+                            exerciseUserAnswers.filter(
+                              answer => answer.position === currentPosition &&
+                                answer.sentenceIndex === sentenceIndex
+                            ) : []
                           let lastAnswerValue = null
-                          let isDisabled = false
+                          let isDisabled = readOnly
                           let borderColor = '#ededed'
 
                           if (answers) {
@@ -75,7 +98,7 @@ const ChooseCorrectOption = ({ exercise, store, setAnswer }) => {
                             }
                           }
 
-                          const correctAnswer = Array.from(sentence.words.find(w => w.position === currentPosition).words).find(w => w.isCurrect)
+                          const correctAnswer = Array.from(sentence.words.find(w => w.position === currentPosition)?.words).find(w => w.isCurrect || w.isCorrect)
 
                           if (lastAnswerValue && correctAnswer) {
                             if (correctAnswer.word.trim().toLowerCase() === lastAnswerValue.answer.trim().toLowerCase()) {
@@ -91,7 +114,7 @@ const ChooseCorrectOption = ({ exercise, store, setAnswer }) => {
                                 id={randKey}
                                 isClearable={false}
                                 isSearchable={false}
-                                isDisabled={false}
+                                isDisabled={isDisabled}
                                 menuPlacement='auto'
                                 className='react-select--inline'
                                 classNamePrefix='select'
@@ -126,12 +149,16 @@ const ChooseCorrectOption = ({ exercise, store, setAnswer }) => {
                                 //defaultValue={exerciseTypeOptions[0]}
                                 onChange={answerChooseCorrectOption(exercise, sentenceIndex, currentPosition)}
                               />
-                              <UncontrolledTooltip placement='top' target={randKey}>
-                                {
-                                  sentence.words[currentPosition].words && sentence.words[currentPosition].words.find(w => w.isCurrect) ?
-                                    sentence.words[currentPosition].words.find(w => w.isCurrect).word : ''
-                                }
-                              </UncontrolledTooltip>
+                              {
+                                ['schoolAdmin', 'teacher'].includes(userRole) && (
+                                  <UncontrolledTooltip placement='top' target={randKey}>
+                                    {
+                                      sentence?.words[currentPosition]?.words?.find(w => w.isCurrect || w.isCorrect) ?
+                                        sentence.words[currentPosition].words.find(w => w.isCurrect || w.isCorrect)?.word : ''
+                                    }
+                                  </UncontrolledTooltip>
+                                )
+                              }
                               <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
                                   <Eye size={14} />
                                 </span>

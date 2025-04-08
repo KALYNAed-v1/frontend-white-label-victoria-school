@@ -7,8 +7,24 @@ import reactStringReplace from 'react-string-replace';
 
 import '@styles/react/libs/react-select/_react-select.scss'
 
+/*
+  exercise={exercise}
+  exerciseNativeIndex={exerciseNativeIndex}
+  exerciseSettings={exerciseSettings}
+  exerciseUserAnswers={store.userAnswers[exercise.id]}
+  exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+  userRole={user.role}
+  readOnly={false}
+  setAnswer={setAnswer}
+  addToVocabulary={addToVocabulary}
+*/
 const FillInTheGapsFromTheBox = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition
+   exercise,
+   exerciseUserAnswers,
+   userRole,
+   readOnly,
+   selectedSection,
+   setAnswer
 }) => {
   const [sentences, setPropositions] = useState(exercise.data.fill_in_gaps_from_box.text.replace(/<br\s*\/?>/mg,"\n").split('\n'))
   const [words, setWords] = useState(Object.values(exercise.data.fill_in_gaps_from_box.words).sort(() => Math.random() - 0.5))
@@ -20,13 +36,15 @@ const FillInTheGapsFromTheBox = ({
 
   const onWordClick = (word) => {
     return () => {
-      setSelectedWord(word)
+      if (!readOnly) {
+        setSelectedWord(word)
 
-      const newColors = {
-        [word.position]: 'info'
+        const newColors = {
+          [word.position]: 'info'
+        }
+
+        setColors(newColors)
       }
-
-      setColors(newColors)
     }
   }
 
@@ -34,7 +52,7 @@ const FillInTheGapsFromTheBox = ({
     return (e) => {
       e.currentTarget?.blur()
 
-      if (selectedWord && setAnswer) {
+      if (selectedWord && !readOnly) {
         setAnswer(exercise, {
           answer: {
             answer: selectedWord.position,
@@ -54,7 +72,7 @@ const FillInTheGapsFromTheBox = ({
 
         setTimeout(() => {
           setColors({})
-        }, 2000)
+        }, 1000)
       }
 
       setSelectedWord(null)
@@ -68,7 +86,7 @@ const FillInTheGapsFromTheBox = ({
     <div style={{ marginTop: 50 }}>
       {
         words.map((word) => {
-          const myAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : []
+          const myAnswers = exerciseUserAnswers || []
           const correctAnswer = myAnswers.find(ma => ma.position === ma.answer && ma.answer === word.position)
 
           return !correctAnswer ? (
@@ -112,7 +130,7 @@ const FillInTheGapsFromTheBox = ({
 
                           const randKey = `fill-in-gaps-from-box-${exercise.id}-${sentenceIndex}-${currentPosition}`
 
-                          const myAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : []
+                          const myAnswers = exerciseUserAnswers || []
                           const correctAnswer = myAnswers.find(ma => ma.answer === ma.position && ma.position === currentPosition)
                           const answers = myAnswers.filter(answer => answer.position === currentPosition)
 
@@ -124,7 +142,7 @@ const FillInTheGapsFromTheBox = ({
                                     !colors[currentPosition] ? 'react-select--inline' : `react-select--inline border-${colors[currentPosition]}`
                                   }
                                   id={randKey}
-                                  disabled={!setAnswer}
+                                  disabled={readOnly}
                                   valid={correctAnswer}
                                   invalid={invalids[currentPosition]}
                                   value={correctAnswer ? words.find(im => im.position === correctAnswer.position).word : '' }
@@ -137,9 +155,14 @@ const FillInTheGapsFromTheBox = ({
                                   }}
                                   onFocus={onInputClick(currentPosition)}
                                 />
-                                <UncontrolledTooltip placement='top' target={randKey}>
-                                  { words.find(word => parseInt(word.position) === parseInt(currentPosition))?.word }
-                                </UncontrolledTooltip>
+                              {
+                                ['schoolAdmin', 'teacher'].includes(userRole) && (
+                                  <UncontrolledTooltip placement='top' target={randKey}>
+                                    { words.find(word => parseInt(word.position) === parseInt(currentPosition))?.word }
+                                  </UncontrolledTooltip>
+                                )
+                              }
+
                               <span id={`${randKey}-answers`} style={{ marginRight: 10 }}>
                                 <Eye size={14} />
                               </span>
@@ -147,7 +170,7 @@ const FillInTheGapsFromTheBox = ({
                                 <PopoverHeader>Історія відповідей</PopoverHeader>
                                 <PopoverBody>
                                   <ListGroup>
-                                  {answers && answers.length > 0 && answers.map((answer) => {
+                                  { answers?.map((answer) => {
                                     const isCorrect = answer.position === answer.answer
 
                                     if (isCorrect) {

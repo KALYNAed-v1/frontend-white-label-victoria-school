@@ -3,8 +3,24 @@ import { Button, Card, CardBody, CardTitle, Col, ListGroup, ListGroupItem, Popov
 import { Eye } from "react-feather"
 import * as uuid from 'uuid'
 
+/*
+  exercise={exercise}
+  exerciseNativeIndex={exerciseNativeIndex}
+  exerciseSettings={exerciseSettings}
+  exerciseUserAnswers={store.userAnswers[exercise.id]}
+  exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+  userRole={user.role}
+  readOnly={false}
+  setAnswer={setAnswer}
+  addToVocabulary={addToVocabulary}
+*/
 const SortIntoColumns = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition
+   exercise,
+   exerciseUserAnswers,
+   userRole,
+   readOnly,
+   selectedSection,
+   setAnswer
 }) => {
   const [propositions, setPropositions] = useState(exercise.data.sort_into_columns.propositions)
   const [words, setWords] = useState(Object.values(exercise.data.sort_into_columns.words).sort(() => Math.random() - 0.5))
@@ -13,12 +29,16 @@ const SortIntoColumns = ({
 
   const onWordClick = (word) => {
     return () => {
+      if (readOnly) {
+        return
+      }
+
       setSelectedWord(word)
 
       const newColors = {}
 
       exercise.data.sort_into_columns.propositions.map(p => {
-        newColors[p.index] = parseInt(p.index) === parseInt(word.propositionIndex) ? 'success' : 'info'
+        newColors[p.index] = parseInt(p.index) === parseInt(word.propositionIndex) && ['schoolAdmin', 'teacher'].includes(userRole) ? 'success' : 'info'
       })
 
       setColors(newColors)
@@ -27,11 +47,11 @@ const SortIntoColumns = ({
 
   const onColumClick = (proposition) => {
     return (e) => {
-      if (!setAnswer) {
+      if (readOnly) {
         return;
       }
 
-      if (selectedWord && setAnswer) {
+      if (selectedWord) {
         setAnswer(exercise, {
           answer: {
             wordIndex: selectedWord.index,
@@ -54,7 +74,7 @@ const SortIntoColumns = ({
 
         setTimeout(() => {
           setColors({})
-        }, 2000)
+        }, 1000)
       }
 
       setSelectedWord(null)
@@ -66,14 +86,14 @@ const SortIntoColumns = ({
       <div style={{ marginTop: 50 }}>
         {
           words.map((word) => {
-            const myAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(ma => ma.wordIndex === word.index && ma.propositionIndex === word.propositionIndex) : []
+            const myAnswers = exerciseUserAnswers?.filter(ma => ma.wordIndex === word.index && ma.propositionIndex === word.propositionIndex) || []
             const correctAnswer = myAnswers.find(ma => ma.propositionIndex === ma.wordPropositionIndex)
 
             return !correctAnswer ? (
               <Button.Ripple
                 className='draggable' 
                 key={`sort-into-columns-word-${word.index}${uuid.v4()}`} 
-                disabled={!setAnswer} 
+                disabled={readOnly}
                 color='flat-dark'
                 onClick={onWordClick(word)}
               >
@@ -87,8 +107,8 @@ const SortIntoColumns = ({
       <Row style={{ marginTop: 50 }}>
         {
           propositions.map((proposition) => {
-            const randKey = `sort-into-columns-${exercise.id}-${proposition.index}`
-            const myAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(ma => ma.propositionIndex === proposition.index) : []
+            const randKey = `sort-into-columns-p-${exercise.id}-${uuid.v4()}`
+            const myAnswers = exerciseUserAnswers?.filter(ma => ma.propositionIndex === proposition.index) || []
             const correctAnswers = myAnswers.filter(ma => ma.wordPropositionIndex === ma.propositionIndex)
 
             return (
@@ -119,7 +139,7 @@ const SortIntoColumns = ({
                       <PopoverHeader>Історія відповідей</PopoverHeader>
                       <PopoverBody>
                         <ListGroup>
-                        {myAnswers && myAnswers.length > 0 && myAnswers.map((answer) => {
+                        {myAnswers?.map((answer) => {
                           let isCorrect = answer.propositionIndex === answer.wordPropositionIndex
                           const word = words.find(w => w.index === answer.wordIndex && w.propositionIndex === answer.propositionIndex)
 

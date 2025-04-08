@@ -1,9 +1,31 @@
 import { Fragment } from "react"
 import { Input, Label, Row } from "reactstrap";
 
-const Test = ({ exercise, store, setAnswer }) => {
+/*
+  exercise={exercise}
+  exerciseNativeIndex={exerciseNativeIndex}
+  exerciseSettings={exerciseSettings}
+  exerciseUserAnswers={store.userAnswers[exercise.id]}
+  exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+  userRole={user.role}
+  readOnly={false}
+  setAnswer={setAnswer}
+  addToVocabulary={addToVocabulary}
+*/
+const Test = ({
+  exercise,
+  exerciseUserAnswers,
+  userRole,
+  readOnly,
+  selectedSection,
+  setAnswer
+}) => {
   const answerTest = (exercise, questionIndex, answerIndex, isMultiple) => {
     return (e) => {
+      if (readOnly) {
+        return
+      }
+
       if (e.target.checked) {
         setAnswer(exercise, {
           isMultiple,
@@ -31,8 +53,8 @@ const Test = ({ exercise, store, setAnswer }) => {
                 {
                   question.answers.map((qa) => {
                     let elem = null
-                    let myAnswer = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index && ma.answer === qa.index) : null
-                    const isQuestionAnswerExist = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : false
+                    let myAnswer = exerciseUserAnswers?.find(ma => ma.questionIndex === question.index && ma.answer === qa.index) || null
+                    const isQuestionAnswerExist = exerciseUserAnswers?.find(ma => ma.questionIndex === question.index) || false
 
                     const isCorrect = myAnswer && qa.isCorrect
                     let color = ''
@@ -47,18 +69,17 @@ const Test = ({ exercise, store, setAnswer }) => {
                           type='radio'
                           value={qa.index}
                           onChange={answerTest(exercise, question.index, qa.index, isMultipleAnswers)}
-                          disabled={isQuestionAnswerExist}
+                          disabled={isQuestionAnswerExist || readOnly}
                           checked={!!myAnswer}
                         />
                         <Label className='form-check-label'>
                           {
-                            qa.isCorrect ? (
+                            ['schoolAdmin', 'teacher'].includes(userRole) && qa.isCorrect ? (
                               <font color="green">{qa.answer}</font>
                             ) : (
                               qa.answer
                             )
                           }
-
                         </Label>
                       </div>
                     )
@@ -81,8 +102,8 @@ const Test = ({ exercise, store, setAnswer }) => {
                 {
                   question.answers.map((qa) => {
                     let elem = null
-                    let myAnswer = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index && ma.answer.includes(qa.index)) : null
-                    const isQuestionAnswerExist = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.questionIndex === question.index) : false
+                    let myAnswer = exerciseUserAnswers?.find(ma => ma.questionIndex === question.index && ma.answer.includes(qa.index)) || null
+                    const isQuestionAnswerExist = exerciseUserAnswers?.find(ma => ma.questionIndex === question.index) || false
                     const correctAnswersCount = question.answers.filter(it => it.isCorrect).length
 
                     const isCorrect = myAnswer && qa.isCorrect
@@ -99,12 +120,16 @@ const Test = ({ exercise, store, setAnswer }) => {
                           type='checkbox'
                           value={qa.index}
                           onChange={answerTest(exercise, question.index, qa.index, isMultipleAnswers)}
-                          disabled={(isQuestionAnswerExist && Array.isArray(isQuestionAnswerExist.answer) && isQuestionAnswerExist.answer.length >= correctAnswersCount) || isCorrect}
+                          disabled={(isQuestionAnswerExist && Array.isArray(isQuestionAnswerExist.answer) && isQuestionAnswerExist.answer.length >= correctAnswersCount) || isCorrect || readOnly}
                           checked={!!myAnswer}
                         />
-                        <Label className='form-check-label'>
-                          {qa.answer}
-                        </Label>
+                        {
+                          ['schoolAdmin', 'teacher'].includes(userRole) && qa.isCorrect ? (
+                            <font color="green">{qa.answer}</font>
+                          ) : (
+                            qa.answer
+                          )
+                        }
                       </div>
                     )
 

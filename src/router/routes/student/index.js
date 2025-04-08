@@ -4,7 +4,6 @@ import moment from 'moment'
 
 // ** Routes Imports
 import DashboardRoutes from './Dashboard'
-import CalendarRoutes from './Calendar'
 import ClassesRoutes from './Classes'
 import MarathonsRoutes from './Marathons'
 import NotificationsRoutes from './Notifications'
@@ -43,7 +42,6 @@ const DefaultRoute = '/classes'
 // ** Merge Routes
 const Routes = [
   ...DashboardRoutes,
-  ...CalendarRoutes,
   ...ClassesRoutes,
   ...MarathonsRoutes,
   ...DocumentsRoutes,

@@ -37,7 +37,7 @@ export const studentClassHomeworkSlice = createSlice({
     error: null,
     total: 0,
     params: {},
-    lesesonSettings: [],
+    lessonSettings: [],
     vocabulary: {
       params: {
         itemsPerPage: 10,
@@ -97,7 +97,7 @@ export const studentClassHomeworkSlice = createSlice({
       state.userAnswers[action.payload.exerciseId] = undefined
     },
     changeExerciseSetting(state, action) {
-      const isExerciseExist = state.lesesonSettings.find(
+      const isExerciseExist = state.lessonSettings.find(
         ls => parseInt(ls.classId) === parseInt(action.payload.classId) &&
           parseInt(ls.lessonId) === parseInt(action.payload.lessonId) &&
           parseInt(ls.exerciseId) === parseInt(action.payload.exerciseId) &&
@@ -105,7 +105,7 @@ export const studentClassHomeworkSlice = createSlice({
       )
 
       if (isExerciseExist) {
-        state.lesesonSettings = state.lesesonSettings.map((ls) => {
+        state.lessonSettings = state.lessonSettings.map((ls) => {
           if (
             parseInt(ls.classId) === parseInt(action.payload.classId) &&
             parseInt(ls.lessonId) === parseInt(action.payload.lessonId) &&
@@ -118,8 +118,8 @@ export const studentClassHomeworkSlice = createSlice({
           return ls
         })
       } else {
-        state.lesesonSettings = [
-          ...state.lesesonSettings,
+        state.lessonSettings = [
+          ...state.lessonSettings,
           {
             classId: action.payload.classId,
             lessonId: action.payload.lessonId,
@@ -140,7 +140,7 @@ export const studentClassHomeworkSlice = createSlice({
       state.class = action.payload.data.class
       state.userAnswers = action.payload.data.answers
       state.class.homework = action.payload.data.homework
-      state.lesesonSettings = action.payload.data.lesesonSettings
+      state.lessonSettings = action.payload.data.lessonSettings
       state.error = !action.payload.data.canAccessToClass ? 'На жаль доступ до цього класу обмежений' : null
       
       state.isLoading = false
@@ -185,6 +185,11 @@ export const studentClassHomeworkSlice = createSlice({
   }
 })
 
-export const { addAnswer, changeExerciseSetting, changeVocabulary, clearExerciseAnswersState } = studentClassHomeworkSlice.actions
+export const {
+  addAnswer,
+  changeExerciseSetting,
+  changeVocabulary,
+  clearExerciseAnswersState
+} = studentClassHomeworkSlice.actions
 
 export default studentClassHomeworkSlice.reducer

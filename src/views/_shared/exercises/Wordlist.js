@@ -4,6 +4,17 @@ import { Play, PlusSquare } from "react-feather"
 import { useState } from "react"
 import { useEffect } from "react"
 
+/*
+  exercise={exercise}
+  exerciseNativeIndex={exerciseNativeIndex}
+  exerciseSettings={exerciseSettings}
+  exerciseUserAnswers={store.userAnswers[exercise.id]}
+  exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+  userRole={user.role}
+  readOnly={false}
+  setAnswer={setAnswer}
+  addToVocabulary={addToVocabulary}
+*/
 const Wordlist = ({
     exercise, addToVocabulary
 }) => {

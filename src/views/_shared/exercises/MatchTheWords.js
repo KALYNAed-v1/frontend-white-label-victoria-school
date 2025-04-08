@@ -1,16 +1,38 @@
-import { Fragment, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { Card, CardBody, CardTitle, Col, Row } from "reactstrap"
 import LineTo from 'react-lineto';
 
+/*
+  exercise={exercise}
+  exerciseNativeIndex={exerciseNativeIndex}
+  exerciseSettings={exerciseSettings}
+  exerciseUserAnswers={store.userAnswers[exercise.id]}
+  exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+  userRole={user.role}
+  readOnly={false}
+  setAnswer={setAnswer}
+  addToVocabulary={addToVocabulary}
+*/
 const MatchTheWords = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition
+   exercise,
+   exerciseUserAnswers,
+   exerciseNativeIndex,
+   userRole,
+   readOnly,
+   selectedSection,
+   setAnswer
 }) => {
-  const [initialLeftWords] = useState(exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.left })))
-  const [initialRightWords] = useState(exercise.data.match_the_words_random_right)
-  const correctAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter((answer) => answer.left.index === answer.right.index) : []
+  const [initialLeftWords, setInitialLeftWords] = useState(exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.left })))
+  const [initialRightWords, setInitialRightWords] = useState(exercise.data.match_the_words_random_right)
+  const correctAnswers = exerciseUserAnswers?.filter((answer) => answer.left.index === answer.right.index) || []
 
   const [selectedMatchTheWord, setSelectedMatchTheWord] = useState(null)
   const [colors, setColors] = useState({})
+
+  useEffect(() => {
+    setInitialLeftWords(exercise.data.match_the_words.map((word) => ({ index: word.index,  word: word.words.left })))
+    setInitialRightWords(exercise.data.match_the_words_random_right)
+  }, [exerciseUserAnswers, selectedSection])
 
   const leftWords = initialLeftWords.filter(lw => {
     const isCorrect = correctAnswers.find(ca => ca.left.index === lw.index)
@@ -26,6 +48,10 @@ const MatchTheWords = ({
 
   const answerMatchTheWords = (exercise, index) => {
     return (type, word) => {
+      if (readOnly) {
+        return
+      }
+
       if (!selectedMatchTheWord) {
         const newColors = {}
 
@@ -34,7 +60,10 @@ const MatchTheWords = ({
         })
 
         newColors[`${type}-${index}`] = 'info'
-        newColors[`${type === 'left' ? 'right' : 'left'}-${index}`] = 'success'
+
+        if (['schoolAdmin', 'teacher'].includes(userRole)) {
+          newColors[`${type === 'left' ? 'right' : 'left'}-${index}`] = 'success'
+        }
 
         setColors(newColors)
 
@@ -67,7 +96,10 @@ const MatchTheWords = ({
           })
 
           newColors[`${type}-${index}`] = 'info'
-          newColors[`${type === 'left' ? 'right' : 'left'}-${index}`] = 'success'
+
+          if (['schoolAdmin', 'teacher'].includes(userRole)) {
+            newColors[`${type === 'left' ? 'right' : 'left'}-${index}`] = 'success'
+          }
 
           setColors(newColors)
         }
@@ -99,11 +131,6 @@ const MatchTheWords = ({
                     </CardBody>
                   </Card>
                 </Col>
-                <LineTo fromAnchor="right" delay="0"
-                borderColor='#28c76f'
-                    toAnchor="left"
-                    block="true"
-                    orientation="h" from={`match-the-words-${exerciseNativeIndex}-${answer.left.index}-left`} to={`match-the-words-${exerciseNativeIndex}-${answer.right.index}-right`} />
               </Col>
             </Fragment>
           )

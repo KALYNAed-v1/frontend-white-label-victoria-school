@@ -2,13 +2,29 @@ import { Fragment, useState } from "react"
 import { Button, Col, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover } from "reactstrap"
 import { ReactSortable } from 'react-sortablejs'
 import { Eye, Move } from "react-feather"
+import { v4 } from 'uuid'
 
+/*
+  exercise={exercise}
+  exerciseNativeIndex={exerciseNativeIndex}
+  exerciseSettings={exerciseSettings}
+  exerciseUserAnswers={store.userAnswers[exercise.id]}
+  exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+  userRole={user.role}
+  readOnly={false}
+  setAnswer={setAnswer}
+  addToVocabulary={addToVocabulary}
+*/
 const SortSentences = ({
-  exercise, store, setAnswer
+   exercise,
+   exerciseUserAnswers,
+   userRole,
+   readOnly,
+   selectedSection,
+   setAnswer
 }) => {
   const [propositions, setPropositions] = useState(JSON.parse(JSON.stringify(exercise.data.sort_sentences.propositions)).sort(() => Math.random() - 0.5))
   const [colors, setColors] = useState({})
-
 
   const dragEnd = (currentList, sortable, _store) => {
     if (_store.dragging && _store.dragging.props && JSON.stringify(_store.dragging.props.list) !== JSON.stringify(currentList)) {
@@ -16,9 +32,9 @@ const SortSentences = ({
     }
   }
 
-  const randKey = `sort-sentences-${exercise.id}`
-  const myAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id] : []
-  const isDisabled = myAnswers.length === 3
+  const randKey = `sort-sentences-${v4()}`
+  const myAnswers = exerciseUserAnswers || []
+  const isDisabled = myAnswers.length > 0
 
   const renderContent = () => {
     return isDisabled ? exercise.data.sort_sentences.propositions.map(item => {
@@ -53,13 +69,13 @@ const SortSentences = ({
   return (
     <Fragment>
       {
-        !isDisabled ? (
+        !isDisabled && !readOnly ? (
           <ReactSortable
             tag='ul'
             className='list-group'
             list={isDisabled ? exercise.data.sort_sentences.propositions : propositions}
             setList={dragEnd}
-            disabled={isDisabled || !setAnswer}
+            disabled={isDisabled || readOnly}
             onStart={() => {
               setColors({})
             }}
@@ -75,9 +91,9 @@ const SortSentences = ({
             outline
             color='primary'
             className='mt-1'
-            disabled={isDisabled || !setAnswer}
+            disabled={isDisabled || readOnly}
             onClick={() => {
-              if (!isDisabled && setAnswer) {
+              if (!isDisabled && !readOnly) {
                 const newColors = {}
 
                 propositions.forEach((proposition, wordPosition) => {
@@ -108,7 +124,7 @@ const SortSentences = ({
             <PopoverHeader>Історія відповідей</PopoverHeader>
             <PopoverBody>
               <ListGroup>
-              {myAnswers && myAnswers.length > 0 && myAnswers.map((answer) => {
+              {myAnswers?.map((answer) => {
                 let isCorrect = true
 
                 answer.forEach((a, ai) => {
@@ -140,7 +156,7 @@ const SortSentences = ({
 
 
                           const proposition = exercise.data.sort_sentences.propositions.find(p => p.index === a.answer)
-                          console.log(proposition)
+
                           return proposition ? (
                             <p>{i}. {proposition.text}</p>
                           ) : null

@@ -206,7 +206,12 @@ const PersonalLessonView = ({
     )
   }
 
-  const renderExerciseHeader = (exercise, exerciseIndex) => {
+  const renderExerciseHeader = (exercise, exerciseIndex, exerciseLessonSectionIndex) => {
+    exerciseLessonSectionIndex = Number
+      .isSafeInteger(
+        Number.parseInt(exerciseLessonSectionIndex)
+      ) ? Number.parseInt(exerciseLessonSectionIndex) + 1 : 1
+
     return (
       <Fragment>
           <Col sm={12}>
@@ -219,8 +224,9 @@ const PersonalLessonView = ({
                   exercise.name !== '<p></p>\n' &&
                   exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' ? (
                     <span className='d-block text-start'>
-                  <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
-                </span>
+                      <h4>
+                        <Badge color='primary'>{exerciseLessonSectionIndex}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+                    </span>
                   ) : null
                 }
               </Col>
@@ -247,39 +253,44 @@ const PersonalLessonView = ({
     )
   }
 
-  const renderExercise = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
-    if (
-      store
-        ?.lesesonSettings
-        ?.find((ls) =>
-          parseInt(ls.classId) === parseInt(store.class.id) &&
-          parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
-          parseInt(ls.exerciseId) === parseInt(exercise.id) &&
-          ls.key === 'hidden' &&
-          parseInt(ls.value) === 1
+  const renderExercise = (exercise, exerciseIndex, exerciseNativeIndex) => {
+    const exerciseSettings = store
+      ?.lessonSettings
+      ?.filter((ls) =>
+        parseInt(ls.classId) === parseInt(store.class.id) &&
+        parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+        parseInt(ls.exerciseId) === parseInt(exercise.id)
       )
-    ) {
+
+    if (exerciseSettings?.find((ls) => ls.key === 'hidden' && parseInt(ls.value) === 1)) {
       return renderExerciseHidden()
     }
+
+    const exerciseLessonSectionIndex = store
+      ?.class
+      ?.courseLesson
+      ?.sections
+      ?.find(section => section.id === store?.selectedSection)
+      ?.position || 0
 
     const Exercise = getExercise(exercise.type)
 
     return (
       <Fragment>
-        { renderExerciseHeader(exercise, exerciseIndex) }
+        { renderExerciseHeader(exercise, exerciseIndex, exerciseLessonSectionIndex) }
 
         <Exercise
-          key={`class-${store.class.id}-exercise-${sectionPosition}-${exercise.id}`}
+          key={`class-${store.class.id}-s-${store.selectedSection}-e-${exercise.id}`}
           exercise={exercise}
-          exerciseIndex={exerciseIndex}
           exerciseNativeIndex={exerciseNativeIndex}
-          exerciseNativeArrayLength={exerciseNativeArrayLength}
-          sectionPosition={sectionPosition}
-          setAnswer={setAnswer}
-          addToVocabulary={addToVocabulary}
-          store={store}
+          exerciseSettings={exerciseSettings}
+          exerciseUserAnswers={store.userAnswers[exercise.id]}
+          exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+          selectedSection={store?.selectedSection}
           userRole={user.role}
           readOnly={false}
+          setAnswer={setAnswer}
+          addToVocabulary={addToVocabulary}
         />
 
         { renderExerciseFooter() }
@@ -512,7 +523,7 @@ const PersonalLessonView = ({
                       ?.sort((a, b) => {
                         return parseInt(a.position) - parseInt(b.position);
                       })
-                      ?.map((exercise, exerciseNativeIndex, exerciseNativeArray) => {
+                      ?.map((exercise, exerciseNativeIndex) => {
                         if (
                           exercise.name &&
                           exercise.name !== '' &&
@@ -524,7 +535,7 @@ const PersonalLessonView = ({
                           exerciseIndex++;
                         }
 
-                        return renderExercise(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                        return renderExercise(exercise, exerciseIndex, exerciseNativeIndex)
                       })
                   }
                 </CardBody>
@@ -532,54 +543,46 @@ const PersonalLessonView = ({
             </Fragment>
           </Col>
           <Col xl={4} md={4} sm={12}>
-            <Fragment>
-              <Card className='invoice-action-wrapper'>
-                <CardBody>
-                  
-                  <ListGroup block className='mb-75'>
-                    { store
-                      .class
-                      .courseLesson && store.class.courseLesson.sections.filter(section => !section.isHomework).map((section) => (
-                      <ListGroupItem className='d-flex justify-content-between align-items-center'>
-                        <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
-                          {store.selectedSection === section.id ? <b>{section.name}</b> : section.name }
-                        </span>
-                        
-                      </ListGroupItem>
-                    ))}
+            {
+              store?.class?.courseLesson?.sections?.filter(section => !section.isHomework)?.length > 0 && (
+                <Fragment>
+                  <Card className='invoice-action-wrapper'>
+                    <CardBody>
+                      <ListGroup block className='mb-75'>
+                        { store?.class?.courseLesson?.sections?.filter(section => !section.isHomework)?.map((section) => (
+                          <ListGroupItem className='d-flex justify-content-between align-items-center'>
+                            <span onClick={() => { dispatch(setActiveCourseLessonSection(section.id)) }}>
+                              {store?.selectedSection === section.id ? <b>{section.name}</b> : section.name }
+                            </span>
+                          </ListGroupItem>
+                        ))}
+                      </ListGroup>
+                    </CardBody>
+                  </Card>
+                </Fragment>
+              )
+            }
 
-                  </ListGroup>
-                </CardBody>
-              </Card>
-              
-            </Fragment>
             <Fragment>
             <Card className='invoice-action-wrapper'>
               <CardBody>
-                
                 <ListGroup block className='mb-75'>
-                  
+                  <ListGroupItem className='d-flex justify-content-between align-items-center'>
+                      <Button onClick={() => {
+                        dispatch(openModal())
+                        dispatch(getClassCourses(store?.class?.id))
+                      }}>Мої курси</Button>
+                  </ListGroupItem>
+
+                  { lessonId && (
                     <ListGroupItem className='d-flex justify-content-between align-items-center'>
-                      
-                        <Button onClick={() => {
-                          dispatch(openModal())
-                          dispatch(getClassCourses(store.class.id))
-                        }}>Мої курси</Button>
-                      
+
+                      <Button onClick={() => {
+                        navigate(`/classes/${store.class.id}`)
+                      }}>Повернутись до закріпленого уроку</Button>
+
                     </ListGroupItem>
-
-                    { lessonId && (
-                      <ListGroupItem className='d-flex justify-content-between align-items-center'>
-                      
-                        <Button onClick={() => {
-                          navigate(`/classes/${store.class.id}`)
-                        }}>Повернутись до закріпленого уроку</Button>
-                        
-                      </ListGroupItem>
-                    ) }
-
-
-                    
+                  ) }
                 </ListGroup>
               </CardBody>
             </Card>
@@ -617,7 +620,6 @@ const PersonalLessonView = ({
           </UncontrolledTooltip>
         </div>
       </div>
-
     </Fragment>
   )
   

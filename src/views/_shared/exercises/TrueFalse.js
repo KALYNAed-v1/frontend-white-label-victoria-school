@@ -1,12 +1,30 @@
 import { Fragment } from "react"
 import { Card, CardBody, CardTitle, Col, Row } from "reactstrap";
 
-const TrueFalse = ({ exercise, store, setAnswer }) => {
+/*
+  exercise={exercise}
+  exerciseNativeIndex={exerciseNativeIndex}
+  exerciseSettings={exerciseSettings}
+  exerciseUserAnswers={store.userAnswers[exercise.id]}
+  exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+  userRole={user.role}
+  readOnly={false}
+  setAnswer={setAnswer}
+  addToVocabulary={addToVocabulary}
+*/
+const TrueFalse = ({
+   exercise,
+   exerciseUserAnswers,
+   userRole,
+   readOnly,
+   selectedSection,
+   setAnswer
+}) => {
   return (
     <Fragment>
       <Row>
         {exercise.data.true_false.map((prediction, i) => {
-          const userAnswer = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].find(ma => ma.index === prediction.index) : null
+          const userAnswer = exerciseUserAnswers?.find(ma => ma.index === prediction.index) || null
           let border = 'secondary'
 
           if (userAnswer) {
@@ -28,7 +46,7 @@ const TrueFalse = ({ exercise, store, setAnswer }) => {
                   <Card
                     className={`bg-transparent justify-content-center ${userAnswer && userAnswer.answer === 1 ? 'border-' + border : 'border-secondary'} shadow-none`}
                     onClick={() => {
-                      if (!userAnswer && setAnswer) {
+                      if (!userAnswer && !readOnly) {
                         setAnswer(exercise, {
                           answer: {
                             index: prediction.index,
@@ -53,7 +71,7 @@ const TrueFalse = ({ exercise, store, setAnswer }) => {
                   <Card
                     className={`bg-transparent ${userAnswer && userAnswer.answer === 0 ? 'border-' + border : 'border-secondary'} shadow-none`}
                     onClick={() => {
-                      if (!userAnswer && setAnswer) {
+                      if (!userAnswer && !readOnly) {
                         setAnswer(exercise, {
                           answer: {
                             index: prediction.index,

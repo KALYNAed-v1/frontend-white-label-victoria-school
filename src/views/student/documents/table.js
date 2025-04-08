@@ -32,12 +32,12 @@ const Table = ({ store }) => {
       cell: (row) => {
         return (
           <div className='mt-50 mt-sm-0'>
-            <Button outline className='btn-icon me-1' id={`sschool-admin-lessons-students-documents-download-${row.id}`} onClick={() => {
+            <Button outline className='btn-icon me-1' id={`student-documents-download-${row.id}`} onClick={() => {
               window.open(row.file.originalUrl, '_blank').focus();
             }}>
               <Download className='font-medium-3' />
             </Button>
-            <UncontrolledTooltip placement='top' target={`sschool-admin-lessons-students-documents-download-${row.id}`}>
+            <UncontrolledTooltip placement='top' target={`student-documents-download-${row.id}`}>
               Завантажити
             </UncontrolledTooltip>
           </div>
@@ -114,7 +114,6 @@ const Table = ({ store }) => {
 
   const pagination = () => {
     const count = Number(Math.ceil(store.total / store.params.itemsPerPage))
-
     
     return (
       <ReactPaginate

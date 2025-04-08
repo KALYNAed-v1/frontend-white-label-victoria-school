@@ -27,7 +27,7 @@ import {
 
 import { Book, FileText, Play, MoreVertical, MessageSquare } from 'react-feather'
 
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { usePopper } from 'react-popper';
 
 import Avatar from '@components/avatar'
@@ -73,6 +73,7 @@ const GroupLessonView = ({
 }) => {
   // ** Store Vars
   const dispatch = useDispatch()
+  const { user } = useSelector(state => state.auth)
 
   const [homeworkExercises, setHomeworkExercises] = useState([])
 
@@ -327,12 +328,12 @@ const GroupLessonView = ({
   useEffect(() => {
     // Translation listener
     // document.addEventListener('selectionchange', translationSelection)
-    // document.addEventListener('ontouchend', translate)
+    document.addEventListener('ontouchend', translate)
     document.addEventListener('mouseup', translate)
 
     return () => {
       // document.removeEventListener('selectionchange', translationSelection)
-      // document.removeEventListener('ontouchend', translate)
+      document.removeEventListener('ontouchend', translate)
       document.removeEventListener('mouseup', translate)
     }
   }, []);
@@ -712,7 +713,22 @@ const GroupLessonView = ({
     )
   }
 
-  const renderExercise = (exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength) => {
+  const renderExercise = (exercise, exerciseIndex, exerciseNativeIndex) => {
+    const exerciseSettings = store
+      ?.lessonSettings
+      ?.filter((ls) =>
+        parseInt(ls.classId) === parseInt(store.class.id) &&
+        parseInt(ls.lessonId) === parseInt(store.class.courseLesson.id) &&
+        parseInt(ls.exerciseId) === parseInt(exercise.id)
+      )
+
+      const exerciseLessonSectionIndex = store
+      ?.class
+      ?.courseLesson
+      ?.sections
+      ?.find(section => section.id === store?.selectedSection)
+        ?.position || 0
+
     const Exercise = getExercise(exercise.type)
 
     return (
@@ -724,13 +740,15 @@ const GroupLessonView = ({
         </Row>
 
         <Exercise
-          key={`teacher-class-exercise-${sectionPosition}-${exercise.id}`}
+          key={`teacher-class-${store.class.id}-s-${store.selectedSection}-e-${exercise.id}`}
           exercise={exercise}
-          exerciseIndex={exerciseIndex}
           exerciseNativeIndex={exerciseNativeIndex}
-          exerciseNativeArrayLength={exerciseNativeArrayLength}
-          store={store}
-          sectionPosition={sectionPosition}
+          exerciseSettings={exerciseSettings}
+          exerciseUserAnswers={store.userAnswers[exercise.id]}
+          exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+          selectedSection={store?.selectedSection}
+          userRole={user.role}
+          readOnly={false}
           setAnswer={setAnswer}
           addToVocabulary={addToVocabulary}
         />
@@ -834,7 +852,7 @@ const GroupLessonView = ({
                     ?.sort((a, b) => {
                       return parseInt(a.position) - parseInt(b.position);
                     })
-                    ?.map((exercise, exerciseNativeIndex, exerciseNativeArray) => {
+                    ?.map((exercise, exerciseNativeIndex) => {
                       if (
                         exercise.name &&
                         exercise.name !== '' &&
@@ -864,7 +882,7 @@ const GroupLessonView = ({
                         )
                       }
 
-                      return renderExercise(exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArray.length)
+                      return renderExercise(exercise, exerciseIndex, exerciseNativeIndex)
                     })
                   }
                 </CardBody>

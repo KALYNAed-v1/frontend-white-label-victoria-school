@@ -2,8 +2,24 @@ import { Fragment, useState } from "react"
 import { Button, Card, CardBody, CardText, Col, Input, ListGroup, ListGroupItem, PopoverBody, PopoverHeader, Row, UncontrolledPopover } from "reactstrap"
 import { Eye } from "react-feather"
 
+/*
+  exercise={exercise}
+  exerciseNativeIndex={exerciseNativeIndex}
+  exerciseSettings={exerciseSettings}
+  exerciseUserAnswers={store.userAnswers[exercise.id]}
+  exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+  userRole={user.role}
+  readOnly={false}
+  setAnswer={setAnswer}
+  addToVocabulary={addToVocabulary}
+*/
 const LabelThePictures = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition
+  exercise,
+  exerciseUserAnswers,
+  userRole,
+  readOnly,
+  selectedSection,
+  setAnswer
 }) => {
   const [images, setImages] = useState(exercise.data.label_the_pictures.images)
   const [words, setWords] = useState(Object.values(exercise.data.label_the_pictures.words).sort(() => Math.random() - 0.5))
@@ -12,7 +28,9 @@ const LabelThePictures = ({
 
   const onWordClick = (word) => {
     return () => {
-      setSelectedWord(word)
+      if (!readOnly) {
+        setSelectedWord(word)
+      }
     }
   }
 
@@ -20,7 +38,7 @@ const LabelThePictures = ({
     return (e) => {
       e.currentTarget?.blur()
 
-      if (selectedWord && setAnswer) {
+      if (selectedWord && !readOnly) {
         setAnswer(exercise, {
           answer: {
             wordIndex: selectedWord.index,
@@ -39,7 +57,7 @@ const LabelThePictures = ({
               ...invalids,
               [image.index]: false
             })
-          }, 2000)
+          }, 1000)
         }
       }
 
@@ -52,14 +70,14 @@ const LabelThePictures = ({
       <div style={{ marginTop: 50 }}>
         {
           words.map((word) => {
-            const myAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(ma => ma.wordIndex === word.index) : []
+            const myAnswers = exerciseUserAnswers?.filter(ma => ma.wordIndex === word.index) || []
             const correctAnswer = myAnswers.find(ma => ma.wordIndex === ma.imageIndex)
 
             return !correctAnswer ? (
               <Button.Ripple
                 className='draggable' 
                 key={`label-the-pictures-word-${word.index}${Date.now()}`} 
-                disabled={!setAnswer} 
+                disabled={readOnly}
                 color='flat-dark'
                 onClick={onWordClick(word)}
               >
@@ -74,7 +92,7 @@ const LabelThePictures = ({
         {
           images.map((image) => {
             const randKey = `label-the-picture-${exercise.id}-${image.index}`
-            const myAnswers = store.userAnswers[exercise.id] ? store.userAnswers[exercise.id].filter(ma => ma.imageIndex === image.index) : []
+            const myAnswers = exerciseUserAnswers?.filter(ma => ma.imageIndex === image.index) || []
             const correctAnswer = myAnswers.find(ma => ma.wordIndex === ma.imageIndex)
 
             return (
@@ -85,10 +103,10 @@ const LabelThePictures = ({
                     <CardText>
                       <Input
                         type="text"
-                        disabled={!setAnswer}
+                        disabled={readOnly}
                         valid={correctAnswer}
                         invalid={invalids[image.index]}
-                        value={correctAnswer ? images.find(im => im.index === correctAnswer.imageIndex).text : '' }
+                        value={correctAnswer ? images.find(im => im.index === correctAnswer.imageIndex)?.text : '' }
                         style={selectedWord ? {
                           borderColor: '#00cfe8',
                           boxShadow: '0 2px 4px 0 rgba(0, 207, 232, 0.4)'
@@ -104,19 +122,19 @@ const LabelThePictures = ({
                         <PopoverHeader>Історія відповідей</PopoverHeader>
                         <PopoverBody>
                           <ListGroup>
-                          {myAnswers && myAnswers.length > 0 && myAnswers.map((answer) => {
+                          {myAnswers?.map((answer) => {
                             let isCorrect = answer.imageIndex === answer.wordIndex
 
                             if (isCorrect) {
                               return (
                                 <ListGroupItem color='success'>
-                                  {words.find(w => w.index === answer.wordIndex).text}
+                                  {words.find(w => w.index === answer.wordIndex)?.text}
                                 </ListGroupItem>
                               )
                             } else {
                               return (
                                 <ListGroupItem color='danger'>
-                                  {words.find(w => w.index === answer.wordIndex).text}
+                                  {words.find(w => w.index === answer.wordIndex)?.text}
                                 </ListGroupItem>
                               )
                             }

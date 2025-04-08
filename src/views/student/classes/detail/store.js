@@ -34,7 +34,7 @@ export const studentClassSlice = createSlice({
     error: null,
     total: 0,
     params: {},
-    lesesonSettings: [],
+    lessonSettings: [],
     vocabulary: {
       params: {
         itemsPerPage: 10,
@@ -114,8 +114,7 @@ export const studentClassSlice = createSlice({
       state.userAnswers[action.payload.exerciseId] = undefined
     },
     changeExerciseSetting(state, action) {
-      
-      const isExerciseExist = state.lesesonSettings.find(
+      const isExerciseExist = state.lessonSettings.find(
         ls => parseInt(ls.classId) === parseInt(action.payload.classId) &&
           parseInt(ls.lessonId) === parseInt(action.payload.lessonId) &&
           parseInt(ls.exerciseId) === parseInt(action.payload.exerciseId) &&
@@ -123,7 +122,7 @@ export const studentClassSlice = createSlice({
       )
 
       if (isExerciseExist) {
-        state.lesesonSettings = state.lesesonSettings.map((ls) => {
+        state.lessonSettings = state.lessonSettings.map((ls) => {
           if (
             parseInt(ls.classId) === parseInt(action.payload.classId) &&
             parseInt(ls.lessonId) === parseInt(action.payload.lessonId) &&
@@ -136,8 +135,8 @@ export const studentClassSlice = createSlice({
           return ls
         })
       } else {
-        state.lesesonSettings = [
-          ...state.lesesonSettings,
+        state.lessonSettings = [
+          ...state.lessonSettings,
           {
             classId: action.payload.classId,
             lessonId: action.payload.lessonId,
@@ -157,7 +156,7 @@ export const studentClassSlice = createSlice({
     builder.addCase(getClass.fulfilled, (state, action) => {
       state.class = action.payload.data.class
       state.userAnswers = action.payload.data.answers
-      state.lesesonSettings = action.payload.data.lesesonSettings
+      state.lessonSettings = action.payload.data.lessonSettings
 
       if (!action.payload.data.isMyClass) {
         state.error = 'Такого класу не існує або доступ до даного курсу/уроку не надано вчителем'
@@ -193,7 +192,7 @@ export const studentClassSlice = createSlice({
     })
     builder.addCase(getClassWithLesson.fulfilled, (state, action) => {
       state.class = action.payload.data.class
-      state.lesesonSettings = action.payload.data.lesesonSettings
+      state.lessonSettings = action.payload.data.lessonSettings
       state.userAnswers = action.payload.data.answers
 
       if (!action.payload.data.isMyClass) {
@@ -241,6 +240,13 @@ export const studentClassSlice = createSlice({
   }
 })
 
-export const { addUsersOnline, removeUsersOnline, setUsersOnline, changeParams, setActiveCourseLessonSection, addAnswer, changeExerciseSetting, changeVocabulary, clearExerciseAnswersState } = studentClassSlice.actions
+export const {
+  changeParams,
+  setActiveCourseLessonSection,
+  addAnswer,
+  changeExerciseSetting,
+  changeVocabulary,
+  clearExerciseAnswersState
+} = studentClassSlice.actions
 
 export default studentClassSlice.reducer

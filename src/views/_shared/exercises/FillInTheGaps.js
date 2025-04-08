@@ -4,7 +4,7 @@ import parse from 'html-react-parser'
 import reactStringReplace from 'react-string-replace'
 import { Eye } from "react-feather"
 
-const parseInputs = (exercise, store) => {
+const parseInputs = (exercise, exerciseUserAnswers) => {
   return exercise.data.fill_in_gaps.sentences.map((sentence, sentenceIndex) => {
     let sentenceInput = []
 
@@ -16,8 +16,8 @@ const parseInputs = (exercise, store) => {
         valid: undefined,
         invalid: undefined,
         correctAnswer: null,
-        answers: store.userAnswers[exercise.id] ?
-          store.userAnswers[exercise.id].filter(
+        answers: exerciseUserAnswers ?
+          exerciseUserAnswers.filter(
             answer => answer.position === i && answer.sentenceIndex === sentenceIndex
           ) : []
       }
@@ -102,18 +102,35 @@ const parseInputs = (exercise, store) => {
   })
 }
 
+/*
+  exercise={exercise}
+  exerciseNativeIndex={exerciseNativeIndex}
+  exerciseSettings={exerciseSettings}
+  exerciseUserAnswers={store.userAnswers[exercise.id]}
+  exerciseLessonSectionIndex={exerciseLessonSectionIndex}
+  userRole={user.role}
+  readOnly={false}
+  setAnswer={setAnswer}
+  addToVocabulary={addToVocabulary}
+  selectedSection
+*/
 const FillInTheGaps = ({
-    exercise, exerciseIndex, exerciseNativeIndex, exerciseNativeArrayLength, store, setAnswer, sectionPosition
+   exercise,
+   exerciseUserAnswers,
+   userRole,
+   readOnly,
+   selectedSection,
+   setAnswer
 }) => {
-  const [inputs, setInputs] = useState(parseInputs(exercise, store))
+  const [inputs, setInputs] = useState(parseInputs(exercise, exerciseUserAnswers))
 
   useEffect(() => {
-    setInputs(parseInputs(exercise, store))
-  }, [store?.userAnswers, sectionPosition])
+    setInputs(parseInputs(exercise, exerciseUserAnswers))
+  }, [exerciseUserAnswers, selectedSection])
 
   const answerFillInGaps = (exercise, sentenceIndex, position) => {
     return (e) => {
-      if (e.target.value !== '' && setAnswer) {
+      if (e.target.value !== '' && !readOnly) {
         setAnswer(exercise, {
           answer: {
             position,
@@ -127,17 +144,18 @@ const FillInTheGaps = ({
 
   const onInputChange = (sentenceIndex, position) => {
     return (e) => {
-      setInputs(JSON.parse(JSON.stringify(inputs)).map((input, si) => {
-        if (si === sentenceIndex) {
-          input[position].width = e.target.value.length > 15 ? e.target.value.length + 2 : 17
-          input[position].value = e.target.value
-        }
+      if (!readOnly) {
+        setInputs(JSON.parse(JSON.stringify(inputs)).map((input, si) => {
+          if (si === sentenceIndex) {
+            input[position].width = e.target.value.length > 15 ? e.target.value.length + 2 : 17
+            input[position].value = e.target.value
+          }
 
-        return input;
-      }))
+          return input;
+        }))
+      }
     }
   }
-
 
   return (
     <Fragment>
@@ -152,13 +170,10 @@ const FillInTheGaps = ({
                 {
                   replace: (node) => {
                     if (node.type === 'text' && node.data.includes('$input')) {
-
-
                       const elem = reactStringReplace(node.data, "$input", (match, i) => {
                         currentPosition ++
 
                         const randKey = `teacher-fill-in-gaps-${exercise.id}-${sentenceIndex}-${currentPosition}`
-                        console.log(inputs, sentenceIndex, currentPosition)
                         const input = inputs[sentenceIndex][currentPosition]
 
                         return (
@@ -171,7 +186,7 @@ const FillInTheGaps = ({
                                   className="disable-translate"
                                   valid={true}
                                   invalid={false}
-                                  disabled={input.isDisabled || !setAnswer}
+                                  disabled={input.isDisabled || readOnly}
                                   value={input.correctAnswer ? input.correctAnswer.words[0] : ''}
                                   style={{
                                     width: input.width + 'ch',
@@ -179,10 +194,9 @@ const FillInTheGaps = ({
                                     marginLeft: 8,
                                     marginRight: 8,
                                     textAlign: 'center',
-                                    //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
                                   }}
                                   id={randKey}
-                                  onBlur={setAnswer ? answerFillInGaps(exercise, sentenceIndex, currentPosition) : () => {}}
+                                  onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
                                 />
                               ) : (
                                 <Input
@@ -190,7 +204,7 @@ const FillInTheGaps = ({
                                   //size={'sm'}
                                   valid={input.valid}
                                   invalid={input.invalid}
-                                  isDisabled={input.isDisabled || !setAnswer}
+                                  isDisabled={input.isDisabled || readOnly}
                                   className="disable-translate"
                                   value={input.value}
                                   style={{
@@ -198,19 +212,22 @@ const FillInTheGaps = ({
                                     display: 'inline-block',
                                     textAlign: 'center',
                                     marginLeft: 8,
-                                    marginRight: 8,
-                                    //width: `${lastAnswerValue ? lastAnswerValue.answer.length + 'ch' : '100px' }`
+                                    marginRight: 8
                                   }}
                                   id={randKey}
                                   onChange={onInputChange(sentenceIndex, currentPosition)}
-                                  onBlur={setAnswer ? answerFillInGaps(exercise, sentenceIndex, currentPosition) : () => {}}
+                                  onBlur={answerFillInGaps(exercise, sentenceIndex, currentPosition)}
                                 />
                               )
                             }
 
-                            <UncontrolledTooltip placement='top' target={randKey}>
-                              { input.correctAnswer && input.correctAnswer.words && input.correctAnswer.words[0] ? input.correctAnswer.words[0] : '' }
-                            </UncontrolledTooltip>
+                            {
+                              ['schoolAdmin', 'teacher'].includes(userRole) && (
+                                <UncontrolledTooltip placement='top' target={randKey}>
+                                  { input?.correctAnswer?.words[0] || '' }
+                                </UncontrolledTooltip>
+                              )
+                            }
 
                             <span id={`${randKey}-answers`}>
                               <Eye size={14} />
