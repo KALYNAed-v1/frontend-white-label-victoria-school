@@ -27,16 +27,25 @@ const CreateLessonDurationModal = (props) => {
     reset,
   } = useForm({})
 
-  useEffect(() => {
+  const resetDefaultDuration = () => {
     reset({
-      duration: settings.settings ? settings.settings.account.lessonsDuration[0] : ''
+      duration: settings
+      ?.settings
+      ?.account
+      ?.lessonsDuration
+      ?.filter((ld) => {
+        return durations.find((df) => parseInt(df.duration) === parseInt(ld)) === undefined
+      })[0] || ''
     })
-  }, [props.settings])
+  }
+
+  useEffect(() => {
+    resetDefaultDuration()
+  }, [props.settings, durations])
 
   const addDuration = (data) => {
-    console.log(data.duration)
     props.addDuration(parseInt(data.duration))
-    reset({duration: settings.settings ? settings.settings.account.lessonsDuration[0] : ''})
+    resetDefaultDuration()
     props.closeModal()
   }
 
@@ -60,11 +69,14 @@ const CreateLessonDurationModal = (props) => {
                 render={({ field }) => (
                   <Input {...field} type='select' name='duration' id='duration' placeholder='Трив. уроку' invalid={errors.duration && true}>
                     {
-                      settings.settings.account.lessonsDuration
-                        .filter((ld) => {
+                      settings
+                        ?.settings
+                        ?.account
+                        ?.lessonsDuration
+                        ?.filter((ld) => {
                           return durations.find((df) => parseInt(df.duration) === parseInt(ld)) === undefined
                         })
-                        .map((ld, i) => (
+                        ?.map((ld, i) => (
                           <option value={ld}>{ld} хвилин</option>
                         ))
                     }
