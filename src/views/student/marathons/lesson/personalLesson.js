@@ -128,21 +128,22 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
     
     if (store.marathon.courseLesson) {
       const currentSection = store
-        .marathon
-        .courseLesson
-        .sections.find(section => section.id === store.selectedSection)
+        ?.marathon
+        ?.courseLesson
+        ?.sections
+        ?.find(section => section.id === store?.selectedSection)
 
       let nextSections = store
-        .marathon
-        .courseLesson
-        .sections
-        .filter(section => !section.isHomework && section.position > currentSection.position)
-        .slice()
-        .sort((a, b) => {
+        ?.marathon
+        ?.courseLesson
+        ?.sections
+        ?.filter(section => !section.isHomework && section.position > currentSection?.position)
+        ?.slice()
+        ?.sort((a, b) => {
           return parseInt(a.position) - parseInt(b.position);
         })
 
-      if (nextSections.length > 0) {
+      if (nextSections?.length > 0) {
         content = (
           <div className='divider'>
             <div className='divider-text'>
