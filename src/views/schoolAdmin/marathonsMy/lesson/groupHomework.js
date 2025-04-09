@@ -39,7 +39,7 @@ import {
 } from 'reactstrap'
 
 import '@styles/react/libs/flatpickr/flatpickr.scss'
-import 'react-h5-audio-player/lib/styles.css'
+
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import { usePopper } from 'react-popper';

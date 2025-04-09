@@ -32,7 +32,7 @@ import { addAnswer, addAnswerApi, setActiveCourseLessonSection } from './store'
 import useApi from '@src/api'
 
 import '@styles/react/libs/flatpickr/flatpickr.scss'
-import 'react-h5-audio-player/lib/styles.css'
+
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 import { getClassCourses, openModal } from './coursesModal/store';

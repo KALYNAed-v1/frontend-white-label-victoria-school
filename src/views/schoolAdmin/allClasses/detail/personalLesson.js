@@ -31,7 +31,6 @@ import { setActiveCourseLessonSection } from './store'
 import useApi from '@src/api'
 
 import '@styles/react/libs/flatpickr/flatpickr.scss'
-import 'react-h5-audio-player/lib/styles.css'
 import '@styles/base/pages/app-invoice.scss'
 import '@styles/react/libs/react-select/_react-select.scss'
 
@@ -101,15 +100,8 @@ const PersonalLessonView = ({
   }
 
   const renderExerciseHeader = (exercise, exerciseIndex) => {
-    let content = null
-
     return (
       <Fragment>
-        <Row>
-          <span className='d-block text-end mb-1'>
-            { content }
-          </span>
-        </Row>
         <Row>
           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
             <span className='d-block text-start'>
@@ -125,9 +117,7 @@ const PersonalLessonView = ({
   const renderExerciseFooter = () => {
     return (
       <Fragment>
-        <div className='divider'>
-          <div className='divider-text'></div>
-        </div>
+        <div className='divider'></div>
       </Fragment>
     )
   }
