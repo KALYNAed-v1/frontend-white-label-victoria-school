@@ -7,10 +7,8 @@ import { Alert, Row, Col, Button } from "reactstrap"
 
 import Spinner from '@src/@core/components/spinner/Loading-spinner'
 
-import WS from '../../../../@core/ws'
-
 import { getMarathonWithLesson } from "./store"
-import GroupHomeworkView from "./groupHomework"
+import GroupMarathonView from "./groupMarathon"
 import { ArrowLeft } from "react-feather"
 import ExerciseCommentsModal from "./exerciseCommentsModal"
 
@@ -34,20 +32,6 @@ const HomeworkDetail = () => {
       }))
     }
   }, [lessonId, id])
-
-  console.log(store)
-
-  // useEffect(() => {
-  //   WS.getConnection().on('class:newUserAnswer', (data) => {
-  //     if (parseInt(classId) === parseInt(data.classId)) {
-  //       dispatch(addAnswer(data))
-  //     }
-  //   })
-
-  //   return () => {
-  //     WS.getConnection().off('class:newUserAnswer')
-  //   }
-  // }, [classId, homeworkId])
 
   if (store.isLoading) {
     return (
@@ -78,8 +62,16 @@ const HomeworkDetail = () => {
             </Button.Ripple>
           </Col>
         </Row>
-        <GroupHomeworkView store={store} openExerciseCommentsModal={setSelectedExerciseComments} />
-        <ExerciseCommentsModal receiverId={store.selectedGroupUser} marathonId={store.marathon.id} exerciseId={selectedExerciseComments} closeModal={() => setSelectedExerciseComments(null)} />
+        <GroupMarathonView
+          store={store}
+          openExerciseCommentsModal={setSelectedExerciseComments}
+        />
+        <ExerciseCommentsModal
+          receiverId={store.selectedGroupUser}
+          marathonId={store.marathon.id}
+          exerciseId={selectedExerciseComments}
+          closeModal={() => setSelectedExerciseComments(null)}
+        />
       </Fragment>
     )
   }

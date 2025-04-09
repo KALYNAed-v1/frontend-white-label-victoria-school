@@ -32,11 +32,11 @@ export const studentClassSlice = createSlice({
     selectedSection: null,
     isLoading: false,
     marathon: null,
-    myAnswers: {},
+    userAnswers: {},
     error: null,
     total: 0,
     params: {},
-    lesesonSettings: [],
+    lessonSettings: [],
     learningLesson: false
   },
   reducers: {
@@ -48,21 +48,46 @@ export const studentClassSlice = createSlice({
     },
     addAnswer(state, action) {
       if (!action.payload.isMultipleAnswers) {
-        state.myAnswers[action.payload.exerciseId] = action.payload.answer
+        state.userAnswers[action.payload.exerciseId] = action.payload.answer
       } else {
-        if (state.myAnswers[action.payload.exerciseId]) {
-          state.myAnswers[action.payload.exerciseId].push(action.payload.answer)
+        if (action.payload.isMultipleTest) {
+          if (state.userAnswers[action.payload.exerciseId]) {
+            if (state.userAnswers[action.payload.exerciseId].find(ma => ma.questionIndex === action.payload.answer.questionIndex)) {
+              state.userAnswers[action.payload.exerciseId] = state.userAnswers[action.payload.exerciseId].map(ma => {
+                if (ma.questionIndex === action.payload.answer.questionIndex) {
+                  ma.answer.push(action.payload.answer.answer)
+                }
+
+                return ma
+              })
+            } else {
+              state.userAnswers[action.payload.exerciseId].push({
+                questionIndex: action.payload.answer.questionIndex,
+                answer: [action.payload.answer.answer]
+              })
+            }
+
+          } else {
+            state.userAnswers[action.payload.exerciseId] = [{
+              questionIndex: action.payload.answer.questionIndex,
+              answer: [action.payload.answer.answer]
+            }]
+          }
         } else {
-          state.myAnswers[action.payload.exerciseId] = [action.payload.answer]
+          if (state.userAnswers[action.payload.exerciseId]) {
+            state.userAnswers[action.payload.exerciseId].push(action.payload.answer)
+          } else {
+            state.userAnswers[action.payload.exerciseId] = [action.payload.answer]
+          }
         }
       }
     },
     clearExerciseAnswersState(state, action) {
-      state.myAnswers[action.payload.exerciseId] = undefined
+      state.userAnswers[action.payload.exerciseId] = undefined
     },
     changeExerciseSetting(state, action) {
       
-      const isExerciseExist = state.lesesonSettings.find(
+      const isExerciseExist = state.lessonSettings.find(
         ls => parseInt(ls.classId) === parseInt(action.payload.classId) &&
           parseInt(ls.lessonId) === parseInt(action.payload.lessonId) &&
           parseInt(ls.exerciseId) === parseInt(action.payload.exerciseId) &&
@@ -70,7 +95,7 @@ export const studentClassSlice = createSlice({
       )
 
       if (isExerciseExist) {
-        state.lesesonSettings = state.lesesonSettings.map((ls) => {
+        state.lessonSettings = state.lessonSettings.map((ls) => {
           if (
             parseInt(ls.classId) === parseInt(action.payload.classId) &&
             parseInt(ls.lessonId) === parseInt(action.payload.lessonId) &&
@@ -83,8 +108,8 @@ export const studentClassSlice = createSlice({
           return ls
         })
       } else {
-        state.lesesonSettings = [
-          ...state.lesesonSettings,
+        state.lessonSettings = [
+          ...state.lessonSettings,
           {
             classId: action.payload.classId,
             lessonId: action.payload.lessonId,
@@ -103,8 +128,8 @@ export const studentClassSlice = createSlice({
     })
     builder.addCase(getMarathonWithLesson.fulfilled, (state, action) => {
       state.marathon = action.payload.data.marathon
-      state.lesesonSettings = action.payload.data.lesesonSettings
-      state.myAnswers = action.payload.data.answers
+      state.lessonSettings = action.payload.data.lessonSettings
+      state.userAnswers = action.payload.data.answers
       // state.error = !action.payload.data.canAccessToClass ? 'На жаль доступ до цього класу обмежений' : null
 
       if (state.marathon) {

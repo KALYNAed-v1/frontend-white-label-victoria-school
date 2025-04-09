@@ -1,15 +1,12 @@
 // ** Redux Imports
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 
-import toast from 'react-hot-toast'
-
 import useApi from '@src/api'
 
 export const getMarathonWithLesson = createAsyncThunk('schoolAdmin/marathonsMy/lesson', async (payload, { dispatch, getState }) => {
   const response = await useApi.schoolAdminMarathonsMyLessonGet(payload.marathonId, payload.lessonId, payload)
   return response.data
 })
-
 
 export const schoolAdminClassHomeworkSlice = createSlice({
   name: 'schoolAdminMarathonsLesson',

@@ -154,7 +154,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
     )
   }
 
-  const renderExerciseHeader = (exercise, exerciseIndex) => {
+  const renderExerciseHeader = (exercise, exerciseIndex, exerciseLessonSectionIndex) => {
     let content = null
 
     return (
@@ -167,7 +167,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
         <Row>
           {exercise.name && exercise.name !== '' && exercise.name !== '<p></p>' && exercise.name !== '<p></p>\n' && exercise.name.replace(/<\/?p[^>]*>/g, "").trim() !== '' && (
             <span className='d-block text-start'>
-              <h4><Badge color='primary'>{sectionPosition}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
+              <h4><Badge color='primary'>{exerciseLessonSectionIndex + 1}.{exerciseIndex}</Badge> {parse(exercise.name.replace(/<\/?p[^>]*>/g, ""))}</h4>
             </span>
           )}
         </Row>
@@ -218,7 +218,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
         { selectGroupUserRender() }
 
         <Row className='mt-1'>
-          { renderExerciseHeader(exercise, exerciseIndex)}
+          { renderExerciseHeader(exercise, exerciseIndex, exerciseLessonSectionIndex)}
         </Row>
 
         { exerciseHidden ? renderExerciseHidden() : (
