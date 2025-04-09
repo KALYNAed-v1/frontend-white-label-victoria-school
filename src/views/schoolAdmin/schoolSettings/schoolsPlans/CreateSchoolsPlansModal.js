@@ -282,6 +282,7 @@ const CreateSchoolsPlansModal = (props) => {
           setCreateDurationModalOpen(false)
         }}
         addDuration={addDuration}
+        durations={durations}
         settings={settings}
       />
 
