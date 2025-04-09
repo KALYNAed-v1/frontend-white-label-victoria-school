@@ -29,6 +29,8 @@ import {
   Label
 } from 'reactstrap'
 
+import useApi from '@src/api'
+
 import '@styles/react/libs/flatpickr/flatpickr.scss'
 
 import '@styles/base/pages/app-invoice.scss'
