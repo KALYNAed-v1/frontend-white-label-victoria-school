@@ -30,6 +30,7 @@ const Schedule = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const store = useSelector((state) => state.schoolAdminSchedule)
+  const { school } = useSelector(state => state.auth)
 
   const [calendarApi, setCalendarApi] = useState(null)
   const [addSidebarOpen, setAddSidebarOpen] = useState(false)
@@ -124,6 +125,7 @@ const Schedule = () => {
         <Col className='position-relative'>
           <Calendar
             isRtl={isRtl}
+            school={school}
             store={store}
             dispatch={dispatch}
             blankEvent={blankEvent}

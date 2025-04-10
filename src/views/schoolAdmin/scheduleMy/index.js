@@ -31,6 +31,7 @@ const SchoolAdminScheduleMy = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const store = useSelector((state) => state.schoolAdminScheduleMy)
+  const { school } = useSelector(state => state.auth)
 
   const [calendarApi, setCalendarApi] = useState(null)
   const [addSidebarOpen, setAddSidebarOpen] = useState(false)
@@ -99,6 +100,7 @@ const SchoolAdminScheduleMy = () => {
             selectEvent={(ev) => {
               console.log(ev)
             }}
+            school={school}
             updateEvent={() => {}}
             calendarsColor={calendarsColor}
             setCalendarApi={setCalendarApi}

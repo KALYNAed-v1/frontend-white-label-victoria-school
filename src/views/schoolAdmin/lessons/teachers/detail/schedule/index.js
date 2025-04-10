@@ -33,6 +33,7 @@ const CalendarComponent = ({ teacher }) => {
   // ** Variables
   const dispatch = useDispatch()
   const store = useSelector((state) => state.schoolAdminLessonsTeacherDetailSchedule)
+  const { school } = useSelector(state => state.auth)
 
   const [calendarApi, setCalendarApi] = useState(null)
   const [addSidebarOpen, setAddSidebarOpen] = useState(false)
@@ -110,6 +111,7 @@ const CalendarComponent = ({ teacher }) => {
               dispatch={dispatch}
               blankEvent={blankEvent}
               calendarApi={calendarApi}
+              school={school}
               selectEvent={(ev) => {
                 console.log(ev)
               }}

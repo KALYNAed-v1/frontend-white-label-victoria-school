@@ -18,6 +18,7 @@ import { useSelector } from 'react-redux'
 
 import { changeParams, getTeacherScheduleDetail } from './detailModal/store'
 import { openModal } from './createLessonModal/store'
+import moment from "moment/moment";
 
 const Calendar = props => {
   // ** Refs
@@ -33,6 +34,7 @@ const Calendar = props => {
     calendarApi,
     setCalendarApi,
     blankEvent,
+    school,
   } = props
 
   // ** UseEffect checks for CalendarAPI Update
@@ -218,12 +220,12 @@ const Calendar = props => {
     businessHours: {
       // days of week. an array of zero-based day of week integers (0=Sunday)
       daysOfWeek: [0, 1, 2, 3, 4, 5, 6 ], // Monday - Thursday
-    
-      startTime: '07:00', // a start time (10am in this example)
-      endTime: '22:00', // an end time (6pm in this example)
+
+      startTime: Object.keys(school.workSchedule)[0] || '07:00', // a start time (10am in this example)
+      endTime: moment(Object.keys(school.workSchedule)[Object.keys(school.workSchedule).length-1] || '22:00', 'HH:mm').add(59, 'm').format('HH:mm'), // an end time (6pm in this example)
     },
-    slotMinTime: '07:00:00',
-    slotMaxTime: '22:00:00',
+    slotMinTime: Object.keys(school.workSchedule)[0] || '07:00',
+    slotMaxTime: moment(Object.keys(school.workSchedule)[Object.keys(school.workSchedule).length-1] || '22:00', 'HH:mm').add(59, 'm').format('HH:mm'),
     dateIncrement(di) {
       console.log('increment', di)
     }

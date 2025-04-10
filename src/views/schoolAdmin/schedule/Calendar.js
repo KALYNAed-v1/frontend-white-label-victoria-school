@@ -30,8 +30,10 @@ const Calendar = props => {
     blankEvent,
     onDatesChanged,
     onDateClicked,
+    school
   } = props
 
+  console.log(school)
   // ** UseEffect checks for CalendarAPI Update
   useEffect(() => {
     if (calendarApi === null) {
@@ -160,11 +162,11 @@ const Calendar = props => {
       // days of week. an array of zero-based day of week integers (0=Sunday)
       daysOfWeek: [0, 1, 2, 3, 4, 5, 6 ], // Monday - Thursday
     
-      startTime: '07:00', // a start time (10am in this example)
-      endTime: '22:00', // an end time (6pm in this example)
+      startTime: Object.keys(school.workSchedule)[0] || '07:00', // a start time (10am in this example)
+      endTime: moment(Object.keys(school.workSchedule)[Object.keys(school.workSchedule).length-1] || '22:00', 'HH:mm').add(59, 'm').format('HH:mm'), // an end time (6pm in this example)
     },
-    slotMinTime: '07:00:00',
-    slotMaxTime: '22:00:00',
+    slotMinTime: Object.keys(school.workSchedule)[0] || '07:00',
+    slotMaxTime: moment(Object.keys(school.workSchedule)[Object.keys(school.workSchedule).length-1] || '22:00', 'HH:mm').add(59, 'm').format('HH:mm'),
     slotDuration: '01:00:00',
     dateIncrement(di) {
       console.log(di)

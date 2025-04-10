@@ -30,6 +30,7 @@ const StudentSchedule = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const store = useSelector((state) => state.studentSchedule)
+  const { school } = useSelector(state => state.auth)
 
   const [calendarApi, setCalendarApi] = useState(null)
   const [addSidebarOpen, setAddSidebarOpen] = useState(false)
@@ -100,6 +101,7 @@ const StudentSchedule = () => {
             calendarsColor={calendarsColor}
             setCalendarApi={setCalendarApi}
             handleAddEventSidebar={() => {}}
+            school={school}
           />
         </Col>
         

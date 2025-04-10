@@ -31,6 +31,7 @@ const TeacherSchedule = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const store = useSelector((state) => state.teacherSchedule)
+  const { school } = useSelector(state => state.auth)
 
   const [calendarApi, setCalendarApi] = useState(null)
   const [addSidebarOpen, setAddSidebarOpen] = useState(false)
@@ -105,6 +106,7 @@ const TeacherSchedule = () => {
             dispatch={dispatch}
             blankEvent={blankEvent}
             calendarApi={calendarApi}
+            school={school}
             selectEvent={(ev) => {
               console.log(ev)
             }}
