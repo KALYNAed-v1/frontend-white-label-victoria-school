@@ -21,8 +21,7 @@ const Error = () => {
   return (
     <div className='misc-wrapper'>
       <Link className='brand-logo' to='/' onClick={e => e.preventDefault()}>
-          <img src={logoPng} height={32} width={32} />
-        <h2 className='brand-text text-primary ms-1'>KALYNA education</h2>
+        <img src={logoPng} height={60} />
       </Link>
       <div className='misc-inner p-2 p-sm-3'>
         <div className='w-100 text-center'>

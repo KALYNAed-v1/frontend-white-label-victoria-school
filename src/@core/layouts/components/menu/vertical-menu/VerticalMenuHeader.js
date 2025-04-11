@@ -11,6 +11,8 @@ import themeConfig from '@configs/themeConfig'
 // ** Utils
 // import { getUserData } from '@utils'
 
+const logo = require('@src/assets/images/logo/logo.png').default
+
 const VerticalMenuHeader = props => {
   // ** Props
   const { menuCollapsed, setMenuCollapsed, setMenuVisibility, setGroupOpen, menuHover } = props
@@ -48,17 +50,11 @@ const VerticalMenuHeader = props => {
 
   return (
     <div className='navbar-header'>
-      <ul className='nav navbar-nav flex-row'>
-        <li className='nav-item me-auto'>
-          <NavLink to={'/'} className='navbar-brand'>
-            KALYNA education
+      <ul className='nav navbar-nav'>
+        <li className='nav-item me-auto flex-row'>
+          <NavLink to={'/'} className='navbar-brand ' style={{ marginTop: '0.3rem', marginLeft: '0.75rem' }}>
+            <img src={logo} height={50} />
           </NavLink>
-        </li>
-        <li className='nav-item nav-toggle'>
-          <div className='nav-link modern-nav-toggle cursor-pointer'>
-            <Toggler />
-            <X onClick={() => setMenuVisibility(false)} className='toggle-icon icon-x d-block d-xl-none' size={20} />
-          </div>
         </li>
       </ul>
     </div>

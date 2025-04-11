@@ -171,11 +171,11 @@ const Router = () => {
       element: <BlankLayout />,
       children: [{ path: '/maintenance', element: <Maintenance /> }]
     },
-    {
-      path: '/auth/signup/school',
-      element: <BlankLayout />,
-      children: [{ path: '/auth/signup/school', element: <SignupSchool /> }]
-    },
+    // {
+    //   path: '/auth/signup/school',
+    //   element: <BlankLayout />,
+    //   children: [{ path: '/auth/signup/school', element: <SignupSchool /> }]
+    // },
     {
       path: '*',
       element: <BlankLayout />,
