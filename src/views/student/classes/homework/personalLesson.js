@@ -361,7 +361,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary, openE
         { renderExerciseHeader(exercise, exerciseIndex) }
 
         <Exercise
-          key={`class-${store.class.id}-s-${store.selectedSection}-e-${exercise.id}`}
+          key={`class-${store.class.id}-s-${store?.selectedSection}-e-${exercise.id}`}
           exercise={exercise}
           exerciseNativeIndex={exerciseNativeIndex}
           exerciseSettings={exerciseSettings}
@@ -370,6 +370,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary, openE
           userRole={user.role}
           readOnly={false}
           setAnswer={setAnswer}
+          classId={store?.class?.id}
           addToVocabulary={addToVocabulary}
         />
 

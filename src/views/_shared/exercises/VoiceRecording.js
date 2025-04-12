@@ -43,7 +43,8 @@ const VoiceRecording = ({
   userRole,
   readOnly,
   selectedSection,
-  setAnswer
+  setAnswer,
+  classId
 }) => {
   const recorderControls = useAudioRecorder(
     {
@@ -85,7 +86,7 @@ const VoiceRecording = ({
               setLoading(true)
               const fileBase64 = await blobToBase64(audioFile)
 
-              const { data } = await useApi.studentClassUploadVoiceRecording(store.class.id, {
+              const { data } = await useApi.studentClassUploadVoiceRecording(classId, {
                 exerciseId: exercise.id,
                 data: fileBase64
               })
