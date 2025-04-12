@@ -283,6 +283,7 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
           readOnly={false}
           setAnswer={setAnswer}
           addToVocabulary={addToVocabulary}
+          classId={store?.class?.id}
         />
 
         { renderExerciseFooter() }

@@ -290,6 +290,7 @@ const PersonalLessonView = ({
           userRole={user.role}
           readOnly={false}
           setAnswer={setAnswer}
+          classId={store?.class?.id}
           addToVocabulary={addToVocabulary}
         />
 
