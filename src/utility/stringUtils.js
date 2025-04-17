@@ -30,3 +30,15 @@ export const normalizeStringForComparison = (str) => {
     .trim()
     .replace(/\s+/g, ' ');
 }; 
+
+export const editorReplaceNewLine = (str) => {
+  if (!str) return str;
+  
+  return str.replace(/<p[^>]*>(.*?)<\/p>/g, (match, content) => {
+    if (content.trim() === '') {
+      return '<p style="color:#ffffff">|</p>';
+    }
+    return match;
+  });
+};
+

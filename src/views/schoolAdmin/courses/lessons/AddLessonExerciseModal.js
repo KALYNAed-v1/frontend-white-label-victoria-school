@@ -77,6 +77,7 @@ import sortSentencesExerciseImg from '@src/assets/images/courses/exercises/sort-
 import wordlistExerciseImg from '@src/assets/images/courses/exercises/wordlist.jpeg'
 import imageSetExerciseImg from '@src/assets/images/courses/exercises/image-set.png'
 import figmaExerciseImg from '@src/assets/images/courses/exercises/figma.png'
+import { editorReplaceNewLine } from '../../../../utility/stringUtils'
 
 const defaultValues = {
   name: '',
@@ -950,7 +951,7 @@ const AddLessonExerciseModal = (props) => {
           name: audioFileName,
           url: audioUrl,
           type: audioType,
-          script: audioScriptHtml
+          script: editorReplaceNewLine(audioScriptHtml)
         }
       }
       break
@@ -969,19 +970,19 @@ const AddLessonExerciseModal = (props) => {
 
       case 'fill_in_gaps_from_box':
         dataForCreate.data = {
-          text: draftToHtml(convertToRaw(fillInGapsTextFromTheBoxEditorState.getCurrentContent())).toString()
+          text: editorReplaceNewLine(draftToHtml(convertToRaw(fillInGapsTextFromTheBoxEditorState.getCurrentContent())).toString())
         }
       break
 
       case 'fill_in_gaps':
         dataForCreate.data = {
-          text: draftToHtml(convertToRaw(fillInGapsTextEditorState.getCurrentContent())).toString()
+          text: editorReplaceNewLine(draftToHtml(convertToRaw(fillInGapsTextEditorState.getCurrentContent())).toString())
         }
       break
 
       case 'choose_correct_option':
         dataForCreate.data = {
-          text: draftToHtml(convertToRaw(chooseCorrectOptionTextEditorState.getCurrentContent())).toString()
+          text: editorReplaceNewLine(draftToHtml(convertToRaw(chooseCorrectOptionTextEditorState.getCurrentContent())).toString())
         }
       break
 
@@ -1022,7 +1023,7 @@ const AddLessonExerciseModal = (props) => {
       break
 
       case 'notify': {
-        let notifyTextHtml = draftToHtml(convertToRaw(notifyTextEditorState.getCurrentContent()))
+        let notifyTextHtml = editorReplaceNewLine(draftToHtml(convertToRaw(notifyTextEditorState.getCurrentContent())))
 
         dataForCreate.data = {
           text: notifyTextHtml,
@@ -1090,7 +1091,7 @@ const AddLessonExerciseModal = (props) => {
         
         switch (articleType) {
           case 'article': {
-            let articleTextHtml = draftToHtml(convertToRaw(articleTextEditorState.getCurrentContent()))
+            let articleTextHtml = editorReplaceNewLine(draftToHtml(convertToRaw(articleTextEditorState.getCurrentContent())))
 
             dataForCreate.data = {
               image: {
@@ -1106,7 +1107,7 @@ const AddLessonExerciseModal = (props) => {
           break
 
           case 'plain_text': {
-            let articleTextHtml = draftToHtml(convertToRaw(articleTextEditorState.getCurrentContent()))
+            let articleTextHtml = editorReplaceNewLine(draftToHtml(convertToRaw(articleTextEditorState.getCurrentContent())))
 
             dataForCreate.data = {
               heading: articleHeadingHtml,
