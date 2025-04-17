@@ -73,6 +73,7 @@ import imageSetExerciseImg from '@src/assets/images/courses/exercises/image-set.
 import figmaExerciseImg from '@src/assets/images/courses/exercises/figma.png'
 
 import draftToHtml from 'draftjs-to-html'
+import { editorReplaceNewLine } from '../../../../utility/stringUtils'
 
 
 const defaultValues = {
@@ -1152,7 +1153,7 @@ const EditLessonExerciseModal = (props) => {
           mime: audioFileMime,
           content: audioFile,
           name: audioFileName,
-          script: draftToHtml(convertToRaw(audioScriptEditorState.getCurrentContent())).toString(),
+          script: editorReplaceNewLine(draftToHtml(convertToRaw(audioScriptEditorState.getCurrentContent())).toString()),
           url: audioUrl,
           type: audioType,
         }
@@ -1172,19 +1173,19 @@ const EditLessonExerciseModal = (props) => {
 
       case 'fill_in_gaps_from_box':
         dataForCreate.data = {
-          text: draftToHtml(convertToRaw(fillInGapsTextFromTheBoxEditorState.getCurrentContent())).toString()
+          text: editorReplaceNewLine(draftToHtml(convertToRaw(fillInGapsTextFromTheBoxEditorState.getCurrentContent())).toString())
         }
       break
 
       case 'fill_in_gaps':
         dataForCreate.data = {
-          text: draftToHtml(convertToRaw(fillInGapsTextEditorState.getCurrentContent())).toString()
+          text: editorReplaceNewLine(draftToHtml(convertToRaw(fillInGapsTextEditorState.getCurrentContent())).toString())
         }
       break
 
       case 'choose_correct_option':
         dataForCreate.data = {
-          text: draftToHtml(convertToRaw(chooseCorrectOptionTextEditorState.getCurrentContent())).toString()
+          text: editorReplaceNewLine(draftToHtml(convertToRaw(chooseCorrectOptionTextEditorState.getCurrentContent())).toString())
         }
       break
 
@@ -1226,7 +1227,7 @@ const EditLessonExerciseModal = (props) => {
 
       case 'notify':
         dataForCreate.data = {
-          text: draftToHtml(convertToRaw(notifyTextEditorState.getCurrentContent())).toString(),
+          text: editorReplaceNewLine(draftToHtml(convertToRaw(notifyTextEditorState.getCurrentContent()))),
           color: notifyColor
         }
       break
@@ -1275,7 +1276,7 @@ const EditLessonExerciseModal = (props) => {
 
       case 'voice_recording':
         dataForCreate.data = {
-          text: draftToHtml(convertToRaw(voiceRecordingTextEditorState.getCurrentContent())).toString(),
+          text: editorReplaceNewLine(draftToHtml(convertToRaw(voiceRecordingTextEditorState.getCurrentContent()))),
           duration: voiceRecordingDuration
         }
       break
@@ -1295,7 +1296,7 @@ const EditLessonExerciseModal = (props) => {
               },
               heading: draftToHtml(convertToRaw(articleHeadingEditorState.getCurrentContent())).toString(),
               type: articleType,
-              text: draftToHtml(convertToRaw(articleTextEditorState.getCurrentContent())).toString(),
+              text: editorReplaceNewLine(draftToHtml(convertToRaw(articleTextEditorState.getCurrentContent()))),
             }
           break
 
@@ -1303,7 +1304,7 @@ const EditLessonExerciseModal = (props) => {
             dataForCreate.data = {
               heading: draftToHtml(convertToRaw(articleHeadingEditorState.getCurrentContent())).toString(),
               type: articleType,
-              text: draftToHtml(convertToRaw(articleTextEditorState.getCurrentContent())).toString(),
+              text: editorReplaceNewLine(draftToHtml(convertToRaw(articleTextEditorState.getCurrentContent()))),
             }
           break
 
