@@ -223,7 +223,7 @@ const GroupLessonView = ({ store, openIrregularVerbs, openVocabulary, openHomewo
 
         { exerciseHidden ? renderExerciseHidden() : (
           <Exercise
-            key={`school-admin-class-${store.class.id}-s-${store.selectedSection}-e-${exercise.id}`}
+            key={`school-admin-class-${store.class.id}-s-${store.selectedSection}-e-${exercise.id}-u-${store.selectedGroupUser}`}
             exercise={exercise}
             exerciseNativeIndex={exerciseNativeIndex}
             exerciseSettings={exerciseSettings}
