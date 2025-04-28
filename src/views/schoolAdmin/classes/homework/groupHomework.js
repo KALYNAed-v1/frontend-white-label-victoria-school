@@ -292,7 +292,7 @@ const GroupHomeworkView = ({ store, homeworkId, openExerciseCommentsModal }) => 
         </Row>
 
         <Exercise
-          key={`school-admin-class-${store.class.id}-${store.class.homework.id}-s-${store.selectedSection}-e-${exercise.id}`}
+          key={`school-admin-class-${store.class.id}-${store.class.homework.id}-s-${store.selectedSection}-e-${exercise.id}-u-${store.selectedGroupUser}`}
           exercise={exercise}
           exerciseNativeIndex={exerciseNativeIndex}
           exerciseSettings={exerciseSettings}
