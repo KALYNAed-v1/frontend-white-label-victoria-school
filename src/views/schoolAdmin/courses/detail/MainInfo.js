@@ -45,6 +45,7 @@ const MainInfoTabs = ({ data }) => {
   const {
     control,
     setError,
+    setValue,
     handleSubmit,
     formState: { errors }
   } = useForm({ defaultValues })
