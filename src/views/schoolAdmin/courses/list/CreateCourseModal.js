@@ -71,6 +71,7 @@ const CreateCourseModal = (props) => {
   const {
     control,
     //setError,
+    setValue,
     handleSubmit,
     formState: { errors }
   } = useForm({ defaultValues })
