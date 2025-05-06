@@ -19,16 +19,17 @@ import { deleteCourse, updateCourse } from './store'
 import EditCourseCropModal from './EditCourseCropModal'
 
 const statusOptions = [
-  { value: 'en', label: 'English' }, 
-  { value: 'pl', label: 'Polish' }, 
-  { value: 'fr', label: 'French' },
-  { value: 'es', label: 'Spanish'},
-  { value: 'uk', label: 'Ukrainian' },
-  { value: 'de', label: 'German' },
-  { value: 'nl', label: 'Dutch' },
-  { value: 'it', label: 'Italian' },
-  { value: 'ja', label: 'Japanese' },
-  { value: 'zh', label: 'Chinese' },
+  { value: 'en-GB', label: 'English (UK)' }, 
+  { value: 'en-US', label: 'English (US)' }, 
+  { value: 'pl-PL', label: 'Polish' }, 
+  { value: 'fr-FR', label: 'French' },
+  { value: 'es-ES', label: 'Spanish'},
+  { value: 'uk-UA', label: 'Ukrainian' },
+  { value: 'de-DE', label: 'German' },
+  { value: 'nl-NL', label: 'Dutch' },
+  { value: 'it-IT', label: 'Italian' },
+  { value: 'ja-JP', label: 'Japanese' },
+  { value: 'yue-HK', label: 'Chinese' },
 ]
 
 const MainInfoTabs = ({ data }) => {
@@ -39,7 +40,7 @@ const MainInfoTabs = ({ data }) => {
   const defaultValues = {
     name: data.name || '',
     description: data.description || '',
-    //language: 'en',
+    language: data.language || 'en-GB',
   }
   const {
     control,
@@ -76,6 +77,7 @@ const MainInfoTabs = ({ data }) => {
       params: {
         name: newData.name,
         description: newData.description,
+        language: newData.language,
         cover: {
           content: cover,
           mime: coverMime,
@@ -147,7 +149,10 @@ const MainInfoTabs = ({ data }) => {
                   classNamePrefix='select'
                   options={statusOptions}
                   theme={selectThemeColors}
-                  defaultValue={statusOptions[0]}
+                  defaultValue={statusOptions.find(option => option.value === data.language)}
+                  onChange={value => {
+                    setValue('language', value.value)
+                  }}
                 />
               </Col>
               <Col sm='12' className='mb-1'>

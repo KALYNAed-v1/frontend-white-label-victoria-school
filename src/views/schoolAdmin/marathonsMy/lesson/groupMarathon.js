@@ -107,7 +107,7 @@ const GroupHomeworkView = ({ store, openExerciseCommentsModal }) => {
           setTranslationLoading(true)
           setTranslationSelectedText(selection.toString())
 
-          useApi.translate(selection.toString()).then((response) => {
+          useApi.translate(selection.toString(), store.marathon.courseLesson.course.language).then((response) => {
             setTranslationErrorText(null)
             setTranslationText(response.data.data.translation)
             setTranslationAudio(new Audio(response.data.data.signedUrl))
@@ -137,6 +137,7 @@ const GroupHomeworkView = ({ store, openExerciseCommentsModal }) => {
       translation: translation,
       customTranslation: customTranslation || '',
       classId: store.marathon.id,
+      language: store.marathon.courseLesson.course.language,
     })
       .then((res) => {
         if (callback) {
