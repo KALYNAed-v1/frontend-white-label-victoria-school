@@ -111,7 +111,7 @@ const GroupHomeworkView = ({ store, homeworkId, openExerciseCommentsModal }) => 
           setTranslationLoading(true)
           setTranslationSelectedText(selection.toString())
 
-          useApi.translate(selection.toString()).then((response) => {
+          useApi.translate(selection.toString(), store.class?.courseLesson?.course?.language).then((response) => {
             setTranslationErrorText(null)
             setTranslationText(response.data.data.translation)
             setTranslationAudio(new Audio(response.data.data.signedUrl))
@@ -141,6 +141,7 @@ const GroupHomeworkView = ({ store, homeworkId, openExerciseCommentsModal }) => 
       translation: translation,
       customTranslation: customTranslation || '',
       classId: store.class.id,
+      language: store.class?.courseLesson?.course?.language
     })
       .then((res) => {
         if (callback) {

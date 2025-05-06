@@ -104,7 +104,7 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary, openE
           setTranslationLoading(true)
           setTranslationSelectedText(selection.toString())
 
-          useApi.translate(selection.toString()).then((response) => {
+          useApi.translate(selection.toString(), store?.class?.courseLesson?.course?.language).then((response) => {
             setTranslationErrorText(null)
             setTranslationText(response.data.data.translation)
             setTranslationAudio(new Audio(response.data.data.signedUrl))
@@ -131,7 +131,8 @@ const PersonalHomeworkView = ({ store, openIrregularVerbs, openVocabulary, openE
     useApi.studentVocabularyCreate({
       phrase: word,
       translation: translation,
-      customTranslation: customTranslation || ''
+      customTranslation: customTranslation || '',
+      language: store?.class?.courseLesson?.course?.language
     })
       .then((res) => {
         if (callback) {
