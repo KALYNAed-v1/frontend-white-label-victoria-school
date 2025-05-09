@@ -102,7 +102,7 @@ const Test = ({
                 {
                   question.answers.map((qa) => {
                     let elem = null
-                    let myAnswer = exerciseUserAnswers?.find(ma => ma.questionIndex === question.index && ma.answer.includes(qa.index)) || null
+                    let myAnswer = exerciseUserAnswers?.find(ma => ma.questionIndex === question.index && (Array.isArray(ma.answer) ? ma.answer.includes(qa.index) : ma.answer === qa.index)) || null
                     const isQuestionAnswerExist = exerciseUserAnswers?.find(ma => ma.questionIndex === question.index) || false
                     const correctAnswersCount = question.answers.filter(it => it.isCorrect).length
 
