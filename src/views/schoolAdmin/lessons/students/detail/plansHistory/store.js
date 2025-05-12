@@ -4,9 +4,7 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import useApi from '@src/api'
 
 export const getStudentPlansHistory = createAsyncThunk('schoolAdmin/lessons/students/plansHistory/list', async (payload, { dispatch, getState }) => {
-  const response = await useApi.schoolAdminStudentsPlansHistoryList(payload, {
-    ...getState().schoolAdminStudentsPlansHistory.params
-  })
+  const response = await useApi.schoolAdminStudentsPlansHistoryList(payload, getState().schoolAdminStudentsPlansHistory.params)
 
   return response.data
 })
