@@ -1,0 +1,42 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  FIREBASE_CLI_LOGIN: "/tmp/firebase_key.json"
+
+image: node:22
+
+before_script:
+  - npm install -g firebase-tools
+
+build:
+  stage: build
+  script:
+    # Створюємо .env з вмістом ENV_PROD
+    - echo "$ENV_PROD" > .env
+    # Експортуємо змінні для збірки
+    - export NODE_OPTIONS=--openssl-legacy-provider
+    - export GENERATE_SOURCEMAP=false
+    - yarn install
+    - yarn build
+  artifacts:
+    paths:
+      - build/
+      - dist/
+      - public/
+      - .firebase/
+    expire_in: 1 hour
+
+deploy:
+  stage: deploy
+  script:
+    # Зберігаємо ключ у файл
+    - echo "$FIREBASE_SERVICE_ACCOUNT" > $FIREBASE_CLI_LOGIN
+    # Встановлюємо змінну для авторизації firebase-cli
+    - export GOOGLE_APPLICATION_CREDENTIALS=$FIREBASE_CLI_LOGIN
+    # Деплой з повідомленням про коміт
+    - "firebase deploy --project \"$FIREBASE_PROJECT\" --non-interactive --only hosting:app --message \"CI: $CI_COMMIT_SHORT_SHA $CI_COMMIT_MESSAGE\""
+  only:
+    - master
+    - main

@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "kalynaed-v1-frontend"
+  },
+  "targets": {
+    "kalynaed-v1-frontend": {
+      "hosting": {
+        "app": [
+          "kalynaed-v1-victoria-school"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
