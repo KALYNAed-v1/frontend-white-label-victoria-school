@@ -53,6 +53,7 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
   const [isAddingToVocabulary, setIsAddingToVocabulary] = useState(false)
   const [isSelectedAddingToVocabulary, setIsSelectedAddingToVocabulary] = useState(false)
   const [sectionPosition, setSectionPoosition] = useState(1)
+  const [translationAudio, setTranslationAudio] = useState(null)
 
   const popper = usePopper(rangeRect, popperElement);
 
@@ -105,6 +106,70 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
       setIsAddingToVocabulary(false)
       setIsSelectedAddingToVocabulary(false)
     })  
+  }
+
+  const translate = (e) => {
+    const selection = window.getSelection()
+
+    if (e && e.target && typeof e.target.className?.includes === 'function' && !e.target.className?.includes('add-to-vocabulary-btn') && !e.target.className?.includes('disable-translate') && selection && selection.focusNode && selection.focusNode.parentElement.closest(".translation-area") && !isSelectedAddingToVocabulary) {
+      if (selection.toString().trim().length > 0 && !translationText) {
+        selection.getRangeAt(0).expand('word')
+        setRangeRect(selection.getRangeAt(0))
+        setSelectionTranslate(selection)
+        setTranslateModalOpened(true)
+        setIsSelectedAddingToVocabulary(true)
+        
+        setTranslationErrorText(null)
+
+        if (selection.toString().length > 100) {
+          setTranslationErrorText('Довжина строки не повинна перевищувати 100 символів')
+        } else if (selection.toString().length < 1) {
+          setTranslationErrorText('Оберіть текст для перекладу')
+        } else {
+          setTranslationLoading(true)
+          setTranslationSelectedText(selection.toString())
+
+          useApi.translate(selection.toString(), store?.marathon?.courseLesson?.course?.language).then((response) => {
+            setTranslationErrorText(null)
+            setTranslationText(response.data.data.translation)
+            setTranslationAudio(new Audio(response.data.data.signedUrl))
+            setTranslationLoading(false)
+            
+          })
+          .catch((err) => {
+            setTranslationErrorText(err)
+          })
+        }
+      } else {
+        setRangeRect(null)
+        setSelectionTranslate(null)
+        setTranslateModalOpened(false)
+        setTranslationErrorText(null)
+        setTranslationText(null)
+        setTranslationAudio(null)
+      }
+    }
+  }
+
+  useEffect(() => {
+    // Translation listener
+    // document.addEventListener('selectionchange', translationSelection)
+    document.addEventListener('ontouchend', translate)
+    document.addEventListener('touchend', translate)
+    document.addEventListener('mouseup', translate)
+
+    return () => {
+      // document.removeEventListener('selectionchange', translationSelection)
+      document.removeEventListener('ontouchend', translate)
+      document.removeEventListener('touchend', translate)
+      document.removeEventListener('mouseup', translate)
+    }
+  }, []);
+
+  const playTranslationAudio = () => {
+    if (translationAudio) {
+      translationAudio.play()
+    }
   }
 
   let initAudio = (phrase) => {
