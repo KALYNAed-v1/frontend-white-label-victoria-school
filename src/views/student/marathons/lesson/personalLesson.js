@@ -172,19 +172,6 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
     }
   }
 
-  let initAudio = (phrase) => {
-    const utterThis = new SpeechSynthesisUtterance(phrase);
-    utterThis.voice = window.speechSynthesis.getVoices().find(voice => voice.lang === 'en-US');
-    utterThis.addEventListener("error", (event) => {
-      console.error(
-        `An error has occurred with the speech synthesis: ${event}`,
-      );
-    });
-
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterThis);
-  };
-
   const renderNextButton = () => {
     let content = null
 
@@ -488,7 +475,7 @@ const PersonalLessonView = ({ store, lessonId, openExerciseCommentsModal }) => {
                                   <div class="d-flex">
                                     <div class="avatar rounded me-1 bg-light-primary" onClick={(e) => {
                                       //e.preventDefault()
-                                          initAudio(translationSelectedText)
+                                          playTranslationAudio()
                                         }}>
                                       <span class="avatar-content">
                                         <Play size={14} />
